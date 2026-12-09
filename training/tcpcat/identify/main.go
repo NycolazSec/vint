@@ -1,6 +1,6 @@
 // Command identify answers banner questions for the brain's runtime: one JSON
-// request per line on stdin ({"banner": "...", "port": 22}), one JSON
-// identification per line on stdout, using tcpcat's own analyzer.
+// request per line on stdin ({"banner": "...", "port": 22, "lang": "en"}), one
+// JSON identification per line on stdout, using tcpcat's own analyzer.
 package main
 
 import (
@@ -15,6 +15,7 @@ import (
 type request struct {
 	Banner string `json:"banner"`
 	Port   int    `json:"port"`
+	Lang   string `json:"lang"`
 }
 
 func main() {
@@ -31,7 +32,10 @@ func main() {
 			_ = out.Encode(map[string]string{"error": "bad request"})
 			continue
 		}
-		id := a.Identify(scan.TargetResult{Port: r.Port, Banner: r.Banner, State: "OPEN"}, "fr")
+		if r.Lang == "" {
+			r.Lang = "en"
+		}
+		id := a.Identify(scan.TargetResult{Port: r.Port, Banner: r.Banner, State: "OPEN"}, r.Lang)
 		_ = out.Encode(id)
 	}
 }

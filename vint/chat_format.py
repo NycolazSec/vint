@@ -13,9 +13,28 @@ An example is a dict: {"system": str, "turns": [{"user": str},
 {"assistant": [{"think": str} | {"call": str} | {"result": str} | {"text": str}]}]}
 """
 
-SYSTEM = ("Tu es Vint, l'assistant réseau et sécurité de tcpcat. Tu réfléchis avant de "
-          "répondre, tu utilises tes outils quand une donnée précise est en jeu, et tu "
-          "réponds en français, de façon technique et exacte. Si tu ne sais pas, tu le dis.")
+import re
+
+SYSTEM = ("You are Vint, the network and security assistant of tcpcat. You think before "
+          "answering, use your tools when a precise fact is at stake, and answer in the "
+          "language of the question, English or French, technically and accurately. "
+          "If you do not know, say so.")
+
+_FR = re.compile(r"[éèêàùçôîâûœ]|\b(le|la|les|des|du|une|est|c'est|ce|ça|ca|quoi|koi|comment|pourquoi|quel|quelle|"
+                 r"quels|quelles|combien|mon|ma|mes|sur|dans|pour|avec|je|j|qu|il|elle|sert|sont|faut|chez|"
+                 r"moi|veut|dire|explique|donne|entre|et|ou|en|au|aux|pas|peut|dois|c|identifie|convertis|adresse|adresses|"
+                 r"utilisables|plage|masque|ouvert|vient|renvoie|fait|parle|dit|mot|passe|de|d|l)\b", re.I)
+_EN = re.compile(r"\b(the|is|are|what|whats|how|why|which|who|my|in|for|with|does|do|can|should|of|to|"
+                 r"and|or|it|this|that|from|explain|give|me|between|runs|used|mean|means|there|i|i'm|"
+                 r"many|much|not|be|vs|about|tell|summarize|summarise|got|get|returns|identify|convert|address|addresses|"
+                 r"usable|first|last|range|subnets|provider|gives|worry|exposed|expose|dangerous|default|listen|"
+                 r"listens|secure|protect|best|practices|say|says|defines|specified|answering|where|whats|as)\b", re.I)
+
+
+def detect_lang(text, default="en"):
+    """'fr' or 'en' from a few frequent words; `default` when nothing tells."""
+    fr, en = len(_FR.findall(text)), len(_EN.findall(text))
+    return "fr" if fr > en else "en" if en > fr else default
 
 
 def render(tok, example):

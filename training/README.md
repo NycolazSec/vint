@@ -58,14 +58,15 @@ nohup training/after_pretrain.sh > runs/after_pretrain.log 2>&1 &   # fine-tunin
 `gen_sft.py` needs the banner identification helper:
 `go build -o .local/brain/bin/identify ./.local/brain/training/tcpcat/identify`.
 
-The conversation data is in French (`training/knowledge/` holds the
-hand-written part), and so are the tool results the model reads.
+The tool conversations are generated in French and English, each one in a
+single language, tool results included. The hand-written knowledge lives in
+`training/knowledge/<lang>/` (French for now).
 
 ## Monitor, back up, publish
 
 - `training/dashboard.py`: training dashboard on http://127.0.0.1:8765.
 - `training/backup.sh`: uploads the checkpoints to the private `backup`
   release, at most every 2 hours; `training/restore.sh` downloads them again.
-- `training/eval.py`: 20 unseen questions, scored automatically.
+- `training/eval.py`: 40 unseen questions (20 per language), scored automatically.
 - `training/export_weights.py runs/sft dist`: float16 weights for the
   `v<version>` release that `vint` downloads.

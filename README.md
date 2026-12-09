@@ -32,16 +32,17 @@ After that it works offline: nothing you ask it leaves your machine.
 
 ```bash
 vint                                  # conversation
-vint "Qu'est-ce qui tourne sur le port 6379 ?"
+vint "What runs on port 6379?"
 vint --hide-think "Combien d'hôtes dans un /26 ?"
 ```
 
 In a conversation, `/reset` clears the history and Ctrl-D quits. Vint's
 reasoning is shown in grey, its tool calls in blue.
 
-> **Language:** Vint currently converses in French. Its reading included
-> English (all the RFCs, English Wikipedia), so it knows English technical
-> terms, but it answers in French.
+> **Languages:** Vint answers in the language of the question, English or
+> French, and its tools reply in that language too. Its general networking
+> knowledge was written in French; in English it is strongest on what its
+> tools cover.
 
 ## Tools
 
@@ -49,9 +50,9 @@ reasoning is shown in grey, its tool calls in blue.
 |---|---|---|
 | `port(n)`, `port_udp(n)` | the service on a port, its exposure and its risk | tcpcat's service dictionary, IANA registry |
 | `service("name")` | a service's card: role, risk, how to protect it | tcpcat's service dictionary |
-| `banniere("…", port)` | what answers behind a banner | tcpcat's banner analyzer (`tcpcat ai identify`) |
-| `reseau("cidr")` | netmask, broadcast, host range, address type | exact computation |
-| `rfc(n)`, `cherche_rfc("…")` | title, status, replacement and abstract of an RFC | the RFC Editor's official index |
+| `banner("…", port)` | what answers behind a banner | tcpcat's banner analyzer (`tcpcat ai identify`) |
+| `subnet("cidr")` | netmask, broadcast, host range, address type | exact computation |
+| `rfc(n)`, `search_rfc("…")` | title, status, replacement and abstract of an RFC | the RFC Editor's official index |
 
 Banner identification uses the `tcpcat` command when it is installed. Without
 it, Vint says so instead of guessing.
@@ -64,9 +65,9 @@ it, Vint says so instead of guessing.
 - **Reading:** every IETF RFC; Wikipedia articles on networking, security and
   systems (French and English), plus general French; tcpcat's documentation
   and service dictionary.
-- **Conversation:** it then learned to converse, to write out its reasoning
-  before answering, and to call its tools. Every tool result in its training
-  examples comes from a real call.
+- **Conversation:** it then learned to converse in English and French, to
+  write out its reasoning before answering, and to call its tools. Every
+  tool result in its training examples comes from a real call.
 - **Two engines:** MLX on Apple Silicon Macs, NumPy everywhere else (Linux,
   Windows, Intel Macs). Both compute the same thing.
 

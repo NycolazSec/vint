@@ -17,7 +17,7 @@ import numpy as np
 from tokenizers import Tokenizer
 
 from vint import NAME, __version__
-from vint.chat_format import SYSTEM, render
+from vint.chat_format import SYSTEM, detect_lang, render
 from vint.config import Config
 from vint.weights import resolve, weights_file
 
@@ -170,6 +170,7 @@ def parse(brain, out):
 def answer(brain, tools, history, question, hide_think=False, max_tools=3):
     """Run one user turn; returns the assistant segments."""
     history.append({"user": question})
+    tools.lang = detect_lang(question, tools.lang)
     segs = []
     printer = Printer(brain, hide_think)
     sp = brain.sp
