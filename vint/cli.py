@@ -195,7 +195,7 @@ def complete(brain, prompt, n=200):
     """Raw text completion, for a pretrained (not fine-tuned) model."""
     ids = brain.tok.encode(prompt).ids
     out = brain.generate(ids, stop={brain.sp["<|endoftext|>"]}, budget=n)
-    print(prompt + brain.tok.decode(out))
+    print(brain.tok.decode(ids + out))  # decoded together, so the space between prompt and text survives
 
 
 def main():
