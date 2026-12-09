@@ -1,6 +1,6 @@
 #!/bin/sh
 # Push the latest checkpoints to the private GitHub release "sauvegarde",
-# every 2 hours while training runs, and once more when it stops.
+# at most every 2 hours while training runs, and once more when it stops.
 #
 #   nohup scripts/sauvegarde.sh > runs/sauvegarde.log 2>&1 &
 cd "$(dirname "$0")/.." || exit 1
@@ -10,7 +10,10 @@ upload() {
     [ -f "runs/$run/state.json" ] || continue
     stamp="runs/$run/.uploaded"
     if [ -f "$stamp" ] && [ ! "runs/$run/state.json" -nt "$stamp" ]; then
-      continue
+      continue  # nothing new since the last upload
+    fi
+    if [ "$1" != final ] && [ -n "$(find "$stamp" -mmin -120 2>/dev/null)" ]; then
+      continue  # uploaded less than 2 hours ago
     fi
     staging="runs/$run/.staging"
     rm -rf "$staging" && mkdir -p "$staging"
@@ -30,7 +33,7 @@ upload() {
 
 while pgrep -f "scripts/train.py" > /dev/null; do
   upload
-  sleep 7200
+  sleep 600
 done
-upload
+upload final
 echo "$(date '+%F %T') training stopped, last upload done"

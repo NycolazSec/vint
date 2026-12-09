@@ -8,3 +8,6 @@ corpus/rfcmeta/*
 !corpus/rfcmeta/rfc-index.xml
 data/*.bin
 runs/**/*.safetensors
+runs/**/.uploaded
+runs/**/.staging/
+runs/.restore-*/
