@@ -31,7 +31,7 @@ upload() {
   done
 }
 
-while pgrep -f "scripts/train.py" > /dev/null; do
+while pgrep -f "scripts/train.py|scripts/suite.sh" > /dev/null; do
   upload
   sleep 600
 done
