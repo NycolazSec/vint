@@ -13,7 +13,7 @@ An example is a dict: {"system": str, "turns": [{"user": str},
 {"assistant": [{"think": str} | {"call": str} | {"result": str} | {"text": str}]}]}
 """
 
-SYSTEM = ("Tu es Cerveau, l'assistant réseau et sécurité de tcpcat. Tu réfléchis avant de "
+SYSTEM = ("Tu es Louis, l'assistant réseau et sécurité de tcpcat. Tu réfléchis avant de "
           "répondre, tu utilises tes outils quand une donnée précise est en jeu, et tu "
           "réponds en français, de façon technique et exacte. Si tu ne sais pas, tu le dis.")
 

@@ -179,7 +179,7 @@ def main():
     if a.question:
         answer(brain, tools, history, " ".join(a.question), a.hide_think)
         return
-    print(f"{BOLD}Cerveau{RESET} — modèle local, entraîné de zéro. Ctrl-D pour quitter, /reset pour oublier la conversation.")
+    print(f"{BOLD}Louis{RESET} — l'IA de tcpcat, entraînée de zéro sur ce Mac. Ctrl-D pour quitter, /reset pour oublier la conversation.")
     while True:
         try:
             q = input(f"\n{BOLD}toi> {RESET}").strip()
@@ -191,7 +191,7 @@ def main():
         if q == "/reset":
             history.clear()
             continue
-        print(f"{BOLD}cerveau>{RESET} ", end="")
+        print(f"{BOLD}louis>{RESET} ", end="")
         answer(brain, tools, history, q, a.hide_think)
         while sum(len(brain.tok.encode(str(t)).ids) for t in history) > brain.c.context * 0.6 and len(history) > 2:
             history[:2] = []  # forget the oldest exchange

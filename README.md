@@ -1,7 +1,10 @@
-# Cerveau
+# Louis
 
-Un petit modèle de langage spécialisé en réseau et sécurité, écrit et entraîné
+L'IA de tcpcat : un petit modèle de langage spécialisé en réseau et sécurité, écrit et entraîné
 de zéro sur un Mac (Apple Silicon, MLX). Projet privé.
+
+Son nom rend hommage à Louis Pouzin, l'ingénieur français dont le réseau
+CYCLADES a inventé le datagramme, l'idée sur laquelle TCP/IP a été bâti.
 
 - **Architecture** : transformer décodeur (la même famille que les grands
   assistants) avec RMSNorm, RoPE, attention à têtes groupées, SwiGLU et

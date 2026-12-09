@@ -2,3 +2,5 @@ model: 45.9M parameters, Config(vocab=32000, dim=512, layers=10, heads=8, kv_hea
 sources: [('wiki_fr_tech', '9M tok', np.float64(0.104)), ('wiki_fr_general', '59M tok', np.float64(0.359)), ('rfc_clean', '124M tok', np.float64(0.366)), ('wiki_en_tech', '21M tok', np.float64(0.102)), ('wiki_en_general', '19M tok', np.float64(0.059)), ('tcpcat', '0M tok', np.float64(0.009))]
 training: steps 0->14648, 32768 tokens/step, peak lr 0.001
 {"step": 25, "loss": 9.9628, "lr": 3.571428571428572e-05, "gnorm": 2.112, "tok_s": 11020, "eta_h": 12.08}
+{"step": 50, "loss": 9.0178, "lr": 7.142857142857143e-05, "gnorm": 1.654, "tok_s": 10124, "eta_h": 13.12}
+{"step": 75, "loss": 8.1053, "lr": 0.00010714285714285714, "gnorm": 1.387, "tok_s": 10511, "eta_h": 12.62}
