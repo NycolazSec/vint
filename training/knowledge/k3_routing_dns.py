@@ -1,4 +1,4 @@
-"""Routage (statique, OSPF, BGP, RPKI) et DNS."""
+"""Routing (static, OSPF, BGP, RPKI) and DNS (French training data)."""
 
 K = [
 {"q": ["Comment un routeur choisit la route ?", "C'est quoi le longest prefix match ?", "comment marche une table de routage", "Explique la table de routage."],

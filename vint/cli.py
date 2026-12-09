@@ -134,9 +134,9 @@ class Printer:
         self._close()
         self.kind, self.buf, self.printed = kind, [], ""
         if kind == "think" and not self.hide:
-            print(f"{GREY}réflexion : ", end="", flush=True)
+            print(f"{GREY}thinking: ", end="", flush=True)
         elif kind == "call":
-            print(f"{CYAN}outil → ", end="", flush=True)
+            print(f"{CYAN}tool → ", end="", flush=True)
 
     def _close(self):
         if self.kind == "call" or (self.kind == "think" and not self.hide):
@@ -198,13 +198,13 @@ def complete(brain, prompt, n=200):
 
 
 def main():
-    ap = argparse.ArgumentParser(prog="vint", description=f"{NAME}, l'assistant réseau et sécurité de tcpcat.")
-    ap.add_argument("question", nargs="*", help="une question (sinon : conversation)")
-    ap.add_argument("--weights", "--run", dest="weights", help="dossier des poids (sinon : cache, téléchargé au premier lancement)")
+    ap = argparse.ArgumentParser(prog="vint", description=f"{NAME}, the network and security assistant of tcpcat.")
+    ap.add_argument("question", nargs="*", help="a question (default: a conversation)")
+    ap.add_argument("--weights", "--run", dest="weights", help="weights directory (default: the cache, downloaded on first run)")
     ap.add_argument("--backend", choices=["auto", "mlx", "numpy"], default="auto")
-    ap.add_argument("--temp", type=float, default=0.5, help="température (0 = toujours le mot le plus probable)")
-    ap.add_argument("--hide-think", action="store_true", help="ne pas afficher la réflexion")
-    ap.add_argument("--complete", action="store_true", help="compléter un début de texte (modèle pré-entraîné)")
+    ap.add_argument("--temp", type=float, default=0.5, help="sampling temperature (0 = always the most likely token)")
+    ap.add_argument("--hide-think", action="store_true", help="do not show the reasoning")
+    ap.add_argument("--complete", action="store_true", help="complete the start of a text (pretrained model)")
     ap.add_argument("--tokenizer", help=argparse.SUPPRESS)
     ap.add_argument("--version", action="version", version=f"vint {__version__}")
     a = ap.parse_args()
@@ -216,7 +216,7 @@ def main():
             return
         while True:
             try:
-                complete(brain, input(f"{BOLD}début de texte> {RESET}"))
+                complete(brain, input(f"{BOLD}text> {RESET}"))
             except (EOFError, KeyboardInterrupt):
                 print()
                 return
@@ -227,10 +227,10 @@ def main():
     if a.question:
         answer(brain, tools, history, " ".join(a.question), a.hide_think)
         return
-    print(f"{BOLD}{NAME}{RESET} — l'IA de tcpcat ({brain.engine.backend}). Ctrl-D pour quitter, /reset pour tout oublier.")
+    print(f"{BOLD}{NAME}{RESET} — the tcpcat AI ({brain.engine.backend}). Ctrl-D quits, /reset clears the history.")
     while True:
         try:
-            q = input(f"\n{BOLD}toi> {RESET}").strip()
+            q = input(f"\n{BOLD}you> {RESET}").strip()
         except (EOFError, KeyboardInterrupt):
             print()
             return

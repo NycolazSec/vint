@@ -1,4 +1,4 @@
-"""HTTP, TLS, PKI, SSH, cryptographie, post-quantique."""
+"""HTTP, TLS, PKI, SSH, cryptography, post-quantum (French training data)."""
 
 K = [
 {"q": ["Comment fonctionne une poignée de main TLS 1.3 ?", "Explique le handshake TLS.", "tls 1.3 vs 1.2", "Qu'est-ce qui a changé avec TLS 1.3 ?"],

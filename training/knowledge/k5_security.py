@@ -1,4 +1,4 @@
-"""Sécurité : pare-feu, attaques, défense, auto-hébergement exposé."""
+"""Security: firewalls, attacks, defense, exposed self-hosting (French training data)."""
 
 K = [
 {"q": ["Comment fonctionne un pare-feu à états ?", "stateful vs stateless firewall", "C'est quoi conntrack ?", "Explique un pare-feu."],

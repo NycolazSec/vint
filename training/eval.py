@@ -76,13 +76,13 @@ def main():
         t = all(re.search(w, text) for w in words)
         ok_call += c
         ok_text += t
-        print(f"[{'ok' if c else '--'}|{'ok' if t else '--'}] {q}\n      appel : {calls or '(aucun)'}\n      réponse : {text[:220]}")
+        print(f"[{'ok' if c else '--'}|{'ok' if t else '--'}] {q}\n      call: {calls or '(none)'}\n      answer: {text[:220]}")
     n = len(CASES)
-    print(f"\nappels d'outil corrects : {ok_call}/{n}   réponses justes : {ok_text}/{n}\n")
+    print(f"\ncorrect tool calls: {ok_call}/{n}   correct answers: {ok_text}/{n}\n")
     for q in OPEN:
         segs, calls, text = run_case(brain, tools, q)
         think = " ".join(s["think"] for s in segs if "think" in s)
-        print(f"Q : {q}\n  réflexion : {think[:300]}\n  réponse : {text[:900]}\n")
+        print(f"Q: {q}\n  thinking: {think[:300]}\n  answer: {text[:900]}\n")
 
 
 if __name__ == "__main__":

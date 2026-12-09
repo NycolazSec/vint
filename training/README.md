@@ -1,6 +1,6 @@
-# Entraîner Vint
+# Training Vint
 
-Tout se lance depuis la racine du dépôt, sur un Mac Apple Silicon (MLX).
+Run everything from the repository root, on an Apple Silicon Mac (MLX).
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e ".[train]"
@@ -15,12 +15,12 @@ rsync -a rsync.rfc-editor.org::rfcs-text-only/ corpus/rfc/
 .venv/bin/python training/wiki_dump.py en corpus/wiki_en_tech.txt corpus/wiki_en_general.txt 0.004 --min-terms 9
 ```
 
-Wikipédia vient des dumps Parquet de `wikimedia/wikipedia` : un fichier à la
-fois, filtré puis supprimé. N'aspirez pas l'API de Wikipédia, elle limite le
-débit.
+Wikipedia comes from the Parquet dumps of `wikimedia/wikipedia`, one file at a
+time: each is filtered, then deleted. Do not scrape the Wikipedia API, it is
+rate-limited.
 
-Le dictionnaire de tcpcat et l'index des RFC (depuis un clone de tcpcat où ce
-dépôt vit dans `.local/brain`) :
+tcpcat's service dictionary and the RFC index (from a tcpcat clone where this
+repository lives in `.local/brain`):
 
 ```bash
 go run ./.local/brain/training/tcpcat/export > .local/brain/vint/data/dictionary.json
@@ -29,7 +29,7 @@ curl -o corpus/rfc-index.xml https://www.rfc-editor.org/rfc-index.xml
 .venv/bin/python training/build_tcpcat_corpus.py <tcpcat> vint/data/dictionary.json corpus/tcpcat.txt
 ```
 
-## 2. Tokenizer et tokens
+## 2. Tokenizer and tokens
 
 ```bash
 .venv/bin/python training/train_tokenizer.py corpus vint/data/tokenizer.json
@@ -37,14 +37,14 @@ curl -o corpus/rfc-index.xml https://www.rfc-editor.org/rfc-index.xml
 .venv/bin/python training/plan_mix.py data 480e6
 ```
 
-## 3. Pré-entraînement (environ 11 h sur un M5)
+## 3. Pretraining (about 12 hours on an M5)
 
 ```bash
 nohup caffeinate -ims .venv/bin/python training/train.py pretrain --out runs/pre \
   --tokens 480e6 --batch 4 --accum 8 > runs/pre.log 2>&1 &
 ```
 
-Il reprend tout seul là où il s'était arrêté : relancez la même commande.
+It resumes where it stopped: run the same command again.
 
 ## 4. Conversation
 
@@ -52,18 +52,20 @@ Il reprend tout seul là où il s'était arrêté : relancez la même commande.
 .venv/bin/python training/gen_sft.py data/sft_tools.jsonl
 .venv/bin/python training/gen_knowledge.py data/sft_knowledge.jsonl
 .venv/bin/python training/build_sft.py data/sft.jsonl
-nohup training/suite.sh > runs/suite.log 2>&1 &   # affinage puis évaluation, après le pré-entraînement
+nohup training/after_pretrain.sh > runs/after_pretrain.log 2>&1 &   # fine-tuning, then evaluation
 ```
 
-`gen_sft.py` a besoin de l'outil d'identification :
+`gen_sft.py` needs the banner identification helper:
 `go build -o .local/brain/bin/identify ./.local/brain/training/tcpcat/identify`.
 
-## Suivre, sauvegarder, publier
+The conversation data is in French (`training/knowledge/` holds the
+hand-written part), and so are the tool results the model reads.
 
-- `training/tableau.py` : tableau de bord sur http://127.0.0.1:8765.
-- `training/sauvegarde.sh` : envoie les points de sauvegarde dans la release
-  `sauvegarde` toutes les 2 heures au plus ; `training/restaurer.sh` les
-  récupère.
-- `training/eval.py` : 20 questions jamais vues, notées automatiquement.
-- `training/export_weights.py runs/sft dist` : les poids en float16 pour la
-  release `v<version>` que `vint` télécharge.
+## Monitor, back up, publish
+
+- `training/dashboard.py`: training dashboard on http://127.0.0.1:8765.
+- `training/backup.sh`: uploads the checkpoints to the private `backup`
+  release, at most every 2 hours; `training/restore.sh` downloads them again.
+- `training/eval.py`: 20 unseen questions, scored automatically.
+- `training/export_weights.py runs/sft dist`: float16 weights for the
+  `v<version>` release that `vint` downloads.

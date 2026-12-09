@@ -1,8 +1,8 @@
 #!/bin/sh
-# Push the latest checkpoints to the private GitHub release "sauvegarde",
+# Push the latest checkpoints to the private GitHub release "backup",
 # at most every 2 hours while training runs, and once more when it stops.
 #
-#   nohup training/sauvegarde.sh > runs/sauvegarde.log 2>&1 &
+#   nohup training/backup.sh > runs/backup.log 2>&1 &
 cd "$(dirname "$0")/.." || exit 1
 
 upload() {
@@ -21,7 +21,7 @@ upload() {
       [ -f "runs/$run/$f" ] && cp "runs/$run/$f" "$staging/$run-$f"
     done
     cp vint/data/tokenizer.json "$staging/tokenizer.json"
-    if gh release upload sauvegarde "$staging"/* --clobber; then
+    if gh release upload backup "$staging"/* --clobber; then
       touch "$stamp"
       echo "$(date '+%F %T') $run uploaded (step $(sed 's/.*"step": \([0-9]*\).*/\1/' "runs/$run/state.json"))"
     else
@@ -31,7 +31,7 @@ upload() {
   done
 }
 
-while pgrep -f "train\.py (pretrain|sft)|suite\.sh" > /dev/null; do
+while pgrep -f "train\.py (pretrain|sft)|after_pretrain\.sh" > /dev/null; do
   upload
   sleep 600
 done

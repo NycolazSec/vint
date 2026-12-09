@@ -44,7 +44,7 @@ def download(d):
     for name in FILES:
         url = f"https://github.com/{REPO}/releases/download/v{__version__}/{name}"
         dest = os.path.join(d, name)
-        print(f"vint: téléchargement de {name}…", file=sys.stderr)
+        print(f"vint: downloading {name}…", file=sys.stderr)
         try:
             req = urllib.request.Request(url, headers={"User-Agent": f"vint/{__version__}"})
             with urllib.request.urlopen(req, timeout=60) as r, open(dest + ".part", "wb") as w:
@@ -58,5 +58,5 @@ def download(d):
             print(file=sys.stderr)
             os.replace(dest + ".part", dest)
         except OSError as e:
-            raise SystemExit(f"vint: impossible de télécharger les poids ({e}).\n"
-                             f"Téléchargez {url} à la main, ou passez --weights <dossier>.")
+            raise SystemExit(f"vint: could not download the weights ({e}).\n"
+                             f"Download {url} by hand, or pass --weights <directory>.")

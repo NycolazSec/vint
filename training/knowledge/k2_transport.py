@@ -1,4 +1,4 @@
-"""Transport : TCP en profondeur, UDP, QUIC."""
+"""Transport: TCP in depth, UDP, QUIC (French training data)."""
 
 K = [
 {"q": ["Explique la poignée de main TCP.", "Comment s'établit une connexion TCP ?", "three way handshake c koi", "SYN SYN-ACK ACK ça marche comment ?"],

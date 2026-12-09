@@ -1,4 +1,4 @@
-"""Fondamentaux : modèles en couches, Ethernet, ARP, IPv4, ICMP, MTU, NAT, IPv6."""
+"""Basics: layered models, Ethernet, ARP, IPv4, ICMP, MTU, NAT, IPv6 (French training data)."""
 
 K = [
 {"q": ["Explique le modèle OSI.", "C'est quoi les 7 couches OSI ?", "modele osi c koi", "Décris les couches du modèle OSI avec des exemples."],

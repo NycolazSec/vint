@@ -2,7 +2,7 @@
 
 Listens on 127.0.0.1 only: nobody else on the network can open it.
 
-    .venv/bin/python training/tableau.py      # then open http://127.0.0.1:8765
+    .venv/bin/python training/dashboard.py      # then open http://127.0.0.1:8765
 """
 import json
 import math
@@ -18,9 +18,9 @@ PORT = 8765
 # share of the whole job's time each phase takes (pretraining is ~10 h, fine-tuning < 1 h)
 WEIGHT = {"pre": 0.95, "sft": 0.05}
 SOURCES = {
-    "wiki_fr_tech": "Wikipédia FR, technique", "wiki_fr_general": "Wikipédia FR, général",
-    "rfc_clean": "RFC", "wiki_en_tech": "Wikipédia EN, technique",
-    "wiki_en_general": "Wikipédia EN, général", "tcpcat": "tcpcat", "val": "Conversations de test",
+    "wiki_fr_tech": "Wikipedia FR, technical", "wiki_fr_general": "Wikipedia FR, general",
+    "rfc_clean": "RFC", "wiki_en_tech": "Wikipedia EN, technical",
+    "wiki_en_general": "Wikipedia EN, general", "tcpcat": "tcpcat", "val": "Held-out conversations",
 }
 
 
@@ -66,9 +66,9 @@ def status():
     running = subprocess.run(["pgrep", "-f", r"train\.py (pretrain|sft)"], capture_output=True).returncode == 0
     pre, sft = read_run("pre"), read_run("sft")
     overall = WEIGHT["pre"] * (pre["pct"] if pre else 0) + WEIGHT["sft"] * (sft["pct"] if sft else 0)
-    phase = "sft" if sft and not sft["done"] else "pre" if pre and not pre["done"] else "fini" if sft and sft["done"] else "attente"
+    phase = "sft" if sft and not sft["done"] else "pre" if pre and not pre["done"] else "done" if sft and sft["done"] else "waiting"
     backup = ""
-    blog = os.path.join(RUNS, "sauvegarde.log")
+    blog = os.path.join(RUNS, "backup.log")
     if os.path.exists(blog):
         lines = [l.strip() for l in open(blog, errors="ignore") if re.match(r"\d{4}-\d\d-\d\d", l)]
         backup = lines[-1] if lines else ""
@@ -81,7 +81,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.startswith("/api/status"):
             body, ctype = json.dumps(status()).encode(), "application/json"
         elif self.path in ("/", "/index.html"):
-            body, ctype = open(os.path.join(HERE, "training", "tableau.html"), "rb").read(), "text/html; charset=utf-8"
+            body, ctype = open(os.path.join(HERE, "training", "dashboard.html"), "rb").read(), "text/html; charset=utf-8"
         else:
             self.send_error(404)
             return
@@ -96,5 +96,5 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"Tableau de bord : http://127.0.0.1:{PORT}")
+    print(f"Dashboard: http://127.0.0.1:{PORT}")
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

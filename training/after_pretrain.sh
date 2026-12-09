@@ -2,7 +2,7 @@
 # After pretraining: fine-tune for conversation, then evaluate. Runs on its
 # own, so the chain completes even if nobody is watching.
 #
-#   nohup training/suite.sh > runs/suite.log 2>&1 &
+#   nohup training/after_pretrain.sh > runs/after_pretrain.log 2>&1 &
 cd "$(dirname "$0")/.." || exit 1
 while pgrep -f "train.py pretrain" > /dev/null; do sleep 60; done
 if ! grep -q '^done' runs/pre.log; then

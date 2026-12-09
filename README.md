@@ -5,31 +5,30 @@
   </picture>
 </p>
 
-<p align="center"><b>L'assistant réseau et sécurité de <a href="https://github.com/NycolazSec/tcpcat">tcpcat</a>.</b><br>
-Un petit modèle de langage entraîné de zéro, qui réfléchit avant de répondre<br>et vérifie les données précises avec ses outils plutôt que de les inventer.</p>
+<p align="center"><b>The network and security assistant of <a href="https://github.com/NycolazSec/tcpcat">tcpcat</a>.</b><br>
+A small language model trained from scratch. It reasons before it answers<br>and checks precise facts with its tools instead of making them up.</p>
 
 ---
 
-## Installation
+## Install
 
-Vint est un module **optionnel** de tcpcat : tcpcat fonctionne sans lui, et
-Vint s'installe à part.
+Vint is an **optional** add-on for tcpcat. tcpcat works without it, and Vint
+is installed separately:
 
 ```bash
 pipx install git+https://github.com/NycolazSec/vint
 ```
 
-Sur un Mac Apple Silicon, ajoutez MLX pour des réponses plus rapides :
+On Apple Silicon Macs, add MLX for faster answers:
 
 ```bash
 pipx install "vint[mlx] @ git+https://github.com/NycolazSec/vint"
 ```
 
-Au premier lancement, Vint télécharge ses poids (environ 90 Mo) dans
-`~/.cache/vint`. Il fonctionne ensuite hors ligne : rien de ce que vous lui
-demandez ne quitte votre machine.
+On first run, Vint downloads its weights (about 90 MB) into `~/.cache/vint`.
+After that it works offline: nothing you ask it leaves your machine.
 
-## Utilisation
+## Usage
 
 ```bash
 vint                                  # conversation
@@ -37,53 +36,55 @@ vint "Qu'est-ce qui tourne sur le port 6379 ?"
 vint --hide-think "Combien d'hôtes dans un /26 ?"
 ```
 
-Dans une conversation, `/reset` efface l'historique et Ctrl-D quitte. La
-réflexion de Vint s'affiche en gris, ses appels d'outils en bleu.
+In a conversation, `/reset` clears the history and Ctrl-D quits. Vint's
+reasoning is shown in grey, its tool calls in blue.
 
-## Ses outils
+> **Language:** Vint currently converses in French. Its reading included
+> English (all the RFCs, English Wikipedia), so it knows English technical
+> terms, but it answers in French.
 
-| Outil | Ce qu'il donne | Source |
+## Tools
+
+| Tool | What it returns | Source |
 |---|---|---|
-| `port(n)`, `port_udp(n)` | le service d'un port, son exposition et son risque | dictionnaire de tcpcat, registre IANA |
-| `service("nom")` | la fiche d'un service : rôle, risque, comment le protéger | dictionnaire de tcpcat |
-| `banniere("…", port)` | ce qui répond derrière une bannière | analyseur de tcpcat (`tcpcat ai identify`) |
-| `reseau("cidr")` | masque, broadcast, plage d'hôtes, type d'adresse | calcul exact |
-| `rfc(n)`, `cherche_rfc("…")` | titre, statut, remplacement et résumé d'une RFC | index officiel du RFC Editor |
+| `port(n)`, `port_udp(n)` | the service on a port, its exposure and its risk | tcpcat's service dictionary, IANA registry |
+| `service("name")` | a service's card: role, risk, how to protect it | tcpcat's service dictionary |
+| `banniere("…", port)` | what answers behind a banner | tcpcat's banner analyzer (`tcpcat ai identify`) |
+| `reseau("cidr")` | netmask, broadcast, host range, address type | exact computation |
+| `rfc(n)`, `cherche_rfc("…")` | title, status, replacement and abstract of an RFC | the RFC Editor's official index |
 
-L'identification de bannières utilise la commande `tcpcat` si elle est
-installée ; sans elle, Vint le dit au lieu de deviner.
+Banner identification uses the `tcpcat` command when it is installed. Without
+it, Vint says so instead of guessing.
 
-## Comment il fonctionne
+## How it works
 
-- **Architecture** : un transformer décodeur, la même famille que les grands
-  assistants (RMSNorm, positions rotatives, attention à têtes groupées,
-  SwiGLU), à une toute autre échelle : 46 millions de paramètres, 1024 tokens
-  de contexte.
-- **Lectures** : toutes les RFC de l'IETF, des articles de Wikipédia sur les
-  réseaux, la sécurité et les systèmes (en français et en anglais) avec du
-  français général, la documentation et le dictionnaire de services de tcpcat.
-- **Conversation** : il a ensuite appris à converser en français, à écrire
-  sa réflexion avant de répondre et à appeler ses outils. Tous les résultats
-  d'outils de ses exemples viennent de vrais appels.
-- **Deux moteurs** : MLX sur les Mac Apple Silicon, NumPy partout ailleurs
-  (Linux, Windows, Mac Intel). Les deux calculent exactement la même chose.
+- **Architecture:** a decoder-only transformer, the same family as large
+  assistants (RMSNorm, rotary positions, grouped-query attention, SwiGLU), at
+  a very different scale: 46 million parameters, 1,024 tokens of context.
+- **Reading:** every IETF RFC; Wikipedia articles on networking, security and
+  systems (French and English), plus general French; tcpcat's documentation
+  and service dictionary.
+- **Conversation:** it then learned to converse, to write out its reasoning
+  before answering, and to call its tools. Every tool result in its training
+  examples comes from a real call.
+- **Two engines:** MLX on Apple Silicon Macs, NumPy everywhere else (Linux,
+  Windows, Intel Macs). Both compute the same thing.
 
-Tout l'entraînement se refait avec les scripts de [`training/`](training/).
+The whole training can be reproduced with the scripts in [`training/`](training/).
 
-## Limites
+## Limits
 
-Vint compte des milliers de fois moins de paramètres qu'un grand assistant.
-Il connaît le vocabulaire et les notions du réseau, et ses outils lui donnent
-des réponses exactes sur les ports, les services, les sous-réseaux et les
-RFC ; en dehors, il peut se tromper avec aplomb. Vérifiez toute information
-importante à la source avant d'agir sur un serveur.
+Vint has thousands of times fewer parameters than a large assistant. It knows
+the vocabulary and concepts of networking, and its tools give it exact answers
+on ports, services, subnets and RFCs. Outside of that, it can be confidently
+wrong. Check anything important at the source before acting on a server.
 
-## Son nom
+## The name
 
-Vint rend hommage à **Vint Cerf**, qui a conçu TCP/IP avec Bob Kahn. Sans
-TCP, pas de tcpcat.
+Vint honors **Vint Cerf**, who designed TCP/IP with Bob Kahn. No TCP, no
+tcpcat.
 
-## Licence
+## License
 
-Code et poids sous [AGPL-3.0](LICENSE), comme tcpcat. Données d'entraînement :
-les RFC (IETF Trust), Wikipédia (CC BY-SA 4.0) et la documentation de tcpcat.
+Code and weights under [AGPL-3.0](LICENSE), like tcpcat. Training data: the
+RFCs (IETF Trust), Wikipedia (CC BY-SA 4.0) and tcpcat's documentation.

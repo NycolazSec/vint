@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "vint"
 dynamic = ["version"]
-description = "Vint, l'assistant réseau et sécurité de tcpcat : un petit modèle de langage entraîné de zéro."
+description = "Vint, the network and security assistant of tcpcat: a small language model trained from scratch."
 readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
