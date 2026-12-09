@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+bin/
+corpus/*
+!corpus/dictionary.json
+!corpus/rfcmeta/
+corpus/rfcmeta/*
+!corpus/rfcmeta/rfc-index.xml
+data/*.bin
+runs/**/*.safetensors

@@ -1,0 +1,6 @@
+rfc_clean.txt: 510 M chars -> 124.8 M tokens (4.08 chars/token)
+wiki_fr_tech.txt: 37 M chars -> 8.6 M tokens (4.35 chars/token)
+wiki_fr_general.txt: 215 M chars -> 58.8 M tokens (3.65 chars/token)
+wiki_en_tech.txt: 89 M chars -> 20.9 M tokens (4.25 chars/token)
+wiki_en_general.txt: 66 M chars -> 18.7 M tokens (3.52 chars/token)
+tcpcat.txt: 1 M chars -> 0.1 M tokens (3.66 chars/token)

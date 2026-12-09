@@ -1,0 +1,36 @@
+#!/bin/sh
+# Push the latest checkpoints to the private GitHub release "sauvegarde",
+# every 2 hours while training runs, and once more when it stops.
+#
+#   nohup scripts/sauvegarde.sh > runs/sauvegarde.log 2>&1 &
+cd "$(dirname "$0")/.." || exit 1
+
+upload() {
+  for run in pre sft; do
+    [ -f "runs/$run/state.json" ] || continue
+    stamp="runs/$run/.uploaded"
+    if [ -f "$stamp" ] && [ ! "runs/$run/state.json" -nt "$stamp" ]; then
+      continue
+    fi
+    staging="runs/$run/.staging"
+    rm -rf "$staging" && mkdir -p "$staging"
+    for f in weights.safetensors optimizer.safetensors state.json config.json log.jsonl; do
+      [ -f "runs/$run/$f" ] && cp "runs/$run/$f" "$staging/$run-$f"
+    done
+    cp tokenizer.json "$staging/tokenizer.json"
+    if gh release upload sauvegarde "$staging"/* --clobber; then
+      touch "$stamp"
+      echo "$(date '+%F %T') $run uploaded (step $(sed 's/.*"step": \([0-9]*\).*/\1/' "runs/$run/state.json"))"
+    else
+      echo "$(date '+%F %T') $run upload failed, will retry"
+    fi
+    rm -rf "$staging"
+  done
+}
+
+while pgrep -f "scripts/train.py" > /dev/null; do
+  upload
+  sleep 7200
+done
+upload
+echo "$(date '+%F %T') training stopped, last upload done"

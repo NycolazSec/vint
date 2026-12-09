@@ -1,0 +1,4176 @@
+[
+ {
+  "ID": "ssh",
+  "Name": "SSH",
+  "NameFR": "SSH",
+  "Category": "remote-access",
+  "Protocol": "ssh",
+  "Exposure": "restricted",
+  "Risk": "low",
+  "Ports": [
+   22
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": [
+   "SSH-2.0-Go",
+   "SSH-2.0-SSHD",
+   "SSH-2.0-paramiko_3.4.0"
+  ],
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Remote shell access to the machine.",
+   "FR": "Accès distant en ligne de commande à la machine."
+  },
+  "Why": {
+   "EN": "SSH on the internet is fine when well configured, but it is probed by password-guessing bots all day long.",
+   "FR": "SSH sur Internet est acceptable s'il est bien configuré, mais des robots y essaient des mots de passe en permanence."
+  },
+  "Hint": {
+   "EN": "Allow only key-based login (PasswordAuthentication no), disable root login, and if you can, allow only known addresses.",
+   "FR": "N'autorisez que la connexion par clé (PasswordAuthentication no), interdisez root, et si possible n'acceptez que des adresses connues."
+  }
+ },
+ {
+  "ID": "ssh-tarpit",
+  "Name": "SSH tarpit",
+  "NameFR": "Piège à SSH (tarpit)",
+  "Category": "remote-access",
+  "Protocol": "ssh-tarpit",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "endlessh"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "A trap that answers SSH connections with endless random lines, very slowly, to keep password-guessing bots busy.",
+   "FR": "Un piège qui répond aux connexions SSH par des lignes au hasard, sans fin et très lentement, pour occuper les robots qui devinent les mots de passe."
+  },
+  "Why": {
+   "EN": "Meant to face the internet. It holds bots instead of your real SSH server, which should listen on another port, reachable only from known addresses.",
+   "FR": "Fait pour être face à Internet. Il retient les robots à la place de votre vrai serveur SSH, qui doit écouter sur un autre port, joignable seulement depuis des adresses connues."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "openssh",
+  "Name": "OpenSSH",
+  "NameFR": "OpenSSH",
+  "Category": "remote-access",
+  "Protocol": "ssh",
+  "Exposure": "restricted",
+  "Risk": "low",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "openssh"
+  ],
+  "Banners": [
+   "SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.5",
+   "SSH-2.0-OpenSSH_10.0p2 Debian-7",
+   "SSH-2.0-OpenSSH_8.7"
+  ],
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Remote shell access to the machine.",
+   "FR": "Accès distant en ligne de commande à la machine."
+  },
+  "Why": {
+   "EN": "SSH on the internet is fine when well configured, but it is probed by password-guessing bots all day long.",
+   "FR": "SSH sur Internet est acceptable s'il est bien configuré, mais des robots y essaient des mots de passe en permanence."
+  },
+  "Hint": {
+   "EN": "Allow only key-based login (PasswordAuthentication no), disable root login, and if you can, allow only known addresses.",
+   "FR": "N'autorisez que la connexion par clé (PasswordAuthentication no), interdisez root, et si possible n'acceptez que des adresses connues."
+  }
+ },
+ {
+  "ID": "dropbear",
+  "Name": "Dropbear SSH",
+  "NameFR": "Dropbear SSH",
+  "Category": "remote-access",
+  "Protocol": "ssh",
+  "Exposure": "restricted",
+  "Risk": "low",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "dropbear",
+   "dropbear ssh",
+   "dropbear_ssh"
+  ],
+  "Banners": [
+   "SSH-2.0-dropbear_2022.83"
+  ],
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Remote shell access to the machine.",
+   "FR": "Accès distant en ligne de commande à la machine."
+  },
+  "Why": {
+   "EN": "SSH on the internet is fine when well configured, but it is probed by password-guessing bots all day long.",
+   "FR": "SSH sur Internet est acceptable s'il est bien configuré, mais des robots y essaient des mots de passe en permanence."
+  },
+  "Hint": {
+   "EN": "Allow only key-based login (PasswordAuthentication no), disable root login, and if you can, allow only known addresses.",
+   "FR": "N'autorisez que la connexion par clé (PasswordAuthentication no), interdisez root, et si possible n'acceptez que des adresses connues."
+  }
+ },
+ {
+  "ID": "libssh",
+  "Name": "libssh",
+  "NameFR": "libssh",
+  "Category": "remote-access",
+  "Protocol": "ssh",
+  "Exposure": "restricted",
+  "Risk": "low",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "libssh"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Remote shell access to the machine.",
+   "FR": "Accès distant en ligne de commande à la machine."
+  },
+  "Why": {
+   "EN": "SSH on the internet is fine when well configured, but it is probed by password-guessing bots all day long.",
+   "FR": "SSH sur Internet est acceptable s'il est bien configuré, mais des robots y essaient des mots de passe en permanence."
+  },
+  "Hint": {
+   "EN": "Allow only key-based login (PasswordAuthentication no), disable root login, and if you can, allow only known addresses.",
+   "FR": "N'autorisez que la connexion par clé (PasswordAuthentication no), interdisez root, et si possible n'acceptez que des adresses connues."
+  }
+ },
+ {
+  "ID": "telnet",
+  "Name": "Telnet",
+  "NameFR": "Telnet",
+  "Category": "remote-access",
+  "Protocol": "telnet",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   23,
+   2323
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "Old remote login protocol, often found on routers, cameras and IoT devices.",
+   "FR": "Ancien protocole de connexion distante, fréquent sur les routeurs, caméras et objets connectés."
+  },
+  "Why": {
+   "EN": "Telnet sends passwords in clear text and is the main way botnets such as Mirai take over devices.",
+   "FR": "Telnet envoie les mots de passe en clair et c'est la porte d'entrée principale des botnets comme Mirai."
+  },
+  "Hint": {
+   "EN": "Turn Telnet off and use SSH instead.",
+   "FR": "Désactivez Telnet et utilisez SSH à la place."
+  }
+ },
+ {
+  "ID": "rdp",
+  "Name": "Remote Desktop (RDP)",
+  "NameFR": "Bureau à distance (RDP)",
+  "Category": "remote-access",
+  "Protocol": "rdp",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   3389
+  ],
+  "UDP": null,
+  "Aliases": [
+   "ms-wbt-server",
+   "rdp"
+  ],
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Windows remote desktop.",
+   "FR": "Bureau à distance Windows."
+  },
+  "Why": {
+   "EN": "Exposed RDP is one of the most common entry points for ransomware, through password-guessing and flaws such as BlueKeep.",
+   "FR": "Un RDP exposé est l'une des entrées les plus fréquentes des rançongiciels, par essais de mots de passe et failles comme BlueKeep."
+  },
+  "Hint": {
+   "EN": "Put RDP behind a VPN or a Remote Desktop Gateway, and require Network Level Authentication.",
+   "FR": "Placez RDP derrière un VPN ou une passerelle Bureau à distance, et exigez l'authentification au niveau du réseau (NLA)."
+  }
+ },
+ {
+  "ID": "vnc",
+  "Name": "VNC",
+  "NameFR": "VNC",
+  "Category": "remote-access",
+  "Protocol": "vnc",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   5900,
+   5901,
+   5800
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": [
+   "RFB 003.008",
+   "RFB 003.003"
+  ],
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Remote screen sharing.",
+   "FR": "Partage d'écran à distance."
+  },
+  "Why": {
+   "EN": "VNC passwords are short and often missing, and the screen and keyboard travel unencrypted.",
+   "FR": "Les mots de passe VNC sont courts, souvent absents, et l'écran comme le clavier circulent sans chiffrement."
+  },
+  "Hint": {
+   "EN": "Reach VNC through an SSH tunnel or a VPN only.",
+   "FR": "N'accédez à VNC qu'à travers un tunnel SSH ou un VPN."
+  }
+ },
+ {
+  "ID": "x11",
+  "Name": "X11",
+  "NameFR": "X11",
+  "Category": "remote-access",
+  "Protocol": "x11",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   6000,
+   6001
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "X Window display server.",
+   "FR": "Serveur d'affichage X Window."
+  },
+  "Why": {
+   "EN": "An open X server lets anyone capture the screen and every keystroke.",
+   "FR": "Un serveur X ouvert permet à n'importe qui de capturer l'écran et chaque frappe au clavier."
+  },
+  "Hint": {
+   "EN": "Start X with -nolisten tcp and use ssh -X for remote applications.",
+   "FR": "Lancez X avec -nolisten tcp et utilisez ssh -X pour les applications distantes."
+  }
+ },
+ {
+  "ID": "winrm",
+  "Name": "WinRM",
+  "NameFR": "WinRM",
+  "Category": "windows",
+  "Protocol": "winrm",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   5985,
+   5986
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Windows remote management (PowerShell remoting).",
+   "FR": "Administration à distance de Windows (PowerShell à distance)."
+  },
+  "Why": {
+   "EN": "Windows network services are a favourite target of worms and ransomware; they are meant for the local network only.",
+   "FR": "Les services réseau Windows sont une cible favorite des vers et des rançongiciels ; ils sont faits pour le réseau local uniquement."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "ftp",
+  "Name": "FTP",
+  "NameFR": "FTP",
+  "Category": "file-transfer",
+  "Protocol": "ftp",
+  "Exposure": "restricted",
+  "Risk": "medium",
+  "Ports": [
+   21
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": [
+   "220 FTP server ready."
+  ],
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "File transfer server.",
+   "FR": "Serveur de transfert de fichiers."
+  },
+  "Why": {
+   "EN": "FTP sends logins and files in clear text, and anonymous access is often left on by mistake.",
+   "FR": "FTP transmet identifiants et fichiers en clair, et l'accès anonyme reste souvent activé par erreur."
+  },
+  "Hint": {
+   "EN": "Prefer SFTP; if FTP must stay, require TLS (FTPS) and disable anonymous login.",
+   "FR": "Préférez SFTP ; si FTP doit rester, exigez TLS (FTPS) et désactivez la connexion anonyme."
+  }
+ },
+ {
+  "ID": "vsftpd",
+  "Name": "vsftpd",
+  "NameFR": "vsftpd",
+  "Category": "file-transfer",
+  "Protocol": "ftp",
+  "Exposure": "restricted",
+  "Risk": "medium",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "vsftpd"
+  ],
+  "Banners": [
+   "220 (vsFTPd 3.0.3)"
+  ],
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "File transfer server.",
+   "FR": "Serveur de transfert de fichiers."
+  },
+  "Why": {
+   "EN": "FTP sends logins and files in clear text, and anonymous access is often left on by mistake.",
+   "FR": "FTP transmet identifiants et fichiers en clair, et l'accès anonyme reste souvent activé par erreur."
+  },
+  "Hint": {
+   "EN": "Prefer SFTP; if FTP must stay, require TLS (FTPS) and disable anonymous login.",
+   "FR": "Préférez SFTP ; si FTP doit rester, exigez TLS (FTPS) et désactivez la connexion anonyme."
+  }
+ },
+ {
+  "ID": "proftpd",
+  "Name": "ProFTPD",
+  "NameFR": "ProFTPD",
+  "Category": "file-transfer",
+  "Protocol": "ftp",
+  "Exposure": "restricted",
+  "Risk": "medium",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "proftpd"
+  ],
+  "Banners": [
+   "220 ProFTPD Server (Debian) [::ffff:192.0.2.10]"
+  ],
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "File transfer server.",
+   "FR": "Serveur de transfert de fichiers."
+  },
+  "Why": {
+   "EN": "FTP sends logins and files in clear text, and anonymous access is often left on by mistake.",
+   "FR": "FTP transmet identifiants et fichiers en clair, et l'accès anonyme reste souvent activé par erreur."
+  },
+  "Hint": {
+   "EN": "Prefer SFTP; if FTP must stay, require TLS (FTPS) and disable anonymous login.",
+   "FR": "Préférez SFTP ; si FTP doit rester, exigez TLS (FTPS) et désactivez la connexion anonyme."
+  }
+ },
+ {
+  "ID": "pure-ftpd",
+  "Name": "Pure-FTPd",
+  "NameFR": "Pure-FTPd",
+  "Category": "file-transfer",
+  "Protocol": "ftp",
+  "Exposure": "restricted",
+  "Risk": "medium",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "pure-ftpd",
+   "pureftpd"
+  ],
+  "Banners": [
+   "220---------- Welcome to Pure-FTPd [privsep] [TLS] ----------"
+  ],
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "File transfer server.",
+   "FR": "Serveur de transfert de fichiers."
+  },
+  "Why": {
+   "EN": "FTP sends logins and files in clear text, and anonymous access is often left on by mistake.",
+   "FR": "FTP transmet identifiants et fichiers en clair, et l'accès anonyme reste souvent activé par erreur."
+  },
+  "Hint": {
+   "EN": "Prefer SFTP; if FTP must stay, require TLS (FTPS) and disable anonymous login.",
+   "FR": "Préférez SFTP ; si FTP doit rester, exigez TLS (FTPS) et désactivez la connexion anonyme."
+  }
+ },
+ {
+  "ID": "filezilla-ftp",
+  "Name": "FileZilla Server",
+  "NameFR": "FileZilla Server",
+  "Category": "file-transfer",
+  "Protocol": "ftp",
+  "Exposure": "restricted",
+  "Risk": "medium",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "filezilla server",
+   "filezilla-ftp",
+   "filezilla"
+  ],
+  "Banners": null,
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "File transfer server.",
+   "FR": "Serveur de transfert de fichiers."
+  },
+  "Why": {
+   "EN": "FTP sends logins and files in clear text, and anonymous access is often left on by mistake.",
+   "FR": "FTP transmet identifiants et fichiers en clair, et l'accès anonyme reste souvent activé par erreur."
+  },
+  "Hint": {
+   "EN": "Prefer SFTP; if FTP must stay, require TLS (FTPS) and disable anonymous login.",
+   "FR": "Préférez SFTP ; si FTP doit rester, exigez TLS (FTPS) et désactivez la connexion anonyme."
+  }
+ },
+ {
+  "ID": "microsoft-ftpd",
+  "Name": "Microsoft FTP Service",
+  "NameFR": "Microsoft FTP Service",
+  "Category": "file-transfer",
+  "Protocol": "ftp",
+  "Exposure": "restricted",
+  "Risk": "medium",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "microsoft-ftpd",
+   "ftp service",
+   "iis ftp"
+  ],
+  "Banners": [
+   "220 Microsoft FTP Service"
+  ],
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "File transfer server.",
+   "FR": "Serveur de transfert de fichiers."
+  },
+  "Why": {
+   "EN": "FTP sends logins and files in clear text, and anonymous access is often left on by mistake.",
+   "FR": "FTP transmet identifiants et fichiers en clair, et l'accès anonyme reste souvent activé par erreur."
+  },
+  "Hint": {
+   "EN": "Prefer SFTP; if FTP must stay, require TLS (FTPS) and disable anonymous login.",
+   "FR": "Préférez SFTP ; si FTP doit rester, exigez TLS (FTPS) et désactivez la connexion anonyme."
+  }
+ },
+ {
+  "ID": "smb",
+  "Name": "SMB (Windows file sharing)",
+  "NameFR": "SMB (partage Windows)",
+  "Category": "windows",
+  "Protocol": "smb",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   445
+  ],
+  "UDP": null,
+  "Aliases": [
+   "microsoft-ds",
+   "smb",
+   "smb2"
+  ],
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Windows file and printer sharing.",
+   "FR": "Partage de fichiers et d'imprimantes Windows."
+  },
+  "Why": {
+   "EN": "SMB on the internet is how WannaCry and NotPetya spread; it should never leave the local network.",
+   "FR": "C'est par SMB exposé que WannaCry et NotPetya se sont propagés ; il ne doit jamais sortir du réseau local."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "netbios",
+  "Name": "NetBIOS session",
+  "NameFR": "Session NetBIOS",
+  "Category": "windows",
+  "Protocol": "netbios",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   139
+  ],
+  "UDP": null,
+  "Aliases": [
+   "netbios-ssn"
+  ],
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Legacy Windows file sharing transport.",
+   "FR": "Ancien transport du partage de fichiers Windows."
+  },
+  "Why": {
+   "EN": "Windows network services are a favourite target of worms and ransomware; they are meant for the local network only.",
+   "FR": "Les services réseau Windows sont une cible favorite des vers et des rançongiciels ; ils sont faits pour le réseau local uniquement."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "msrpc",
+  "Name": "Microsoft RPC",
+  "NameFR": "Microsoft RPC",
+  "Category": "windows",
+  "Protocol": "msrpc",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   135
+  ],
+  "UDP": null,
+  "Aliases": [
+   "msrpc",
+   "epmap"
+  ],
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Windows remote procedure call endpoint mapper.",
+   "FR": "Répartiteur d'appels de procédure à distance de Windows."
+  },
+  "Why": {
+   "EN": "Windows network services are a favourite target of worms and ransomware; they are meant for the local network only.",
+   "FR": "Les services réseau Windows sont une cible favorite des vers et des rançongiciels ; ils sont faits pour le réseau local uniquement."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "nfs",
+  "Name": "NFS",
+  "NameFR": "NFS",
+  "Category": "file-transfer",
+  "Protocol": "nfs",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   2049
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Network file system shares.",
+   "FR": "Partages de fichiers réseau NFS."
+  },
+  "Why": {
+   "EN": "NFS trusts the client's claimed identity; a share open to the internet can be mounted and read by anyone.",
+   "FR": "NFS fait confiance à l'identité déclarée par le client ; un partage ouvert sur Internet peut être monté et lu par n'importe qui."
+  },
+  "Hint": {
+   "EN": "Export shares only to the client addresses that need them (/etc/exports) and block 2049 and 111 at the firewall.",
+   "FR": "N'exportez les partages qu'aux adresses clientes concernées (/etc/exports) et bloquez 2049 et 111 au pare-feu."
+  }
+ },
+ {
+  "ID": "rpcbind",
+  "Name": "rpcbind / portmapper",
+  "NameFR": "rpcbind / portmapper",
+  "Category": "file-transfer",
+  "Protocol": "rpcbind",
+  "Exposure": "private",
+  "Risk": "medium",
+  "Ports": [
+   111
+  ],
+  "UDP": null,
+  "Aliases": [
+   "rpcbind",
+   "portmapper",
+   "sunrpc"
+  ],
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Directory of the machine's RPC services (NFS and others).",
+   "FR": "Annuaire des services RPC de la machine (NFS et autres)."
+  },
+  "Why": {
+   "EN": "It lists internal services to anyone and has been used for traffic amplification attacks.",
+   "FR": "Il liste les services internes à n'importe qui et a servi à des attaques par amplification."
+  },
+  "Hint": {
+   "EN": "Block port 111 from the internet, or stop rpcbind if you do not use NFS.",
+   "FR": "Bloquez le port 111 depuis Internet, ou arrêtez rpcbind si vous n'utilisez pas NFS."
+  }
+ },
+ {
+  "ID": "rsync",
+  "Name": "rsync daemon",
+  "NameFR": "Démon rsync",
+  "Category": "file-transfer",
+  "Protocol": "rsync",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   873
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": [
+   "@RSYNCD: 31.0",
+   "@RSYNCD: 30.0"
+  ],
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "File synchronisation daemon.",
+   "FR": "Démon de synchronisation de fichiers."
+  },
+  "Why": {
+   "EN": "rsync modules are often readable or even writable without a password.",
+   "FR": "Les modules rsync sont souvent lisibles, voire modifiables, sans mot de passe."
+  },
+  "Hint": {
+   "EN": "Run rsync over SSH instead of the daemon, or require auth users and hosts allow in rsyncd.conf.",
+   "FR": "Utilisez rsync par SSH plutôt que le démon, ou exigez auth users et hosts allow dans rsyncd.conf."
+  }
+ },
+ {
+  "ID": "http",
+  "Name": "Web server (HTTP)",
+  "NameFR": "Serveur web (HTTP)",
+  "Category": "web",
+  "Protocol": "http",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": [
+   80
+  ],
+  "UDP": null,
+  "Aliases": [
+   "http",
+   "www"
+  ],
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Website or web application, without encryption.",
+   "FR": "Site ou application web, sans chiffrement."
+  },
+  "Why": {
+   "EN": "Normal for a website, but plain HTTP should only redirect to HTTPS.",
+   "FR": "Normal pour un site, mais le HTTP simple ne devrait servir qu'à rediriger vers HTTPS."
+  },
+  "Hint": {
+   "EN": "Redirect every request to HTTPS and add Strict-Transport-Security.",
+   "FR": "Redirigez toutes les requêtes vers HTTPS et ajoutez Strict-Transport-Security."
+  }
+ },
+ {
+  "ID": "https",
+  "Name": "Web server (HTTPS)",
+  "NameFR": "Serveur web (HTTPS)",
+  "Category": "web",
+  "Protocol": "https",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": [
+   443
+  ],
+  "UDP": null,
+  "Aliases": [
+   "https",
+   "ssl/http",
+   "http-tls"
+  ],
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Website or web application over TLS.",
+   "FR": "Site ou application web chiffré par TLS."
+  },
+  "Why": {
+   "EN": "Normal for a website; what matters is the TLS configuration and the software version behind it.",
+   "FR": "Normal pour un site ; ce qui compte, c'est la configuration TLS et la version du logiciel derrière."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "http-alt",
+  "Name": "Web service on an alternate port",
+  "NameFR": "Service web sur un port alternatif",
+  "Category": "web",
+  "Protocol": "http",
+  "Exposure": "restricted",
+  "Risk": "low",
+  "Ports": [
+   8080,
+   8000,
+   8008,
+   8081,
+   8888,
+   8443
+  ],
+  "UDP": null,
+  "Aliases": [
+   "http-proxy",
+   "http-alt",
+   "https-alt"
+  ],
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Web service on a non-standard port, often a development server or an admin tool.",
+   "FR": "Service web sur un port non standard, souvent un serveur de développement ou un outil d'administration."
+  },
+  "Why": {
+   "EN": "Alternate ports often host tools that were never meant to be public.",
+   "FR": "Les ports alternatifs hébergent souvent des outils qui n'étaient pas prévus pour être publics."
+  },
+  "Hint": {
+   "EN": "Check what runs there; publish it through your main reverse proxy on 443, or limit it to known addresses.",
+   "FR": "Vérifiez ce qui tourne là ; publiez-le via votre reverse proxy principal sur 443, ou limitez-le à des adresses connues."
+  }
+ },
+ {
+  "ID": "nginx",
+  "Name": "nginx",
+  "NameFR": "nginx",
+  "Category": "web",
+  "Protocol": "http",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "nginx"
+  ],
+  "Banners": [
+   "nginx/1.24.0 (Ubuntu)",
+   "nginx/1.26.3",
+   "nginx"
+  ],
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Website or web application, without encryption.",
+   "FR": "Site ou application web, sans chiffrement."
+  },
+  "Why": {
+   "EN": "Normal for a website, but plain HTTP should only redirect to HTTPS.",
+   "FR": "Normal pour un site, mais le HTTP simple ne devrait servir qu'à rediriger vers HTTPS."
+  },
+  "Hint": {
+   "EN": "Redirect every request to HTTPS and add Strict-Transport-Security.",
+   "FR": "Redirigez toutes les requêtes vers HTTPS et ajoutez Strict-Transport-Security."
+  }
+ },
+ {
+  "ID": "apache",
+  "Name": "Apache httpd",
+  "NameFR": "Apache httpd",
+  "Category": "web",
+  "Protocol": "http",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "apache",
+   "apache httpd",
+   "httpd"
+  ],
+  "Banners": [
+   "Apache/2.4.62 (Debian)",
+   "Apache/2.4.58 (Ubuntu)",
+   "Apache"
+  ],
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Website or web application, without encryption.",
+   "FR": "Site ou application web, sans chiffrement."
+  },
+  "Why": {
+   "EN": "Normal for a website, but plain HTTP should only redirect to HTTPS.",
+   "FR": "Normal pour un site, mais le HTTP simple ne devrait servir qu'à rediriger vers HTTPS."
+  },
+  "Hint": {
+   "EN": "Redirect every request to HTTPS and add Strict-Transport-Security.",
+   "FR": "Redirigez toutes les requêtes vers HTTPS et ajoutez Strict-Transport-Security."
+  }
+ },
+ {
+  "ID": "iis",
+  "Name": "Microsoft IIS",
+  "NameFR": "Microsoft IIS",
+  "Category": "web",
+  "Protocol": "http",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "iis",
+   "microsoft-iis",
+   "internet information services"
+  ],
+  "Banners": [
+   "Microsoft-IIS/10.0"
+  ],
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Website or web application, without encryption.",
+   "FR": "Site ou application web, sans chiffrement."
+  },
+  "Why": {
+   "EN": "Normal for a website, but plain HTTP should only redirect to HTTPS.",
+   "FR": "Normal pour un site, mais le HTTP simple ne devrait servir qu'à rediriger vers HTTPS."
+  },
+  "Hint": {
+   "EN": "Redirect every request to HTTPS and add Strict-Transport-Security.",
+   "FR": "Redirigez toutes les requêtes vers HTTPS et ajoutez Strict-Transport-Security."
+  }
+ },
+ {
+  "ID": "caddy",
+  "Name": "Caddy",
+  "NameFR": "Caddy",
+  "Category": "web",
+  "Protocol": "http",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "caddy"
+  ],
+  "Banners": [
+   "Caddy"
+  ],
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Website or web application, without encryption.",
+   "FR": "Site ou application web, sans chiffrement."
+  },
+  "Why": {
+   "EN": "Normal for a website, but plain HTTP should only redirect to HTTPS.",
+   "FR": "Normal pour un site, mais le HTTP simple ne devrait servir qu'à rediriger vers HTTPS."
+  },
+  "Hint": {
+   "EN": "Redirect every request to HTTPS and add Strict-Transport-Security.",
+   "FR": "Redirigez toutes les requêtes vers HTTPS et ajoutez Strict-Transport-Security."
+  }
+ },
+ {
+  "ID": "lighttpd",
+  "Name": "lighttpd",
+  "NameFR": "lighttpd",
+  "Category": "web",
+  "Protocol": "http",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "lighttpd"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Website or web application, without encryption.",
+   "FR": "Site ou application web, sans chiffrement."
+  },
+  "Why": {
+   "EN": "Normal for a website, but plain HTTP should only redirect to HTTPS.",
+   "FR": "Normal pour un site, mais le HTTP simple ne devrait servir qu'à rediriger vers HTTPS."
+  },
+  "Hint": {
+   "EN": "Redirect every request to HTTPS and add Strict-Transport-Security.",
+   "FR": "Redirigez toutes les requêtes vers HTTPS et ajoutez Strict-Transport-Security."
+  }
+ },
+ {
+  "ID": "litespeed",
+  "Name": "LiteSpeed",
+  "NameFR": "LiteSpeed",
+  "Category": "web",
+  "Protocol": "http",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "litespeed",
+   "openlitespeed"
+  ],
+  "Banners": [
+   "LiteSpeed"
+  ],
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Website or web application, without encryption.",
+   "FR": "Site ou application web, sans chiffrement."
+  },
+  "Why": {
+   "EN": "Normal for a website, but plain HTTP should only redirect to HTTPS.",
+   "FR": "Normal pour un site, mais le HTTP simple ne devrait servir qu'à rediriger vers HTTPS."
+  },
+  "Hint": {
+   "EN": "Redirect every request to HTTPS and add Strict-Transport-Security.",
+   "FR": "Redirigez toutes les requêtes vers HTTPS et ajoutez Strict-Transport-Security."
+  }
+ },
+ {
+  "ID": "cloudflare",
+  "Name": "Cloudflare",
+  "NameFR": "Cloudflare",
+  "Category": "web",
+  "Protocol": "https",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "cloudflare"
+  ],
+  "Banners": [
+   "cloudflare"
+  ],
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Cloudflare edge server in front of the real host.",
+   "FR": "Serveur Cloudflare placé devant la vraie machine."
+  },
+  "Why": {
+   "EN": "Normal for a website; what matters is the TLS configuration and the software version behind it.",
+   "FR": "Normal pour un site ; ce qui compte, c'est la configuration TLS et la version du logiciel derrière."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "squid",
+  "Name": "Squid proxy",
+  "NameFR": "Proxy Squid",
+  "Category": "web",
+  "Protocol": "squid",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   3128
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "squid"
+  ],
+  "Banners": [
+   "squid/6.10",
+   "squid/5.7"
+  ],
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "HTTP proxy.",
+   "FR": "Proxy HTTP."
+  },
+  "Why": {
+   "EN": "An open proxy lets anyone relay attacks and spam through your address, and may reach your internal network.",
+   "FR": "Un proxy ouvert permet à n'importe qui de faire passer attaques et spam par votre adresse, et peut atteindre votre réseau interne."
+  },
+  "Hint": {
+   "EN": "Restrict http_access to your own networks.",
+   "FR": "Limitez http_access à vos propres réseaux."
+  }
+ },
+ {
+  "ID": "socks",
+  "Name": "SOCKS proxy",
+  "NameFR": "Proxy SOCKS",
+  "Category": "web",
+  "Protocol": "socks",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   1080
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "SOCKS proxy.",
+   "FR": "Proxy SOCKS."
+  },
+  "Why": {
+   "EN": "An open proxy lets anyone relay traffic through your address, and may reach your internal network.",
+   "FR": "Un proxy ouvert permet à n'importe qui de faire passer du trafic par votre adresse, et peut atteindre votre réseau interne."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "smtp",
+  "Name": "Mail server (SMTP)",
+  "NameFR": "Serveur de mail (SMTP)",
+  "Category": "mail",
+  "Protocol": "smtp",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": [
+   25
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": [
+   "220 mail.example.com ESMTP"
+  ],
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Receives email for your domains.",
+   "FR": "Reçoit le courrier électronique de vos domaines."
+  },
+  "Why": {
+   "EN": "Normal on a mail server; elsewhere, an SMTP port usually means a mail daemon that should listen locally only.",
+   "FR": "Normal sur un serveur de mail ; ailleurs, un port SMTP signale souvent un démon qui ne devrait écouter qu'en local."
+  },
+  "Hint": {
+   "EN": "If this machine is not your mail server, set inet_interfaces = loopback-only (Postfix) or the equivalent.",
+   "FR": "Si cette machine n'est pas votre serveur de mail, réglez inet_interfaces = loopback-only (Postfix) ou l'équivalent."
+  }
+ },
+ {
+  "ID": "smtp-submission",
+  "Name": "Mail submission",
+  "NameFR": "Envoi de mail",
+  "Category": "mail",
+  "Protocol": "smtp",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": [
+   587,
+   465
+  ],
+  "UDP": null,
+  "Aliases": [
+   "submission",
+   "smtps",
+   "submissions"
+  ],
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Lets your users send email through the server.",
+   "FR": "Permet à vos utilisateurs d'envoyer du courrier via le serveur."
+  },
+  "Why": {
+   "EN": "Normal on a mail server; elsewhere, an SMTP port usually means a mail daemon that should listen locally only.",
+   "FR": "Normal sur un serveur de mail ; ailleurs, un port SMTP signale souvent un démon qui ne devrait écouter qu'en local."
+  },
+  "Hint": {
+   "EN": "If this machine is not your mail server, set inet_interfaces = loopback-only (Postfix) or the equivalent.",
+   "FR": "Si cette machine n'est pas votre serveur de mail, réglez inet_interfaces = loopback-only (Postfix) ou l'équivalent."
+  }
+ },
+ {
+  "ID": "postfix",
+  "Name": "Postfix",
+  "NameFR": "Postfix",
+  "Category": "mail",
+  "Protocol": "smtp",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "postfix"
+  ],
+  "Banners": [
+   "220 mail.example.com ESMTP Postfix (Debian/GNU)"
+  ],
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Receives email for your domains.",
+   "FR": "Reçoit le courrier électronique de vos domaines."
+  },
+  "Why": {
+   "EN": "Normal on a mail server; elsewhere, an SMTP port usually means a mail daemon that should listen locally only.",
+   "FR": "Normal sur un serveur de mail ; ailleurs, un port SMTP signale souvent un démon qui ne devrait écouter qu'en local."
+  },
+  "Hint": {
+   "EN": "If this machine is not your mail server, set inet_interfaces = loopback-only (Postfix) or the equivalent.",
+   "FR": "Si cette machine n'est pas votre serveur de mail, réglez inet_interfaces = loopback-only (Postfix) ou l'équivalent."
+  }
+ },
+ {
+  "ID": "exim",
+  "Name": "Exim",
+  "NameFR": "Exim",
+  "Category": "mail",
+  "Protocol": "smtp",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "exim"
+  ],
+  "Banners": [
+   "220 mx.example.com ESMTP Exim 4.97 Mon, 24 Nov 2026 10:00:00 +0000"
+  ],
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Receives email for your domains.",
+   "FR": "Reçoit le courrier électronique de vos domaines."
+  },
+  "Why": {
+   "EN": "Normal on a mail server; elsewhere, an SMTP port usually means a mail daemon that should listen locally only.",
+   "FR": "Normal sur un serveur de mail ; ailleurs, un port SMTP signale souvent un démon qui ne devrait écouter qu'en local."
+  },
+  "Hint": {
+   "EN": "If this machine is not your mail server, set inet_interfaces = loopback-only (Postfix) or the equivalent.",
+   "FR": "Si cette machine n'est pas votre serveur de mail, réglez inet_interfaces = loopback-only (Postfix) ou l'équivalent."
+  }
+ },
+ {
+  "ID": "sendmail",
+  "Name": "Sendmail",
+  "NameFR": "Sendmail",
+  "Category": "mail",
+  "Protocol": "smtp",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "sendmail"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Receives email for your domains.",
+   "FR": "Reçoit le courrier électronique de vos domaines."
+  },
+  "Why": {
+   "EN": "Normal on a mail server; elsewhere, an SMTP port usually means a mail daemon that should listen locally only.",
+   "FR": "Normal sur un serveur de mail ; ailleurs, un port SMTP signale souvent un démon qui ne devrait écouter qu'en local."
+  },
+  "Hint": {
+   "EN": "If this machine is not your mail server, set inet_interfaces = loopback-only (Postfix) or the equivalent.",
+   "FR": "Si cette machine n'est pas votre serveur de mail, réglez inet_interfaces = loopback-only (Postfix) ou l'équivalent."
+  }
+ },
+ {
+  "ID": "microsoft-esmtp",
+  "Name": "Microsoft Exchange SMTP",
+  "NameFR": "Microsoft Exchange SMTP",
+  "Category": "mail",
+  "Protocol": "smtp",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "microsoft-esmtp",
+   "exchange server",
+   "microsoft exchange",
+   "exchange"
+  ],
+  "Banners": [
+   "220 mail.example.com Microsoft ESMTP MAIL Service ready"
+  ],
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Receives email for your domains.",
+   "FR": "Reçoit le courrier électronique de vos domaines."
+  },
+  "Why": {
+   "EN": "Normal on a mail server; elsewhere, an SMTP port usually means a mail daemon that should listen locally only.",
+   "FR": "Normal sur un serveur de mail ; ailleurs, un port SMTP signale souvent un démon qui ne devrait écouter qu'en local."
+  },
+  "Hint": {
+   "EN": "If this machine is not your mail server, set inet_interfaces = loopback-only (Postfix) or the equivalent.",
+   "FR": "Si cette machine n'est pas votre serveur de mail, réglez inet_interfaces = loopback-only (Postfix) ou l'équivalent."
+  }
+ },
+ {
+  "ID": "pop3",
+  "Name": "POP3 (clear text)",
+  "NameFR": "POP3 (en clair)",
+  "Category": "mail",
+  "Protocol": "pop3",
+  "Exposure": "restricted",
+  "Risk": "medium",
+  "Ports": [
+   110
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": [
+   "+OK Dovecot (Debian) ready.",
+   "+OK POP3 server ready"
+  ],
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "Mailbox download without encryption.",
+   "FR": "Relève du courrier sans chiffrement."
+  },
+  "Why": {
+   "EN": "Passwords and emails can travel in clear text.",
+   "FR": "Mots de passe et messages peuvent circuler en clair."
+  },
+  "Hint": {
+   "EN": "Offer only POP3S on 995 (or require STARTTLS) and close 110.",
+   "FR": "Ne proposez que POP3S sur 995 (ou exigez STARTTLS) et fermez le 110."
+  }
+ },
+ {
+  "ID": "imap",
+  "Name": "IMAP (clear text)",
+  "NameFR": "IMAP (en clair)",
+  "Category": "mail",
+  "Protocol": "imap",
+  "Exposure": "restricted",
+  "Risk": "medium",
+  "Ports": [
+   143
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": [
+   "* OK IMAP4rev1 server ready"
+  ],
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "Mailbox access without encryption.",
+   "FR": "Accès aux boîtes mail sans chiffrement."
+  },
+  "Why": {
+   "EN": "Passwords and emails can travel in clear text.",
+   "FR": "Mots de passe et messages peuvent circuler en clair."
+  },
+  "Hint": {
+   "EN": "Offer only IMAPS on 993 (or require STARTTLS) and close 143.",
+   "FR": "Ne proposez que IMAPS sur 993 (ou exigez STARTTLS) et fermez le 143."
+  }
+ },
+ {
+  "ID": "mail-tls",
+  "Name": "Mailbox access over TLS",
+  "NameFR": "Accès aux boîtes mail en TLS",
+  "Category": "mail",
+  "Protocol": "mail-tls",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": [
+   993,
+   995
+  ],
+  "UDP": null,
+  "Aliases": [
+   "imaps",
+   "pop3s"
+  ],
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Encrypted mailbox access (IMAPS / POP3S).",
+   "FR": "Accès chiffré aux boîtes mail (IMAPS / POP3S)."
+  },
+  "Why": {
+   "EN": "Normal on a mail server.",
+   "FR": "Normal sur un serveur de mail."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "dovecot",
+  "Name": "Dovecot",
+  "NameFR": "Dovecot",
+  "Category": "mail",
+  "Protocol": "imap",
+  "Exposure": "restricted",
+  "Risk": "medium",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "dovecot"
+  ],
+  "Banners": [
+   "* OK [CAPABILITY IMAP4rev1 SASL-IR LOGIN-REFERRALS ID ENABLE IDLE LITERAL+ STARTTLS AUTH=PLAIN] Dovecot (Debian) ready."
+  ],
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "Mailbox access without encryption.",
+   "FR": "Accès aux boîtes mail sans chiffrement."
+  },
+  "Why": {
+   "EN": "Passwords and emails can travel in clear text.",
+   "FR": "Mots de passe et messages peuvent circuler en clair."
+  },
+  "Hint": {
+   "EN": "Offer only IMAPS on 993 (or require STARTTLS) and close 143.",
+   "FR": "Ne proposez que IMAPS sur 993 (ou exigez STARTTLS) et fermez le 143."
+  }
+ },
+ {
+  "ID": "courier",
+  "Name": "Courier",
+  "NameFR": "Courier",
+  "Category": "mail",
+  "Protocol": "imap",
+  "Exposure": "restricted",
+  "Risk": "medium",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "courier",
+   "courier-imap"
+  ],
+  "Banners": null,
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "Mailbox access without encryption.",
+   "FR": "Accès aux boîtes mail sans chiffrement."
+  },
+  "Why": {
+   "EN": "Passwords and emails can travel in clear text.",
+   "FR": "Mots de passe et messages peuvent circuler en clair."
+  },
+  "Hint": {
+   "EN": "Offer only IMAPS on 993 (or require STARTTLS) and close 143.",
+   "FR": "Ne proposez que IMAPS sur 993 (ou exigez STARTTLS) et fermez le 143."
+  }
+ },
+ {
+  "ID": "dns",
+  "Name": "DNS",
+  "NameFR": "DNS",
+  "Category": "dns",
+  "Protocol": "dns",
+  "Exposure": "restricted",
+  "Risk": "low",
+  "Ports": [
+   53
+  ],
+  "UDP": null,
+  "Aliases": [
+   "domain",
+   "dns"
+  ],
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Name server.",
+   "FR": "Serveur de noms."
+  },
+  "Why": {
+   "EN": "Normal for an authoritative server; a resolver open to everyone is used for amplification attacks.",
+   "FR": "Normal pour un serveur faisant autorité ; un résolveur ouvert à tous sert aux attaques par amplification."
+  },
+  "Hint": {
+   "EN": "If this is a resolver, answer recursive queries only for your own networks (allow-recursion in BIND).",
+   "FR": "S'il s'agit d'un résolveur, ne répondez aux requêtes récursives que pour vos réseaux (allow-recursion dans BIND)."
+  }
+ },
+ {
+  "ID": "mysql",
+  "Name": "MySQL / MariaDB",
+  "NameFR": "MySQL / MariaDB",
+  "Category": "database",
+  "Protocol": "mysql",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   3306
+  ],
+  "UDP": null,
+  "Aliases": [
+   "mysql"
+  ],
+  "Products": [
+   "mysql"
+  ],
+  "Banners": [
+   "8.0.39-0ubuntu0.24.04.2",
+   "5.7.44-log"
+  ],
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "SQL database.",
+   "FR": "Base de données SQL."
+  },
+  "Why": {
+   "EN": "Anyone on the internet can try passwords against it, use any unpatched flaw, and reach your data directly.",
+   "FR": "N'importe qui sur Internet peut essayer des mots de passe, exploiter une faille non corrigée et atteindre directement vos données."
+  },
+  "Hint": {
+   "EN": "Set bind-address = 127.0.0.1 in my.cnf, or block 3306 at the firewall.",
+   "FR": "Réglez bind-address = 127.0.0.1 dans my.cnf, ou bloquez le 3306 au pare-feu."
+  }
+ },
+ {
+  "ID": "mariadb",
+  "Name": "MariaDB",
+  "NameFR": "MariaDB",
+  "Category": "database",
+  "Protocol": "mysql",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "mariadb"
+  ],
+  "Banners": [
+   "11.4.5-MariaDB-1:11.4.5+maria~ubu2404",
+   "10.11.11-MariaDB-0+deb12u1"
+  ],
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "SQL database.",
+   "FR": "Base de données SQL."
+  },
+  "Why": {
+   "EN": "Anyone on the internet can try passwords against it, use any unpatched flaw, and reach your data directly.",
+   "FR": "N'importe qui sur Internet peut essayer des mots de passe, exploiter une faille non corrigée et atteindre directement vos données."
+  },
+  "Hint": {
+   "EN": "Set bind-address = 127.0.0.1 in my.cnf, or block 3306 at the firewall.",
+   "FR": "Réglez bind-address = 127.0.0.1 dans my.cnf, ou bloquez le 3306 au pare-feu."
+  }
+ },
+ {
+  "ID": "postgresql",
+  "Name": "PostgreSQL",
+  "NameFR": "PostgreSQL",
+  "Category": "database",
+  "Protocol": "postgresql",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   5432
+  ],
+  "UDP": null,
+  "Aliases": [
+   "postgresql",
+   "postgres"
+  ],
+  "Products": [
+   "postgresql",
+   "postgres"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "SQL database.",
+   "FR": "Base de données SQL."
+  },
+  "Why": {
+   "EN": "Anyone on the internet can try passwords against it, use any unpatched flaw, and reach your data directly.",
+   "FR": "N'importe qui sur Internet peut essayer des mots de passe, exploiter une faille non corrigée et atteindre directement vos données."
+  },
+  "Hint": {
+   "EN": "Set listen_addresses = 'localhost' in postgresql.conf and limit pg_hba.conf to known networks.",
+   "FR": "Réglez listen_addresses = 'localhost' dans postgresql.conf et limitez pg_hba.conf aux réseaux connus."
+  }
+ },
+ {
+  "ID": "mssql",
+  "Name": "Microsoft SQL Server",
+  "NameFR": "Microsoft SQL Server",
+  "Category": "database",
+  "Protocol": "mssql",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   1433
+  ],
+  "UDP": null,
+  "Aliases": [
+   "ms-sql-s",
+   "mssql"
+  ],
+  "Products": [
+   "microsoft sql server",
+   "mssql"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "SQL database.",
+   "FR": "Base de données SQL."
+  },
+  "Why": {
+   "EN": "Anyone on the internet can try passwords against it, use any unpatched flaw, and reach your data directly.",
+   "FR": "N'importe qui sur Internet peut essayer des mots de passe, exploiter une faille non corrigée et atteindre directement vos données."
+  },
+  "Hint": {
+   "EN": "Applications on the same machine or network reach it without the internet; for remote administration use an SSH tunnel or a VPN.",
+   "FR": "Les applications de la même machine ou du même réseau y accèdent sans passer par Internet ; pour l'administrer à distance, utilisez un tunnel SSH ou un VPN."
+  }
+ },
+ {
+  "ID": "oracle",
+  "Name": "Oracle Database listener",
+  "NameFR": "Écouteur Oracle Database",
+  "Category": "database",
+  "Protocol": "oracle",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   1521
+  ],
+  "UDP": null,
+  "Aliases": [
+   "oracle",
+   "oracle-tns"
+  ],
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Oracle database listener.",
+   "FR": "Écouteur de la base de données Oracle."
+  },
+  "Why": {
+   "EN": "Anyone on the internet can try passwords against it, use any unpatched flaw, and reach your data directly.",
+   "FR": "N'importe qui sur Internet peut essayer des mots de passe, exploiter une faille non corrigée et atteindre directement vos données."
+  },
+  "Hint": {
+   "EN": "Applications on the same machine or network reach it without the internet; for remote administration use an SSH tunnel or a VPN.",
+   "FR": "Les applications de la même machine ou du même réseau y accèdent sans passer par Internet ; pour l'administrer à distance, utilisez un tunnel SSH ou un VPN."
+  }
+ },
+ {
+  "ID": "mongodb",
+  "Name": "MongoDB",
+  "NameFR": "MongoDB",
+  "Category": "database",
+  "Protocol": "mongodb",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   27017,
+   27018
+  ],
+  "UDP": null,
+  "Aliases": [
+   "mongodb",
+   "mongod"
+  ],
+  "Products": [
+   "mongodb"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Document database.",
+   "FR": "Base de données orientée documents."
+  },
+  "Why": {
+   "EN": "Thousands of exposed MongoDB servers have been emptied and held for ransom; old versions had no authentication by default.",
+   "FR": "Des milliers de MongoDB exposés ont été vidés puis rançonnés ; les anciennes versions n'avaient aucune authentification par défaut."
+  },
+  "Hint": {
+   "EN": "Set net.bindIp to 127.0.0.1 (or the private address) and enable security.authorization.",
+   "FR": "Réglez net.bindIp sur 127.0.0.1 (ou l'adresse privée) et activez security.authorization."
+  }
+ },
+ {
+  "ID": "redis",
+  "Name": "Redis",
+  "NameFR": "Redis",
+  "Category": "database",
+  "Protocol": "redis",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   6379
+  ],
+  "UDP": null,
+  "Aliases": [
+   "redis"
+  ],
+  "Products": [
+   "redis"
+  ],
+  "Banners": [
+   "-NOAUTH Authentication required.",
+   "-DENIED Redis is running in protected mode because protected mode is enabled",
+   "$3755 # Server redis_version:7.2.4"
+  ],
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "In-memory database and cache.",
+   "FR": "Base de données et cache en mémoire."
+  },
+  "Why": {
+   "EN": "Redis often has no password; anyone who reaches it can read your data and, through its configuration commands, run code on the server.",
+   "FR": "Redis n'a souvent pas de mot de passe ; quiconque l'atteint peut lire vos données et, via ses commandes de configuration, exécuter du code sur le serveur."
+  },
+  "Hint": {
+   "EN": "In redis.conf set bind 127.0.0.1 ::1, protected-mode yes, and a requirepass (or ACL users).",
+   "FR": "Dans redis.conf, mettez bind 127.0.0.1 ::1, protected-mode yes et un requirepass (ou des utilisateurs ACL)."
+  }
+ },
+ {
+  "ID": "memcached",
+  "Name": "Memcached",
+  "NameFR": "Memcached",
+  "Category": "database",
+  "Protocol": "memcached",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   11211
+  ],
+  "UDP": null,
+  "Aliases": [
+   "memcached",
+   "memcache"
+  ],
+  "Products": [
+   "memcached"
+  ],
+  "Banners": [
+   "VERSION 1.6.21",
+   "VERSION 1.6.29"
+  ],
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "In-memory cache.",
+   "FR": "Cache en mémoire."
+  },
+  "Why": {
+   "EN": "Memcached has no authentication; anyone can read the cache, and exposed servers were used for record-size amplification attacks.",
+   "FR": "Memcached n'a pas d'authentification ; n'importe qui peut lire le cache, et des serveurs exposés ont servi à des attaques par amplification record."
+  },
+  "Hint": {
+   "EN": "Start it with -l 127.0.0.1 -U 0 (listen locally, UDP off).",
+   "FR": "Lancez-le avec -l 127.0.0.1 -U 0 (écoute locale, UDP désactivé)."
+  }
+ },
+ {
+  "ID": "elasticsearch",
+  "Name": "Elasticsearch",
+  "NameFR": "Elasticsearch",
+  "Category": "database",
+  "Protocol": "elasticsearch",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   9200,
+   9300
+  ],
+  "UDP": null,
+  "Aliases": [
+   "elasticsearch",
+   "wap-wsp"
+  ],
+  "Products": [
+   "elasticsearch"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Search engine and document store.",
+   "FR": "Moteur de recherche et stockage de documents."
+  },
+  "Why": {
+   "EN": "Exposed Elasticsearch clusters are behind many large data leaks; versions before 8 have security off by default.",
+   "FR": "Des Elasticsearch exposés sont à l'origine de nombreuses fuites massives ; avant la version 8, la sécurité est désactivée par défaut."
+  },
+  "Hint": {
+   "EN": "Set network.host to a private address and keep xpack.security.enabled: true.",
+   "FR": "Réglez network.host sur une adresse privée et gardez xpack.security.enabled: true."
+  }
+ },
+ {
+  "ID": "couchdb",
+  "Name": "CouchDB",
+  "NameFR": "CouchDB",
+  "Category": "database",
+  "Protocol": "couchdb",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   5984
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "couchdb"
+  ],
+  "Banners": [
+   "CouchDB/3.3.3 (Erlang OTP/25)"
+  ],
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Document database with an HTTP API.",
+   "FR": "Base de données de documents avec une API HTTP."
+  },
+  "Why": {
+   "EN": "Anyone on the internet can try passwords against it, use any unpatched flaw, and reach your data directly.",
+   "FR": "N'importe qui sur Internet peut essayer des mots de passe, exploiter une faille non corrigée et atteindre directement vos données."
+  },
+  "Hint": {
+   "EN": "Applications on the same machine or network reach it without the internet; for remote administration use an SSH tunnel or a VPN.",
+   "FR": "Les applications de la même machine ou du même réseau y accèdent sans passer par Internet ; pour l'administrer à distance, utilisez un tunnel SSH ou un VPN."
+  }
+ },
+ {
+  "ID": "cassandra",
+  "Name": "Cassandra",
+  "NameFR": "Cassandra",
+  "Category": "database",
+  "Protocol": "cassandra",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   9042,
+   7000
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Distributed database.",
+   "FR": "Base de données distribuée."
+  },
+  "Why": {
+   "EN": "Anyone on the internet can try passwords against it, use any unpatched flaw, and reach your data directly.",
+   "FR": "N'importe qui sur Internet peut essayer des mots de passe, exploiter une faille non corrigée et atteindre directement vos données."
+  },
+  "Hint": {
+   "EN": "Applications on the same machine or network reach it without the internet; for remote administration use an SSH tunnel or a VPN.",
+   "FR": "Les applications de la même machine ou du même réseau y accèdent sans passer par Internet ; pour l'administrer à distance, utilisez un tunnel SSH ou un VPN."
+  }
+ },
+ {
+  "ID": "influxdb",
+  "Name": "InfluxDB",
+  "NameFR": "InfluxDB",
+  "Category": "database",
+  "Protocol": "influxdb",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   8086
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "influxdb"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Time-series database.",
+   "FR": "Base de données de séries temporelles."
+  },
+  "Why": {
+   "EN": "Anyone on the internet can try passwords against it, use any unpatched flaw, and reach your data directly.",
+   "FR": "N'importe qui sur Internet peut essayer des mots de passe, exploiter une faille non corrigée et atteindre directement vos données."
+  },
+  "Hint": {
+   "EN": "Applications on the same machine or network reach it without the internet; for remote administration use an SSH tunnel or a VPN.",
+   "FR": "Les applications de la même machine ou du même réseau y accèdent sans passer par Internet ; pour l'administrer à distance, utilisez un tunnel SSH ou un VPN."
+  }
+ },
+ {
+  "ID": "clickhouse",
+  "Name": "ClickHouse",
+  "NameFR": "ClickHouse",
+  "Category": "database",
+  "Protocol": "clickhouse",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   8123,
+   9000
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "clickhouse"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Analytics database.",
+   "FR": "Base de données analytique."
+  },
+  "Why": {
+   "EN": "Anyone on the internet can try passwords against it, use any unpatched flaw, and reach your data directly.",
+   "FR": "N'importe qui sur Internet peut essayer des mots de passe, exploiter une faille non corrigée et atteindre directement vos données."
+  },
+  "Hint": {
+   "EN": "Applications on the same machine or network reach it without the internet; for remote administration use an SSH tunnel or a VPN.",
+   "FR": "Les applications de la même machine ou du même réseau y accèdent sans passer par Internet ; pour l'administrer à distance, utilisez un tunnel SSH ou un VPN."
+  }
+ },
+ {
+  "ID": "neo4j",
+  "Name": "Neo4j",
+  "NameFR": "Neo4j",
+  "Category": "database",
+  "Protocol": "neo4j",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   7474,
+   7687
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "neo4j"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Graph database.",
+   "FR": "Base de données orientée graphe."
+  },
+  "Why": {
+   "EN": "Anyone on the internet can try passwords against it, use any unpatched flaw, and reach your data directly.",
+   "FR": "N'importe qui sur Internet peut essayer des mots de passe, exploiter une faille non corrigée et atteindre directement vos données."
+  },
+  "Hint": {
+   "EN": "Applications on the same machine or network reach it without the internet; for remote administration use an SSH tunnel or a VPN.",
+   "FR": "Les applications de la même machine ou du même réseau y accèdent sans passer par Internet ; pour l'administrer à distance, utilisez un tunnel SSH ou un VPN."
+  }
+ },
+ {
+  "ID": "rabbitmq",
+  "Name": "RabbitMQ",
+  "NameFR": "RabbitMQ",
+  "Category": "messaging",
+  "Protocol": "rabbitmq",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   5672,
+   15672
+  ],
+  "UDP": null,
+  "Aliases": [
+   "amqp"
+  ],
+  "Products": [
+   "rabbitmq"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Message broker (AMQP) and its management interface.",
+   "FR": "Courtier de messages (AMQP) et son interface de gestion."
+  },
+  "Why": {
+   "EN": "Message brokers often accept connections without authentication by default; anyone could read or inject messages.",
+   "FR": "Les courtiers de messages acceptent souvent des connexions sans authentification par défaut ; n'importe qui pourrait lire ou injecter des messages."
+  },
+  "Hint": {
+   "EN": "Delete or restrict the default guest user and listen on private addresses only.",
+   "FR": "Supprimez ou restreignez l'utilisateur guest par défaut et n'écoutez que sur des adresses privées."
+  }
+ },
+ {
+  "ID": "kafka",
+  "Name": "Apache Kafka",
+  "NameFR": "Apache Kafka",
+  "Category": "messaging",
+  "Protocol": "kafka",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   9092
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Event streaming platform.",
+   "FR": "Plateforme de flux d'événements."
+  },
+  "Why": {
+   "EN": "Message brokers often accept connections without authentication by default; anyone could read or inject messages.",
+   "FR": "Les courtiers de messages acceptent souvent des connexions sans authentification par défaut ; n'importe qui pourrait lire ou injecter des messages."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "zookeeper",
+  "Name": "ZooKeeper",
+  "NameFR": "ZooKeeper",
+  "Category": "messaging",
+  "Protocol": "zookeeper",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   2181
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Coordination service used by Kafka and other clusters.",
+   "FR": "Service de coordination utilisé par Kafka et d'autres clusters."
+  },
+  "Why": {
+   "EN": "Message brokers often accept connections without authentication by default; anyone could read or inject messages.",
+   "FR": "Les courtiers de messages acceptent souvent des connexions sans authentification par défaut ; n'importe qui pourrait lire ou injecter des messages."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "mqtt",
+  "Name": "MQTT",
+  "NameFR": "MQTT",
+  "Category": "messaging",
+  "Protocol": "mqtt",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   1883
+  ],
+  "UDP": null,
+  "Aliases": [
+   "mqtt"
+  ],
+  "Products": null,
+  "Banners": null,
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "Messaging protocol for connected devices.",
+   "FR": "Protocole de messagerie pour objets connectés."
+  },
+  "Why": {
+   "EN": "Unprotected MQTT brokers let anyone read device data and send commands to devices.",
+   "FR": "Un courtier MQTT non protégé permet à n'importe qui de lire les données des objets et de leur envoyer des commandes."
+  },
+  "Hint": {
+   "EN": "Disable anonymous access (allow_anonymous false), require TLS on 8883, and restrict it to known clients.",
+   "FR": "Désactivez l'accès anonyme (allow_anonymous false), exigez TLS sur le 8883 et limitez-le aux clients connus."
+  }
+ },
+ {
+  "ID": "mqtt-tls",
+  "Name": "MQTT over TLS",
+  "NameFR": "MQTT over TLS",
+  "Category": "messaging",
+  "Protocol": "mqtt",
+  "Exposure": "restricted",
+  "Risk": "medium",
+  "Ports": [
+   8883
+  ],
+  "UDP": null,
+  "Aliases": [
+   "mqtt-tls",
+   "secure-mqtt"
+  ],
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Messaging protocol for connected devices.",
+   "FR": "Protocole de messagerie pour objets connectés."
+  },
+  "Why": {
+   "EN": "Unprotected MQTT brokers let anyone read device data and send commands to devices.",
+   "FR": "Un courtier MQTT non protégé permet à n'importe qui de lire les données des objets et de leur envoyer des commandes."
+  },
+  "Hint": {
+   "EN": "Disable anonymous access (allow_anonymous false), require TLS on 8883, and restrict it to known clients.",
+   "FR": "Désactivez l'accès anonyme (allow_anonymous false), exigez TLS sur le 8883 et limitez-le aux clients connus."
+  }
+ },
+ {
+  "ID": "nats",
+  "Name": "NATS",
+  "NameFR": "NATS",
+  "Category": "messaging",
+  "Protocol": "nats",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   4222
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": [
+   "INFO {\"server_id\":\"NB2X\",\"server_name\":\"nats\",\"version\":\"2.10.22\",\"proto\":1,\"go\":\"go1.23.4\",\"host\":\"0.0.0.0\",\"port\":4222}"
+  ],
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Messaging system.",
+   "FR": "Système de messagerie."
+  },
+  "Why": {
+   "EN": "Message brokers often accept connections without authentication by default; anyone could read or inject messages.",
+   "FR": "Les courtiers de messages acceptent souvent des connexions sans authentification par défaut ; n'importe qui pourrait lire ou injecter des messages."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "docker-api",
+  "Name": "Docker Engine API",
+  "NameFR": "API du moteur Docker",
+  "Category": "orchestration",
+  "Protocol": "docker-api",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   2375
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": [
+   "{\"Platform\":{\"Name\":\"Docker Engine - Community\"},\"Components\":[{\"Name\":\"Engine\",\"Version\":\"27.3.1\""
+  ],
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Docker daemon remote API without TLS.",
+   "FR": "API distante du démon Docker, sans TLS."
+  },
+  "Why": {
+   "EN": "The unencrypted Docker API has no authentication; whoever reaches it is root on the host and can start any container.",
+   "FR": "L'API Docker non chiffrée n'a pas d'authentification ; quiconque l'atteint est root sur la machine et peut lancer n'importe quel conteneur."
+  },
+  "Hint": {
+   "EN": "Remove -H tcp://0.0.0.0:2375 from the daemon options; use the local socket, or TLS with client certificates on 2376.",
+   "FR": "Retirez -H tcp://0.0.0.0:2375 des options du démon ; utilisez le socket local, ou TLS avec certificats clients sur le 2376."
+  }
+ },
+ {
+  "ID": "docker-api-tls",
+  "Name": "Docker Engine API (TLS)",
+  "NameFR": "API du moteur Docker (TLS)",
+  "Category": "orchestration",
+  "Protocol": "docker-api",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   2376
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Docker daemon remote API over TLS.",
+   "FR": "API distante du démon Docker, en TLS."
+  },
+  "Why": {
+   "EN": "Even with TLS, a client certificate gives root on the host; this API should not face the internet.",
+   "FR": "Même avec TLS, un certificat client donne les droits root sur la machine ; cette API ne doit pas faire face à Internet."
+  },
+  "Hint": {
+   "EN": "Remove -H tcp://0.0.0.0:2375 from the daemon options; use the local socket, or TLS with client certificates on 2376.",
+   "FR": "Retirez -H tcp://0.0.0.0:2375 des options du démon ; utilisez le socket local, ou TLS avec certificats clients sur le 2376."
+  }
+ },
+ {
+  "ID": "kube-apiserver",
+  "Name": "Kubernetes API server",
+  "NameFR": "Serveur d'API Kubernetes",
+  "Category": "orchestration",
+  "Protocol": "kube-apiserver",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   6443
+  ],
+  "UDP": null,
+  "Aliases": [
+   "kubernetes-api",
+   "kubernetes",
+   "k8s-api"
+  ],
+  "Products": null,
+  "Banners": [
+   "{\"kind\":\"Status\",\"apiVersion\":\"v1\",\"metadata\":{},\"status\":\"Failure\",\"message\":\"Unauthorized\",\"reason\":\"Unauthorized\",\"code\":401}",
+   "forbidden: User \"system:anonymous\" cannot get path \"/\""
+  ],
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Kubernetes control plane API (also used by k3s and RKE2).",
+   "FR": "API du plan de contrôle Kubernetes (aussi utilisée par k3s et RKE2)."
+  },
+  "Why": {
+   "EN": "The API requires credentials, but exposing it invites attacks on any leaked token and on API server flaws.",
+   "FR": "L'API exige des identifiants, mais l'exposer invite les attaques sur tout jeton divulgué et sur les failles du serveur d'API."
+  },
+  "Hint": {
+   "EN": "Cluster ports only need to be reachable between nodes; restrict them to the node addresses or the private network.",
+   "FR": "Les ports du cluster n'ont besoin d'être joignables qu'entre les nœuds ; limitez-les aux adresses des nœuds ou au réseau privé."
+  }
+ },
+ {
+  "ID": "kubelet",
+  "Name": "Kubelet API",
+  "NameFR": "Kubelet API",
+  "Category": "orchestration",
+  "Protocol": "kubelet",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   10250
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Agent API on every Kubernetes node.",
+   "FR": "API de l'agent présent sur chaque nœud Kubernetes."
+  },
+  "Why": {
+   "EN": "A misconfigured kubelet allows anonymous command execution inside every pod of the node.",
+   "FR": "Un kubelet mal configuré permet d'exécuter des commandes sans authentification dans tous les pods du nœud."
+  },
+  "Hint": {
+   "EN": "Cluster ports only need to be reachable between nodes; restrict them to the node addresses or the private network.",
+   "FR": "Les ports du cluster n'ont besoin d'être joignables qu'entre les nœuds ; limitez-les aux adresses des nœuds ou au réseau privé."
+  }
+ },
+ {
+  "ID": "kubelet-readonly",
+  "Name": "Kubelet read-only API",
+  "NameFR": "API kubelet en lecture seule",
+  "Category": "orchestration",
+  "Protocol": "kubelet-readonly",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   10255
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Unauthenticated read-only kubelet API.",
+   "FR": "API kubelet en lecture seule, sans authentification."
+  },
+  "Why": {
+   "EN": "This is the control plane of your containers or cluster; access to it usually means control of every workload.",
+   "FR": "C'est le cœur de commande de vos conteneurs ou de votre cluster ; y accéder revient généralement à contrôler toutes les applications."
+  },
+  "Hint": {
+   "EN": "Cluster ports only need to be reachable between nodes; restrict them to the node addresses or the private network.",
+   "FR": "Les ports du cluster n'ont besoin d'être joignables qu'entre les nœuds ; limitez-les aux adresses des nœuds ou au réseau privé."
+  }
+ },
+ {
+  "ID": "etcd",
+  "Name": "etcd",
+  "NameFR": "etcd",
+  "Category": "orchestration",
+  "Protocol": "etcd",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   2379,
+   2380
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "etcd"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Key-value store holding the whole Kubernetes cluster state, secrets included.",
+   "FR": "Base clé-valeur qui contient tout l'état du cluster Kubernetes, secrets compris."
+  },
+  "Why": {
+   "EN": "Reading etcd gives every secret of the cluster; writing to it gives full control.",
+   "FR": "Lire etcd donne tous les secrets du cluster ; y écrire en donne le contrôle total."
+  },
+  "Hint": {
+   "EN": "Cluster ports only need to be reachable between nodes; restrict them to the node addresses or the private network.",
+   "FR": "Les ports du cluster n'ont besoin d'être joignables qu'entre les nœuds ; limitez-les aux adresses des nœuds ou au réseau privé."
+  }
+ },
+ {
+  "ID": "kube-control-plane",
+  "Name": "Kubernetes scheduler / controller manager",
+  "NameFR": "Ordonnanceur / contrôleur Kubernetes",
+  "Category": "orchestration",
+  "Protocol": "kube-control-plane",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   10257,
+   10259
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Internal Kubernetes control plane components.",
+   "FR": "Composants internes du plan de contrôle Kubernetes."
+  },
+  "Why": {
+   "EN": "This is the control plane of your containers or cluster; access to it usually means control of every workload.",
+   "FR": "C'est le cœur de commande de vos conteneurs ou de votre cluster ; y accéder revient généralement à contrôler toutes les applications."
+  },
+  "Hint": {
+   "EN": "Cluster ports only need to be reachable between nodes; restrict them to the node addresses or the private network.",
+   "FR": "Les ports du cluster n'ont besoin d'être joignables qu'entre les nœuds ; limitez-les aux adresses des nœuds ou au réseau privé."
+  }
+ },
+ {
+  "ID": "kube-proxy-health",
+  "Name": "kube-proxy health",
+  "NameFR": "kube-proxy health",
+  "Category": "orchestration",
+  "Protocol": "kube-proxy-health",
+  "Exposure": "private",
+  "Risk": "low",
+  "Ports": [
+   10256
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "kube-proxy health check endpoint.",
+   "FR": "Point de contrôle de santé de kube-proxy."
+  },
+  "Why": {
+   "EN": "This is the control plane of your containers or cluster; access to it usually means control of every workload.",
+   "FR": "C'est le cœur de commande de vos conteneurs ou de votre cluster ; y accéder revient généralement à contrôler toutes les applications."
+  },
+  "Hint": {
+   "EN": "Cluster ports only need to be reachable between nodes; restrict them to the node addresses or the private network.",
+   "FR": "Les ports du cluster n'ont besoin d'être joignables qu'entre les nœuds ; limitez-les aux adresses des nœuds ou au réseau privé."
+  }
+ },
+ {
+  "ID": "spegel",
+  "Name": "k3s embedded registry (Spegel)",
+  "NameFR": "Registre intégré de k3s (Spegel)",
+  "Category": "orchestration",
+  "Protocol": "spegel",
+  "Exposure": "private",
+  "Risk": "medium",
+  "Ports": [
+   5001
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Peer-to-peer image registry mirror used by k3s.",
+   "FR": "Miroir de registre d'images en pair à pair utilisé par k3s."
+  },
+  "Why": {
+   "EN": "It lets outsiders pull the container images cached on your nodes, which may contain private code.",
+   "FR": "Il permet à des inconnus de télécharger les images de conteneurs en cache sur vos nœuds, qui peuvent contenir du code privé."
+  },
+  "Hint": {
+   "EN": "Cluster ports only need to be reachable between nodes; restrict them to the node addresses or the private network.",
+   "FR": "Les ports du cluster n'ont besoin d'être joignables qu'entre les nœuds ; limitez-les aux adresses des nœuds ou au réseau privé."
+  }
+ },
+ {
+  "ID": "portainer",
+  "Name": "Portainer",
+  "NameFR": "Portainer",
+  "Category": "administration",
+  "Protocol": "portainer",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   9443
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "portainer"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Web interface to manage Docker and Kubernetes.",
+   "FR": "Interface web de gestion de Docker et Kubernetes."
+  },
+  "Why": {
+   "EN": "An administration interface on the internet gets constant password-guessing, and one flaw in it gives control of the server.",
+   "FR": "Une interface d'administration sur Internet subit des essais de mots de passe en continu, et une seule faille donne le contrôle du serveur."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "consul",
+  "Name": "HashiCorp Consul",
+  "NameFR": "HashiCorp Consul",
+  "Category": "orchestration",
+  "Protocol": "consul",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   8500,
+   8300,
+   8301
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Service discovery and configuration.",
+   "FR": "Découverte de services et configuration."
+  },
+  "Why": {
+   "EN": "Without ACLs, Consul's API can register checks that run commands on the agents.",
+   "FR": "Sans ACL, l'API de Consul peut enregistrer des contrôles qui exécutent des commandes sur les agents."
+  },
+  "Hint": {
+   "EN": "Cluster ports only need to be reachable between nodes; restrict them to the node addresses or the private network.",
+   "FR": "Les ports du cluster n'ont besoin d'être joignables qu'entre les nœuds ; limitez-les aux adresses des nœuds ou au réseau privé."
+  }
+ },
+ {
+  "ID": "vault",
+  "Name": "HashiCorp Vault",
+  "NameFR": "HashiCorp Vault",
+  "Category": "secrets",
+  "Protocol": "vault",
+  "Exposure": "restricted",
+  "Risk": "medium",
+  "Ports": [
+   8200
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Secrets manager.",
+   "FR": "Gestionnaire de secrets."
+  },
+  "Why": {
+   "EN": "Vault is designed to be reached over TLS, but limiting who can reach it reduces the attack surface on your secrets.",
+   "FR": "Vault est conçu pour être joint en TLS, mais limiter qui peut l'atteindre réduit la surface d'attaque sur vos secrets."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "nomad",
+  "Name": "HashiCorp Nomad",
+  "NameFR": "HashiCorp Nomad",
+  "Category": "orchestration",
+  "Protocol": "nomad",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   4646
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Workload orchestrator.",
+   "FR": "Orchestrateur de charges de travail."
+  },
+  "Why": {
+   "EN": "This is the control plane of your containers or cluster; access to it usually means control of every workload.",
+   "FR": "C'est le cœur de commande de vos conteneurs ou de votre cluster ; y accéder revient généralement à contrôler toutes les applications."
+  },
+  "Hint": {
+   "EN": "Cluster ports only need to be reachable between nodes; restrict them to the node addresses or the private network.",
+   "FR": "Les ports du cluster n'ont besoin d'être joignables qu'entre les nœuds ; limitez-les aux adresses des nœuds ou au réseau privé."
+  }
+ },
+ {
+  "ID": "prometheus",
+  "Name": "Prometheus",
+  "NameFR": "Prometheus",
+  "Category": "monitoring",
+  "Protocol": "prometheus",
+  "Exposure": "private",
+  "Risk": "medium",
+  "Ports": [
+   9090
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Metrics database.",
+   "FR": "Base de métriques."
+  },
+  "Why": {
+   "EN": "It reveals the inside of your infrastructure (hosts, versions, metrics) and often has no login at all.",
+   "FR": "Il révèle l'intérieur de votre infrastructure (machines, versions, métriques) et n'a souvent aucune authentification."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "node-exporter",
+  "Name": "Prometheus node exporter",
+  "NameFR": "Exporteur de métriques Prometheus",
+  "Category": "monitoring",
+  "Protocol": "node-exporter",
+  "Exposure": "private",
+  "Risk": "medium",
+  "Ports": [
+   9100
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Host metrics for Prometheus.",
+   "FR": "Métriques de la machine pour Prometheus."
+  },
+  "Why": {
+   "EN": "It reveals the inside of your infrastructure (hosts, versions, metrics) and often has no login at all.",
+   "FR": "Il révèle l'intérieur de votre infrastructure (machines, versions, métriques) et n'a souvent aucune authentification."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "alertmanager",
+  "Name": "Alertmanager",
+  "NameFR": "Alertmanager",
+  "Category": "monitoring",
+  "Protocol": "alertmanager",
+  "Exposure": "private",
+  "Risk": "medium",
+  "Ports": [
+   9093
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Prometheus alert router.",
+   "FR": "Routeur d'alertes de Prometheus."
+  },
+  "Why": {
+   "EN": "It reveals the inside of your infrastructure (hosts, versions, metrics) and often has no login at all.",
+   "FR": "Il révèle l'intérieur de votre infrastructure (machines, versions, métriques) et n'a souvent aucune authentification."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "grafana",
+  "Name": "Grafana",
+  "NameFR": "Grafana",
+  "Category": "monitoring",
+  "Protocol": "grafana",
+  "Exposure": "restricted",
+  "Risk": "medium",
+  "Ports": [
+   3000
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "grafana"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Dashboards.",
+   "FR": "Tableaux de bord."
+  },
+  "Why": {
+   "EN": "Grafana has a login page, but it holds credentials to your data sources and has had serious flaws.",
+   "FR": "Grafana a une page de connexion, mais il détient les accès à vos sources de données et a connu des failles graves."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "uptime-kuma",
+  "Name": "Uptime Kuma",
+  "NameFR": "Uptime Kuma",
+  "Category": "monitoring",
+  "Protocol": "uptime-kuma",
+  "Exposure": "restricted",
+  "Risk": "medium",
+  "Ports": [
+   3001
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "uptime-kuma"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Self-hosted uptime monitor with a status page.",
+   "FR": "Supervision de disponibilité auto-hébergée, avec page d'état."
+  },
+  "Why": {
+   "EN": "The dashboard is an admin interface that holds your monitored hosts and notification credentials; put public status pages behind a reverse proxy instead of exposing port 3001.",
+   "FR": "Le tableau de bord est une interface d'administration qui contient vos hôtes supervisés et vos identifiants de notification ; publiez les pages d'état via un reverse proxy plutôt que d'exposer le port 3001."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "kibana",
+  "Name": "Kibana",
+  "NameFR": "Kibana",
+  "Category": "monitoring",
+  "Protocol": "kibana",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   5601
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "kibana"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Interface to Elasticsearch data.",
+   "FR": "Interface vers les données Elasticsearch."
+  },
+  "Why": {
+   "EN": "It reveals the inside of your infrastructure (hosts, versions, metrics) and often has no login at all.",
+   "FR": "Il révèle l'intérieur de votre infrastructure (machines, versions, métriques) et n'a souvent aucune authentification."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "snmp",
+  "Name": "SNMP",
+  "NameFR": "SNMP",
+  "Category": "monitoring",
+  "Protocol": "snmp",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": null,
+  "UDP": [
+   161
+  ],
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "Device management and monitoring protocol.",
+   "FR": "Protocole de gestion et de supervision d'équipements."
+  },
+  "Why": {
+   "EN": "SNMP v1/v2c community strings (\"public\") travel in clear text and can reveal or change the device configuration.",
+   "FR": "Les communautés SNMP v1/v2c (« public ») circulent en clair et peuvent révéler ou modifier la configuration de l'équipement."
+  },
+  "Hint": {
+   "EN": "Use SNMPv3 with authentication and allow only your monitoring server.",
+   "FR": "Utilisez SNMPv3 avec authentification et n'autorisez que votre serveur de supervision."
+  }
+ },
+ {
+  "ID": "ipmi",
+  "Name": "IPMI / BMC",
+  "NameFR": "IPMI / BMC",
+  "Category": "administration",
+  "Protocol": "ipmi",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   623
+  ],
+  "UDP": [
+   623
+  ],
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Out-of-band server management (iDRAC, iLO, BMC).",
+   "FR": "Gestion hors bande du serveur (iDRAC, iLO, BMC)."
+  },
+  "Why": {
+   "EN": "IPMI leaks password hashes by design (RAKP) and gives full control of the hardware, even when the server is off.",
+   "FR": "IPMI divulgue des empreintes de mots de passe par conception (RAKP) et donne le contrôle total du matériel, même serveur éteint."
+  },
+  "Hint": {
+   "EN": "Put management interfaces on a separate network that is never routed to the internet.",
+   "FR": "Placez les interfaces de gestion sur un réseau séparé, jamais routé vers Internet."
+  }
+ },
+ {
+  "ID": "webmin",
+  "Name": "Webmin",
+  "NameFR": "Webmin",
+  "Category": "administration",
+  "Protocol": "webmin",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   10000
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "webmin",
+   "miniserv"
+  ],
+  "Banners": [
+   "MiniServ/2.105"
+  ],
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Web-based server administration.",
+   "FR": "Administration du serveur par le web."
+  },
+  "Why": {
+   "EN": "An administration interface on the internet gets constant password-guessing, and one flaw in it gives control of the server.",
+   "FR": "Une interface d'administration sur Internet subit des essais de mots de passe en continu, et une seule faille donne le contrôle du serveur."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "jenkins",
+  "Name": "Jenkins",
+  "NameFR": "Jenkins",
+  "Category": "administration",
+  "Protocol": "jenkins",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "jenkins"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Build server.",
+   "FR": "Serveur d'intégration continue."
+  },
+  "Why": {
+   "EN": "Jenkins can run arbitrary code by design (script console, jobs); one weak account gives control of your build machines.",
+   "FR": "Jenkins peut exécuter du code arbitraire par conception (console de scripts, tâches) ; un seul compte faible donne le contrôle de vos machines de build."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "gitea",
+  "Name": "Gitea / Forgejo",
+  "NameFR": "Gitea / Forgejo",
+  "Category": "administration",
+  "Protocol": "gitea",
+  "Exposure": "restricted",
+  "Risk": "high",
+  "Ports": [
+   3000
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "gitea",
+   "forgejo"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Self-hosted Git service with a web interface.",
+   "FR": "Service Git auto-hébergé avec une interface web."
+  },
+  "Why": {
+   "EN": "It holds your source code and access tokens; anyone who reaches it can probe for weak accounts and may read private repositories.",
+   "FR": "Il contient votre code source et des jetons d'accès ; quiconque l'atteint peut tester des comptes faibles et lire des dépôts privés."
+  },
+  "Hint": {
+   "EN": "Restrict port 3000 to known addresses, or publish it through a reverse proxy that enforces HTTPS and login.",
+   "FR": "Limitez le port 3000 à des adresses connues, ou publiez-le via un reverse proxy imposant HTTPS et la connexion."
+  }
+ },
+ {
+  "ID": "jupyter",
+  "Name": "Jupyter",
+  "NameFR": "Jupyter",
+  "Category": "administration",
+  "Protocol": "jupyter",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "jupyter",
+   "tornadoserver"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Notebook server.",
+   "FR": "Serveur de notebooks."
+  },
+  "Why": {
+   "EN": "A notebook runs any code typed into it; an exposed Jupyter without a strong token is a remote shell.",
+   "FR": "Un notebook exécute tout code saisi ; un Jupyter exposé sans jeton solide est un accès shell à distance."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "ollama",
+  "Name": "Ollama",
+  "NameFR": "Ollama",
+  "Category": "ai",
+  "Protocol": "ollama",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   11434
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "ollama"
+  ],
+  "Banners": [
+   "Ollama is running"
+  ],
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Local AI model server.",
+   "FR": "Serveur de modèles d'IA locaux."
+  },
+  "Why": {
+   "EN": "The Ollama API has no authentication; anyone can use your GPU, download or delete your models.",
+   "FR": "L'API d'Ollama n'a pas d'authentification ; n'importe qui peut utiliser votre GPU, télécharger ou supprimer vos modèles."
+  },
+  "Hint": {
+   "EN": "Keep OLLAMA_HOST on 127.0.0.1 and put an authenticating reverse proxy in front if remote access is needed.",
+   "FR": "Gardez OLLAMA_HOST sur 127.0.0.1 et placez un reverse proxy avec authentification devant si un accès distant est nécessaire."
+  }
+ },
+ {
+  "ID": "vllm",
+  "Name": "vLLM",
+  "NameFR": "vLLM",
+  "Category": "ai",
+  "Protocol": "vllm",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "vllm"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "AI model server with an OpenAI-compatible API.",
+   "FR": "Serveur de modèles d'IA avec une API compatible OpenAI."
+  },
+  "Why": {
+   "EN": "It answered without an API key, so anyone can run your models on your hardware, or on your paid account, and use them for anything.",
+   "FR": "Il a répondu sans clé d'API : n'importe qui peut faire tourner vos modèles sur votre matériel, ou sur votre compte payant, et s'en servir pour n'importe quoi."
+  },
+  "Hint": {
+   "EN": "Start it with --api-key (or VLLM_API_KEY) and keep its port behind a firewall or a reverse proxy that requires a login.",
+   "FR": "Lancez-le avec --api-key (ou VLLM_API_KEY) et gardez son port derrière un pare-feu ou un reverse proxy qui exige une connexion."
+  }
+ },
+ {
+  "ID": "llama-cpp",
+  "Name": "llama.cpp server",
+  "NameFR": "Serveur llama.cpp",
+  "Category": "ai",
+  "Protocol": "llama-cpp",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "llama.cpp",
+   "llamacpp",
+   "llama-server"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "AI model server (llama-server) with an OpenAI-compatible API.",
+   "FR": "Serveur de modèles d'IA (llama-server) avec une API compatible OpenAI."
+  },
+  "Why": {
+   "EN": "It answered without an API key, so anyone can run your models on your hardware, or on your paid account, and use them for anything.",
+   "FR": "Il a répondu sans clé d'API : n'importe qui peut faire tourner vos modèles sur votre matériel, ou sur votre compte payant, et s'en servir pour n'importe quoi."
+  },
+  "Hint": {
+   "EN": "Start llama-server with --api-key, and leave --host on 127.0.0.1, its default, unless a firewall or a reverse proxy that requires a login stands in front.",
+   "FR": "Lancez llama-server avec --api-key, et laissez --host sur 127.0.0.1, sa valeur par défaut, sauf si un pare-feu ou un reverse proxy qui exige une connexion est devant."
+  }
+ },
+ {
+  "ID": "openai-api",
+  "Name": "OpenAI-compatible model API",
+  "NameFR": "API de modèles compatible OpenAI",
+  "Category": "ai",
+  "Protocol": "openai-api",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "openai-api"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "AI model server speaking the OpenAI API (LM Studio, LocalAI, a gateway, ...).",
+   "FR": "Serveur de modèles d'IA qui parle l'API d'OpenAI (LM Studio, LocalAI, une passerelle…)."
+  },
+  "Why": {
+   "EN": "It lists its models to anyone without an API key; a server that does usually runs them for anyone too, on your hardware or your paid account.",
+   "FR": "Il montre ses modèles à n'importe qui sans clé d'API ; un serveur qui fait cela les fait en général tourner pour n'importe qui, sur votre matériel ou votre compte payant."
+  },
+  "Hint": {
+   "EN": "Turn on its API key or token setting, and keep its port behind a firewall or a reverse proxy that requires a login.",
+   "FR": "Activez son réglage de clé d'API ou de jeton, et gardez son port derrière un pare-feu ou un reverse proxy qui exige une connexion."
+  }
+ },
+ {
+  "ID": "open-webui",
+  "Name": "Open WebUI",
+  "NameFR": "Open WebUI",
+  "Category": "ai",
+  "Protocol": "open-webui",
+  "Exposure": "restricted",
+  "Risk": "high",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "open-webui"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Chat interface for AI models (Ollama, OpenAI-compatible APIs).",
+   "FR": "Interface de discussion pour modèles d'IA (Ollama, API compatibles OpenAI)."
+  },
+  "Why": {
+   "EN": "It holds your conversations and uploaded documents, and every account on it can use the models and paid APIs it is connected to.",
+   "FR": "Elle contient vos conversations et les documents envoyés, et chaque compte peut utiliser les modèles et les API payantes auxquels elle est reliée."
+  },
+  "Hint": {
+   "EN": "Create the admin account before it is reachable, keep sign-up off (ENABLE_SIGNUP=False) and login on, and limit it to known addresses or a VPN.",
+   "FR": "Créez le compte administrateur avant de la rendre accessible, laissez l'inscription fermée (ENABLE_SIGNUP=False) et la connexion activée, et limitez-la à des adresses connues ou à un VPN."
+  }
+ },
+ {
+  "ID": "comfyui",
+  "Name": "ComfyUI",
+  "NameFR": "ComfyUI",
+  "Category": "ai",
+  "Protocol": "comfyui",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   8188
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "comfyui"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Image and video generation server (node workflows).",
+   "FR": "Serveur de génération d'images et de vidéos (workflows à nœuds)."
+  },
+  "Why": {
+   "EN": "ComfyUI has no login; anyone who reaches it can run jobs on your GPU and download the images it made.",
+   "FR": "ComfyUI n'a pas de connexion ; n'importe qui peut lancer des tâches sur votre GPU et télécharger les images produites."
+  },
+  "Hint": {
+   "EN": "Keep it on 127.0.0.1, its default (no --listen 0.0.0.0 on a reachable machine), and use an SSH tunnel, a VPN, or a reverse proxy that requires a login.",
+   "FR": "Gardez-le sur 127.0.0.1, sa valeur par défaut (pas de --listen 0.0.0.0 sur une machine accessible), et passez par un tunnel SSH, un VPN ou un reverse proxy qui exige une connexion."
+  }
+ },
+ {
+  "ID": "mcp",
+  "Name": "MCP server",
+  "NameFR": "Serveur MCP",
+  "Category": "ai",
+  "Protocol": "mcp",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "mcp"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Gives AI agents tools (Model Context Protocol).",
+   "FR": "Donne des outils aux agents d'IA (Model Context Protocol)."
+  },
+  "Why": {
+   "EN": "Its tools act with the server's own rights (files, commands, databases, the tokens it holds), and it answered without authentication, so anyone can call them.",
+   "FR": "Ses outils agissent avec les droits du serveur (fichiers, commandes, bases de données, jetons qu'il détient), et il a répondu sans authentification : n'importe qui peut les appeler."
+  },
+  "Hint": {
+   "EN": "Keep it on 127.0.0.1 or a private network, or put MCP authorization (OAuth) in front of it; never publish a server whose tools reach files, commands or secrets.",
+   "FR": "Gardez-le sur 127.0.0.1 ou un réseau privé, ou placez l'autorisation MCP (OAuth) devant ; ne publiez jamais un serveur dont les outils touchent à des fichiers, des commandes ou des secrets."
+  }
+ },
+ {
+  "ID": "mcp-oauth",
+  "Name": "MCP server (authorization required)",
+  "NameFR": "Serveur MCP (autorisation requise)",
+  "Category": "ai",
+  "Protocol": "mcp-oauth",
+  "Exposure": "restricted",
+  "Risk": "medium",
+  "Ports": null,
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "mcp-oauth"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Gives AI agents tools (Model Context Protocol); asks for an OAuth token.",
+   "FR": "Donne des outils aux agents d'IA (Model Context Protocol) ; demande un jeton OAuth."
+  },
+  "Why": {
+   "EN": "It asks for authorization, as a server meant to be reached remotely should; its tools are then only as safe as the tokens it accepts.",
+   "FR": "Il demande une autorisation, comme doit le faire un serveur fait pour être joint à distance ; ses outils ne sont alors sûrs que si les jetons qu'il accepte le sont."
+  },
+  "Hint": {
+   "EN": "Limit it to the clients that need it if you can, keep its MCP SDK up to date, and check that it only accepts tokens issued for it (their audience).",
+   "FR": "Limitez-le aux clients qui en ont besoin si possible, tenez son SDK MCP à jour, et vérifiez qu'il n'accepte que les jetons émis pour lui (leur audience)."
+  }
+ },
+ {
+  "ID": "minio",
+  "Name": "MinIO",
+  "NameFR": "MinIO",
+  "Category": "administration",
+  "Protocol": "minio",
+  "Exposure": "private",
+  "Risk": "medium",
+  "Ports": [
+   9001
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "minio"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "S3-compatible object storage console.",
+   "FR": "Console du stockage d'objets compatible S3."
+  },
+  "Why": {
+   "EN": "An administration interface on the internet gets constant password-guessing, and one flaw in it gives control of the server.",
+   "FR": "Une interface d'administration sur Internet subit des essais de mots de passe en continu, et une seule faille donne le contrôle du serveur."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "php-fpm",
+  "Name": "PHP-FPM (FastCGI)",
+  "NameFR": "PHP-FPM (FastCGI)",
+  "Category": "web",
+  "Protocol": "php-fpm",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   9000
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "PHP FastCGI process manager.",
+   "FR": "Gestionnaire de processus FastCGI pour PHP."
+  },
+  "Why": {
+   "EN": "An exposed FastCGI port lets anyone run PHP code on the server.",
+   "FR": "Un port FastCGI exposé permet à n'importe qui d'exécuter du code PHP sur le serveur."
+  },
+  "Hint": {
+   "EN": "Use a Unix socket (listen = /run/php/php-fpm.sock) or listen = 127.0.0.1:9000.",
+   "FR": "Utilisez un socket Unix (listen = /run/php/php-fpm.sock) ou listen = 127.0.0.1:9000."
+  }
+ },
+ {
+  "ID": "syncthing",
+  "Name": "Syncthing",
+  "NameFR": "Syncthing",
+  "Category": "file-transfer",
+  "Protocol": "syncthing",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": [
+   22000
+  ],
+  "UDP": [
+   22000
+  ],
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Peer-to-peer file synchronisation between your devices.",
+   "FR": "Synchronisation de fichiers pair à pair entre vos appareils."
+  },
+  "Why": {
+   "EN": "Traffic is encrypted and each device must be approved before it can sync; keep Syncthing up to date.",
+   "FR": "Le trafic est chiffré et chaque appareil doit être approuvé avant de synchroniser ; gardez Syncthing à jour."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "syncthing-gui",
+  "Name": "Syncthing web interface",
+  "NameFR": "Syncthing (interface web)",
+  "Category": "file-transfer",
+  "Protocol": "syncthing-gui",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   8384
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Web administration interface of Syncthing.",
+   "FR": "Interface d'administration web de Syncthing."
+  },
+  "Why": {
+   "EN": "It controls the shared folders and devices, and is sometimes left without a password; keep it on localhost or behind a login.",
+   "FR": "Elle contrôle les dossiers et appareils partagés, et reste parfois sans mot de passe ; gardez-la sur localhost ou protégez-la par une authentification."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "openvpn",
+  "Name": "OpenVPN",
+  "NameFR": "OpenVPN",
+  "Category": "vpn",
+  "Protocol": "openvpn",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": [
+   1194
+  ],
+  "UDP": [
+   1194
+  ],
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "VPN endpoint.",
+   "FR": "Point d'entrée VPN."
+  },
+  "Why": {
+   "EN": "A VPN endpoint is meant to be reachable; keep it up to date.",
+   "FR": "Un point d'entrée VPN est fait pour être joignable ; gardez-le à jour."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "wireguard",
+  "Name": "WireGuard",
+  "NameFR": "WireGuard",
+  "Category": "vpn",
+  "Protocol": "wireguard",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": null,
+  "UDP": [
+   51820
+  ],
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "VPN endpoint.",
+   "FR": "Point d'entrée VPN."
+  },
+  "Why": {
+   "EN": "WireGuard answers nothing to unauthenticated packets; exposing it is safe by design.",
+   "FR": "WireGuard ne répond rien aux paquets non authentifiés ; l'exposer est sûr par conception."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "sip",
+  "Name": "SIP (VoIP)",
+  "NameFR": "SIP (téléphonie IP)",
+  "Category": "voice",
+  "Protocol": "sip",
+  "Exposure": "restricted",
+  "Risk": "medium",
+  "Ports": [
+   5060,
+   5061
+  ],
+  "UDP": [
+   5060
+  ],
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Voice over IP signalling.",
+   "FR": "Signalisation de la voix sur IP."
+  },
+  "Why": {
+   "EN": "Exposed SIP servers are scanned for weak extension passwords to place fraudulent paid calls.",
+   "FR": "Les serveurs SIP exposés sont scannés à la recherche de mots de passe faibles pour passer des appels frauduleux payants."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "rtsp",
+  "Name": "RTSP (video streams)",
+  "NameFR": "RTSP (flux vidéo)",
+  "Category": "iot",
+  "Protocol": "rtsp",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   554,
+   8554
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Video stream server, typically a security camera.",
+   "FR": "Serveur de flux vidéo, typiquement une caméra de surveillance."
+  },
+  "Why": {
+   "EN": "Camera streams are often viewable without a password.",
+   "FR": "Les flux des caméras sont souvent visibles sans mot de passe."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "ipp",
+  "Name": "IPP / CUPS",
+  "NameFR": "IPP / CUPS",
+  "Category": "printing",
+  "Protocol": "ipp",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   631
+  ],
+  "UDP": [
+   631
+  ],
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Printing service.",
+   "FR": "Service d'impression."
+  },
+  "Why": {
+   "EN": "CUPS browsing on the internet allowed remote code execution in 2024 (cups-browsed).",
+   "FR": "Le partage CUPS exposé sur Internet a permis l'exécution de code à distance en 2024 (cups-browsed)."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "jetdirect",
+  "Name": "Printer raw port (JetDirect)",
+  "NameFR": "Port d'impression brut (JetDirect)",
+  "Category": "printing",
+  "Protocol": "jetdirect",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   9100
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Raw printing port of network printers.",
+   "FR": "Port d'impression brut des imprimantes réseau."
+  },
+  "Why": {
+   "EN": "Anyone can print, and printer commands (PJL) can read stored jobs or change settings.",
+   "FR": "N'importe qui peut imprimer, et les commandes d'imprimante (PJL) peuvent lire les travaux stockés ou changer les réglages."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "minecraft",
+  "Name": "Minecraft server",
+  "NameFR": "Serveur Minecraft",
+  "Category": "game",
+  "Protocol": "minecraft",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": [
+   25565
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Minecraft game server.",
+   "FR": "Serveur de jeu Minecraft."
+  },
+  "Why": {
+   "EN": "Meant to be public; keep online-mode on and the server software up to date.",
+   "FR": "Fait pour être public ; gardez online-mode activé et le logiciel du serveur à jour."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "minecraft-rcon",
+  "Name": "Minecraft RCON",
+  "NameFR": "Minecraft RCON",
+  "Category": "game",
+  "Protocol": "minecraft-rcon",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   25575
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Remote console of a Minecraft server.",
+   "FR": "Console distante d'un serveur Minecraft."
+  },
+  "Why": {
+   "EN": "RCON gives full operator commands, protected only by a password sent in clear text.",
+   "FR": "RCON donne toutes les commandes d'opérateur, protégées seulement par un mot de passe envoyé en clair."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "teamspeak",
+  "Name": "TeamSpeak 3 server",
+  "NameFR": "Serveur TeamSpeak 3",
+  "Category": "game",
+  "Protocol": "teamspeak",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": [
+   30033
+  ],
+  "UDP": [
+   9987
+  ],
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "TeamSpeak 3 voice chat server, with its file transfer port.",
+   "FR": "Serveur de discussion vocale TeamSpeak 3, avec son port de transfert de fichiers."
+  },
+  "Why": {
+   "EN": "Meant to be public so players can join; keep the server software up to date and set a server password if the group is private.",
+   "FR": "Fait pour être public afin que les joueurs puissent se connecter ; gardez le logiciel du serveur à jour et mettez un mot de passe si le groupe est privé."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "teamspeak-query",
+  "Name": "TeamSpeak ServerQuery",
+  "NameFR": "ServerQuery de TeamSpeak",
+  "Category": "game",
+  "Protocol": "teamspeak-query",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   10011,
+   10022
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": [
+   "TS3"
+  ],
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Remote administration interface of a TeamSpeak 3 server.",
+   "FR": "Interface d'administration à distance d'un serveur TeamSpeak 3."
+  },
+  "Why": {
+   "EN": "ServerQuery can create, edit and delete channels and ban users, so only the admin should reach it.",
+   "FR": "ServerQuery permet de créer, modifier et supprimer des salons et de bannir des utilisateurs ; seul l'administrateur doit pouvoir y accéder."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "plex",
+  "Name": "Plex Media Server",
+  "NameFR": "Serveur multimédia Plex",
+  "Category": "web",
+  "Protocol": "plex",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": [
+   32400
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Plex Media Server, which streams your media library to your devices.",
+   "FR": "Serveur multimédia Plex, qui diffuse votre bibliothèque de médias vers vos appareils."
+  },
+  "Why": {
+   "EN": "Remote Access forwards this port on purpose, and your library is behind a Plex account unless you allowed networks without authentication; check that list, and keep the server up to date.",
+   "FR": "L'accès distant de Plex redirige ce port volontairement, et votre bibliothèque exige un compte Plex, sauf pour les réseaux autorisés sans authentification ; vérifiez cette liste et gardez le serveur à jour."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "rust-game",
+  "Name": "Rust server",
+  "NameFR": "Serveur Rust",
+  "Category": "game",
+  "Protocol": "rust-game",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": null,
+  "UDP": [
+   28015
+  ],
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Rust game server.",
+   "FR": "Serveur de jeu Rust."
+  },
+  "Why": {
+   "EN": "Meant to be public; keep the server and its plugins (Oxide, Carbon) up to date.",
+   "FR": "Fait pour être public ; gardez le serveur et ses plugins (Oxide, Carbon) à jour."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "rust-rcon",
+  "Name": "Rust RCON",
+  "NameFR": "RCON Rust",
+  "Category": "game",
+  "Protocol": "rust-rcon",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   28016
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Remote console (RCON and WebRCON) of a Rust server.",
+   "FR": "Console distante (RCON et WebRCON) d'un serveur Rust."
+  },
+  "Why": {
+   "EN": "RCON gives full operator commands, protected only by a password; keep it off the internet.",
+   "FR": "RCON donne toutes les commandes d'opérateur, protégées seulement par un mot de passe ; gardez-le hors d'Internet."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "mumble",
+  "Name": "Mumble",
+  "NameFR": "Mumble",
+  "Category": "game",
+  "Protocol": "mumble",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": [
+   64738
+  ],
+  "UDP": [
+   64738
+  ],
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Mumble voice chat server for players.",
+   "FR": "Serveur de discussion vocale Mumble pour les joueurs."
+  },
+  "Why": {
+   "EN": "Meant to be public; keep the server software up to date and set a server password or channel ACLs if it is not open to everyone.",
+   "FR": "Fait pour être public ; gardez le logiciel du serveur à jour et définissez un mot de passe ou des ACL de salon s'il n'est pas ouvert à tous."
+  },
+  "Hint": {
+   "EN": "",
+   "FR": ""
+  }
+ },
+ {
+  "ID": "pterodactyl-wings",
+  "Name": "Pterodactyl Wings",
+  "NameFR": "Pterodactyl Wings",
+  "Category": "game",
+  "Protocol": "http",
+  "Exposure": "public",
+  "Risk": "info",
+  "Ports": [
+   8080
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": [
+   "wings",
+   "pterodactyl"
+  ],
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": true,
+  "What": {
+   "EN": "Game server daemon of the Pterodactyl panel.",
+   "FR": "Démon des serveurs de jeu du panneau Pterodactyl."
+  },
+  "Why": {
+   "EN": "Players' browsers connect to it for consoles and file transfers, so it is normally public; serve it over TLS.",
+   "FR": "Les navigateurs des joueurs s'y connectent pour la console et les fichiers, il est donc normalement public ; servez-le en TLS."
+  },
+  "Hint": {
+   "EN": "Redirect every request to HTTPS and add Strict-Transport-Security.",
+   "FR": "Redirigez toutes les requêtes vers HTTPS et ajoutez Strict-Transport-Security."
+  }
+ },
+ {
+  "ID": "wings-sftp",
+  "Name": "Pterodactyl SFTP",
+  "NameFR": "Pterodactyl SFTP",
+  "Category": "remote-access",
+  "Protocol": "ssh",
+  "Exposure": "restricted",
+  "Risk": "low",
+  "Ports": [
+   2022
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "SFTP access to game server files, served by Pterodactyl Wings.",
+   "FR": "Accès SFTP aux fichiers des serveurs de jeu, fourni par Pterodactyl Wings."
+  },
+  "Why": {
+   "EN": "SSH on the internet is fine when well configured, but it is probed by password-guessing bots all day long.",
+   "FR": "SSH sur Internet est acceptable s'il est bien configuré, mais des robots y essaient des mots de passe en permanence."
+  },
+  "Hint": {
+   "EN": "Allow only key-based login (PasswordAuthentication no), disable root login, and if you can, allow only known addresses.",
+   "FR": "N'autorisez que la connexion par clé (PasswordAuthentication no), interdisez root, et si possible n'acceptez que des adresses connues."
+  }
+ },
+ {
+  "ID": "modbus",
+  "Name": "Modbus/TCP",
+  "NameFR": "Modbus/TCP",
+  "Category": "industrial",
+  "Protocol": "modbus",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   502
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "Industrial control protocol (PLCs, sensors).",
+   "FR": "Protocole de contrôle industriel (automates, capteurs)."
+  },
+  "Why": {
+   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
+   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+  },
+  "Hint": {
+   "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
+   "FR": "Gardez les réseaux de contrôle isolés d'Internet ; l'accès distant passe par un VPN et une machine de rebond surveillée."
+  }
+ },
+ {
+  "ID": "s7comm",
+  "Name": "Siemens S7",
+  "NameFR": "Siemens S7",
+  "Category": "industrial",
+  "Protocol": "s7comm",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   102
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "Siemens PLC protocol.",
+   "FR": "Protocole des automates Siemens."
+  },
+  "Why": {
+   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
+   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+  },
+  "Hint": {
+   "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
+   "FR": "Gardez les réseaux de contrôle isolés d'Internet ; l'accès distant passe par un VPN et une machine de rebond surveillée."
+  }
+ },
+ {
+  "ID": "bacnet",
+  "Name": "BACnet",
+  "NameFR": "BACnet",
+  "Category": "industrial",
+  "Protocol": "bacnet",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   47808
+  ],
+  "UDP": [
+   47808
+  ],
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "Building automation protocol (heating, ventilation, access).",
+   "FR": "Protocole de gestion technique du bâtiment (chauffage, ventilation, accès)."
+  },
+  "Why": {
+   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
+   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+  },
+  "Hint": {
+   "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
+   "FR": "Gardez les réseaux de contrôle isolés d'Internet ; l'accès distant passe par un VPN et une machine de rebond surveillée."
+  }
+ },
+ {
+  "ID": "dnp3",
+  "Name": "DNP3",
+  "NameFR": "DNP3",
+  "Category": "industrial",
+  "Protocol": "dnp3",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   20000
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "Utility and SCADA protocol.",
+   "FR": "Protocole SCADA des réseaux d'énergie et d'eau."
+  },
+  "Why": {
+   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
+   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+  },
+  "Hint": {
+   "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
+   "FR": "Gardez les réseaux de contrôle isolés d'Internet ; l'accès distant passe par un VPN et une machine de rebond surveillée."
+  }
+ },
+ {
+  "ID": "iec-104",
+  "Name": "IEC 60870-5-104",
+  "NameFR": "IEC 60870-5-104",
+  "Category": "industrial",
+  "Protocol": "iec-104",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   2404
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "Power grid telecontrol protocol.",
+   "FR": "Protocole de téléconduite des réseaux électriques."
+  },
+  "Why": {
+   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
+   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+  },
+  "Hint": {
+   "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
+   "FR": "Gardez les réseaux de contrôle isolés d'Internet ; l'accès distant passe par un VPN et une machine de rebond surveillée."
+  }
+ },
+ {
+  "ID": "ethernet-ip",
+  "Name": "EtherNet/IP",
+  "NameFR": "EtherNet/IP",
+  "Category": "industrial",
+  "Protocol": "ethernet-ip",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   44818,
+   2222
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "Industrial protocol of Rockwell / Allen-Bradley devices.",
+   "FR": "Protocole industriel des équipements Rockwell / Allen-Bradley."
+  },
+  "Why": {
+   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
+   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+  },
+  "Hint": {
+   "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
+   "FR": "Gardez les réseaux de contrôle isolés d'Internet ; l'accès distant passe par un VPN et une machine de rebond surveillée."
+  }
+ },
+ {
+  "ID": "opcua",
+  "Name": "OPC UA",
+  "NameFR": "OPC UA",
+  "Category": "industrial",
+  "Protocol": "opcua",
+  "Exposure": "private",
+  "Risk": "high",
+  "Ports": [
+   4840
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": false,
+  "HTTP": false,
+  "What": {
+   "EN": "Industrial data exchange; supports security, but is often deployed with it off.",
+   "FR": "Échange de données industrielles ; la sécurité existe mais est souvent désactivée."
+  },
+  "Why": {
+   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
+   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+  },
+  "Hint": {
+   "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
+   "FR": "Gardez les réseaux de contrôle isolés d'Internet ; l'accès distant passe par un VPN et une machine de rebond surveillée."
+  }
+ },
+ {
+  "ID": "niagara-fox",
+  "Name": "Niagara Fox",
+  "NameFR": "Niagara Fox",
+  "Category": "industrial",
+  "Protocol": "niagara-fox",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   1911,
+   4911
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "Tridium Niagara building automation.",
+   "FR": "Gestion de bâtiment Tridium Niagara."
+  },
+  "Why": {
+   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
+   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+  },
+  "Hint": {
+   "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
+   "FR": "Gardez les réseaux de contrôle isolés d'Internet ; l'accès distant passe par un VPN et une machine de rebond surveillée."
+  }
+ },
+ {
+  "ID": "codesys",
+  "Name": "CODESYS",
+  "NameFR": "CODESYS",
+  "Category": "industrial",
+  "Protocol": "codesys",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   2455
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "PLC runtime protocol.",
+   "FR": "Protocole du moteur d'exécution d'automates."
+  },
+  "Why": {
+   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
+   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+  },
+  "Hint": {
+   "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
+   "FR": "Gardez les réseaux de contrôle isolés d'Internet ; l'accès distant passe par un VPN et une machine de rebond surveillée."
+  }
+ },
+ {
+  "ID": "omron-fins",
+  "Name": "OMRON FINS",
+  "NameFR": "OMRON FINS",
+  "Category": "industrial",
+  "Protocol": "omron-fins",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   9600
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "OMRON PLC protocol.",
+   "FR": "Protocole des automates OMRON."
+  },
+  "Why": {
+   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
+   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+  },
+  "Hint": {
+   "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
+   "FR": "Gardez les réseaux de contrôle isolés d'Internet ; l'accès distant passe par un VPN et une machine de rebond surveillée."
+  }
+ },
+ {
+  "ID": "profinet",
+  "Name": "PROFINET",
+  "NameFR": "PROFINET",
+  "Category": "industrial",
+  "Protocol": "profinet",
+  "Exposure": "private",
+  "Risk": "critical",
+  "Ports": [
+   34962,
+   34964
+  ],
+  "UDP": null,
+  "Aliases": null,
+  "Products": null,
+  "Banners": null,
+  "Insecure": true,
+  "HTTP": false,
+  "What": {
+   "EN": "Industrial Ethernet protocol.",
+   "FR": "Protocole Ethernet industriel."
+  },
+  "Why": {
+   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
+   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+  },
+  "Hint": {
+   "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
+   "FR": "Gardez les réseaux de contrôle isolés d'Internet ; l'accès distant passe par un VPN et une machine de rebond surveillée."
+  }
+ }
+]

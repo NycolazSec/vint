@@ -1,0 +1,11 @@
+{
+  "vocab": 32000,
+  "dim": 512,
+  "layers": 10,
+  "heads": 8,
+  "kv_heads": 4,
+  "hidden": 1408,
+  "context": 1024,
+  "rope_base": 10000.0,
+  "norm_eps": 1e-05
+}
