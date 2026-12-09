@@ -1,72 +1,89 @@
-# Louis
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/vint-logo-white.png">
+    <img src="assets/vint-logo.png" alt="Vint" width="260">
+  </picture>
+</p>
 
-L'IA de tcpcat : un petit modèle de langage spécialisé en réseau et sécurité, écrit et entraîné
-de zéro sur un Mac (Apple Silicon, MLX). Projet privé.
+<p align="center"><b>L'assistant réseau et sécurité de <a href="https://github.com/NycolazSec/tcpcat">tcpcat</a>.</b><br>
+Un petit modèle de langage entraîné de zéro, qui réfléchit avant de répondre<br>et vérifie les données précises avec ses outils plutôt que de les inventer.</p>
 
-Son nom rend hommage à Louis Pouzin, l'ingénieur français dont le réseau
-CYCLADES a inventé le datagramme, l'idée sur laquelle TCP/IP a été bâti.
+---
 
-- **Architecture** : transformer décodeur (la même famille que les grands
-  assistants) avec RMSNorm, RoPE, attention à têtes groupées, SwiGLU et
-  embeddings liés. 46 M de paramètres, contexte de 1024 tokens.
-- **Tokenizer** : BPE au niveau octet, 32 000 tokens ; les chiffres sont
-  découpés un par un (ports, adresses, numéros de RFC).
-- **Lectures (pré-entraînement)** : toutes les RFC, Wikipédia (articles réseau
-  et sécurité en français et en anglais, plus du français général), la
-  documentation et le dictionnaire de services de tcpcat.
-- **Conversation (affinage)** : il réfléchit (`<|think|>`), appelle des outils
-  (`<|tool_call|>`) et répond en français.
-- **Outils** : `port`, `port_udp`, `service` (dictionnaire de tcpcat),
-  `banniere` (analyseur de bannières de tcpcat), `reseau` (calcul de
-  sous-réseaux), `rfc` et `cherche_rfc` (index officiel des RFC).
+## Installation
 
-## Parler avec lui
+Vint est un module **optionnel** de tcpcat : tcpcat fonctionne sans lui, et
+Vint s'installe à part.
 
-```
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python scripts/chat.py
-.venv/bin/python scripts/chat.py "C'est quoi le port 6379 ?"
-.venv/bin/python scripts/eval.py
+```bash
+pipx install git+https://github.com/NycolazSec/vint
 ```
 
-Les poids ne sont pas dans git (trop gros) : ils sont dans la release
-`sauvegarde` de ce dépôt, mise à jour automatiquement pendant l'entraînement.
+Sur un Mac Apple Silicon, ajoutez MLX pour des réponses plus rapides :
 
-```
-gh release download sauvegarde -p 'pre-*' -D runs/pre
-gh release download sauvegarde -p 'sft-*' -D runs/sft
+```bash
+pipx install "vint[mlx] @ git+https://github.com/NycolazSec/vint"
 ```
 
-Les fichiers téléchargés s'appellent `pre-weights.safetensors`,
-`pre-optimizer.safetensors`, `pre-state.json`, `pre-config.json` : retirez le
-préfixe (`pre-` ou `sft-`) avant de lancer `chat.py` ou de reprendre
-l'entraînement (voir `scripts/restaurer.sh`).
+Au premier lancement, Vint télécharge ses poids (environ 90 Mo) dans
+`~/.cache/vint`. Il fonctionne ensuite hors ligne : rien de ce que vous lui
+demandez ne quitte votre machine.
 
-L'outil `banniere` utilise `bin/identify`, compilé depuis `identify/` dans le
-dépôt tcpcat (ce dossier vit dans `tcpcat/.local/brain`) :
-`go build -o .local/brain/bin/identify ./.local/brain/identify`.
+## Utilisation
 
-## Tout reconstruire
+```bash
+vint                                  # conversation
+vint "Qu'est-ce qui tourne sur le port 6379 ?"
+vint --hide-think "Combien d'hôtes dans un /26 ?"
+```
 
-1. Corpus :
-   - `rsync -a rsync.rfc-editor.org::rfcs-text-only/ corpus/rfc/` puis
-     `scripts/clean_rfc.py` ;
-   - `scripts/wiki_dump.py fr corpus/wiki_fr_tech.txt corpus/wiki_fr_general.txt 0.035 --min-terms 7` ;
-   - `scripts/wiki_dump.py en corpus/wiki_en_tech.txt corpus/wiki_en_general.txt 0.004 --min-terms 9` ;
-   - `go run ./.local/brain/export > corpus/dictionary.json` (depuis tcpcat),
-     puis `scripts/build_tcpcat_corpus.py`.
-2. `scripts/train_tokenizer.py corpus tokenizer.json`, puis
-   `scripts/tokenize_corpus.py tokenizer.json corpus data`, puis
-   `scripts/plan_mix.py data 480e6`.
-3. `scripts/train.py pretrain --out runs/pre --tokens 480e6` (environ 10 h ;
-   reprend tout seul où il s'était arrêté).
-4. `scripts/gen_sft.py data/sft_tools.jsonl`,
-   `scripts/gen_knowledge.py data/sft_knowledge.jsonl`,
-   `scripts/build_sft.py data/sft.jsonl`, puis
-   `scripts/train.py sft --init runs/pre --out runs/sft --data data/sft.jsonl`.
+Dans une conversation, `/reset` efface l'historique et Ctrl-D quitte. La
+réflexion de Vint s'affiche en gris, ses appels d'outils en bleu.
+
+## Ses outils
+
+| Outil | Ce qu'il donne | Source |
+|---|---|---|
+| `port(n)`, `port_udp(n)` | le service d'un port, son exposition et son risque | dictionnaire de tcpcat, registre IANA |
+| `service("nom")` | la fiche d'un service : rôle, risque, comment le protéger | dictionnaire de tcpcat |
+| `banniere("…", port)` | ce qui répond derrière une bannière | analyseur de tcpcat (`tcpcat ai identify`) |
+| `reseau("cidr")` | masque, broadcast, plage d'hôtes, type d'adresse | calcul exact |
+| `rfc(n)`, `cherche_rfc("…")` | titre, statut, remplacement et résumé d'une RFC | index officiel du RFC Editor |
+
+L'identification de bannières utilise la commande `tcpcat` si elle est
+installée ; sans elle, Vint le dit au lieu de deviner.
+
+## Comment il fonctionne
+
+- **Architecture** : un transformer décodeur, la même famille que les grands
+  assistants (RMSNorm, positions rotatives, attention à têtes groupées,
+  SwiGLU), à une toute autre échelle : 46 millions de paramètres, 1024 tokens
+  de contexte.
+- **Lectures** : toutes les RFC de l'IETF, des articles de Wikipédia sur les
+  réseaux, la sécurité et les systèmes (en français et en anglais) avec du
+  français général, la documentation et le dictionnaire de services de tcpcat.
+- **Conversation** : il a ensuite appris à converser en français, à écrire
+  sa réflexion avant de répondre et à appeler ses outils. Tous les résultats
+  d'outils de ses exemples viennent de vrais appels.
+- **Deux moteurs** : MLX sur les Mac Apple Silicon, NumPy partout ailleurs
+  (Linux, Windows, Mac Intel). Les deux calculent exactement la même chose.
+
+Tout l'entraînement se refait avec les scripts de [`training/`](training/).
 
 ## Limites
 
-46 M de paramètres, c'est des milliers de fois moins qu'un grand assistant :
-il connaît le vocabulaire et les notions, mais il peut se tromper hors de ses
-outils. Vérifiez toute information importante à la source.
+Vint compte des milliers de fois moins de paramètres qu'un grand assistant.
+Il connaît le vocabulaire et les notions du réseau, et ses outils lui donnent
+des réponses exactes sur les ports, les services, les sous-réseaux et les
+RFC ; en dehors, il peut se tromper avec aplomb. Vérifiez toute information
+importante à la source avant d'agir sur un serveur.
+
+## Son nom
+
+Vint rend hommage à **Vint Cerf**, qui a conçu TCP/IP avec Bob Kahn. Sans
+TCP, pas de tcpcat.
+
+## Licence
+
+Code et poids sous [AGPL-3.0](LICENSE), comme tcpcat. Données d'entraînement :
+les RFC (IETF Trust), Wikipédia (CC BY-SA 4.0) et la documentation de tcpcat.

@@ -1,13 +1,12 @@
+# local environment
 .venv/
 __pycache__/
-bin/
-corpus/*
-!corpus/dictionary.json
-!corpus/rfcmeta/
-corpus/rfcmeta/*
-!corpus/rfcmeta/rfc-index.xml
+*.egg-info/
+build/
+dist/
+
+# training inputs and outputs (rebuilt by the scripts in training/)
+corpus/
 data/*.bin
-runs/**/*.safetensors
-runs/**/.uploaded
-runs/**/.staging/
-runs/.restore-*/
+runs/
+bin/
