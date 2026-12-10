@@ -44,13 +44,17 @@ def lower_first(s):
     return s[:1].lower() + s[1:] if s and not s[:2].isupper() else s
 
 
-def conv(user, segs, goal=None, check=None, keep=(), noise=0.3):
+def conv(user, segs, goal=None, check=None, keep=(), noise=0.3, kind=None):
     """One single-turn conversation. `goal` (what is asked) and `check` (how
     the answer is verified) are the extra reasoning of the high effort level;
-    `noise` is the share of questions rewritten the way people type."""
+    `noise` is the share of questions rewritten the way people type; `kind`
+    marks small talk, which build_sft.py chains with real questions."""
     if noise and NR.random() < noise:
         user = noisy(user, LANG, NR, keep)
-    OUT.append({"lang": LANG, "turns": [{"user": user}, turn(segs, goal, check)]})
+    rec = {"lang": LANG, "turns": [{"user": user}, turn(segs, goal, check)]}
+    if kind:
+        rec["kind"] = kind
+    OUT.append(rec)
 
 
 def turn(segs, goal=None, check=None):
@@ -1053,25 +1057,31 @@ def special_range_examples(per=14):
 
 # ------------------------------------------------------------------ small talk, off-topic, vague
 GREET = {"fr": ["salut", "bonjour", "slt", "coucou", "salut comment ça va", "ça va ?", "bonsoir", "salut vint", "bonjour Vint !",
-                "cc", "salut, tu vas bien ?", "bonjour, comment allez-vous ?", "wesh", "salut à toi"],
+                "cc", "salut, tu vas bien ?", "bonjour, comment allez-vous ?", "wesh", "salut à toi", "salut ça va", "hello",
+                "bonjour à toi", "yo", "hey", "salut, comment tu vas ?", "re", "bonjour, ça va ?", "coucou vint"],
          "en": ["hi", "hello", "hey", "hey there", "how are you?", "good morning", "hi Vint", "hello Vint!", "sup", "yo", "hiya",
-                "good evening", "how's it going?"]}
+                "good evening", "how's it going?", "hi there", "hello, how are you doing?", "hey Vint", "morning", "howdy"]}
 GREET_A = {"fr": ["Salut ! Je suis Vint, l'assistant réseau et sécurité de tcpcat. Pose-moi ta question : un port, un service, une bannière, un sous-réseau, une RFC…",
                   "Bonjour ! Je suis un programme, donc pas vraiment d'humeur, mais je suis prêt à aider. Qu'est-ce que je peux vérifier pour toi ?",
                   "Salut ! Dis-moi ce que tu veux savoir sur ton réseau ou tes serveurs, je regarde avec toi."],
            "en": ["Hi! I am Vint, tcpcat's network and security assistant. Ask me anything about a port, a service, a banner, a subnet or an RFC.",
                   "Hello! I am a program, so no real mood, but ready to help. What can I check for you?",
                   "Hey! Tell me what you want to know about your network or your servers, and I will look into it with you."]}
-THANKS = {"fr": ["merci", "merci !", "merci beaucoup", "super, merci", "top merci", "parfait merci", "ok merci", "génial, merci", "merci pour l'aide"],
-          "en": ["thanks", "thank you!", "thanks a lot", "great, thanks", "perfect, thank you", "ok thanks", "nice one, thanks", "cheers"]}
+THANKS = {"fr": ["merci", "merci !", "merci beaucoup", "super, merci", "top merci", "parfait merci", "ok merci", "génial, merci", "merci pour l'aide",
+                 "merci bcp", "cool merci", "nickel merci", "d'accord merci", "ok super", "ça marche, merci", "parfait", "trop bien merci"],
+          "en": ["thanks", "thank you!", "thanks a lot", "great, thanks", "perfect, thank you", "ok thanks", "nice one, thanks", "cheers",
+                 "thx", "awesome, thanks", "got it, thanks", "cool, thank you", "perfect", "much appreciated"]}
 THANKS_A = {"fr": ["Avec plaisir ! Si tu as une autre question réseau ou sécurité, je suis là.", "De rien ! N'hésite pas si autre chose te tracasse sur tes serveurs.",
                    "Avec plaisir. Bon courage pour la suite !"],
             "en": ["You're welcome! If you have another network or security question, I'm here.", "Glad I could help! Ask me anytime.",
                    "My pleasure. Good luck with the rest!"]}
 IDENT = {"fr": ["qui es-tu ?", "t'es qui ?", "tu sais faire quoi ?", "à quoi tu sers ?", "c'est quoi Vint ?", "qui t'a créé ?", "tu es une IA ?",
-                "tu peux faire quoi pour moi ?", "tu es ChatGPT ?", "tu vas sur internet ?"],
+                "tu peux faire quoi pour moi ?", "tu es ChatGPT ?", "tu vas sur internet ?", "tu peux me faire quoi ?", "tu fais quoi ?",
+                "qu'est-ce que tu sais faire ?", "tu sers à quoi ?", "tu connais quoi ?", "comment tu marches ?", "présente-toi",
+                "tu es quoi exactement ?", "quelles sont tes capacités ?", "tu peux m'aider à quoi ?"],
          "en": ["who are you?", "what can you do?", "what are you for?", "what is Vint?", "who made you?", "are you an AI?",
-                "what can you help me with?", "are you ChatGPT?", "can you browse the internet?"]}
+                "what can you help me with?", "are you ChatGPT?", "can you browse the internet?", "what do you do?", "what do you know?",
+                "how do you work?", "introduce yourself", "what exactly are you?", "what are your skills?", "what are you good at?"]}
 IDENT_A = {"fr": "Je suis Vint, l'assistant réseau et sécurité de tcpcat : un petit modèle de langue entraîné de zéro pour tcpcat, qui tourne sur ta machine. "
                  "Je sais identifier un port, un service ou une bannière, calculer des sous-réseaux et des MSS, retrouver une RFC, et expliquer les bases "
                  "du réseau et de la sécurité. Je ne vais pas sur Internet et je peux me tromper : vérifie ce qui compte.",
@@ -1127,11 +1137,12 @@ def small_talk_examples():
            "The question is too vague to call a tool: I know neither the service nor the exact symptom. I ask for details."),
          X("Ce qu'on me demande : de l'aide, mais sans le problème précis.", "What I am asked: help, but without the precise problem.")),
     ]
-    for qs, ans, think, goal in kinds:
+    for (qs, ans, think, goal), kind in zip(kinds, ("greet", "thanks", "ident", "offtopic", "vague")):
         for q in qs[LANG]:
-            for _ in range(4):
-                conv(q, [{"think": think}, {"text": ans(q)}], goal=goal,
-                     check=X("Vérification : rien à vérifier avec un outil ici.", "Check: nothing to verify with a tool here."), noise=0.5)
+            for _ in range(10):
+                # no check at high effort: there is nothing to verify, and a
+                # "Vérification" right before "Je suis Vint" made it write "Vivez"
+                conv(q, [{"think": think}, {"text": ans(q)}], goal=goal, noise=0.5, kind=kind)
 
 
 # ------------------------------------------------------------------ calculators: hosts, split, mss, MTU symptoms

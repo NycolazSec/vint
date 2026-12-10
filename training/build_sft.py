@@ -8,8 +8,11 @@ is rendered for it:
   high    the question restated first, then the reasoning, then a check
           of the answer before writing it.
 
-Knowledge is used once, plus once with messier wording: repeating it more
-made the model recite it whatever the question.
+Knowledge comes in its hand-written wordings plus a few messier ones (all
+lower case, no accents, SMS spelling). Its reasoning starts by restating the
+entry's plain question, which ties "ddos c koi" to the DDoS answer, and at
+high effort it says that no tool applies: otherwise the model, which sees
+tools in most conversations, reaches for one on every question.
 
 Questions too close to the test sets (eval.py, hardtest.py) are dropped,
 so the tests keep measuring understanding.
@@ -30,11 +33,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))  # the repo root, for `vint`
 from noise import noisy  # noqa: E402
 from vint.chat_format import system_for  # noqa: E402
+from vint.tools import Tools  # noqa: E402
 
 R = random.Random(21)
 NR = np.random.default_rng(22)
 MULTI = 600  # two single-turn conversations chained, languages mixed on purpose
+GREET_FIRST = 500  # "salut", then a real question: how most chats start
+SMALL_AFTER = 400  # a real question, then "merci" or "what else can you do"
 EFFORT_P = {"goal": (0.25, 0.40, 0.35), "plain": (0.30, 0.70, 0.0)}  # low, medium, high
+MESSY = 5  # messier copies of each knowledge question
+KNOW = {  # restated question, goal and check of a knowledge answer
+    "fr": ("Question de cours : {q}.", "Ce qu'on me demande : une explication, sans outil à appeler.",
+           "Vérification : ma réponse traite bien cette question, sans chiffre ni nom inventé."),
+    "en": ("A knowledge question: {q}.", "What I am asked: an explanation, with no tool to call.",
+           "Check: my answer is about this question, with no made-up number or name."),
+}
 
 
 def rows(path):
@@ -94,18 +107,85 @@ def render_effort(rec, effort):
     return {"lang": rec.get("lang"), "effort": effort, "system": system_for(effort), "turns": turns}
 
 
+ACRONYM = re.compile(r"\b[A-Z][A-Za-z0-9]*[A-Z][A-Za-z0-9]*\b")
+SHORT = {"fr": ("c'est quoi {k} ?", "c koi {k}", "{k} c'est quoi ?", "explique-moi {k}", "{k} ?"),
+         "en": ("what is {k}?", "whats {k}", "{k}?", "explain {k}", "{k} what is it?")}
+TOO_BROAD = {"API", "UFW", "SYN"}  # the entry is about something narrower than the acronym
+
+
+def short_questions(know):
+    """'c'est quoi ddos': two words, the acronym of one knowledge entry, in its
+    usual and lower case. Only acronyms of a single entry, and not service
+    names, which are tool questions."""
+    topics = {r.get("topic", "") for r in know}
+    seen = {}
+    for t in topics:
+        for k in set(ACRONYM.findall(t)):
+            seen[k] = seen.get(k, 0) + 1
+    tools, out, done = Tools("fr"), [], set()
+    for r in know:
+        lang, topic = r.get("lang", "fr"), r.get("topic", "")
+        if topic in done:
+            continue
+        done.add(topic)
+        for k in set(ACRONYM.findall(topic)):
+            if seen[k] > 1 or k in TOO_BROAD or "pas dans le dictionnaire" not in tools.call(f'service("{k}")'):
+                continue
+            for form in SHORT[lang]:
+                for key in (k, k.lower()):
+                    out.append(dict(r, turns=[{"user": form.format(k=key)}] + r["turns"][1:]))
+    return out
+
+
+def plain(q):
+    """'ddos amplification c koi': what people type when they do not bother."""
+    q = re.sub(r"[?!.]+$", "", q.strip()).strip()
+    return unicodedata.normalize("NFC", "".join(
+        c for c in unicodedata.normalize("NFD", q.lower()) if unicodedata.category(c) != "Mn"))
+
+
+def knowledge(r):
+    """A knowledge conversation whose reasoning restates the plain question,
+    with the goal and check that let it be rendered at high effort."""
+    lang = r.get("lang", "fr")
+    topic = re.sub(r"[?!.]+$", "", r.get("topic", r["turns"][0]["user"]).strip()).strip()
+    restate, goal, check = KNOW[lang]
+    segs = [dict(s) for s in r["turns"][1]["assistant"]]
+    segs[0] = {"think": restate.format(q=topic[:1].lower() + topic[1:]) + " " + segs[0]["think"]}
+    return {"lang": lang, "topic": r.get("topic", ""), "turns": [r["turns"][0], {"assistant": segs, "goal": goal, "check": check}]}
+
+
 def main():
     held = held_out_questions()
     tools = rows("data/sft_tools.jsonl")
-    know = rows("data/sft_knowledge.jsonl")
+    know = [knowledge(r) for r in rows("data/sft_knowledge.jsonl")
+            if not too_close(r.get("topic", ""), held)]
     messy = []
     for r in know:
-        q = noisy(r["turns"][0]["user"], r.get("lang", "fr"), NR)
-        if q != r["turns"][0]["user"]:
-            messy.append(dict(r, turns=[{"user": q}] + r["turns"][1:]))
-    singles = tools + know + messy
+        q0, lang = r["turns"][0]["user"], r.get("lang", "fr")
+        seen = {q0}
+        for q in [plain(q0)] + [noisy(q0, lang, NR) for _ in range(MESSY - 1)]:
+            if q not in seen:
+                seen.add(q)
+                messy.append(dict(r, turns=[{"user": q}] + r["turns"][1:]))
+    short = short_questions(know)
+    singles = tools + know + messy + short
     for _ in range(MULTI):
         a, b = R.sample(tools + know, 2)
+        singles.append({"lang": b.get("lang"), "turns": a["turns"] + b["turns"]})
+    small = {k: [r for r in tools if r.get("kind") == k] for k in ("greet", "thanks", "ident")}
+    real = [r for r in tools if not r.get("kind")] + know
+
+    def pick(pool, lang):  # mostly the same language, sometimes a switch
+        same = [r for r in pool if r.get("lang") == lang]
+        return R.choice(same if same and R.random() < 0.85 else pool)
+
+    for _ in range(GREET_FIRST):
+        b = R.choice(real)
+        singles.append({"lang": b.get("lang"), "turns": pick(small["greet"], b.get("lang"))["turns"] + b["turns"]})
+    for _ in range(SMALL_AFTER):
+        a = R.choice(real)
+        b = pick(small[R.choices(("thanks", "ident", "greet"), weights=(6, 3, 1))[0]], a.get("lang"))
         singles.append({"lang": b.get("lang"), "turns": a["turns"] + b["turns"]})
     kept = [r for r in singles if not any(too_close(t["user"], held) for t in r["turns"] if "user" in t)]
     out = [render_effort(r, effort_of(r)) for r in kept]
@@ -114,7 +194,8 @@ def main():
         for r in out:
             w.write(json.dumps(r, ensure_ascii=False) + "\n")
     count = lambda k, v: sum(r.get(k) == v for r in out)  # noqa: E731
-    print(f"{len(tools)} tool + {len(know)} knowledge + {len(messy)} messy knowledge + {MULTI} multi-turn; "
+    print(f"{len(tools)} tool + {len(know)} knowledge + {len(messy)} messy + {len(short)} short knowledge + "
+          f"{MULTI + GREET_FIRST + SMALL_AFTER} multi-turn; "
           f"{len(singles) - len(kept)} dropped as too close to a test question; {len(out)} conversations")
     print(f"languages: fr {count('lang', 'fr')}, en {count('lang', 'en')}; "
           f"effort: low {count('effort', 'low')}, medium {count('effort', 'medium')}, high {count('effort', 'high')} -> {sys.argv[1]}")
