@@ -6,7 +6,7 @@
 cd "$(dirname "$0")/.." || exit 1
 
 upload() {
-  for run in pre sft sft2 cpt sft3; do
+  for run in pre sft sft2 cpt sft3 sft4 sft5 big big-sft; do
     [ -f "runs/$run/state.json" ] || continue
     stamp="runs/$run/.uploaded"
     if [ -f "$stamp" ] && [ ! "runs/$run/state.json" -nt "$stamp" ]; then
@@ -31,7 +31,7 @@ upload() {
   done
 }
 
-while pgrep -f "train\.py (pretrain|sft)|after_pretrain\.sh|long_run\.sh" > /dev/null; do
+while pgrep -f "train\.py (pretrain|sft)|after_pretrain\.sh|long_run\.sh|grow_run\.sh" > /dev/null; do
   upload
   sleep 600
 done

@@ -14,7 +14,7 @@ caffeinate -ims .venv/bin/python training/train.py sft --init "$INIT" --out "$OU
   --batch 4 --accum 8 --lr 2e-4 --epochs 2 --replay 0.15 --replay-data "$REPLAY" --eval-every 50 --save-every 50 > "runs/$NAME.log" 2>&1 || exit 1
 echo "$(date '+%F %T') fine-tuning done, evaluating"
 caffeinate -ims .venv/bin/python training/eval.py --run "$OUT" > "runs/eval-$NAME.txt" 2>&1
-for e in low medium high; do
+for e in low medium high max; do
   caffeinate -ims .venv/bin/python training/hardtest.py --run "$OUT" --effort $e > "runs/hardtest-$NAME-$e.txt" 2>&1
 done
 echo "$(date '+%F %T') all done"
