@@ -38,13 +38,16 @@ vint --effort high "Quel MSS dans un tunnel WireGuard ?"
 vint --web                            # chat in the browser
 ```
 
-In a conversation, `/reset` clears the history, `/effort low|medium|high`
+In a conversation, `/reset` clears the history, `/effort low|medium|high|max`
 changes how much Vint thinks, and Ctrl-D quits. Vint's reasoning is shown in
 grey, its tool calls in blue.
 
 **Effort:** `low` answers straight away, `medium` (the default) thinks
 briefly, `high` also states its goal first and checks its answer before
-giving it.
+giving it. `max` answers nine times (every level, greedy then sampled),
+ranks the attempts by how well they cover the question, and keeps the
+conclusion most of them reach; when fewer than a third agree, it says the
+answer may be wrong. It is about nine times slower.
 
 **Web chat:** `vint --web` opens a chat page at `http://127.0.0.1:8766`, with
 past conversations, the reasoning and tool calls in foldable blocks, and the

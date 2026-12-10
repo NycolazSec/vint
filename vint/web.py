@@ -11,6 +11,8 @@ back as a stream of JSON lines while the model writes it:
     {"t": "close"}                          end of a reasoning or a tool call
     {"t": "result", "call": "...", "text": "..."}   a tool result
     {"t": "done", "segs": [...], "lang": "fr"}       the whole answer
+    {"t": "try", "n": 3, "of": 9}                    effort "max": attempts so far
+                                                     (its "done" adds "votes")
 
 One worker thread owns the model (MLX wants its arrays used on the thread
 that made them); requests queue for it. The server listens on 127.0.0.1
@@ -24,7 +26,6 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from vint import NAME, __version__
-from vint.chat_format import EFFORTS
 
 PAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "web.html")
 
@@ -82,7 +83,7 @@ class Worker(threading.Thread):
         self.info = {}
 
     def run(self):
-        from vint.cli import Brain
+        from vint.cli import LEVELS, Brain
         from vint.tools import Tools
         weights, backend, temp = self.args
         self.brain = Brain(weights, temp=temp, backend=backend)
@@ -92,14 +93,14 @@ class Worker(threading.Thread):
             c.dim * c.dim * 2 + 2 * c.dim * (c.dim // c.heads) * c.kv_heads + 3 * c.dim * c.hidden + 2 * c.dim) + c.dim
         self.info = {"name": NAME, "version": __version__, "backend": self.brain.engine.backend,
                      "params": f"{params / 1e6:.0f}M", "weights": os.path.basename(os.path.normpath(weights)),
-                     "efforts": list(EFFORTS), "context": c.context}
+                     "efforts": list(LEVELS), "context": c.context}
         self.ready.set()
         while True:
             job = self.jobs.get()
             self.answer(*job)
 
     def answer(self, req, events, cancelled):
-        from vint.cli import answer
+        from vint.cli import LEVELS, answer
 
         def emit(ev):
             if cancelled.is_set():
@@ -112,11 +113,15 @@ class Worker(threading.Thread):
                                            for t in history) > self.brain.c.context * 0.6:
                 history[:2] = []  # forget the oldest exchange
             self.tools.lang = req.get("lang") if req.get("lang") in ("fr", "en") else "en"
-            effort = req.get("effort") if req.get("effort") in EFFORTS else "medium"
+            effort = req.get("effort") if req.get("effort") in LEVELS else "medium"
             segs = answer(self.brain, self.tools, history, str(req["question"]), effort=effort,
                           printer=StreamPrinter(self.brain, emit),
-                          on_result=lambda call, result: emit({"t": "result", "call": call, "text": result}))
-            events.put({"t": "done", "segs": segs, "lang": self.tools.lang})
+                          on_result=lambda call, result: emit({"t": "result", "call": call, "text": result}),
+                          on_try=lambda n, total: emit({"t": "try", "n": n, "of": total}))
+            done = {"t": "done", "segs": segs, "lang": self.tools.lang}
+            if effort == "max":
+                done["votes"] = self.brain.votes
+            events.put(done)
         except Stop:
             events.put({"t": "done", "segs": None, "stopped": True})
         except Exception as e:  # the page must always get an end

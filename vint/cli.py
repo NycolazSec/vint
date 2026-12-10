@@ -12,7 +12,9 @@ results are fed back to the model.
 import argparse
 import os
 import platform
+import re
 import sys
+from collections import Counter
 
 import numpy as np
 from tokenizers import Tokenizer
@@ -71,6 +73,7 @@ class Brain:
         self.c = self.engine.c
         self.temp, self.top_p, self.rep, self.no_repeat = temp, top_p, rep, no_repeat
         self.rng = np.random.default_rng()
+        self.logps = []  # log-probability of each token of the current answer
         self.sp = {t: self.tok.token_to_id(t) for t in (
             "<|end|>", "<|think|>", "<|/think|>", "<|tool_call|>", "<|/tool_call|>",
             "<|tool_result|>", "<|/tool_result|>", "<|endoftext|>", "<|assistant|>")}
@@ -116,6 +119,8 @@ class Brain:
         out = []
         for _ in range(budget):
             t = self.next_token(logits, ids + out, out)
+            z = logits - logits.max()
+            self.logps.append(float(z[t] - np.log(np.exp(z).sum())))  # how sure the model was of it
             out.append(t)
             if on_token:
                 on_token(out)
@@ -187,13 +192,116 @@ def parse(brain, out):
 
 
 BUDGET = {"low": 300, "medium": 400, "high": 550}  # new tokens per generation step
+UNSURE = {  # effort "max", when the attempts disagree
+    "fr": "Attention : seuls {n} de mes {total} essais arrivent à cette réponse. Elle est peut-être fausse : vérifie-la.",
+    "en": "Careful: only {n} of my {total} tries reach this answer. It may be wrong: double-check it.",
+}
+NO_ANSWER = {  # said when the model ends without an answer, rather than nothing
+    "fr": "Je n'ai pas réussi à répondre à cette question. Reformule-la, ou essaie un autre niveau d'effort.",
+    "en": "I could not answer this question. Try rewording it, or another effort level.",
+}
+
+
+LEVELS = EFFORTS + ("max",)
+# effort "max": every level, greedy then sampled; (prompt level, temperature)
+TRIES = (("low", 0.0), ("medium", 0.0), ("high", 0.0), ("low", 0.6), ("medium", 0.6), ("high", 0.6),
+         ("low", 0.6), ("medium", 0.6), ("high", 0.6))
+
+
+def conclusion(segs):
+    """What an attempt concluded: the tools it called, else how its answer starts."""
+    calls = [re.sub(r"\s+", "", s["call"]) for s in segs if "call" in s]
+    if calls:
+        return " → ".join(calls)
+    words = re.findall(r"\w+", " ".join(s["text"] for s in segs if "text" in s).lower())
+    return " ".join(words[:8])
+
+
+# words that say nothing about what a question is about
+STOP = set("""c est quoi la le les l de des du d un une et ou en entre pour sur dans qu que qui quel quelle quels
+quelles comment pourquoi je j tu t il on mon ma mes ton ta tes ce cet cette ca cest koi se s a au aux me moi te toi
+faire fait peux peut veux svp stp merci salut bonjour explique expliquer dis donne il y ne pas plus avec par son sa
+the an is are what whats how why of to in on for and or it its my i you do does can me please explain tell about
+this that with be""".split())
+
+
+def keywords(text):
+    """The words that carry meaning, without accents or case, cut to 5 letters
+    so that 'différence' and 'difference', 'attaques' and 'attaque' meet."""
+    text = "".join(c for c in __import__("unicodedata").normalize("NFD", text.lower())
+                   if __import__("unicodedata").category(c) != "Mn")
+    return {w[:5] for w in re.findall(r"\w+", text) if w not in STOP and len(w) > 1}
+
+
+def relevance(question, segs):
+    """Share of the question's meaningful words found in the answer (calls and
+    text): an answer about congestion control does not cover 'tcp' and 'udp'."""
+    want = keywords(question)
+    if not want:
+        return 1.0  # "salut", "merci": nothing to check
+    got = keywords(" ".join(v for s in segs for k, v in s.items() if k in ("call", "text", "result")))
+    return len(want & got) / len(want)
+
+
+def deliberate(brain, tools, history, question, on_try=None):
+    """Answer several times and keep the conclusion most attempts reach.
+
+    A small model's mistakes scatter while the right answer keeps coming
+    back, so the attempts (every effort level, greedy then sampled) vote on
+    their conclusion. Before the vote, each attempt is checked against the
+    question: the attempts whose answer covers most of the question's
+    meaningful words come first (a ranking only: typos lower every score
+    alike). Then the most common conclusion, then the attempt the model was
+    surest of (mean token log-probability). When fewer than a third of the
+    attempts agree, the answer says so. Returns the segments and the vote,
+    [(conclusion, count), ...], most common first."""
+    tries, temp = [], brain.temp
+    try:
+        for i, (level, t) in enumerate(TRIES):
+            brain.temp = t
+            segs = answer(brain, tools, list(history), question, effort=level,
+                          printer=lambda out: None, on_result=lambda call, result: None)
+            failed = segs[-1].get("text") in NO_ANSWER.values()
+            sure = sum(brain.logps) / max(1, len(brain.logps))
+            tries.append((segs, conclusion(segs), sure - (100 if failed else 0), relevance(question, segs)))
+            if on_try:
+                on_try(i + 1, len(TRIES))
+    finally:
+        brain.temp = temp
+    votes = Counter(c for _, c, _, _ in tries)
+    ok = [t for t in tries if t[2] > -100] or tries
+    best = max(ok, key=lambda x: (round(x[3], 2), votes[x[1]], x[2]))
+    segs = [dict(s) for s in best[0]]
+    if votes[best[1]] * 3 < len(tries):  # fewer than a third agree
+        lang = tools.lang if tools.lang in UNSURE else "en"
+        segs.append({"text": UNSURE[lang].format(n=votes[best[1]], total=len(tries))})
+    history.append({"user": question})
+    history.append({"assistant": segs})
+    return segs, votes.most_common()
+
+
+def show(segs):
+    """Print a finished answer the way the streaming printer would have."""
+    for s in segs:
+        k, v = next(iter(s.items()))
+        print({"think": f"{GREY}thinking: {v}{RESET}", "call": f"{CYAN}tool → {v}{RESET}",
+               "result": f"{DIM}{v}{RESET}"}.get(k, v))
 
 
 def answer(brain, tools, history, question, hide_think=False, max_tools=3, effort="medium",
-           printer=None, on_result=None):
+           printer=None, on_result=None, on_try=None):
     """Run one user turn at an effort level; returns the assistant segments.
     `printer` receives the tokens as they come (default: the terminal) and
-    `on_result(call, result)` each tool result (default: printed)."""
+    `on_result(call, result)` each tool result (default: printed). Effort
+    "max" deliberates (see deliberate); `on_try(n, total)` follows it."""
+    if effort == "max":
+        segs, votes = deliberate(brain, tools, history, question, on_try)
+        brain.votes = votes
+        if printer is None:
+            show([s for s in segs if not (hide_think and "think" in s)])
+            print(f"{DIM}({sum(n for _, n in votes)} tries, {votes[0][1]} agree){RESET}")
+        return segs
+    brain.logps = []
     history.append({"user": question})
     tools.lang = detect_lang(question, tools.lang)
     segs = []
@@ -215,6 +323,12 @@ def answer(brain, tools, history, question, hide_think=False, max_tools=3, effor
             segs.append({"result": result})
             continue
         break
+    if segs and "call" in segs[-1]:
+        segs.pop()  # a call cut off before its end was never run: drop it
+    if not any("text" in s for s in segs):
+        segs.append({"text": NO_ANSWER[tools.lang if tools.lang in NO_ANSWER else "en"]})
+        if terminal:
+            print(f"{RESET}\n{segs[-1]['text']}", end="")
     if terminal:
         print()
     history.append({"assistant": segs})
@@ -235,8 +349,9 @@ def main():
     ap.add_argument("--backend", choices=["auto", "mlx", "numpy"], default="auto")
     ap.add_argument("--temp", type=float, default=0.5, help="sampling temperature (0 = always the most likely token)")
     ap.add_argument("--hide-think", action="store_true", help="do not show the reasoning")
-    ap.add_argument("--effort", choices=EFFORTS, default="medium",
-                    help="how hard Vint thinks: low (answers at once), medium, high (restates, plans, checks)")
+    ap.add_argument("--effort", choices=LEVELS, default="medium",
+                    help="how hard Vint thinks: low (answers at once), medium, high (restates, plans, checks), "
+                         "max (answers 9 times and keeps the answer most tries agree on; slower)")
     ap.add_argument("--complete", action="store_true", help="complete the start of a text (pretrained model)")
     ap.add_argument("--web", action="store_true", help="chat in the browser instead of the terminal")
     ap.add_argument("--port", type=int, default=8766, help="port of the web chat (with --web)")
@@ -268,7 +383,7 @@ def main():
         answer(brain, tools, history, " ".join(a.question), a.hide_think, effort=effort)
         return
     print(f"{BOLD}{NAME}{RESET} — the tcpcat AI ({brain.engine.backend}, effort {effort}). "
-          "Ctrl-D quits, /reset clears the history, /effort low|medium|high changes how hard it thinks.")
+          "Ctrl-D quits, /reset clears the history, /effort low|medium|high|max changes how hard it thinks.")
     while True:
         try:
             q = input(f"\n{BOLD}you> {RESET}").strip()
@@ -282,9 +397,9 @@ def main():
             continue
         if q.startswith("/effort"):
             level = q.split()[1] if len(q.split()) > 1 else ""
-            if level in EFFORTS:
+            if level in LEVELS:
                 effort = level
-            print(f"effort: {effort} (choices: {', '.join(EFFORTS)})")
+            print(f"effort: {effort} (choices: {', '.join(LEVELS)})")
             continue
         print(f"{BOLD}vint>{RESET} ", end="")
         answer(brain, tools, history, q, a.hide_think, effort=effort)

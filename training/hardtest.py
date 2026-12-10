@@ -169,7 +169,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default=os.path.join(HERE, "runs", "sft"))
     ap.add_argument("--backend", default="auto", choices=["auto", "mlx", "numpy"])
-    ap.add_argument("--effort", default="medium", choices=["low", "medium", "high"])
+    ap.add_argument("--effort", default="medium", choices=["low", "medium", "high", "max"])
     ap.add_argument("--series", default="12", help="which series to run: 1, 2 or 12")
     ap.add_argument("--limit", type=int, default=0, help="only the first N questions of each series (a dry run)")
     a = ap.parse_args()

@@ -93,7 +93,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default=os.path.join(HERE, "runs", "sft"))
     ap.add_argument("--temp", type=float, default=0.0)
-    ap.add_argument("--effort", default="medium", choices=["low", "medium", "high"])
+    ap.add_argument("--effort", default="medium", choices=["low", "medium", "high", "max"])
     ap.add_argument("--backend", default="auto", choices=["auto", "mlx", "numpy"])
     a = ap.parse_args()
     global EFFORT

@@ -221,9 +221,12 @@ class Tools:
 
     def lookup(self, name):
         """The dictionary entry for a service name, alias or product, or None."""
-        hits = self.by_key.get(_norm(str(name)))
-        if not hits:
-            cand = [k for k in self.by_key if _norm(str(name)) and _norm(str(name)) in k]
+        n = _norm(str(name))
+        hits = self.by_key.get(n)
+        if not hits and len(n) >= 3:
+            # the start of a name ("postgres" for PostgreSQL), never a piece of
+            # one: "arp" must not find ssh-tarpit, nor "nat" alternate HTTP
+            cand = sorted((k for k in self.by_key if k.startswith(n)), key=len)
             hits = self.by_key[cand[0]] if cand else None
         return hits[0] if hits else None
 
