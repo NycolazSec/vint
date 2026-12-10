@@ -68,7 +68,7 @@ details summary { cursor: pointer; color: var(--text-secondary); font-size: 13px
 <div class="viz-root">
 <main>
   <div class="head">
-    <div><h1>Vint — training</h1><div class="sub">A 46M-parameter model trained from scratch on this Mac. Refreshes every 15 seconds.</div></div>
+    <div><h1>Vint — training</h1><div class="sub"><span id="params">A</span> model trained from scratch on this Mac. Refreshes every 15 seconds.</div></div>
     <div class="state" id="state"></div>
   </div>
 
@@ -127,6 +127,7 @@ function human(n) {
 
 function render(s) {
   data = s;
+  if (s.params) $("params").textContent = `A ${Math.round(s.params / 1e5) / 10}M-parameter`;
   const st = $("state");
   st.innerHTML = s.running
     ? `<span class="dot" style="background:var(--good)"></span>Running`
@@ -165,7 +166,7 @@ function render(s) {
       $("samples").classList.remove("sub");
     }
   }
-  $("backup").textContent = s.backup ? "Last GitHub backup: " + s.backup.replace(/ (pre|sft) uploaded \(step (\d+)\)/, (m, r, n) => ` (${r === "pre" ? "reading" : "conversation"}, step ${fmt(+n)})`) : "GitHub backup: the first one goes up with the first checkpoint.";
+  $("backup").textContent = s.backup ? "Last GitHub backup: " + s.backup.replace(/ (\S+) uploaded \(step (\d+)\)/, (m, r, n) => ` (${r === s.names.pre ? "reading" : r === s.names.sft ? "conversation" : r}, step ${fmt(+n)})`) : "GitHub backup: the first one goes up with the first checkpoint.";
 }
 
 function escapeHtml(t) { return t.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]); }

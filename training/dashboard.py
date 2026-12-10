@@ -3,7 +3,9 @@
 Listens on 127.0.0.1 only: nobody else on the network can open it.
 
     .venv/bin/python training/dashboard.py      # then open http://127.0.0.1:8765
+    .venv/bin/python training/dashboard.py --pre pre --sft sft   # an older pair of runs
 """
+import argparse
 import json
 import math
 import os
@@ -15,12 +17,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUNS = os.path.join(HERE, "runs")
 PORT = 8765
+# the runs shown: the pretraining and the fine-tuning that follows it
+NAMES = {"pre": "big", "sft": "big-sft"}
 # share of the whole job's time each phase takes (pretraining is ~10 h, fine-tuning < 1 h)
 WEIGHT = {"pre": 0.95, "sft": 0.05}
 SOURCES = {
     "wiki_fr_tech": "Wikipedia FR, technical", "wiki_fr_general": "Wikipedia FR, general",
     "rfc_clean": "RFC", "wiki_en_tech": "Wikipedia EN, technical",
-    "wiki_en_general": "Wikipedia EN, general", "tcpcat": "tcpcat", "val": "Held-out conversations",
+    "wiki_en_general": "Wikipedia EN, general", "wiki_fr_general2": "Wikipedia FR, general (more)", "tcpcat": "tcpcat", "val": "Held-out conversations",
 }
 
 
@@ -62,9 +66,21 @@ def read_run(name):
     }
 
 
+def params(name):
+    """Parameter count from a run's config.json (embeddings tied with the output)."""
+    try:
+        c = json.load(open(os.path.join(RUNS, name, "config.json")))
+    except (OSError, ValueError):
+        return None
+    head = c["dim"] // c["heads"]
+    attn = 2 * c["dim"] * c["dim"] + 2 * c["dim"] * c["kv_heads"] * head
+    layer = attn + 3 * c["dim"] * c["hidden"] + 2 * c["dim"]
+    return c["vocab"] * c["dim"] + c["layers"] * layer + c["dim"]
+
+
 def status():
     running = subprocess.run(["pgrep", "-f", r"train\.py (pretrain|sft)"], capture_output=True).returncode == 0
-    pre, sft = read_run("pre"), read_run("sft")
+    pre, sft = read_run(NAMES["pre"]), read_run(NAMES["sft"])
     overall = WEIGHT["pre"] * (pre["pct"] if pre else 0) + WEIGHT["sft"] * (sft["pct"] if sft else 0)
     phase = "sft" if sft and not sft["done"] else "pre" if pre and not pre["done"] else "done" if sft and sft["done"] else "waiting"
     backup = ""
@@ -73,7 +89,7 @@ def status():
         lines = [l.strip() for l in open(blog, errors="ignore") if re.match(r"\d{4}-\d\d-\d\d", l)]
         backup = lines[-1] if lines else ""
     return {"running": running, "phase": phase, "overall": overall, "pre": pre, "sft": sft,
-            "backup": backup, "now": time.time()}
+            "names": NAMES, "params": params(NAMES["pre"]), "backup": backup, "now": time.time()}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -96,5 +112,10 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"Dashboard: http://127.0.0.1:{PORT}")
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--pre", default=NAMES["pre"], help="pretraining run shown (a folder in runs/)")
+    ap.add_argument("--sft", default=NAMES["sft"], help="fine-tuning run shown")
+    a = ap.parse_args()
+    NAMES.update(pre=a.pre, sft=a.sft)
+    print(f"Dashboard: http://127.0.0.1:{PORT} ({a.pre} then {a.sft})")
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
