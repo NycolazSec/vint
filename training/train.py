@@ -80,6 +80,7 @@ class SFTData:
                 enc.append((ids, m))
         self.val, self.train = enc[:n_val], enc[n_val:]
         self.split = {"train": self.train, "val": self.val}
+        self.replay, self.replay_frac, self.replay_weight = None, 0.0, 0.0
         print(f"sft: {len(self.train)} train, {len(self.val)} val conversations, "
               f"{sum(len(i) for i, _ in self.train)/1e6:.2f} M tokens", flush=True)
 
@@ -89,6 +90,11 @@ class SFTData:
         Y = np.full((b, self.ctx), self.pad, dtype=np.int32)
         M = np.zeros((b, self.ctx), dtype=np.float32)
         for row in range(b):
+            if self.replay is not None and split == "train" and self.rng.random() < self.replay_frac:
+                # plain pretraining text, lightly weighted: keeps the language from drifting
+                x, y, _ = self.replay.batch(1)
+                X[row], Y[row], M[row] = x[0], y[0], self.replay_weight
+                continue
             pos = 0
             while True:  # pack conversations until the row is full
                 ids, m = pool[self.rng.integers(len(pool))]
@@ -153,6 +159,9 @@ def main():
     ap.add_argument("--eval-every", type=int, default=500)
     ap.add_argument("--save-every", type=int, default=250)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--replay", type=float, default=0.0, help="sft: share of rows taken from pretraining text")
+    ap.add_argument("--replay-weight", type=float, default=0.25, help="sft: loss weight of those rows")
+    ap.add_argument("--replay-data", default=os.path.join(HERE, "data"), help="sft: the pretraining data directory")
     a = ap.parse_args()
 
     from tokenizers import Tokenizer
@@ -178,6 +187,10 @@ def main():
         peak, warmup, floor = a.lr or 1e-3, a.warmup or 700, (a.lr or 1e-3) / 10
     else:
         sft = SFTData(a.data, tok, c.context, a.seed)
+        if a.replay > 0:
+            sft.replay = PretrainData(a.replay_data, "train", c.context, a.seed + 7)
+            sft.replay_frac, sft.replay_weight = a.replay, a.replay_weight
+            print(f"replay: {a.replay:.0%} of rows from pretraining text, weight {a.replay_weight}", flush=True)
         tokens_per_step = a.batch * a.accum * c.context
         total = int(a.epochs * sum(len(i) for i, _ in sft.train) / (tokens_per_step * 0.85))
         peak, warmup, floor = a.lr or 1e-4, a.warmup or 50, (a.lr or 1e-4) / 10

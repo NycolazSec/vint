@@ -77,10 +77,13 @@ OPEN = [
 ]
 
 
+EFFORT = "medium"
+
+
 def run_case(brain, tools, q):
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
-        segs = answer(brain, tools, [], q, hide_think=True)
+        segs = answer(brain, tools, [], q, hide_think=True, effort=EFFORT)
     calls = " ".join(s["call"] for s in segs if "call" in s)
     text = " ".join(s["text"] for s in segs if "text" in s)
     return segs, calls, text
@@ -90,8 +93,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", default=os.path.join(HERE, "runs", "sft"))
     ap.add_argument("--temp", type=float, default=0.0)
+    ap.add_argument("--effort", default="medium", choices=["low", "medium", "high"])
+    ap.add_argument("--backend", default="auto", choices=["auto", "mlx", "numpy"])
     a = ap.parse_args()
-    brain = Brain(a.run, temp=a.temp)
+    global EFFORT
+    EFFORT = a.effort
+    brain = Brain(a.run, temp=a.temp, backend=a.backend)
     tools = Tools()
     score = {lang: [0, 0, 0] for lang in ("fr", "en")}  # calls ok, answers ok, cases
     for lang, q, call_re, words in CASES:

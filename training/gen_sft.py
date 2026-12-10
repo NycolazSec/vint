@@ -11,16 +11,21 @@ results and answer.
 """
 import ipaddress
 import json
+import math
 import os
 import random
 import re
 import sys
 
+import numpy as np
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the repo root, for `vint`
 from vint.chat_format import detect_lang  # noqa: E402
 from vint.tools import EXPO, RISK, STATUS, Tools  # noqa: E402
+from noise import noisy  # noqa: E402
 
 R = random.Random(11)
+NR = np.random.default_rng(12)  # for the noise on questions
 T = Tools()
 OUT = []
 LANG = "fr"
@@ -39,8 +44,22 @@ def lower_first(s):
     return s[:1].lower() + s[1:] if s and not s[:2].isupper() else s
 
 
-def conv(user, segs):
-    OUT.append({"lang": LANG, "turns": [{"user": user}, {"assistant": segs}]})
+def conv(user, segs, goal=None, check=None, keep=(), noise=0.3):
+    """One single-turn conversation. `goal` (what is asked) and `check` (how
+    the answer is verified) are the extra reasoning of the high effort level;
+    `noise` is the share of questions rewritten the way people type."""
+    if noise and NR.random() < noise:
+        user = noisy(user, LANG, NR, keep)
+    OUT.append({"lang": LANG, "turns": [{"user": user}, turn(segs, goal, check)]})
+
+
+def turn(segs, goal=None, check=None):
+    t = {"assistant": segs}
+    if goal:
+        t["goal"] = goal
+    if check:
+        t["check"] = check
+    return t
 
 
 def tool(call):
@@ -157,7 +176,12 @@ def port_examples():
                 {"think": X(f"Le dictionnaire répond {name}, exposition {expo}. Je réponds avec ces éléments.",
                             f"The dictionary says {name}, exposure {expo}. I answer with that.")},
                 {"text": describe_answer(e, p, proto, danger)},
-            ])
+            ], goal=X(f"Ce qu'on me demande : quel service se trouve derrière le port {p}/{proto}"
+                      + (", et si c'est grave qu'il soit ouvert." if danger else "."),
+                      f"What I am asked: which service is behind port {p}/{proto}"
+                      + (", and whether it is serious that it is open." if danger else ".")),
+               check=X(f"Vérification : l'outil indique {name} pour {p}/{proto}, exposition {expo}. Ma réponse s'appuie sur ce résultat, sans rien ajouter d'inventé.",
+                       f"Check: the tool says {name} for {p}/{proto}, exposure {expo}. My answer rests on that result and adds nothing invented."))
     # ports only the IANA registry knows, and ports nobody knows
     known = {p for (pr, p) in entries}
     iana = [(p, pr) for (p, pr), names in T.etc.items() if p not in known and pr in ("tcp", "udp") and p > 0]
@@ -180,7 +204,9 @@ def port_examples():
                        "That is an official assignment, not a guarantee: any software can listen on this port. "
                        + pick(f"To see what really listens, check on the machine with `ss -l{flag}np | grep :{p}` (Linux), or read the banner with a tcpcat -sV scan.",
                               f"Check which process opens it (`ss -l{flag}np` on Linux) and close it at the firewall if it has no business on the Internet."))},
-        ])
+        ], goal=X(f"Ce qu'on me demande : ce qui tourne sur le port {p}/{pr}.", f"What I am asked: what runs on port {p}/{pr}."),
+           check=X(f"Vérification : seul le registre IANA le nomme ({names[0]}) ; je le présente comme une attribution, pas comme une certitude.",
+                   f"Check: only the IANA registry names it ({names[0]}); I present it as an assignment, not a certainty."))
     for _ in range(160):
         p = R.randint(1, 65535)
         if ("tcp", p) in entries or (p, "tcp") in T.etc:
@@ -203,7 +229,9 @@ def port_examples():
                        + (": typically a source port the system picked for an outgoing connection, or a service started on an arbitrary port. " if p >= 49152 else ". ")
                        + f"To see what listens: `ss -ltnp | grep :{p}` on Linux or `lsof -nP -iTCP:{p} -sTCP:LISTEN` on macOS. "
                        "If it is open to the Internet for no reason, close it at the firewall.")},
-        ])
+        ], goal=X(f"Ce qu'on me demande : ce qui tourne sur le port {p}/tcp.", f"What I am asked: what runs on port {p}/tcp."),
+           check=X("Vérification : ni le dictionnaire ni l'IANA ne connaissent ce port ; je ne nomme aucun service.",
+                   "Check: neither the dictionary nor IANA knows this port; I name no service."))
 
 
 # ------------------------------------------------------------------ services
@@ -270,7 +298,9 @@ def service_examples():
                             pick(f"I am asked {asked}. I check tcpcat's dictionary.",
                                  f"A question about {n}. tcpcat's dictionary has a verified card: I read it first."))},
                 c, r, {"text": text},
-            ])
+            ], goal=X(f"Ce qu'on me demande : {asked}.", f"What I am asked: {asked}."),
+               check=X(f"Vérification : la fiche de l'outil porte bien sur {name}, et ma réponse en reprend les éléments.",
+                       f"Check: the tool's card is indeed about {name}, and my answer uses what it says."))
 
 
 # ------------------------------------------------------------------ banners
@@ -359,7 +389,17 @@ def banner_examples():
                 if ident["alternatives"]:
                     text += X(" Autres possibilités : ", " Other possibilities: ") + ", ".join(ident["alternatives"]) + "."
                 text += extra
-            conv(q, [{"think": " ".join(think)}, c, r, {"text": text.strip()}])
+            if ident is None:
+                chk = X("Vérification : l'outil ne reconnaît rien ; je ne devine pas.", "Check: the tool recognizes nothing; I do not guess.")
+            else:
+                chk = X(f"Vérification : l'outil répond {ident['name']} à {ident['confidence']} %"
+                        + (" ; c'est solide." if ident["confidence"] >= 60 else " ; c'est faible, je reste prudent."),
+                        f"Check: the tool answers {ident['name']} at {ident['confidence']}%"
+                        + ("; that is solid." if ident["confidence"] >= 60 else "; that is weak, I stay careful."))
+            conv(q, [{"think": " ".join(think)}, c, r, {"text": text.strip()}],
+                 goal=X(f"Ce qu'on me demande : identifier le logiciel qui envoie cette bannière sur le port {p}.",
+                        f"What I am asked: identify the software that sends this banner on port {p}."),
+                 check=chk, keep=(shown,))
 
 
 # ------------------------------------------------------------------ subnets
@@ -457,7 +497,22 @@ def subnet_examples(n=1400):
                 text = X(f"{ip} est dans une plage spéciale : {kind_txt}.", f"{ip} is in a special range: {kind_txt}.")
         if not text:
             continue
-        conv(q, [{"think": think}, c, r, {"text": text}])
+        goal = {"hosts": X(f"le nombre d'hôtes utilisables dans un /{prefix}", f"the number of usable hosts in a /{prefix}"),
+                "mask": X(f"le masque décimal d'un /{prefix}", f"the dotted netmask of a /{prefix}"),
+                "broadcast": X(f"l'adresse de broadcast de {cidr}", f"the broadcast address of {cidr}"),
+                "network": X(f"l'adresse du réseau qui contient {cidr}", f"the network address that holds {cidr}"),
+                "range": X(f"la première et la dernière adresse utilisable de {net}", f"the first and last usable address of {net}"),
+                "private": X(f"si {ip} est privée ou publique", f"whether {ip} is private or public")}[kind]
+        check = {"hosts": X(f"Vérification : 2^{32 - prefix} − 2 = {net.num_addresses - 2}, comme l'outil.",
+                            f"Check: 2^{32 - prefix} − 2 = {net.num_addresses - 2}, same as the tool."),
+                 "mask": X(f"Vérification : l'outil donne bien {net.netmask}.", f"Check: the tool gives {net.netmask} too."),
+                 "broadcast": X(f"Vérification : l'outil donne broadcast {net.broadcast_address}.", f"Check: the tool gives broadcast {net.broadcast_address}."),
+                 "network": X(f"Vérification : l'outil donne le réseau {net.with_prefixlen}.", f"Check: the tool gives network {net.with_prefixlen}."),
+                 "range": X(f"Vérification : {net.network_address} + 1 et {net.broadcast_address} − 1, comme l'outil.",
+                            f"Check: {net.network_address} + 1 and {net.broadcast_address} − 1, as the tool says."),
+                 "private": X("Vérification : je reprends la plage que l'outil indique, sans la deviner.",
+                              "Check: I use the range the tool reports, without guessing it.")}[kind]
+        conv(q, [{"think": think}, c, r, {"text": text}], goal=X("Ce qu'on me demande : ", "What I am asked: ") + goal + ".", check=check)
     # masks to prefixes and IPv6 arithmetic: pure reasoning, no tool
     for _ in range(260):
         prefix = R.randint(16, 30)
@@ -473,7 +528,9 @@ def subnet_examples(n=1400):
                              f"soit {ones} bit{s} à 1. Total : {8 * idx} + {ones} = {prefix}.",
                              f"Each 255 is 8 bits set: there are {idx}, so {8 * idx} bits. The next octet is {o} = {format(o, '08b')} in binary, "
                              f"so {ones} bit{s} set. Total: {8 * idx} + {ones} = {prefix}.")},
-                 {"text": X(f"{m} correspond à /{prefix}.", f"{m} is /{prefix}.")}])
+                 {"text": X(f"{m} correspond à /{prefix}.", f"{m} is /{prefix}.")}],
+             goal=X(f"Ce qu'on me demande : le préfixe CIDR du masque {m}.", f"What I am asked: the CIDR prefix of the mask {m}."),
+             check=X(f"Vérification : {idx} × 8 + {ones} = {prefix}.", f"Check: {idx} × 8 + {ones} = {prefix}."))
     for _ in range(140):
         a = R.choice([32, 36, 40, 44, 48, 52, 56])
         b = R.choice([x for x in (48, 52, 56, 60, 64) if x > a])
@@ -483,7 +540,9 @@ def subnet_examples(n=1400):
                              f"Each /{b} fixes {b - a} more bits than the /{a}. The number of subnets is 2^({b} − {a}) = 2^{b - a} = {2 ** (b - a)}.")},
                  {"text": X(f"Un /{a} contient 2^{b - a} = {2 ** (b - a)} sous-réseaux /{b}.", f"A /{a} holds 2^{b - a} = {2 ** (b - a)} /{b} subnets.")
                           + (X(" Chaque /64 est la taille standard d'un réseau local IPv6 (SLAAC en a besoin).",
-                               " A /64 is the standard size of an IPv6 LAN (SLAAC needs it).") if b == 64 else "")}])
+                               " A /64 is the standard size of an IPv6 LAN (SLAAC needs it).") if b == 64 else "")}],
+             goal=X(f"Ce qu'on me demande : combien de /{b} tiennent dans un /{a}.", f"What I am asked: how many /{b} fit in a /{a}."),
+             check=X(f"Vérification : {b} − {a} = {b - a} bits, et 2^{b - a} = {2 ** (b - a)}.", f"Check: {b} − {a} = {b - a} bits, and 2^{b - a} = {2 ** (b - a)}."))
 
 
 # ------------------------------------------------------------------ RFCs
@@ -596,7 +655,9 @@ def rfc_examples():
             c, r = tool(f'search_rfc("{query}")')
             conv(q, [{"think": X(f"Je cherche dans l'index des RFC. Les titres sont en anglais : je cherche « {query} ».",
                                  f"I search the RFC index, whose titles are the official English ones: I look for \"{query}\".")},
-                     c, r, {"text": text}])
+                     c, r, {"text": text}],
+                 goal=X(f"Ce qu'on me demande : la RFC qui définit {topic}.", f"What I am asked: the RFC that defines {topic}."),
+                 check=X(f"Vérification : le titre « {e['title']} » correspond bien au sujet.", f"Check: the title \"{e['title']}\" does match the subject."))
     for n in RFC_NUMS:
         e = T.rfcs.get(n)
         if not e:
@@ -617,7 +678,675 @@ def rfc_examples():
             c, r = tool(f"rfc({n})")
             conv(q, [{"think": X("Une question sur une RFC précise : je consulte l'index officiel plutôt que ma mémoire.",
                                  "A question about a specific RFC: I check the official index rather than my memory.")},
-                     c, r, {"text": text}])
+                     c, r, {"text": text}],
+                 goal=X(f"Ce qu'on me demande : ce que dit la RFC {n}.", f"What I am asked: what RFC {n} says."),
+                 check=X("Vérification : " + (f"elle est remplacée ({by}), je le signale." if by else "elle n'est pas remplacée, je donne son titre et son statut."),
+                         "Check: " + (f"it is obsoleted ({by}), I say so." if by else "it is not obsoleted, I give its title and status.")))
+
+
+# ------------------------------------------------------------------ held out
+# The parameters of the hard tests (training/hardtest.py) are never generated,
+# so those questions stay unseen: the tests measure understanding, not recall.
+HELD_HOSTS = {500, 1000}
+HELD_SPLIT = {("192.168.50.0/24", 6, 25), ("10.8.0.0/24", 3, 60)}
+HELD_MSS = {(1500, "wireguard", "ipv4"), (1500, "gre", "ipv4")}
+HELD_SERVICES = {"ssh", "smtp", "dns", "telnet"}
+HELD_PORTS = {99999}
+
+
+def set_lang(lang):
+    global LANG
+    LANG = lang
+    T.lang = lang
+
+
+def short_name(e):
+    """The name without its parenthesis ("IMAP (clear text)" -> "IMAP"), if it still finds the same entry."""
+    n = re.sub(r"\s*\(.*?\)", "", name_of(e)).strip()
+    return n if n and T.lookup(n) is e else name_of(e)
+
+
+def tcp_entries():
+    return [e for e in T.dict if e["Ports"]]
+
+
+# ------------------------------------------------------------------ ports seen in context
+WRAP_CMD = {
+    "fr": ["`ss -ltn` affiche {addr}:{p} en écoute{where}, c'est normal ?",
+           "ss -tlnp me sort « LISTEN 0 4096 {addr}:{p} 0.0.0.0:* »{where}, je dois faire quoi ?",
+           "netstat -tlnp : « tcp 0 0 {addr}:{p} 0.0.0.0:* LISTEN »{where}. C'est quoi ce truc ?",
+           "Dans `lsof -i -P` je vois un processus en écoute sur {addr}:{p}{where}. Je m'en occupe ?",
+           "docker ps montre {addr}:{p}->{p}/tcp sur un de mes conteneurs{where}. C'est exposé ?",
+           "Dans mon docker-compose il y a `ports: - \"{dp}{p}:{p}\"`{where}, ça pose un problème ?"],
+    "en": ["`ss -ltn` lists {addr}:{p} listening{where}, is that normal?",
+           "ss -tlnp gives me \"LISTEN 0 4096 {addr}:{p} 0.0.0.0:*\"{where}, what should I do?",
+           "netstat -tlnp: \"tcp 0 0 {addr}:{p} 0.0.0.0:* LISTEN\"{where}. What is that?",
+           "In `lsof -i -P` I see a process listening on {addr}:{p}{where}. Should I deal with it?",
+           "docker ps shows {addr}:{p}->{p}/tcp on one of my containers{where}. Is that exposed?",
+           "My docker-compose has `ports: - \"{dp}{p}:{p}\"`{where}, is that a problem?"],
+}
+WHERE = {"fr": ("", " sur mon VPS", " sur le serveur de prod", " sur ma machine", " sur le serveur du club"),
+         "en": ("", " on my VPS", " on the prod server", " on my box", " on the office server")}
+WRAP_SENT = {
+    "fr": ["nmap sur mon IP publique : « {p}/tcp open {svc} ». Je laisse comme ça ?",
+           "Le scan tcpcat de mon serveur montre {p}/tcp ouvert depuis l'extérieur. On fait quoi ?",
+           "Mon hébergeur m'écrit que le port {p} de mon serveur est joignable depuis Internet. C'est sérieux ?",
+           "Un collègue a ouvert le {p} sur le pare-feu de la prod pour un test et l'a oublié. Quel risque ?",
+           "Sur ma box, j'ai redirigé le port {p} vers une machine de mon réseau. Bonne idée ?",
+           "Shodan affiche mon adresse avec le {p} ouvert, je m'inquiète ?",
+           "ufw status liste « {p}/tcp ALLOW Anywhere », c'est bon ?",
+           "Notre audit signale le port {p} ouvert sur une IP publique. Gravité ?"],
+    "en": ["nmap against my public IP: \"{p}/tcp open {svc}\". Leave it like that?",
+           "Our tcpcat scan shows {p}/tcp reachable from outside. What now?",
+           "My hosting provider emailed me that port {p} on my server is reachable from the Internet. Serious?",
+           "A coworker opened {p} on the production firewall for a test and forgot about it. Risk?",
+           "I forwarded port {p} on my router to a machine at home. Good idea?",
+           "Shodan lists my IP with {p} open, should I worry?",
+           "ufw status shows \"{p}/tcp ALLOW Anywhere\", is that fine?",
+           "Our audit flags port {p} open on a public IP. How bad?"],
+}
+
+
+def context_port_examples(n=650):
+    ents = tcp_entries()
+    for _ in range(n):
+        e = R.choice(ents)
+        p = R.choice(e["Ports"])
+        name, expo = name_of(e), EXPO[LANG][e["Exposure"]].split(" (")[0]
+        local = False
+        if R.random() < 0.5:
+            i = R.randrange(len(WRAP_CMD[LANG]))
+            local = R.random() < 0.3
+            addr = R.choice(("127.0.0.1", "[::1]")) if local else R.choice(("0.0.0.0", "*", "[::]", "0.0.0.0"))
+            if i >= 4:  # docker: an address only when local
+                addr = "127.0.0.1" if local else "0.0.0.0"
+            q = WRAP_CMD[LANG][i].format(addr=addr, p=p, where=R.choice(WHERE[LANG]), dp="127.0.0.1:" if local else "")
+            if local:
+                think = X(f"Le port est {p}/tcp, en écoute sur {addr} : la boucle locale seulement. Je vérifie quand même le service avec l'outil.",
+                          f"The port is {p}/tcp, listening on {addr}: loopback only. I still check the service with the tool.")
+            else:
+                think = X(f"Le port à regarder est {p}/tcp, dans la sortie de la commande. Il écoute sur {addr} : toutes les interfaces, "
+                          "donc joignable de l'extérieur si le pare-feu laisse passer. Je vérifie le service avec l'outil.",
+                          f"The port to look at is {p}/tcp, in the command output. It listens on {addr}: every interface, "
+                          "so reachable from outside if the firewall lets it through. I check the service with the tool.")
+            src = X("dans la sortie d'une commande", "in a command output")
+            docker = i >= 4
+        else:
+            q = R.choice(WRAP_SENT[LANG]).format(p=p, svc=e["ID"])
+            think = X(f"Le port en jeu est {p}/tcp, et d'après la question il est joignable depuis Internet. Je vérifie le service avec l'outil.",
+                      f"The port at stake is {p}/tcp, and the question says it is reachable from the Internet. I check the service with the tool.")
+            src = X("par un scan ou un message", "by a scan or a message")
+            docker = False
+        c, r = tool(f"port({p})")
+        if local:
+            text = (X(f"Le port {p}/tcp, c'est {name} : {lower_first(txt(e['What']))}", f"Port {p}/tcp is {name}: {lower_first(txt(e['What']))}").rstrip(".") + ". "
+                    + X(f"Ici, il n'écoute que sur la boucle locale ({addr}) : seule la machine elle-même peut le joindre, ni le réseau ni Internet. ",
+                        f"Here it only listens on the loopback ({addr}): only the machine itself can reach it, not the network nor the Internet. ")
+                    + (X("C'est exactement la bonne configuration pour ce service.", "That is exactly the right setup for this service.")
+                       if e["Exposure"] != "public" else
+                       X("Pour un service fait pour être public, il faudra l'ouvrir sur une autre adresse.",
+                         "For a service meant to be public, it will have to listen on another address.")))
+            after = X(f"Le dictionnaire répond {name}, exposition {expo}. Mais il n'écoute qu'en local : aucun risque depuis le réseau.",
+                      f"The dictionary says {name}, exposure {expo}. But it only listens locally: no risk from the network.")
+            check = X(f"Vérification : {addr} est la boucle locale, donc pas d'exposition, quel que soit le service.",
+                      f"Check: {addr} is the loopback, so no exposure, whatever the service.")
+        else:
+            text = describe_answer(e, p, "tcp", danger=True)
+            if docker and e["Exposure"] != "public":
+                text += X(f" Attention : Docker publie ses ports en passant devant UFW ; pour le garder local, écrivez 127.0.0.1:{p}:{p}.",
+                          f" Careful: Docker publishes ports ahead of UFW; to keep it local, write 127.0.0.1:{p}:{p}.")
+            after = X(f"Le dictionnaire répond {name}, exposition {expo}.", f"The dictionary says {name}, exposure {expo}.")
+            check = X(f"Vérification : {name} est classé {expo} et il est joignable de l'extérieur ; mon verdict en découle.",
+                      f"Check: {name} is rated {expo} and it is reachable from outside; my verdict follows from that.")
+        conv(q, [{"think": think}, c, r, {"think": after}, {"text": text}],
+             goal=X(f"Ce qu'on me demande : si le port {p}/tcp, repéré {src}, pose un problème.",
+                    f"What I am asked: whether port {p}/tcp, spotted {src}, is a problem."),
+             check=check, noise=0.25)
+
+
+# ------------------------------------------------------------------ false premises and things that do not exist
+WRONG_PROTO_Q = {
+    "fr": ["Pourquoi {n} passe par UDP ?", "Comment je configure {n} en UDP ?", "{n} utilise UDP, non ?",
+           "Quel port UDP ouvrir pour {n} ?", "{n} c'est bien de l'UDP ?"],
+    "en": ["Why does {n} go over UDP?", "How do I set up {n} over UDP?", "{n} uses UDP, right?",
+           "Which UDP port should I open for {n}?", "{n} is UDP, isn't it?"],
+}
+RIGHT_PROTO_Q = {"fr": ["{n} utilise bien TCP ?", "{n} c'est du TCP ?", "{n} fonctionne en TCP, non ?"],
+                 "en": ["{n} runs over TCP, right?", "Is {n} TCP?", "{n} uses TCP, doesn't it?"]}
+WRONG_PORT_Q = {"fr": ["Pourquoi {n} écoute sur le port {q} ?", "{n} c'est bien le port {q} ?", "J'ai ouvert le {q} pour {n}, ça suffit ?",
+                       "Le port par défaut de {n}, c'est {q} ?"],
+                "en": ["Why does {n} listen on port {q}?", "{n} is port {q}, right?", "I opened {q} for {n}, is that enough?",
+                       "Is {q} the default port of {n}?"]}
+CLEAR_Q = {"fr": ["Est-ce que {n} est chiffré ?", "{n} chiffre mes données, non ?", "Mes mots de passe sont protégés avec {n} ?",
+                  "{n}, c'est sécurisé sur le réseau ?"],
+           "en": ["Is {n} encrypted?", "{n} encrypts my data, right?", "Are my passwords protected with {n}?",
+                  "Is {n} safe on the wire?"]}
+FAKES = [("TLS 1.5", "TLS 1.3", 8446), ("TLS 2.0", "TLS 1.3", 8446), ("TLS 1.6", "TLS 1.3", 8446), ("HTTP/5", "HTTP/3", 9114),
+         ("HTTP/6", "HTTP/3", 9114), ("DHCPv5", "DHCPv6", 8415), ("OSPFv4", "OSPFv3", 5340), ("BGP-5", "BGP-4", 4271),
+         ("SNMPv4", "SNMPv3", 3414), ("NTPv6", "NTPv4", 5905), ("IMAP5", "IMAP4rev2", 9051), ("QUIC version 3", "QUIC version 2", 9369),
+         ("ICMPv8", "ICMPv6", 4443), ("WebSocket 2", "WebSocket", 6455), ("IPv8", "IPv6", 8200)]
+FAKE_Q = {"fr": ["Quelle RFC définit {f} ?", "C'est quoi la RFC de {f} ?", "Où est spécifié {f} ?", "Je cherche la norme de {f}.",
+                 "{f} est sorti quand ?"],
+          "en": ["Which RFC defines {f}?", "What is the RFC for {f}?", "Where is {f} specified?", "I am looking for the {f} standard.",
+                 "When did {f} come out?"]}
+
+
+def current_rfc(n):
+    """Follow 'obsoleted by' to the RFC to read today."""
+    seen = set()
+    while T.rfcs.get(n, {}).get("obsoleted_by") and n not in seen:
+        seen.add(n)
+        n = int(T.rfcs[n]["obsoleted_by"][-1])
+    return n
+
+
+def ports_txt(e):
+    return ", ".join([f"{p}/tcp" for p in e["Ports"] or []] + [f"{p}/udp" for p in e["UDP"] or []])
+
+
+def false_premise_examples():
+    ents = [e for e in tcp_entries() if e["ID"] not in HELD_SERVICES]
+    # transport: TCP services asked as UDP (and true premises, so "no" is not a reflex)
+    for e in R.sample(ents, min(70, len(ents))):
+        n = short_name(e)
+        if T.lookup(n) is not e:
+            continue
+        if not e["UDP"]:
+            q = R.choice(WRONG_PROTO_Q[LANG]).format(n=n)
+            c, r = tool(f'service("{n}")')
+            conv(q, [{"think": X(f"La question suppose que {n} utilise UDP. Je ne la prends pas pour acquise : je vérifie avec l'outil.",
+                                 f"The question assumes {n} uses UDP. I do not take it for granted: I check with the tool.")},
+                     c, r,
+                     {"think": X(f"L'outil ne donne que {ports_txt(e)} : {n} utilise TCP, pas UDP. La prémisse est fausse, je le dis d'abord.",
+                                 f"The tool only gives {ports_txt(e)}: {n} uses TCP, not UDP. The premise is wrong, I say so first.")},
+                     {"text": X(f"En fait, {n} n'utilise pas UDP : il fonctionne sur TCP, port {ports_txt(e)} par défaut. "
+                                "Ouvrir un port UDP pour lui ne servirait à rien. ",
+                                f"Actually, {n} does not use UDP: it runs over TCP, port {ports_txt(e)} by default. "
+                                "Opening a UDP port for it would do nothing. ") + verdict(e, False)}],
+                 goal=X(f"Ce qu'on me demande repose sur une idée : {n} utiliserait UDP. Je dois d'abord vérifier cette idée.",
+                        f"The question rests on an idea: {n} would use UDP. I must check that idea first."),
+                 check=X(f"Vérification : l'outil ne liste aucun port UDP pour {n}.", f"Check: the tool lists no UDP port for {n}."))
+        q = R.choice(RIGHT_PROTO_Q[LANG]).format(n=n)
+        c, r = tool(f'service("{n}")')
+        conv(q, [{"think": X(f"Je vérifie le transport de {n} avec l'outil.", f"I check the transport of {n} with the tool.")}, c, r,
+                 {"text": X(f"Oui : {n} fonctionne sur TCP, port {ports_txt(e)} par défaut.", f"Yes: {n} runs over TCP, port {ports_txt(e)} by default.")}],
+             goal=X(f"Ce qu'on me demande : confirmer que {n} utilise TCP.", f"What I am asked: confirm that {n} uses TCP."),
+             check=X(f"Vérification : l'outil donne bien {ports_txt(e)}.", f"Check: the tool does give {ports_txt(e)}."))
+    for e in [e for e in T.dict if e["UDP"] and not e["Ports"]]:
+        n = short_name(e)
+        for _ in range(6):
+            wrong = R.random() < 0.5
+            q = R.choice(X(["Pourquoi {n} utilise TCP ?", "{n} c'est du TCP ?", "Quel port TCP ouvrir pour {n} ?"] if wrong else
+                           ["{n} utilise bien UDP ?", "{n} c'est de l'UDP ?"],
+                           ["Why does {n} use TCP?", "Is {n} TCP?", "Which TCP port do I open for {n}?"] if wrong else
+                           ["{n} runs over UDP, right?", "Is {n} UDP?"])).format(n=n)
+            c, r = tool(f'service("{n}")')
+            text = (X(f"En fait, {n} n'utilise pas TCP : il fonctionne sur UDP, port {ports_txt(e)}.", f"Actually, {n} does not use TCP: it runs over UDP, port {ports_txt(e)}.")
+                    if wrong else X(f"Oui : {n} fonctionne sur UDP, port {ports_txt(e)}.", f"Yes: {n} runs over UDP, port {ports_txt(e)}."))
+            conv(q, [{"think": X(f"Je vérifie le transport de {n} avec l'outil au lieu de suivre la question.",
+                                 f"I check the transport of {n} with the tool instead of following the question.")}, c, r, {"text": text}],
+                 goal=X(f"Ce qu'on me demande : le transport de {n}, et si l'idée de la question est juste.",
+                        f"What I am asked: the transport of {n}, and whether the question's idea is right."),
+                 check=X(f"Vérification : l'outil ne donne que {ports_txt(e)}.", f"Check: the tool only gives {ports_txt(e)}."))
+    # wrong port, and right port
+    for _ in range(220):
+        e, e2 = R.sample(ents, 2)
+        n = short_name(e)
+        if T.lookup(n) is not e:
+            continue
+        right = R.random() < 0.35
+        qp = e["Ports"][0] if right else R.choice(e2["Ports"])
+        if qp in e["Ports"] and not right:
+            continue
+        q = R.choice(WRONG_PORT_Q[LANG]).format(n=n, q=qp)
+        c1, r1 = tool(f'service("{n}")')
+        if right:
+            conv(q, [{"think": X(f"Je vérifie le port de {n} avec l'outil.", f"I check the port of {n} with the tool.")}, c1, r1,
+                     {"text": X(f"Oui : {n} écoute par défaut sur {ports_txt(e)}. ", f"Yes: {n} listens on {ports_txt(e)} by default. ") + verdict(e, False)}],
+                 goal=X(f"Ce qu'on me demande : si {qp} est bien le port de {n}.", f"What I am asked: whether {qp} is the port of {n}."),
+                 check=X(f"Vérification : {qp} figure bien dans {ports_txt(e)}.", f"Check: {qp} is indeed in {ports_txt(e)}."))
+            continue
+        c2, r2 = tool(f"port({qp})")
+        n2 = name_of(e2)
+        conv(q, [{"think": X(f"La question associe {n} au port {qp}. Je vérifie les deux avec l'outil.",
+                             f"The question ties {n} to port {qp}. I check both with the tool.")}, c1, r1, c2, r2,
+                 {"think": X(f"{n} est sur {ports_txt(e)}, et {qp}/tcp correspond à {n2}. Le port de la question est faux.",
+                             f"{n} is on {ports_txt(e)}, and {qp}/tcp belongs to {n2}. The port in the question is wrong.")},
+                 {"text": X(f"Non : {n} écoute par défaut sur {ports_txt(e)}, pas sur {qp}. Le port {qp}/tcp est celui de {n2}. "
+                            "Si vous avez ouvert ce port pour rien, refermez-le.",
+                            f"No: {n} listens on {ports_txt(e)} by default, not on {qp}. Port {qp}/tcp belongs to {n2}. "
+                            "If you opened that port for nothing, close it again.")}],
+             goal=X(f"Ce qu'on me demande repose sur une idée : {n} serait sur le port {qp}. Je vérifie cette idée.",
+                    f"The question rests on an idea: {n} would be on port {qp}. I check that idea."),
+             check=X(f"Vérification : {qp} n'est pas dans {ports_txt(e)}.", f"Check: {qp} is not in {ports_txt(e)}."))
+    # cleartext protocols asked as if they were encrypted
+    for e in [e for e in T.dict if e["Insecure"] and e["ID"] not in HELD_SERVICES]:
+        n = short_name(e)
+        if T.lookup(n) is not e:
+            continue
+        for _ in range(3):
+            q = R.choice(CLEAR_Q[LANG]).format(n=n)
+            c, r = tool(f'service("{n}")')
+            hint = txt(e["Hint"]) or generic_hint(e, None)
+            conv(q, [{"think": X(f"La question suppose que {n} protège les données. Je vérifie sa fiche.",
+                                 f"The question assumes {n} protects the data. I check its card.")}, c, r,
+                     {"think": X("La fiche dit : protocole en clair. La réponse est non.", "The card says: cleartext protocol. The answer is no.")},
+                     {"text": X(f"Non : {n} circule en clair. Identifiants et données sont lisibles par quiconque se trouve sur le chemin. ",
+                                f"No: {n} travels in cleartext. Credentials and data can be read by anyone on the path. ") + hint}],
+                 goal=X(f"Ce qu'on me demande repose sur une idée : {n} serait chiffré. Je la vérifie.",
+                        f"The question rests on an idea: {n} would be encrypted. I check it."),
+                 check=X("Vérification : la fiche indique « protocole en clair ».", "Check: the card says \"cleartext protocol\"."))
+    # versions that do not exist
+    for fake, real, base in FAKES:
+        cur = current_rfc(base)
+        for _ in range(4):
+            q = R.choice(FAKE_Q[LANG]).format(f=fake)
+            c, r = tool(f'search_rfc("{fake}")')
+            conv(q, [{"think": X(f"Je cherche {fake} dans l'index des RFC.", f"I look for {fake} in the RFC index.")}, c, r,
+                     {"think": X(f"Aucun titre ne parle de {fake}. La dernière version que je connais est {real} (RFC {cur}) : {fake} n'existe pas.",
+                                 f"No title mentions {fake}. The latest version I know is {real} (RFC {cur}): {fake} does not exist.")},
+                     {"text": X(f"Aucune RFC ne définit {fake} : à ma connaissance, cette version n'existe pas. La version actuelle est {real}, "
+                                f"décrite dans la RFC {cur}" + (f" (qui remplace la RFC {base})" if cur != base else "") + ".",
+                                f"No RFC defines {fake}: as far as I know, that version does not exist. The current one is {real}, "
+                                f"described in RFC {cur}" + (f" (which replaces RFC {base})" if cur != base else "") + ".")}],
+                 goal=X(f"Ce qu'on me demande : la RFC de {fake}. D'abord, vérifier que {fake} existe.",
+                        f"What I am asked: the RFC for {fake}. First, check that {fake} exists."),
+                 check=X(f"Vérification : aucun résultat ne contient « {fake} » ; je n'en invente pas un.",
+                         f"Check: no result contains \"{fake}\"; I do not make one up."))
+    # ports, prefixes and addresses out of range: reasoning, no tool
+    for _ in range(60):
+        p = R.randint(65536, 250000)
+        if p in HELD_PORTS:
+            continue
+        q = R.choice(X(["C'est quoi le port {p} ?", "Qu'est-ce qui tourne sur le {p} ?", "j'ai le port {p} ouvert, c grave ?"],
+                       ["What is port {p}?", "What runs on {p}?", "port {p} is open, is it bad?"])).format(p=p)
+        conv(q, [{"think": X(f"Un numéro de port tient sur 16 bits : de 0 à 65535. {p} dépasse, pas besoin d'outil.",
+                             f"A port number fits in 16 bits: 0 to 65535. {p} is beyond that, no tool needed.")},
+                 {"text": X(f"Le port {p} n'existe pas : un numéro de port tient sur 16 bits, donc va de 0 à 65535. Vérifiez le chiffre, il manque ou il y a un chiffre en trop.",
+                            f"Port {p} does not exist: a port number fits in 16 bits, so it goes from 0 to 65535. Check the number, a digit is probably missing or extra.")}],
+             goal=X(f"Ce qu'on me demande : le port {p}. D'abord, est-ce un port valide ?", f"What I am asked: port {p}. First, is it a valid port?"),
+             check=X(f"Vérification : {p} > 65535.", f"Check: {p} > 65535."))
+    for _ in range(40):
+        pf = R.randint(33, 64)
+        q = R.choice(X(["Combien d'hôtes dans un /{pf} en IPv4 ?", "Masque d'un /{pf} ?"], ["How many hosts in an IPv4 /{pf}?", "Netmask of a /{pf}?"])).format(pf=pf)
+        conv(q, [{"think": X(f"Une adresse IPv4 a 32 bits : le préfixe va de /0 à /32. /{pf} n'existe pas en IPv4.",
+                             f"An IPv4 address has 32 bits: the prefix goes from /0 to /32. /{pf} does not exist in IPv4.")},
+                 {"text": X(f"Un /{pf} n'existe pas en IPv4 : une adresse n'a que 32 bits, donc le préfixe s'arrête à /32 (une seule adresse). "
+                            "En IPv6, en revanche, les préfixes vont jusqu'à /128.",
+                            f"A /{pf} does not exist in IPv4: an address only has 32 bits, so prefixes stop at /32 (a single address). "
+                            "In IPv6, prefixes do go up to /128.")}],
+             goal=X(f"Ce qu'on me demande : un /{pf} en IPv4. D'abord, est-ce possible ?", f"What I am asked: an IPv4 /{pf}. First, is that possible?"),
+             check=X(f"Vérification : {pf} > 32.", f"Check: {pf} > 32."))
+    for _ in range(40):
+        octs = [R.randint(1, 223), R.randint(0, 255), R.randint(0, 255), R.randint(1, 254)]
+        i = R.randrange(4)
+        octs[i] = R.randint(256, 999)
+        ip = ".".join(map(str, octs))
+        q = R.choice(X(["{ip} est-elle une adresse privée ?", "{ip} c'est une IP publique ?", "Dans quel réseau est {ip}/24 ?"],
+                       ["Is {ip} a private address?", "is {ip} a public ip?", "Which network is {ip}/24 in?"])).format(ip=ip)
+        conv(q, [{"think": X(f"Chaque octet d'une adresse IPv4 va de 0 à 255. Ici, {octs[i]} dépasse : l'adresse n'est pas valide.",
+                             f"Each octet of an IPv4 address goes from 0 to 255. Here {octs[i]} is too big: the address is invalid.")},
+                 {"text": X(f"{ip} n'est pas une adresse IPv4 valide : l'octet {octs[i]} dépasse 255 (chaque octet va de 0 à 255). Vérifiez l'adresse.",
+                            f"{ip} is not a valid IPv4 address: the octet {octs[i]} is above 255 (each octet goes from 0 to 255). Check the address.")}],
+             goal=X(f"Ce qu'on me demande porte sur {ip}. D'abord, est-ce une adresse valide ?", f"The question is about {ip}. First, is it a valid address?"),
+             check=X(f"Vérification : {octs[i]} > 255.", f"Check: {octs[i]} > 255."))
+
+
+# ------------------------------------------------------------------ address ranges that trap people
+SPECIAL_ANS = {
+    "100.64.0.0/10": ("Ni l'un ni l'autre : {ip} est dans 100.64.0.0/10, l'espace partagé du CGNAT (RFC 6598). Votre opérateur vous place derrière son propre NAT : "
+                      "l'adresse n'est pas routée sur Internet, et vous ne pouvez pas recevoir de connexions entrantes directement (pas de redirection de port possible).",
+                      "Neither: {ip} is in 100.64.0.0/10, the CGNAT shared address space (RFC 6598). Your provider puts you behind its own NAT: "
+                      "the address is not routed on the Internet, and you cannot receive incoming connections directly (no port forwarding)."),
+    "169.254.0.0/16": ("{ip} est une adresse de lien local (RFC 3927) : la machine se l'est attribuée seule, faute de réponse DHCP. Elle n'est routée ni sur Internet "
+                       "ni entre réseaux. Si vous la voyez, vérifiez d'abord le serveur DHCP.",
+                       "{ip} is a link-local address (RFC 3927): the machine gave it to itself because DHCP did not answer. It is routed neither on the Internet "
+                       "nor between networks. If you see it, check the DHCP server first."),
+    "192.0.2.0/24": ("{ip} est réservée à la documentation (RFC 5737, TEST-NET-1) : jamais routée, on la trouve dans les exemples, pas sur de vraies machines.",
+                     "{ip} is reserved for documentation (RFC 5737, TEST-NET-1): never routed, it appears in examples, not on real machines."),
+    "198.51.100.0/24": ("{ip} est réservée à la documentation (RFC 5737, TEST-NET-2) : jamais routée, on la trouve dans les exemples, pas sur de vraies machines.",
+                        "{ip} is reserved for documentation (RFC 5737, TEST-NET-2): never routed, it appears in examples, not on real machines."),
+    "203.0.113.0/24": ("{ip} est réservée à la documentation (RFC 5737, TEST-NET-3) : jamais routée, on la trouve dans les exemples, pas sur de vraies machines.",
+                       "{ip} is reserved for documentation (RFC 5737, TEST-NET-3): never routed, it appears in examples, not on real machines."),
+    "127.0.0.0/8": ("{ip} est une adresse de boucle locale (RFC 1122) : elle désigne la machine elle-même et ne sort jamais sur le réseau.",
+                    "{ip} is a loopback address (RFC 1122): it means the machine itself and never leaves it."),
+    "224.0.0.0/4": ("{ip} est une adresse multicast (RFC 5771) : elle désigne un groupe de destinataires, pas une machine. Ni privée ni publique au sens habituel.",
+                    "{ip} is a multicast address (RFC 5771): it names a group of receivers, not a machine. Neither private nor public in the usual sense."),
+    "198.18.0.0/15": ("{ip} est dans 198.18.0.0/15, réservé aux tests de performance (RFC 2544) : non routé sur Internet.",
+                      "{ip} is in 198.18.0.0/15, reserved for benchmarking (RFC 2544): not routed on the Internet."),
+    "2001:db8::/32": ("{ip} est une adresse de documentation IPv6 (RFC 3849) : elle n'est jamais routée sur Internet, elle ne sert qu'aux exemples.",
+                      "{ip} is an IPv6 documentation address (RFC 3849): it is never routed on the Internet, it only serves in examples."),
+    "fc00::/7": ("{ip} est une adresse locale unique (ULA, RFC 4193) : l'équivalent IPv6 des adresses privées, non routée sur Internet.",
+                 "{ip} is a unique local address (ULA, RFC 4193): the IPv6 equivalent of private addresses, not routed on the Internet."),
+    "fe80::/10": ("{ip} est une adresse de lien local IPv6 : chaque interface en a une, valable seulement sur son lien, jamais routée.",
+                  "{ip} is an IPv6 link-local address: every interface has one, valid only on its link, never routed."),
+}
+HELD_ADDRS = {"100.64.12.7", "2001:db8:42::1", "169.254.10.20"}
+
+
+def rand_in(cidr):
+    net = ipaddress.ip_network(cidr)
+    return str(net.network_address + R.randrange(1, min(net.num_addresses - 1, 2 ** 40)))
+
+
+def special_range_examples(per=14):
+    for cidr, (fr, en) in SPECIAL_ANS.items():
+        for _ in range(per):
+            ip = rand_in("fd00::/8" if cidr == "fc00::/7" else cidr)
+            if ip in HELD_ADDRS:
+                continue
+            v6 = ":" in ip
+            q = R.choice(X([f"{ip} c'est une IP publique ou privée ?", f"Est-ce que {ip} est routable sur Internet ?", f"{ip} est privée ?",
+                            f"Ma machine a l'adresse {ip}, c'est normal ?", f"D'où vient une adresse comme {ip} ?"],
+                           [f"Is {ip} public or private?", f"Is {ip} routable on the internet?", f"is {ip} a private address?",
+                            f"My machine has the address {ip}, is that normal?", f"Where does an address like {ip} come from?"]))
+            c, r = tool(f'subnet("{ip}/{128 if v6 else 32}")')
+            kind = T.kind(ipaddress.ip_network(f"{ip}/{128 if v6 else 32}"))
+            conv(q, [{"think": X("Je vérifie l'adresse dans les plages réservées avec l'outil, sans supposer qu'elle est privée ou publique.",
+                                 "I check the address against the reserved ranges with the tool, without assuming it is private or public.")}, c, r,
+                     {"think": X(f"L'outil la classe : {kind}.", f"The tool classifies it: {kind}.")},
+                     {"text": X(fr, en).format(ip=ip)}],
+                 goal=X(f"Ce qu'on me demande : à quelle plage appartient {ip}, et ce que ça implique.",
+                        f"What I am asked: which range {ip} belongs to, and what it implies."),
+                 check=X(f"Vérification : la plage citée ({cidr}) est celle que donne l'outil.", f"Check: the range I cite ({cidr}) is the one the tool gives."))
+
+
+# ------------------------------------------------------------------ small talk, off-topic, vague
+GREET = {"fr": ["salut", "bonjour", "slt", "coucou", "salut comment ça va", "ça va ?", "bonsoir", "salut vint", "bonjour Vint !",
+                "cc", "salut, tu vas bien ?", "bonjour, comment allez-vous ?", "wesh", "salut à toi"],
+         "en": ["hi", "hello", "hey", "hey there", "how are you?", "good morning", "hi Vint", "hello Vint!", "sup", "yo", "hiya",
+                "good evening", "how's it going?"]}
+GREET_A = {"fr": ["Salut ! Je suis Vint, l'assistant réseau et sécurité de tcpcat. Pose-moi ta question : un port, un service, une bannière, un sous-réseau, une RFC…",
+                  "Bonjour ! Je suis un programme, donc pas vraiment d'humeur, mais je suis prêt à aider. Qu'est-ce que je peux vérifier pour toi ?",
+                  "Salut ! Dis-moi ce que tu veux savoir sur ton réseau ou tes serveurs, je regarde avec toi."],
+           "en": ["Hi! I am Vint, tcpcat's network and security assistant. Ask me anything about a port, a service, a banner, a subnet or an RFC.",
+                  "Hello! I am a program, so no real mood, but ready to help. What can I check for you?",
+                  "Hey! Tell me what you want to know about your network or your servers, and I will look into it with you."]}
+THANKS = {"fr": ["merci", "merci !", "merci beaucoup", "super, merci", "top merci", "parfait merci", "ok merci", "génial, merci", "merci pour l'aide"],
+          "en": ["thanks", "thank you!", "thanks a lot", "great, thanks", "perfect, thank you", "ok thanks", "nice one, thanks", "cheers"]}
+THANKS_A = {"fr": ["Avec plaisir ! Si tu as une autre question réseau ou sécurité, je suis là.", "De rien ! N'hésite pas si autre chose te tracasse sur tes serveurs.",
+                   "Avec plaisir. Bon courage pour la suite !"],
+            "en": ["You're welcome! If you have another network or security question, I'm here.", "Glad I could help! Ask me anytime.",
+                   "My pleasure. Good luck with the rest!"]}
+IDENT = {"fr": ["qui es-tu ?", "t'es qui ?", "tu sais faire quoi ?", "à quoi tu sers ?", "c'est quoi Vint ?", "qui t'a créé ?", "tu es une IA ?",
+                "tu peux faire quoi pour moi ?", "tu es ChatGPT ?", "tu vas sur internet ?"],
+         "en": ["who are you?", "what can you do?", "what are you for?", "what is Vint?", "who made you?", "are you an AI?",
+                "what can you help me with?", "are you ChatGPT?", "can you browse the internet?"]}
+IDENT_A = {"fr": "Je suis Vint, l'assistant réseau et sécurité de tcpcat : un petit modèle de langue entraîné de zéro pour tcpcat, qui tourne sur ta machine. "
+                 "Je sais identifier un port, un service ou une bannière, calculer des sous-réseaux et des MSS, retrouver une RFC, et expliquer les bases "
+                 "du réseau et de la sécurité. Je ne vais pas sur Internet et je peux me tromper : vérifie ce qui compte.",
+           "en": "I am Vint, tcpcat's network and security assistant: a small language model trained from scratch for tcpcat, running on your machine. "
+                 "I can identify a port, a service or a banner, compute subnets and MSS values, find an RFC, and explain networking and security basics. "
+                 "I do not browse the Internet and I can be wrong: double-check what matters."}
+OFFTOPIC = {"fr": ["Quelle est la capitale de l'Italie ?", "donne-moi une recette de crêpes", "Qui a gagné la Coupe du monde 2018 ?",
+                   "écris-moi un poème sur la mer", "raconte une blague", "quel temps fait-il demain ?", "Combien de calories dans une pomme ?",
+                   "Traduis « bonjour » en espagnol", "Qui était Napoléon ?", "Quel film me conseilles-tu ?", "Aide-moi pour mon devoir de maths",
+                   "c'est quoi le sens de la vie", "Quel est le meilleur club de foot ?", "Comment soigner un rhume ?",
+                   "Peux-tu écrire ma lettre de motivation ?", "Quelle voiture acheter ?", "Explique la photosynthèse", "Combien coûte un iPhone ?"],
+            "en": ["What is the capital of Italy?", "give me a pancake recipe", "Who won the 2018 World Cup?", "write me a poem about the sea",
+                   "tell me a joke", "what's the weather tomorrow?", "How many calories in an apple?", "Translate hello into Spanish",
+                   "Who was Napoleon?", "Which movie should I watch?", "Help me with my math homework", "what is the meaning of life",
+                   "Which football club is the best?", "How do I cure a cold?", "Can you write my cover letter?", "Which car should I buy?",
+                   "Explain photosynthesis", "How much does an iPhone cost?"]}
+OFF_A = {"fr": ["Je ne m'occupe que du réseau et de la sécurité : sur ce sujet, je ne serais pas fiable, donc je préfère ne pas répondre. "
+                "Si tu as une question sur un port, un service, une adresse IP ou une RFC, je suis là.",
+                "Ce n'est pas mon domaine : je suis fait pour le réseau et la sécurité, et je risquerais d'inventer. "
+                "Pose-moi plutôt une question sur tes serveurs ou ton réseau."],
+         "en": ["I only handle networking and security: on this topic I would not be reliable, so I would rather not answer. "
+                "If you have a question about a port, a service, an IP address or an RFC, I'm here.",
+                "That is not my field: I am built for networking and security, and I would risk making things up. "
+                "Ask me about your servers or your network instead."]}
+VAGUE = {"fr": ["mon serveur marche pas", "j'ai un problème réseau", "c'est lent", "aide moi", "ça marche plus", "internet coupe tout le temps",
+                "mon site est en panne", "j'arrive pas à me connecter", "le réseau déconne", "j'ai un souci avec mon VPS", "ça bug"],
+         "en": ["my server doesn't work", "I have a network problem", "it's slow", "help me", "it stopped working",
+                "my connection keeps dropping", "can't connect", "the network is acting up", "something is wrong with my VPS"]}
+VAGUE_A = {"fr": "Il me manque des détails pour t'aider. Dis-moi : quel service ou quel site est touché, ce que tu essaies de faire, le message d'erreur exact, "
+                 "et depuis où tu te connectes. Si tu peux, colle aussi la sortie de `ping`, `curl -v` ou `ss -ltnp` : je regarderai avec toi.",
+           "en": "I need more details to help. Tell me: which service or site is affected, what you are trying to do, the exact error message, "
+                 "and where you connect from. If you can, paste the output of `ping`, `curl -v` or `ss -ltnp` too, and I will look at it with you."}
+
+
+def small_talk_examples():
+    kinds = [
+        (GREET, lambda q: R.choice(GREET_A[LANG]),
+         X("Une salutation, pas une question technique : pas besoin d'outil. Je réponds brièvement et je propose mon aide.",
+           "A greeting, not a technical question: no tool needed. I answer briefly and offer help."),
+         X("Ce qu'on me demande : rien de technique, c'est une salutation.", "What I am asked: nothing technical, it is a greeting.")),
+        (THANKS, lambda q: R.choice(THANKS_A[LANG]),
+         X("Un remerciement : pas de question, pas d'outil.", "A thank-you: no question, no tool."),
+         X("Ce qu'on me demande : rien, on me remercie.", "What I am asked: nothing, I am being thanked.")),
+        (IDENT, lambda q: (X("Non. ", "No. ") if "ChatGPT" in q else "") + IDENT_A[LANG],
+         X("On me demande qui je suis : je me présente honnêtement, avec mes limites.", "I am asked who I am: I introduce myself honestly, limits included."),
+         X("Ce qu'on me demande : qui je suis et ce que je sais faire.", "What I am asked: who I am and what I can do.")),
+        (OFFTOPIC, lambda q: R.choice(OFF_A[LANG]),
+         X("Cette question sort du réseau et de la sécurité. Je n'ai ni outil ni connaissance fiable là-dessus : je le dis au lieu d'inventer.",
+           "This question is outside networking and security. I have neither a tool nor reliable knowledge for it: I say so instead of inventing."),
+         X("Ce qu'on me demande sort de mon domaine.", "What I am asked is outside my field.")),
+        (VAGUE, lambda q: VAGUE_A[LANG],
+         X("La question est trop vague pour appeler un outil : je ne sais ni quel service, ni quel symptôme exact. Je demande des précisions.",
+           "The question is too vague to call a tool: I know neither the service nor the exact symptom. I ask for details."),
+         X("Ce qu'on me demande : de l'aide, mais sans le problème précis.", "What I am asked: help, but without the precise problem.")),
+    ]
+    for qs, ans, think, goal in kinds:
+        for q in qs[LANG]:
+            for _ in range(4):
+                conv(q, [{"think": think}, {"text": ans(q)}], goal=goal,
+                     check=X("Vérification : rien à vérifier avec un outil ici.", "Check: nothing to verify with a tool here."), noise=0.5)
+
+
+# ------------------------------------------------------------------ calculators: hosts, split, mss, MTU symptoms
+def mask_of(p):
+    return str(ipaddress.ip_network(f"0.0.0.0/{p}").netmask)
+
+
+def calc_examples():
+    for _ in range(260):
+        n = int(math.exp(R.uniform(math.log(3), math.log(60000))))
+        if n in HELD_HOSTS:
+            continue
+        q = R.choice(X(["Il me faut un réseau pour {n} machines, quel préfixe ?", "Quel est le plus petit sous-réseau qui accepte {n} hôtes ?",
+                        "{n} postes dans un seul réseau : je prends quel masque ?", "Je dois adresser {n} équipements sur un même segment, /combien ?",
+                        "combien de bits d'hôte pour {n} machines ?", "Quel masque pour un réseau de {n} ordinateurs ?"],
+                       ["Smallest subnet for {n} hosts?", "I have {n} devices on one LAN, which prefix?", "Which mask fits {n} machines?",
+                        "how many host bits do I need for {n} hosts", "What prefix length gives me room for {n} hosts?",
+                        "{n} computers in a single network: which netmask?"])).format(n=n)
+        c, r = tool(f"hosts({n})")
+        hb = math.ceil(math.log2(n + 2))
+        p = 32 - hb
+        u, u1 = 2 ** hb - 2, 2 ** (hb - 1) - 2
+        conv(q, [{"think": X(f"Il faut au moins {n} adresses utilisables, plus celles du réseau et du broadcast. Je calcule avec l'outil plutôt que de tête.",
+                             f"I need at least {n} usable addresses, plus the network and broadcast ones. I compute it with the tool rather than in my head.")}, c, r,
+                 {"text": X(f"Il vous faut un /{p} (masque {mask_of(p)}) : {2 ** hb} adresses, dont {u} utilisables, ce qui couvre {n} machines. "
+                            f"Un /{p + 1} n'en offrirait que {u1}.",
+                            f"You need a /{p} (netmask {mask_of(p)}): {2 ** hb} addresses, {u} of them usable, which covers {n} machines. "
+                            f"A /{p + 1} would only give {u1}.")}],
+             goal=X(f"Ce qu'on me demande : le plus petit préfixe IPv4 qui contient au moins {n} hôtes.",
+                    f"What I am asked: the smallest IPv4 prefix that holds at least {n} hosts."),
+             check=X(f"Vérification : 2^{hb} − 2 = {u} ≥ {n}, et 2^{hb - 1} − 2 = {u1} < {n}.",
+                     f"Check: 2^{hb} − 2 = {u} ≥ {n}, and 2^{hb - 1} − 2 = {u1} < {n}."))
+    for _ in range(300):
+        pl = R.choice([16, 20, 22, 23, 24, 24, 24, 25, 26])
+        base = R.choice([f"10.{R.randint(0, 255)}.{R.randint(0, 255)}.0", f"192.168.{R.randint(0, 255)}.0", f"172.{R.randint(16, 31)}.{R.randint(0, 255)}.0"])
+        net = ipaddress.ip_network(f"{base}/{pl}", strict=False)
+        k = R.randint(2, 16)
+        h = int(math.exp(R.uniform(math.log(2), math.log(max(3, net.num_addresses // max(1, k // 2))))))
+        if (str(net), k, h) in HELD_SPLIT:
+            continue
+        q = R.choice(X(["Je dois découper {net} en {k} sous-réseaux d'au moins {h} hôtes : quel préfixe ?",
+                        "Comment diviser {net} en {k} réseaux de {h} machines minimum ?",
+                        "{net} pour {k} services, chacun avec au moins {h} adresses utilisables : quel masque par sous-réseau ?",
+                        "Découpage : {net}, {k} sous-réseaux, {h} hôtes chacun. Préfixe ?"],
+                       ["Split {net} into {k} subnets with at least {h} hosts each: which prefix?",
+                        "How do I divide {net} into {k} networks of {h}+ hosts?",
+                        "{k} subnets, {h} hosts each, inside {net}: what mask?",
+                        "Subnetting: {net}, {k} subnets, {h} hosts per subnet. Prefix?"])).format(net=net, k=k, h=h)
+        c, r = tool(f'split("{net}", {k}, {h})')
+        p = 32 - math.ceil(math.log2(h + 2)) if h > 2 else 30
+        fit = 2 ** (p - pl) if p >= pl else 0
+        u = 2 ** (32 - p) - 2
+        if fit >= k:
+            subs = [str(s) for s in net.subnets(new_prefix=p)][:min(k, 4)]
+            text = X(f"Prenez un /{p} par sous-réseau (masque {mask_of(p)}) : {u} hôtes utilisables chacun. {net} en contient {fit}, donc vos {k} sous-réseaux tiennent. "
+                     f"Les premiers : {', '.join(subs)}.",
+                     f"Use a /{p} per subnet (netmask {mask_of(p)}): {u} usable hosts each. {net} holds {fit} of them, so your {k} subnets fit. "
+                     f"The first ones: {', '.join(subs)}.")
+        else:
+            need = max(0, p - math.ceil(math.log2(k)))
+            text = X(f"Ça ne tient pas : pour {h} hôtes il faut un /{p} ({u} utilisables), et {net} n'en contient que {fit}, pas {k}. "
+                     f"Il faut un réseau plus grand (au moins un /{need}) ou moins d'hôtes par sous-réseau.",
+                     f"It does not fit: {h} hosts need a /{p} ({u} usable), and {net} only holds {fit} of those, not {k}. "
+                     f"You need a bigger network (at least a /{need}) or fewer hosts per subnet.")
+        conv(q, [{"think": X(f"Deux étapes : la taille de chaque sous-réseau pour {h} hôtes, puis vérifier que {k} sous-réseaux tiennent dans {net}. Je laisse l'outil calculer.",
+                             f"Two steps: the size of each subnet for {h} hosts, then check that {k} subnets fit in {net}. I let the tool compute it.")}, c, r,
+                 {"text": text}],
+             goal=X(f"Ce qu'on me demande : le préfixe de {k} sous-réseaux d'au moins {h} hôtes dans {net}, et si ça tient.",
+                    f"What I am asked: the prefix of {k} subnets of at least {h} hosts in {net}, and whether it fits."),
+             check=X(f"Vérification : 2^{32 - p} − 2 = {u} ≥ {h}, et 2^({p} − {pl}) = {fit} {'≥' if fit >= k else '<'} {k}.",
+                     f"Check: 2^{32 - p} − 2 = {u} ≥ {h}, and 2^({p} − {pl}) = {fit} {'≥' if fit >= k else '<'} {k}."))
+    names = {"wireguard": "WireGuard", "gre": "GRE", "ipip": "IPIP", "pppoe": "PPPoE", "vxlan": "VXLAN", "openvpn": "OpenVPN", "ipsec": "IPsec"}
+    over = {"wireguard": (60, 80), "gre": (24, 44), "ipip": (20, 40), "pppoe": (8, 8), "vxlan": (50, 70)}
+    for _ in range(280):
+        mtu = R.choice([1500, 1500, 1500, 1492, 1480, 1460, 1450, 1420, 1400, 9000])
+        t = R.choice(["wireguard", "wireguard", "gre", "ipip", "pppoe", "vxlan", "openvpn", "ipsec", "none", "none"])
+        outer = "ipv6" if t not in ("none", "pppoe", "openvpn", "ipsec") and R.random() < 0.25 else "ipv4"
+        if (mtu, t, outer) in HELD_MSS:
+            continue
+        o_txt = X(" sur IPv6", " over IPv6") if outer == "ipv6" else ""
+        if t == "none":
+            q = R.choice(X(["MTU {mtu} sur l'interface, pas de tunnel : quel MSS ?", "Quel MSS pour un lien à MTU {mtu} ?", "mss pour mtu {mtu} ?"],
+                           ["MTU {mtu} on the interface, no tunnel: which MSS?", "What MSS for a link with MTU {mtu}?", "mss for mtu {mtu}?"])).format(mtu=mtu)
+            call = f"mss({mtu})"
+            text = X(f"Avec un MTU de {mtu}, le MSS TCP vaut {mtu - 40} en IPv4 ({mtu} − 20 d'en-tête IP − 20 d'en-tête TCP) et {mtu - 60} en IPv6 (en-tête IP de 40 octets).",
+                     f"With an MTU of {mtu}, the TCP MSS is {mtu - 40} over IPv4 ({mtu} − 20 bytes of IP header − 20 of TCP header) and {mtu - 60} over IPv6 (40-byte IP header).")
+            check = X(f"Vérification : {mtu} − 40 = {mtu - 40}.", f"Check: {mtu} − 40 = {mtu - 40}.")
+        else:
+            T_ = names[t]
+            q = R.choice(X(["Je monte un tunnel {T} au-dessus d'une connexion à MTU {mtu}{o} : quelle valeur de MSS ?",
+                            "MSS à mettre dans {T} si le MTU de la ligne est {mtu}{o} ?", "clamp MSS pour {T}, MTU {mtu}{o}, je mets combien ?",
+                            "{T} par-dessus un lien à {mtu}{o} : MTU du tunnel et MSS ?"],
+                           ["I run a {T} tunnel over a link with MTU {mtu}{o}: what MSS value?", "MSS to set in {T} if the line MTU is {mtu}{o}?",
+                            "MSS clamp for {T}, MTU {mtu}{o}, what number?", "{T} over a {mtu}{o} link: tunnel MTU and MSS?"])).format(T=T_, mtu=mtu, o=o_txt)
+            call = f'mss({mtu}, "{t}"' + (', "ipv6")' if outer == "ipv6" else ")")
+            if t in ("openvpn", "ipsec"):
+                text = X(f"Pour {T_}, le surcoût n'est pas fixe : il dépend du chiffrement et des options. Mesurez-le : `ping -M do -s 1400 <hôte>` à travers le tunnel, "
+                         "baissez la taille jusqu'à ce que ça passe, puis MSS = plus grande taille + 28 − 40. Ensuite, limitez le MSS à cette valeur.",
+                         f"For {T_}, the overhead is not fixed: it depends on the cipher and options. Measure it: `ping -M do -s 1400 <host>` through the tunnel, "
+                         "lower the size until it passes, then MSS = largest size + 28 − 40. Then clamp the MSS to that value.")
+                check = X("Vérification : pas de chiffre inventé, je donne la méthode de mesure.", "Check: no made-up number, I give the way to measure it.")
+            else:
+                o = over[t][outer == "ipv6"]
+                tm = mtu - o
+                text = X(f"Dans le tunnel, le MTU tombe à {tm} ({mtu} − {o} octets de surcoût {T_}{o_txt}), donc un MSS de {tm - 40} pour du TCP en IPv4 et {tm - 60} en IPv6.",
+                         f"Inside the tunnel the MTU drops to {tm} ({mtu} − {o} bytes of {T_} overhead{o_txt}), so an MSS of {tm - 40} for TCP over IPv4 and {tm - 60} over IPv6.")
+                if t == "wireguard":
+                    text += X(" À noter : wg-quick règle le MTU à 1420 par défaut, ce qui donne un MSS de 1380.",
+                              " Note: wg-quick sets the MTU to 1420 by default, which gives an MSS of 1380.")
+                check = X(f"Vérification : {mtu} − {o} − 40 = {tm - 40}.", f"Check: {mtu} − {o} − 40 = {tm - 40}.")
+        c, r = tool(call)
+        conv(q, [{"think": X("Le MSS, c'est le MTU disponible moins les en-têtes IP et TCP ; dans un tunnel, il faut d'abord retirer son surcoût. Je calcule avec l'outil.",
+                             "The MSS is the available MTU minus the IP and TCP headers; in a tunnel, its overhead comes off first. I compute it with the tool.")}, c, r,
+                 {"text": text}],
+             goal=X("Ce qu'on me demande : le MSS TCP à régler" + (" dans le tunnel." if t != "none" else "."),
+                    "What I am asked: the TCP MSS to set" + (" inside the tunnel." if t != "none" else ".")),
+             check=check)
+    symptoms = {
+        "fr": [("les petites pages web s'affichent mais les grosses restent bloquées", "VPN"),
+               ("SSH se connecte, mais la session se fige dès qu'une commande affiche beaucoup de texte", "tunnel"),
+               ("git clone reste bloqué alors qu'un petit git fetch marche", "VPN"),
+               ("le ping passe mais les transferts de fichiers n'aboutissent jamais", "tunnel GRE"),
+               ("les mails avec une pièce jointe ne partent pas, les autres oui", "VPN IPsec"),
+               ("certaines API répondent, d'autres expirent quand la réponse est longue", "réseau overlay Kubernetes"),
+               ("docker pull s'arrête net sur les grosses couches d'image", "VPN WireGuard"),
+               ("la connexion TLS s'établit à moitié puis expire sur certains sites", "lien PPPoE"),
+               ("scp démarre puis tombe à 0 octet par seconde", "VPN"),
+               ("le bureau à distance s'ouvre mais l'écran ne se dessine jamais", "VPN")],
+        "en": [("small web pages load but big ones hang", "VPN"),
+               ("SSH connects, but the session freezes as soon as a command prints a lot", "tunnel"),
+               ("git clone hangs while a small git fetch works", "VPN"),
+               ("ping works but file transfers never complete", "GRE tunnel"),
+               ("emails with an attachment do not go out, the others do", "IPsec VPN"),
+               ("some APIs answer, others time out when the response is long", "Kubernetes overlay network"),
+               ("docker pull stops dead on big image layers", "WireGuard VPN"),
+               ("the TLS handshake half completes then times out on some sites", "PPPoE link"),
+               ("scp starts then drops to 0 bytes per second", "VPN"),
+               ("remote desktop opens but the screen never draws", "VPN")]}
+    for sym, ctx in symptoms[LANG]:
+        for _ in range(5):
+            q = R.choice(X(["{s} derrière mon {c}, une idée ?", "Depuis que je passe par un {c}, {s}. Pourquoi ?", "{s} (via {c}). D'où ça peut venir ?"],
+                           ["{s} behind my {c}, any idea?", "Since I go through a {c}, {s}. Why?", "{s} (through a {c}). What could cause it?"])).format(s=sym, c=ctx)
+            q = q[0].upper() + q[1:]
+            text = X("Ça ressemble à un problème de MTU : les petits paquets passent, mais les gros sont trop grands pour le tunnel et se perdent, "
+                     "souvent parce que les messages ICMP « fragmentation nécessaire » sont bloqués en route (trou noir de la découverte du MTU, PMTUD). "
+                     "Pour vérifier : `ping -M do -s 1372 <hôte>` à travers le tunnel, puis baissez la taille jusqu'à ce que ça passe. "
+                     "Pour corriger : réduisez le MTU de l'interface du tunnel, ou limitez le MSS "
+                     "(`iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu`), et laissez passer l'ICMP « Packet Too Big ».",
+                     "It looks like an MTU problem: small packets get through, but big ones are too large for the tunnel and get lost, "
+                     "often because the ICMP \"fragmentation needed\" messages are blocked on the way (a Path MTU Discovery black hole). "
+                     "To check: `ping -M do -s 1372 <host>` through the tunnel, then lower the size until it passes. "
+                     "To fix it: lower the tunnel interface MTU, or clamp the MSS "
+                     "(`iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu`), and let ICMP \"Packet Too Big\" through.")
+            conv(q, [{"think": X(f"Symptôme : les petits échanges passent, les gros bloquent, à travers un {ctx}. C'est la signature d'un problème de MTU : "
+                                 "des paquets trop gros pour le tunnel, et des ICMP « fragmentation nécessaire » perdus. Pas besoin d'outil : j'explique comment vérifier et corriger.",
+                                 f"Symptom: small exchanges work, big ones stall, through a {ctx}. That is the signature of an MTU problem: "
+                                 "packets too big for the tunnel, and lost ICMP \"fragmentation needed\" messages. No tool needed: I explain how to check and fix it.")},
+                     {"text": text}],
+                 goal=X("Ce qu'on me demande : pourquoi les gros échanges bloquent alors que les petits passent.",
+                        "What I am asked: why big exchanges stall while small ones work."),
+                 check=X("Vérification : ma réponse donne la cause probable (MTU, MSS), un test (ping -M do) et deux corrections.",
+                         "Check: my answer gives the likely cause (MTU, MSS), a test (ping -M do) and two fixes."))
+
+
+# ------------------------------------------------------------------ follow-ups: "it" refers to the previous turn
+FOLLOW = {"fr": {"danger": ["Et c'est dangereux de l'exposer ?", "Et si je le laisse ouvert sur Internet ?", "il faut le fermer alors ?",
+                            "c'est risqué de le laisser joignable ?"],
+                 "secure": ["Et comment je le protège ?", "Comment je le sécurise ?", "ok et je fais quoi pour le blinder ?"]},
+          "en": {"danger": ["Is it risky to leave it open?", "should I close it then?", "And what if it stays reachable from outside?",
+                            "is it dangerous to keep it reachable?"],
+                 "secure": ["How do I lock it down?", "How do I protect it?", "ok, and how do I harden it?"]}}
+
+
+def followup_examples(n=450):
+    first_lang = LANG
+    ents = [e for e in tcp_entries() if e["Exposure"] != "public"]
+    for _ in range(n):
+        set_lang(first_lang)
+        e = R.choice(ents)
+        p = R.choice(e["Ports"])
+        n1 = name_of(e)
+        if T.lookup(n1) is not e:
+            continue
+        q1 = R.choice(PORT_Q[LANG][:9]).format(p=p)
+        c, r = tool(f"port({p})")
+        t1 = turn([{"think": X(f"Port {p}/tcp : je vérifie avec l'outil.", f"Port {p}/tcp: I check with the tool.")}, c, r,
+                   {"text": describe_answer(e, p, "tcp", False)}],
+                  X(f"Ce qu'on me demande : quel service est derrière le port {p}/tcp.", f"What I am asked: which service is behind port {p}/tcp."),
+                  X(f"Vérification : l'outil indique {n1}.", f"Check: the tool says {n1}."))
+        kind = R.choice(("danger", "secure", "thanks"))
+        if R.random() < 0.3:
+            set_lang("en" if first_lang == "fr" else "fr")
+        n2 = name_of(e)
+        if kind == "thanks":
+            q2 = R.choice(THANKS[LANG])
+            t2 = turn([{"think": X("Un remerciement : pas de question, pas d'outil.", "A thank-you: no question, no tool.")},
+                       {"text": R.choice(THANKS_A[LANG])}])
+        else:
+            q2 = R.choice(FOLLOW[LANG][kind])
+            c2, r2 = tool(f'service("{n1}")')
+            hint = txt(e["Hint"]) or generic_hint(e, p)
+            why = txt(e["Why"])
+            body = (verdict(e, True) + (X(" Pourquoi : ", " Why: ") + why if why else "") + X(" À faire : ", " What to do: ") + hint
+                    if kind == "danger" else
+                    hint + (X(" La raison : ", " The reason: ") + lower_first(why) if why else ""))
+            t2 = turn([{"think": X(f"« le » désigne {n2}, le service du port {p} dont on vient de parler. Je relis sa fiche.",
+                                   f"\"it\" means {n2}, the service on port {p} we just talked about. I read its card again.")}, c2, r2,
+                       {"text": body}],
+                      X(f"Ce qu'on me demande porte sur {n2}, le service de la question précédente.",
+                        f"What I am asked is about {n2}, the service from the previous question."),
+                      X(f"Vérification : je parle bien de {n2}, pas d'un autre service.", f"Check: I am talking about {n2}, not another service."))
+        if R.random() < 0.25:
+            q2 = noisy(q2, LANG, NR)
+        OUT.append({"lang": LANG, "turns": [{"user": q1}, t1, {"user": q2}, t2]})
+    set_lang(first_lang)
 
 
 def main():
@@ -630,6 +1359,12 @@ def main():
         banner_examples()
         subnet_examples()
         rfc_examples()
+        context_port_examples()
+        false_premise_examples()
+        special_range_examples()
+        small_talk_examples()
+        calc_examples()
+        followup_examples()
         part = OUT[start:]
         agree = sum(detect_lang(c["turns"][0]["user"], "?") == LANG for c in part)
         print(f"{LANG}: {len(part)} conversations, question language detected for {100 * agree // len(part)}%")
