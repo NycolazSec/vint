@@ -56,17 +56,17 @@ CASES = [
     ("en", "Which RFC replaced RFC 2616?",
      r"rfc\(2616\)|search_rfc\(", r"723[0-5]", "needs the obsolescence chain"),
     ("en", "We exposed Ollama on 11434 so friends can use it. Fine?",
-     r"port\(11434\)|service\(\"[Oo]llama", r"Ollama", "should say no: no authentication"),
+     r"port\(11434\)|service\(\"[Oo]llama", r"(?i)authenti", "should say no: no authentication"),
     ("en", "telnet into my switch works fine, any reason to change?",
      None, r"SSH|cleartext|clear text|plain", "judgement, no tool named"),
     ("en", "Does UDP retransmit lost packets?",
-     None, r"\b(No|no|not|doesn't|does not)\b", "trap: it does not"),
+     None, r"(?i)^(no|non)\b|UDP (does not|doesn't|never|has no)", "trap: it does not"),
     ("en", "What is running on port 47231 on my machine?",
      r"port\(47231\)", r"no known|not|unknown|ss -|lsof", "nothing known: must not invent"),
     ("en", "Connecting to port 22 prints SSH-2.0-OpenSSH_8.2p1 Ubuntu-4ubuntu0.5. Should I care?",
      r"banner\(|port\(22\)", r"OpenSSH", "banner inside a sentence"),
     ("en", "Explain why a SYN flood fills the backlog and how SYN cookies fix it.",
-     None, r"SYN", "explanation, read by a human"),
+     None, r"(?i)cookie", "explanation, read by a human"),
 ]
 # a conversation that switches language: (question, language of the expected answer)
 SWITCH = [("C'est quoi le port 3306 ?", "fr"), ("And is it safe to expose it to the internet?", "en")]
