@@ -76,3 +76,38 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
     print("ok: tools")
+
+
+def test_calculators():
+    t = Tools("en")
+    assert "/23" in t.call("hosts(500)") and "510" in t.call("hosts(500)")
+    assert "/27" in t.call('split("192.168.50.0/24", 6, 25)')
+    assert t.call('split("10.0.0.0/26", 5, 30)').startswith("impossible")
+    assert "1400 (IPv4)" in t.call('mss(1500, "wireguard")')
+    assert "1436" in t.call('mss(1500, "gre")')
+    assert "no fixed value" in t.call('mss(1500, "openvpn")')
+    assert "error" in t.call("hosts(0)")
+
+
+def test_effort_prompt():
+    from vint.chat_format import EFFORTS, system_for
+    assert all(system_for(e).endswith(f"Effort: {e}.") for e in EFFORTS)
+
+
+
+def test_numbers_are_never_banned():
+    """The loop guard must not change a digit when an address is written twice."""
+    import numpy as np
+    from tokenizers import Tokenizer
+
+    from vint.cli import DATA, Brain
+    b = Brain.__new__(Brain)  # decoding helpers only, no weights
+    b.tok = Tokenizer.from_file(os.path.join(DATA, "tokenizer.json"))
+    b.no_repeat = 8
+    pieces = [b.tok.id_to_token(i) or "" for i in range(b.tok.get_vocab_size())]
+    b.is_num = np.array([any(ch.isdigit() for ch in p) for p in pieces])
+    b.is_sep = np.array([bool(p) and set(p) <= set(".:/-") for p in pieces])
+    out = b.tok.encode("si 10.44.17.9 est privée. subnet(\"10.44.1").ids
+    assert b.tok.token_to_id("7") not in b.banned(out)
+    loop = b.tok.encode("le port est ouvert et le port est ouvert et le port est").ids
+    assert b.tok.encode(" ouvert").ids[0] in b.banned(loop)  # prose loops are still cut

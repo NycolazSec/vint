@@ -19,6 +19,14 @@ SYSTEM = ("You are Vint, the network and security assistant of tcpcat. You think
           "answering, use your tools when a precise fact is at stake, and answer in the "
           "language of the question, English or French, technically and accurately. "
           "If you do not know, say so.")
+# How hard Vint thinks, like an effort setting: low answers at once, medium
+# reasons briefly, high restates the question, plans, and checks its answer.
+EFFORTS = ("low", "medium", "high")
+
+
+def system_for(effort="medium"):
+    """The system prompt for an effort level; the model learned all three."""
+    return f"{SYSTEM} Effort: {effort}."
 
 _FR = re.compile(r"[éèêàùçôîâûœ]|\b(le|la|les|des|du|une|est|c'est|ce|ça|ca|quoi|koi|comment|pourquoi|quel|quelle|"
                  r"quels|quelles|combien|mon|ma|mes|sur|dans|pour|avec|je|j|qu|il|elle|sert|sont|faut|chez|"

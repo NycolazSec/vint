@@ -2,8 +2,9 @@
 
 A call is written like a function call, e.g. port(6379), port_udp(53),
 service("redis"), banner("SSH-2.0-OpenSSH_9.6", 22), subnet("10.0.0.0/22"),
-rfc(9293), search_rfc("congestion control"). Arguments must be literals;
-nothing is ever evaluated.
+rfc(9293), search_rfc("congestion control"), and three calculators the model
+should never do in its head: hosts(500), split("10.0.0.0/24", 6, 25),
+mss(1500, "wireguard"). Arguments must be literals; nothing is ever evaluated.
 
 Results are written in the language of the conversation (`Tools.lang`,
 "en" or "fr"), so the model never has to translate what it reads.
@@ -87,7 +88,28 @@ MSG = {
     "no_match": ("no RFC matches", "aucune RFC ne correspond"),
     "obsolete_tag": (" [obsoleted]", " [remplacée]"),
     "unknown_call": ("error: unknown tool call", "erreur : appel d'outil inconnu"),
+    "hosts_need": ("smallest IPv4 prefix for {n} hosts: /{p} ({a} addresses, {u} usable hosts); a /{p1} only has {u1}",
+                   "plus petit préfixe IPv4 pour {n} hôtes : /{p} ({a} adresses, {u} hôtes utilisables) ; un /{p1} n'en a que {u1}"),
+    "hosts_bad": ("error: {n} hosts does not fit in IPv4 (1 to 4294967294)",
+                  "erreur : {n} hôtes ne tiennent pas en IPv4 (de 1 à 4294967294)"),
+    "split_ok": ("{k} subnets of at least {h} hosts in {net}: a /{p} each ({u} usable hosts), {m} such subnets fit; first ones: {first}",
+                 "{k} sous-réseaux d'au moins {h} hôtes dans {net} : un /{p} chacun ({u} hôtes utilisables), {m} sous-réseaux de cette taille tiennent ; les premiers : {first}"),
+    "split_no": ("impossible: {k} subnets of at least {h} hosts need a /{p} each, and {net} only holds {m} of them",
+                 "impossible : {k} sous-réseaux d'au moins {h} hôtes demandent un /{p} chacun, et {net} n'en contient que {m}"),
+    "mss_plain": ("MTU {mtu}, no tunnel: TCP MSS {m4} over IPv4 (MTU − 40), {m6} over IPv6 (MTU − 60)",
+                  "MTU {mtu}, sans tunnel : MSS TCP {m4} en IPv4 (MTU − 40), {m6} en IPv6 (MTU − 60)"),
+    "mss_tunnel": ("link MTU {mtu}, {t} over {outer}: overhead {o} bytes, tunnel MTU {tm}; TCP MSS inside the tunnel: {m4} (IPv4), {m6} (IPv6)",
+                   "MTU du lien {mtu}, {t} sur {outer} : surcoût {o} octets, MTU du tunnel {tm} ; MSS TCP dans le tunnel : {m4} (IPv4), {m6} (IPv6)"),
+    "mss_wg": ("; note: wg-quick sets MTU 1420 by default (room for an IPv6 outer header), so MSS 1380 (IPv4) or 1360 (IPv6)",
+               " ; à noter : wg-quick règle le MTU à 1420 par défaut (de quoi passer sur IPv6), soit un MSS de 1380 (IPv4) ou 1360 (IPv6)"),
+    "mss_var": ("{t}: the overhead depends on the cipher and options, there is no fixed value; measure it: ping -M do -s 1400 <host> through the tunnel, lower until it passes, then MSS = largest size + 28 − 40",
+                "{t} : le surcoût dépend du chiffrement et des options, il n'y a pas de valeur fixe ; mesurez : ping -M do -s 1400 <hôte> à travers le tunnel, baissez jusqu'à ce que ça passe, puis MSS = plus grande taille + 28 − 40"),
+    "mss_unknown": ("error: unknown tunnel \"{t}\" (known: wireguard, gre, ipip, pppoe, vxlan, openvpn, ipsec)",
+                    "erreur : tunnel « {t} » inconnu (connus : wireguard, gre, ipip, pppoe, vxlan, openvpn, ipsec)"),
+    "mss_bad": ("error: MTU {mtu} is out of range (576 to 65535)", "erreur : MTU {mtu} hors limites (576 à 65535)"),
 }
+# bytes added by a tunnel, with an IPv4 or an IPv6 outer header
+TUNNELS = {"wireguard": (60, 80), "gre": (24, 44), "ipip": (20, 40), "pppoe": (8, 8), "vxlan": (50, 70)}
 # address ranges, most specific first: (cidr, english, french)
 SPECIAL = [
     ("0.0.0.0/8", "\"this network\" (RFC 791), not routable", "« ce réseau » (RFC 791), non routable"),
@@ -121,7 +143,7 @@ def _norm(s):
 
 
 class Tools:
-    NAMES = ("port", "port_udp", "service", "banner", "subnet", "rfc", "search_rfc")
+    NAMES = ("port", "port_udp", "service", "banner", "subnet", "rfc", "search_rfc", "hosts", "split", "mss")
 
     def __init__(self, lang="en"):
         self.lang = lang
@@ -294,6 +316,55 @@ class Tools:
         if net.version == 6 and not net.subnet_of(ipaddress.ip_network("2000::/3")):
             return self.m("not_global")
         return self.m("public")
+
+    def hosts(self, n):
+        """The smallest IPv4 prefix with at least n usable hosts."""
+        n = int(n)
+        if not 1 <= n <= 2 ** 32 - 2:
+            return self.m("hosts_bad", n=n)
+        p = 32 if n == 1 else 31 if n == 2 else 32 - math.ceil(math.log2(n + 2))
+        usable = {32: 1, 31: 2}.get(p, 2 ** (32 - p) - 2)
+        p1 = p + 1
+        u1 = {32: 1, 31: 2}.get(p1, 2 ** (32 - p1) - 2) if p1 <= 32 else 0
+        return self.m("hosts_need", n=n, p=p, a=2 ** (32 - p), u=usable, p1=p1, u1=u1)
+
+    def split(self, cidr, count, hosts):
+        """Cut a network into `count` equal subnets of at least `hosts` hosts."""
+        try:
+            net = ipaddress.ip_network(str(cidr), strict=False)
+        except ValueError as e:
+            return self.m("error", x=e)
+        count, hosts = int(count), int(hosts)
+        if net.version != 4 or count < 1 or hosts < 1:
+            return self.m("error", x="IPv4 network, count >= 1, hosts >= 1")
+        p = 32 - math.ceil(math.log2(hosts + 2)) if hosts > 2 else 30
+        if p < net.prefixlen:
+            return self.m("split_no", k=count, h=hosts, p=p, net=net, m=0)
+        fit = 2 ** (p - net.prefixlen)
+        if fit < count:
+            return self.m("split_no", k=count, h=hosts, p=p, net=net, m=fit)
+        subs = [str(s) for s in net.subnets(new_prefix=p)][:min(count, 4)]
+        return self.m("split_ok", k=count, h=hosts, net=net, p=p, u=2 ** (32 - p) - 2, m=fit,
+                      first=", ".join(subs) + ("…" if count > 4 else ""))
+
+    def mss(self, mtu, tunnel="none", outer="ipv4"):
+        """TCP MSS for a link MTU, optionally inside a tunnel."""
+        mtu, t, outer = int(mtu), str(tunnel).lower().replace("-", ""), str(outer).lower()
+        if not 576 <= mtu <= 65535:
+            return self.m("mss_bad", mtu=mtu)
+        if t in ("none", "", "aucun", "no"):
+            return self.m("mss_plain", mtu=mtu, m4=mtu - 40, m6=mtu - 60)
+        if t in ("openvpn", "ipsec"):
+            return self.m("mss_var", t=t)
+        if t not in TUNNELS:
+            return self.m("mss_unknown", t=tunnel)
+        v6 = outer in ("ipv6", "v6", "6")
+        o = TUNNELS[t][v6]
+        tm = mtu - o
+        out = self.m("mss_tunnel", mtu=mtu, t=t, outer="IPv6" if v6 else "IPv4", o=o, tm=tm, m4=tm - 40, m6=tm - 60)
+        if t == "wireguard":
+            out += self.m("mss_wg")
+        return out
 
     def rfc(self, n):
         n = int(n)

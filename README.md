@@ -34,10 +34,22 @@ After that it works offline: nothing you ask it leaves your machine.
 vint                                  # conversation
 vint "What runs on port 6379?"
 vint --hide-think "Combien d'hôtes dans un /26 ?"
+vint --effort high "Quel MSS dans un tunnel WireGuard ?"
+vint --web                            # chat in the browser
 ```
 
-In a conversation, `/reset` clears the history and Ctrl-D quits. Vint's
-reasoning is shown in grey, its tool calls in blue.
+In a conversation, `/reset` clears the history, `/effort low|medium|high`
+changes how much Vint thinks, and Ctrl-D quits. Vint's reasoning is shown in
+grey, its tool calls in blue.
+
+**Effort:** `low` answers straight away, `medium` (the default) thinks
+briefly, `high` also states its goal first and checks its answer before
+giving it.
+
+**Web chat:** `vint --web` opens a chat page at `http://127.0.0.1:8766`, with
+past conversations, the reasoning and tool calls in foldable blocks, and the
+effort menu. The server listens on your machine only, and conversations stay
+in your browser.
 
 > **Languages:** Vint answers in the language of the question, English or
 > French, and its tools reply in that language too. Its general networking
@@ -52,6 +64,9 @@ reasoning is shown in grey, its tool calls in blue.
 | `service("name")` | a service's card: role, risk, how to protect it | tcpcat's service dictionary |
 | `banner("…", port)` | what answers behind a banner | tcpcat's banner analyzer (`tcpcat ai identify`) |
 | `subnet("cidr")` | netmask, broadcast, host range, address type | exact computation |
+| `hosts(n)` | the smallest prefix that fits n machines | exact computation |
+| `split("cidr", count, hosts)` | the prefix for count subnets of at least n hosts, or "impossible" | exact computation |
+| `mss(mtu, "tunnel")` | the TCP MSS on a link or inside a tunnel (WireGuard, GRE, IPIP, PPPoE, VXLAN) | exact computation |
 | `rfc(n)`, `search_rfc("…")` | title, status, replacement and abstract of an RFC | the RFC Editor's official index |
 
 Banner identification uses the `tcpcat` command when it is installed. Without
