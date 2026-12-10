@@ -2,9 +2,11 @@
 
 A call is written like a function call, e.g. port(6379), port_udp(53),
 service("redis"), banner("SSH-2.0-OpenSSH_9.6", 22), subnet("10.0.0.0/22"),
-rfc(9293), search_rfc("congestion control"), and three calculators the model
+rfc(9293), search_rfc("congestion control"), three calculators the model
 should never do in its head: hosts(500), split("10.0.0.0/24", 6, 25),
-mss(1500, "wireguard"). Arguments must be literals; nothing is ever evaluated.
+mss(1500, "wireguard"), and scan("203.0.113.10"), which runs tcpcat, but only
+on the targets the person allowed when starting Vint (--allow). Arguments
+must be literals; nothing is ever evaluated.
 
 Results are written in the language of the conversation (`Tools.lang`,
 "en" or "fr"), so the model never has to translate what it reads.
@@ -17,7 +19,9 @@ import math
 import os
 import re
 import shutil
+import socket
 import subprocess
+import tempfile
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -107,6 +111,22 @@ MSG = {
     "mss_unknown": ("error: unknown tunnel \"{t}\" (known: wireguard, gre, ipip, pppoe, vxlan, openvpn, ipsec)",
                     "erreur : tunnel « {t} » inconnu (connus : wireguard, gre, ipip, pppoe, vxlan, openvpn, ipsec)"),
     "mss_bad": ("error: MTU {mtu} is out of range (576 to 65535)", "erreur : MTU {mtu} hors limites (576 à 65535)"),
+    "scan_no_scope": ("refused: no target is allowed; the person running Vint must start it with --allow <target> (their own machines only)",
+                      "refusé : aucune cible n'est autorisée ; la personne qui lance Vint doit l'autoriser avec --allow <cible> (ses propres machines seulement)"),
+    "scan_out": ("refused: {t} is not an allowed target (allowed: {a}); add it with --allow when starting Vint, if it is yours",
+                 "refusé : {t} n'est pas une cible autorisée (autorisées : {a}) ; ajoutez-la avec --allow au lancement de Vint, si elle est à vous"),
+    "scan_one": ("refused: one machine at a time, not a range ({t}); to list the machines that are on: tcpcat {t} -sn",
+                 "refusé : une machine à la fois, pas une plage ({t}) ; pour lister les machines allumées : tcpcat {t} -sn"),
+    "scan_bad_ports": ("error: ports \"{p}\" must look like 22,80,443 or 1-1024, at most {n} ports",
+                       "erreur : les ports « {p} » doivent s'écrire 22,80,443 ou 1-1024, {n} ports au plus"),
+    "scan_no_tcpcat": ("tool unavailable: install tcpcat to scan", "outil indisponible : installez tcpcat pour scanner"),
+    "scan_failed": ("error: the scan of {t} failed: {x}", "erreur : le scan de {t} a échoué : {x}"),
+    "scan_head": ("scan of {t}{ip}: {n} open of {total} ports tested ({c} closed, {f} filtered)",
+                  "scan de {t}{ip} : {n} ouverts sur {total} ports testés ({c} fermés, {f} filtrés)"),
+    "scan_port": ("{p}/tcp {s} → {name}, {x}", "{p}/tcp {s} → {name}, {x}"),
+    "scan_unknown": ("{p}/tcp {s} → not in tcpcat's dictionary", "{p}/tcp {s} → absent du dictionnaire de tcpcat"),
+    "scan_unnamed": ("unidentified service", "service non identifié"),
+    "scan_more": ("… and {n} more open ports", "… et {n} autres ports ouverts"),
 }
 # bytes added by a tunnel, with an IPv4 or an IPv6 outer header
 TUNNELS = {"wireguard": (60, 80), "gre": (24, 44), "ipip": (20, 40), "pppoe": (8, 8), "vxlan": (50, 70)}
@@ -142,11 +162,18 @@ def _norm(s):
     return re.sub(r"[^a-z0-9]+", "", s.lower())
 
 
-class Tools:
-    NAMES = ("port", "port_udp", "service", "banner", "subnet", "rfc", "search_rfc", "hosts", "split", "mss")
+SCAN_MAX_PORTS = 1000
+SCAN_MAX_LINES = 12  # open ports listed in a result, so it fits the model's context
+GENERIC = {"", "unknown", "tcpwrapped", "http", "https", "ssl", "tls", "http-proxy", "http-alt"}
 
-    def __init__(self, lang="en"):
+
+class Tools:
+    NAMES = ("port", "port_udp", "service", "banner", "subnet", "rfc", "search_rfc", "hosts", "split", "mss", "scan")
+
+    def __init__(self, lang="en", allow=None):
         self.lang = lang
+        # what scan() may touch, decided by the person who starts Vint, never by the model
+        self.allow = [a.strip() for a in (allow or []) if a.strip()]
         self.dict = json.load(open(os.path.join(DATA, "dictionary.json"), encoding="utf-8"))
         self.by_key = {}
         for e in self.dict:
@@ -417,6 +444,102 @@ class Tools:
                          for num in nums)
 
     # ------------------------------------------------------------ dispatch
+    # ------------------------------------------------------------ scan
+    def allowed(self, target):
+        """Whether a host is in the scope given at launch: the same name, or an
+        address inside an allowed address, network, or allowed name's addresses."""
+        t = target.lower().rstrip(".")
+        try:
+            ip = ipaddress.ip_address(t)
+        except ValueError:
+            ip = None
+        for a in self.allow:
+            a = a.lower().rstrip(".")
+            if ip is None:
+                if t == a:
+                    return True
+                continue
+            try:
+                if ip in ipaddress.ip_network(a, strict=False):
+                    return True
+            except ValueError:
+                try:
+                    if str(ip) in {i[4][0] for i in socket.getaddrinfo(a, None)}:
+                        return True
+                except OSError:
+                    pass
+        return False
+
+    def scan(self, target, ports=None):
+        """Scan one allowed machine with tcpcat (TCP connect, service detection)."""
+        target = str(target).strip()
+        if not self.allow:
+            return self.m("scan_no_scope")
+        if "/" in target:
+            return self.m("scan_one", t=target)
+        if not target or not self.allowed(target):
+            return self.m("scan_out", t=target, a=", ".join(self.allow))
+        spec = None
+        if ports is not None:
+            spec = str(ports).replace(" ", "")
+            ranges = [tuple(map(int, r.split("-"))) if "-" in r else (int(r), int(r))
+                      for r in spec.split(",")] if re.fullmatch(r"\d+(-\d+)?(,\d+(-\d+)?)*", spec) else []
+            if not ranges or any(not 1 <= a <= b <= 65535 for a, b in ranges) \
+                    or sum(b - a + 1 for a, b in ranges) > SCAN_MAX_PORTS:
+                return self.m("scan_bad_ports", p=ports, n=SCAN_MAX_PORTS)
+        exe = os.environ.get("VINT_TCPCAT") or shutil.which("tcpcat")
+        if not exe:
+            return self.m("scan_no_tcpcat")
+        with tempfile.TemporaryDirectory() as d:
+            scope, out = os.path.join(d, "scope.txt"), os.path.join(d, "scan.json")
+            with open(scope, "w") as f:
+                f.write("\n".join(self.allow) + "\n")
+            cmd = [exe, target, "-sT", "-sV", "-Pn", "--scope-file", scope, "-j", out] + (["-p", spec] if spec else [])
+            try:
+                res = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+                report = json.load(open(out, encoding="utf-8"))
+            except subprocess.TimeoutExpired:
+                return self.m("scan_failed", t=target, x="timeout")
+            except (OSError, ValueError):
+                lines = [ln for ln in ANSI.sub("", res.stdout + res.stderr).splitlines() if ln.strip()]
+                return self.m("scan_failed", t=target, x=(lines[-1].strip() if lines else "no report")[:200])
+        return self.scan_summary(target, report)
+
+    def scan_entry(self, port, service):
+        """The dictionary entry for an open port. A service tcpcat named (redis,
+        airtunes) gets its own card or none: never the one its port usually
+        carries. Only a generic or unnamed service (http, unknown) falls back
+        on the port's usual service, then on the generic card."""
+        svc = (service or "").lower()
+        if svc not in GENERIC:
+            return self.lookup(svc)
+        by_port = [x for x in self.dict if port in (x["Ports"] or [])]
+        if by_port:
+            return by_port[0]
+        return self.lookup(svc) if svc not in ("", "unknown", "tcpwrapped") else None
+
+    def scan_summary(self, target, report):
+        """A tcpcat JSON report, one line per open port, short enough for the model."""
+        res = report.get("results") or []
+        opened = sorted((r for r in res if r.get("state") == "OPEN"), key=lambda r: r.get("port", 0))
+        count = lambda st: sum(r.get("state") == st for r in res)
+        ip = res[0].get("ip", "") if res else ""
+        lines = [self.m("scan_head", t=target, ip=f" ({ip})" if ip and ip != target else "", n=len(opened),
+                        total=len(res), c=count("CLOSED"), f=count("FILTERED"))]
+        for r in opened[:SCAN_MAX_LINES]:
+            p, svc = r.get("port", 0), (r.get("service") or "").strip()
+            seen = " ".join(x for x in (svc if svc.lower() != "unknown" else "", r.get("version") or "") if x) \
+                or self.m("scan_unnamed")
+            e = self.scan_entry(p, svc)
+            if e is None:
+                lines.append(self.m("scan_unknown", p=p, s=seen))
+                continue
+            x = EXPO[self.lang][e["Exposure"]] + (self.m("risk_if", x=RISK[self.lang][e["Risk"]]) if e["Exposure"] != "public" else "")
+            lines.append(self.m("scan_port", p=p, s=seen, name=self.name(e), x=x))
+        if len(opened) > SCAN_MAX_LINES:
+            lines.append(self.m("scan_more", n=len(opened) - SCAN_MAX_LINES))
+        return "\n".join(lines)
+
     def call(self, text):
         try:
             node = ast.parse(text.strip(), mode="eval").body

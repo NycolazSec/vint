@@ -374,12 +374,15 @@ def main():
     ap.add_argument("--complete", action="store_true", help="complete the start of a text (pretrained model)")
     ap.add_argument("--web", action="store_true", help="chat in the browser instead of the terminal")
     ap.add_argument("--port", type=int, default=8766, help="port of the web chat (with --web)")
+    ap.add_argument("--allow", default="", help="the machines Vint may scan with tcpcat, comma-separated hosts, "
+                                                "IPs or networks: your own only (default: none, so it scans nothing)")
     ap.add_argument("--tokenizer", help=argparse.SUPPRESS)
     ap.add_argument("--version", action="version", version=f"vint {__version__}")
     a = ap.parse_args()
+    allow = [x for x in a.allow.split(",") if x.strip()]
     if a.web:
         from vint.web import serve
-        serve(resolve(a.weights), port=a.port, backend=a.backend, temp=a.temp, effort=a.effort)
+        serve(resolve(a.weights), port=a.port, backend=a.backend, temp=a.temp, effort=a.effort, allow=allow)
         return
     brain = Brain(resolve(a.weights), temp=a.temp, backend=a.backend, tokenizer=a.tokenizer)
 
@@ -395,7 +398,7 @@ def main():
                 return
 
     from vint.tools import Tools
-    tools = Tools()
+    tools = Tools(allow=allow)
     history = []
     effort = a.effort
     if a.question:
@@ -403,6 +406,8 @@ def main():
         return
     print(f"{BOLD}{NAME}{RESET} — the tcpcat AI ({brain.engine.backend}, effort {effort}). "
           "Ctrl-D quits, /reset clears the history, /effort low|medium|high|max changes how hard it thinks.")
+    if allow:
+        print(f"It may scan: {', '.join(tools.allow)}")
     while True:
         try:
             q = input(f"\n{BOLD}you> {RESET}").strip()

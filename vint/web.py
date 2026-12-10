@@ -75,9 +75,9 @@ class StreamPrinter:
 class Worker(threading.Thread):
     """Loads the model and answers the queued requests, one at a time."""
 
-    def __init__(self, weights, backend, temp):
+    def __init__(self, weights, backend, temp, allow=None):
         super().__init__(daemon=True)
-        self.args = (weights, backend, temp)
+        self.args = (weights, backend, temp, allow)
         self.jobs = queue.Queue()
         self.ready = threading.Event()
         self.info = {}
@@ -85,9 +85,9 @@ class Worker(threading.Thread):
     def run(self):
         from vint.cli import LEVELS, Brain
         from vint.tools import Tools
-        weights, backend, temp = self.args
+        weights, backend, temp, allow = self.args
         self.brain = Brain(weights, temp=temp, backend=backend)
-        self.tools = Tools()
+        self.tools = Tools(allow=allow)
         c = self.brain.c
         params = c.vocab * c.dim + c.layers * (  # tied embeddings, then each layer
             c.dim * c.dim * 2 + 2 * c.dim * (c.dim // c.heads) * c.kv_heads + 3 * c.dim * c.hidden + 2 * c.dim) + c.dim
@@ -185,8 +185,9 @@ def make_handler(worker):
     return Handler
 
 
-def serve(weights, port=8766, host="127.0.0.1", backend="auto", temp=0.5, effort="medium", open_browser=True):
-    worker = Worker(weights, backend, temp)
+def serve(weights, port=8766, host="127.0.0.1", backend="auto", temp=0.5, effort="medium", open_browser=True,
+          allow=None):
+    worker = Worker(weights, backend, temp, allow)
     worker.start()
     server = ThreadingHTTPServer((host, port), make_handler(worker))
     url = f"http://{host}:{port}/"
@@ -209,5 +210,7 @@ if __name__ == "__main__":
     ap.add_argument("--backend", choices=["auto", "mlx", "numpy"], default="auto")
     ap.add_argument("--temp", type=float, default=0.5)
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--allow", default="", help="the machines Vint may scan, comma-separated")
     a = ap.parse_args()
-    serve(resolve(a.weights), a.port, a.host, a.backend, a.temp, open_browser=not a.no_browser)
+    serve(resolve(a.weights), a.port, a.host, a.backend, a.temp, open_browser=not a.no_browser,
+          allow=[x for x in a.allow.split(",") if x.strip()])

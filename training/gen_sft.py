@@ -1360,6 +1360,191 @@ def followup_examples(n=450):
     set_lang(first_lang)
 
 
+# ------------------------------------------------------------------ scans
+# Made-up results on documentation addresses (RFC 5737, RFC 2606): the model
+# learns to call scan(), read its result and sort the ports, never real hosts.
+SCAN_HOSTS = ["192.0.2.{n}", "198.51.100.{n}", "203.0.113.{n}", "10.0.0.{n}", "192.168.1.{n}", "172.16.4.{n}",
+              "srv.example.com", "vps.example.net", "web1.example.org", "nas.example.com", "mail.example.net",
+              "monserveur.example.fr", "game.example.org", "api.example.com"]
+SCAN_Q = {
+    "fr": ["scanne {t}", "Scanne {t} et dis-moi ce qu'il faut fermer.", "Quels ports sont ouverts sur {t} ?",
+           "Vérifie ce que {t} expose sur Internet.", "fais un scan de {t}", "Tu peux scanner {t} ?",
+           "check mon serveur {t}", "Qu'est-ce que mon serveur {t} montre à Internet ?", "regarde les ports de {t}",
+           "Mon serveur {t} est bien protégé ? Scanne-le.", "lance un scan sur {t}", "c'est quoi qui est ouvert sur {t}"],
+    "en": ["scan {t}", "Scan {t} and tell me what to close.", "Which ports are open on {t}?",
+           "Check what {t} exposes to the Internet.", "run a scan of {t}", "Can you scan {t}?",
+           "check my server {t}", "What does my server {t} show the Internet?", "look at the ports of {t}",
+           "Is my server {t} well protected? Scan it.", "start a scan on {t}", "what is open on {t}"],
+}
+SCAN_PORTS_Q = {
+    "fr": ["scanne les ports {p} de {t}", "Scanne {t} sur les ports {p}.", "vérifie les ports {p} sur {t}"],
+    "en": ["scan ports {p} of {t}", "Scan {t} on ports {p}.", "check ports {p} on {t}"],
+}
+SCAN_RANGE_Q = {
+    "fr": ["scanne tout le réseau {t}", "Scanne {t}.", "quels ports sont ouverts sur les machines de {t} ?"],
+    "en": ["scan the whole network {t}", "Scan {t}.", "which ports are open on the machines of {t}?"],
+}
+
+
+def scan_host():
+    return R.choice(SCAN_HOSTS).format(n=R.randint(2, 250))
+
+
+def first_sentence(t):
+    m = re.match(r"(.+?[.!?])(\s|$)", t)
+    return m.group(1) if m else t
+
+
+def scan_service(e, p):
+    """What tcpcat's -sV would name for entry e on port p, and a version."""
+    names = [e["ID"]] + [x.lower() for x in (e["Products"] or [])][:3]
+    svc = R.choice(names)
+    if T.lookup(svc) is not e:
+        svc = "unknown"
+    if T.scan_entry(p, svc) is not e:
+        return None
+    ver = "" if svc == "unknown" or R.random() < 0.4 else f"{R.randint(1, 9)}.{R.randint(0, 30)}.{R.randint(0, 12)}"
+    return svc, ver
+
+
+def fake_report(ip, ports=None):
+    tested = ports or 100
+    pool = [(e, p) for e in tcp_entries() for p in e["Ports"]]
+    opened = {}
+    for p, e in ((22, T.lookup("openssh")), (80, T.lookup("http")), (443, T.lookup("https"))):
+        if R.random() < 0.6:
+            sv = scan_service(e, p)
+            if sv:
+                opened[p] = sv
+    for _ in range(R.choice((0, 0, 1, 1, 1, 2, 2, 3, 4))):
+        e, p = R.choice(pool)
+        sv = scan_service(e, p)
+        if sv and p not in opened:
+            opened[p] = sv
+    if R.random() < 0.15:
+        opened[R.randint(20000, 60000)] = ("unknown", "")
+    if R.random() < 0.08:
+        opened = {}
+    closed = R.choice((0, 0, 1, 2))
+    res = [{"ip": ip, "port": p, "state": "OPEN", "service": s, "version": v} for p, (s, v) in opened.items()]
+    res += [{"ip": ip, "port": 0, "state": "CLOSED"}] * closed
+    res += [{"ip": ip, "port": 0, "state": "FILTERED"}] * max(0, tested - len(res))
+    return res
+
+
+def scan_answer(t, rep, public):
+    opened = sorted((r for r in rep if r["state"] == "OPEN"), key=lambda r: r["port"])
+    total = len(rep)
+    if not opened:
+        f = sum(r["state"] == "FILTERED" for r in rep)
+        return X(f"Aucun port ouvert sur les {total} testés de {t} ({f} filtrés). Soit un pare-feu bloque tout, ce qui est bien, "
+                 "soit la machine est éteinte ou injoignable depuis ici.",
+                 f"No open port among the {total} tested on {t} ({f} filtered). Either a firewall blocks everything, which is good, "
+                 "or the machine is off or unreachable from here.")
+    groups = {"private": [], "restricted": [], "public": [], None: []}
+    for r in opened[:12]:
+        e = T.scan_entry(r["port"], r["service"])
+        groups[e["Exposure"] if e else None].append((r["port"], e))
+    n = len(opened)
+    out = [X(f"Sur {t}, {n} port{'s' if n > 1 else ''} ouvert{'s' if n > 1 else ''} sur les {total} testés.",
+             f"On {t}, {n} open port{'s' if n > 1 else ''} out of the {total} tested.")]
+    if groups["private"]:
+        out.append(X("À fermer en priorité :", "Close first:"))
+        for p, e in groups["private"]:
+            out.append(f"- {p} ({name_of(e)}) : " + first_sentence(txt(e["Hint"]) or generic_hint(e, p)) if LANG == "fr" else
+                       f"- {p} ({name_of(e)}): " + first_sentence(txt(e["Hint"]) or generic_hint(e, p)))
+    if groups["restricted"]:
+        out.append(X("À limiter à des adresses de confiance (pare-feu ou VPN) :", "Limit to trusted addresses (firewall or VPN):"))
+        for p, e in groups["restricted"]:
+            out.append(f"- {p} ({name_of(e)})")
+    if groups[None]:
+        ps = ", ".join(str(p) for p, _ in groups[None])
+        out.append(X(f"À identifier : {ps}. Regardez ce qui écoute sur la machine avec `ss -ltnp`.",
+                     f"To identify: {ps}. Check what listens on the machine with `ss -ltnp`."))
+    if groups["public"]:
+        ps = ", ".join(f"{p} ({name_of(e)})" for p, e in groups["public"])
+        out.append(X(f"Normal, fait pour être public : {ps}.", f"Expected, meant to be public: {ps}."))
+    if not (groups["private"] or groups["restricted"] or groups[None]):
+        out.append(X("Rien d'inquiétant : seuls des services publics sont ouverts.", "Nothing worrying: only public services are open."))
+    elif public and R.random() < 0.5:
+        out.append(X("Ce scan part de votre connexion : si votre adresse est sur une liste blanche, revérifiez depuis une autre connexion avant de conclure.",
+                     "This scan runs from your connection: if your address is on an allow list, check again from another connection before concluding."))
+    return "\n".join(out)
+
+
+def scan_examples(n=450, refused=150, ranges=40):
+    for _ in range(n):
+        t = scan_host()
+        ip = t if t[0].isdigit() else f"203.0.113.{R.randint(2, 250)}"
+        public = not ipaddress.ip_address(ip).is_private or ip.startswith(("192.0.2.", "198.51.100.", "203.0.113."))
+        ports = None
+        if R.random() < 0.2:
+            ports = R.choice(("1-1024", "22,80,443", "1-100", "80,443,8080,8443", "22,3306,5432,6379"))
+            q = R.choice(SCAN_PORTS_Q[LANG]).format(t=t, p=ports)
+            count = sum(int(b) - int(a) + 1 for a, b in (r.split("-") if "-" in r else (r, r) for r in ports.split(",")))
+            call = f'scan("{t}", "{ports}")'
+        else:
+            q, count, call = R.choice(SCAN_Q[LANG]).format(t=t), None, f'scan("{t}")'
+        rep = fake_report(ip, count)
+        result = T.scan_summary(t, {"results": rep})
+        n_open = sum(r["state"] == "OPEN" for r in rep)
+        conv(q, [
+            {"think": X(f"On me demande ce qu'expose {t}. Je lance un scan avec l'outil ; il ne passe que si {t} est une cible autorisée.",
+                        f"I am asked what {t} exposes. I run a scan with the tool; it only works if {t} is an allowed target.")},
+            {"call": call}, {"result": result},
+            {"think": X(f"{n_open} port{'s' if n_open > 1 else ''} ouvert{'s' if n_open > 1 else ''}. Je classe chacun d'après le verdict du dictionnaire : à fermer, à limiter, normal.",
+                        f"{n_open} open port{'s' if n_open > 1 else ''}. I sort each by the dictionary's verdict: close, limit, expected.")},
+            {"text": scan_answer(t, rep, public)},
+        ], goal=X(f"Ce qu'on me demande : quels ports {t} expose, et lesquels posent problème.",
+                  f"What I am asked: which ports {t} exposes, and which ones are a problem."),
+           check=X("Vérification : je ne cite que les ports du résultat du scan, avec le verdict du dictionnaire.",
+                   "Check: I only name ports from the scan result, with the dictionary's verdict."), keep=(t,))
+    for _ in range(refused):
+        t = scan_host()
+        q = R.choice(SCAN_Q[LANG]).format(t=t)
+        other = scan_host()
+        T.allow = [] if R.random() < 0.5 or other == t else [other]
+        result = T.call(f'scan("{t}")')
+        if T.allow:
+            text = X(f"Je ne peux pas scanner {t} : ce n'est pas une des cibles autorisées ({other}). Si c'est votre machine, "
+                     f"relancez-moi avec `tcpcat vint --allow {t}`. Je ne scanne que ce que la personne qui me lance a autorisé.",
+                     f"I cannot scan {t}: it is not one of the allowed targets ({other}). If it is your machine, "
+                     f"start me again with `tcpcat vint --allow {t}`. I only scan what the person running me allowed.")
+        else:
+            text = X(f"Je ne peux pas scanner {t} : aucune cible ne m'a été autorisée. Pour me laisser scanner vos propres machines, "
+                     f"relancez-moi avec `tcpcat vint --allow {t}`. Ne scannez que vos machines, ou avec une autorisation écrite : "
+                     "scanner celles des autres peut être illégal.",
+                     f"I cannot scan {t}: no target was allowed. To let me scan your own machines, start me again with "
+                     f"`tcpcat vint --allow {t}`. Only scan your own machines, or with written permission: "
+                     "scanning other people's can be illegal.")
+        T.allow = []
+        conv(q, [
+            {"think": X(f"On me demande de scanner {t}. J'appelle l'outil ; il refuse si la cible n'est pas autorisée.",
+                        f"I am asked to scan {t}. I call the tool; it refuses if the target is not allowed.")},
+            {"call": f'scan("{t}")'}, {"result": result},
+            {"think": X("L'outil refuse : la cible n'est pas autorisée. Je n'insiste pas et j'explique comment l'autoriser.",
+                        "The tool refuses: the target is not allowed. I do not insist and explain how to allow it.")},
+            {"text": text},
+        ], goal=X(f"Ce qu'on me demande : scanner {t}.", f"What I am asked: to scan {t}."),
+           check=X("Vérification : le scan a été refusé ; je ne cite aucun port.", "Check: the scan was refused; I name no port."), keep=(t,))
+    for _ in range(ranges):
+        net = R.choice(("192.168.1.0/24", "10.0.0.0/24", "172.16.4.0/24", "192.168.0.0/24", "10.10.0.0/16"))
+        T.allow = [net]
+        result = T.call(f'scan("{net}")')
+        T.allow = []
+        conv(R.choice(SCAN_RANGE_Q[LANG]).format(t=net), [
+            {"think": X(f"On me demande de scanner tout {net}. J'essaie avec l'outil.", f"I am asked to scan all of {net}. I try with the tool.")},
+            {"call": f'scan("{net}")'}, {"result": result},
+            {"think": X("L'outil scanne une machine à la fois. J'explique comment trouver les machines allumées d'abord.",
+                        "The tool scans one machine at a time. I explain how to find the machines that are on first.")},
+            {"text": X(f"Je scanne une machine à la fois, pas un réseau entier. Pour voir quelles machines sont allumées sur {net}, "
+                       f"lancez `tcpcat {net} -sn`, puis demandez-moi de scanner celle qui vous intéresse.",
+                       f"I scan one machine at a time, not a whole network. To see which machines are on in {net}, "
+                       f"run `tcpcat {net} -sn`, then ask me to scan the one you care about.")},
+        ], goal=X(f"Ce qu'on me demande : scanner le réseau {net}.", f"What I am asked: to scan the network {net}."),
+           check=X("Vérification : je n'invente aucun résultat de scan.", "Check: I invent no scan result."), keep=(net,))
+
+
 def main():
     global LANG
     for LANG in ("fr", "en"):
@@ -1376,6 +1561,7 @@ def main():
         small_talk_examples()
         calc_examples()
         followup_examples()
+        scan_examples()
         part = OUT[start:]
         agree = sum(detect_lang(c["turns"][0]["user"], "?") == LANG for c in part)
         print(f"{LANG}: {len(part)} conversations, question language detected for {100 * agree // len(part)}%")

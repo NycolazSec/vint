@@ -169,3 +169,46 @@ def test_max_majority_beats_a_stray_word():
     cong = "Le contrôle de congestion de TCP ralentit l'envoi"
     segs = deliberate("c'est quoi la difference entre le tcp et udp ?", [cong] * 5 + [good] + ["Le MTU"] * 3)
     assert segs[0] == {"text": good} and "Attention" in segs[-1]["text"]
+
+
+def test_scan_only_allowed_targets():
+    assert Tools("en").call('scan("203.0.113.10")').startswith("refused: no target is allowed")
+    t = Tools("fr", allow=["203.0.113.10", "srv.example.com", "10.0.0.0/24"])
+    assert t.allowed("203.0.113.10") and t.allowed("10.0.0.7") and t.allowed("SRV.example.com.")
+    assert not t.allowed("203.0.113.11") and not t.allowed("example.com") and not t.allowed("8.8.8.8")
+    assert t.call('scan("8.8.8.8")').startswith("refusé : 8.8.8.8 n'est pas une cible autorisée")
+    assert t.call('scan("10.0.0.0/24")').startswith("refusé : une machine à la fois")
+    assert t.call('scan("10.0.0.7", "1-2000")').startswith("erreur : les ports")
+    assert t.call('scan("10.0.0.7", "22;rm -rf /")').startswith("erreur : les ports")
+
+
+def test_scan_runs_tcpcat_inside_the_scope(tmp_path, monkeypatch):
+    fake = tmp_path / "tcpcat"
+    fake.write_text(f"""#!{sys.executable}
+import json, sys
+a = sys.argv[1:]
+scope = open(a[a.index("--scope-file") + 1]).read().split()
+assert scope == ["203.0.113.10"] and a[0] == "203.0.113.10" and "-sT" in a and a[a.index("-p") + 1] == "22,80,6379"
+res = [{{"ip": "203.0.113.10", "port": 22, "state": "OPEN", "service": "openssh", "version": "9.6p1"}},
+       {{"ip": "203.0.113.10", "port": 80, "state": "OPEN", "service": "http", "version": ""}},
+       {{"ip": "203.0.113.10", "port": 6379, "state": "OPEN", "service": "redis", "version": "7.2.4"}}]
+json.dump({{"results": res}}, open(a[a.index("-j") + 1], "w"))
+""")
+    fake.chmod(0o755)
+    monkeypatch.setenv("VINT_TCPCAT", str(fake))
+    out = Tools("en", allow=["203.0.113.10"]).call('scan("203.0.113.10", "22,80,6379")')
+    assert out.splitlines()[0] == "scan of 203.0.113.10: 3 open of 3 ports tested (0 closed, 0 filtered)"
+    assert "6379/tcp redis 7.2.4 → Redis, private (never from the Internet), risk if exposed: critical" in out
+
+
+def test_scan_never_swaps_a_named_service():
+    """tcpcat named the service: Vint keeps it, even when its port usually
+    carries something else (AirPlay's AirTunes on 7000 is not Cassandra)."""
+    t = Tools("en")
+    rep = {"results": [{"ip": "192.0.2.5", "port": 7000, "state": "OPEN", "service": "airtunes", "version": "1.0"},
+                       {"ip": "192.0.2.5", "port": 8080, "state": "OPEN", "service": "http", "version": ""},
+                       {"ip": "192.0.2.5", "port": 31337, "state": "OPEN", "service": "http", "version": ""}]}
+    lines = t.scan_summary("192.0.2.5", rep).splitlines()
+    assert lines[1] == "7000/tcp airtunes 1.0 → not in tcpcat's dictionary"
+    assert "8080/tcp http → " in lines[2] and "restricted" in lines[2]  # the port's usual web service
+    assert lines[3].startswith("31337/tcp http → ") and "public" in lines[3]

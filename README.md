@@ -36,6 +36,7 @@ vint "What runs on port 6379?"
 vint --hide-think "Combien d'hôtes dans un /26 ?"
 vint --effort high "Quel MSS dans un tunnel WireGuard ?"
 vint --web                            # chat in the browser
+vint --allow myserver.example.com     # let Vint scan this machine
 ```
 
 In a conversation, `/reset` clears the history, `/effort low|medium|high|max`
@@ -48,6 +49,15 @@ giving it. `max` answers nine times (every level, greedy then sampled),
 ranks the attempts by how well they cover the question, and keeps the
 conclusion most of them reach; when fewer than a third agree, it says the
 answer may be wrong. It is about nine times slower.
+
+**Scanning:** Vint scans nothing unless you allow it. `--allow` takes your
+own machines, comma-separated: hosts, IPs or networks (`--allow
+203.0.113.10,10.0.0.0/24`). Vint then scans one allowed machine at a time with
+tcpcat: a TCP connect scan with service detection, 1000 ports at most. Each
+open port is sorted by tcpcat's dictionary: close it, limit it, or expected.
+Any other target is refused, whatever the conversation says. The list also
+goes to tcpcat (`--scope-file`), which refuses anything outside it. Only scan
+machines you own or have written permission to test.
 
 **Web chat:** `vint --web` opens a chat page at `http://127.0.0.1:8766`, with
 past conversations, the reasoning and tool calls in foldable blocks, and the
@@ -71,6 +81,7 @@ in your browser.
 | `split("cidr", count, hosts)` | the prefix for count subnets of at least n hosts, or "impossible" | exact computation |
 | `mss(mtu, "tunnel")` | the TCP MSS on a link or inside a tunnel (WireGuard, GRE, IPIP, PPPoE, VXLAN) | exact computation |
 | `rfc(n)`, `search_rfc("…")` | title, status, replacement and abstract of an RFC | the RFC Editor's official index |
+| `scan("host", "ports")` | the open ports of an allowed machine, each with its verdict | `tcpcat -sT -sV`, only on `--allow` targets |
 
 Banner identification uses the `tcpcat` command when it is installed. Without
 it, Vint says so instead of guessing.
