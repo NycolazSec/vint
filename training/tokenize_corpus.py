@@ -3,6 +3,7 @@ separated by <|endoftext|>. The last 0.5% of every file is held out for
 validation.
 
     python tokenize_corpus.py tokenizer.json corpus data
+    python tokenize_corpus.py tokenizer.json corpus data/cpt wiki_fr_general2.txt
 """
 import os
 import sys
@@ -36,7 +37,7 @@ def main():
     corpus, out = sys.argv[2], sys.argv[3]
     os.makedirs(out, exist_ok=True)
     eot = tok.token_to_id("<|endoftext|>")
-    for name in FILES:
+    for name in sys.argv[4:] or FILES:
         path = os.path.join(corpus, name)
         if not os.path.exists(path):
             print(f"skip {name}")

@@ -8,5 +8,6 @@ dist/
 # training inputs and outputs (rebuilt by the scripts in training/)
 corpus/
 data/*.bin
+data/cpt/*.bin
 runs/
 bin/

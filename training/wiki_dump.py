@@ -7,6 +7,7 @@ rate limit. Output: two text files, one article per block ending with
 
     python wiki_dump.py fr corpus/wiki_fr_tech.txt corpus/wiki_fr_general.txt 0.15
     python wiki_dump.py fr ... --only 0 --dry   (calibrate on one shard)
+    python wiki_dump.py fr /tmp/t.txt corpus/wiki_fr_general2.txt 0.5 --general-skip 0.15   (more, all new)
 """
 import argparse
 import json
@@ -75,6 +76,9 @@ def main():
     ap.add_argument("--only", type=int, default=-1)
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--min-terms", type=int, default=7)
+    ap.add_argument("--general-skip", type=float, default=0.0,
+                    help="keep general articles drawn in [skip, general_p): with the same seed, "
+                         "skip = an earlier general_p gives only articles the earlier run left out")
     a = ap.parse_args()
 
     terms = re.compile(r"\b(" + re.sub(r"\s+", "", TERMS[a.lang]) + r")\b")
@@ -108,7 +112,7 @@ def main():
                         kept.append((len(hits), title))
                     else:
                         tech_w.write(f"{title}\n\n{body}\n<|endoftext|>\n")
-                elif rng.random() < a.general_p:
+                elif a.general_skip <= rng.random() < a.general_p:
                     tot_gen += len(body)
                     if not a.dry:
                         gen_w.write(f"{title}\n\n{body}\n<|endoftext|>\n")
