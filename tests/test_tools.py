@@ -111,3 +111,61 @@ def test_numbers_are_never_banned():
     assert b.tok.token_to_id("7") not in b.banned(out)
     loop = b.tok.encode("le port est ouvert et le port est ouvert et le port est").ids
     assert b.tok.encode(" ouvert").ids[0] in b.banned(loop)  # prose loops are still cut
+
+
+def test_max_says_when_it_does_not_know():
+    """Scattered tries that all miss the question give "I don't know", not a
+    random card; scattered tries on topic keep the answer, with a warning."""
+    from vint import cli
+
+    class Brain:
+        temp, logps = 0.0, [-1.0]
+
+    def deliberate(question, answers):
+        seq = iter(answers)
+        real = cli.answer
+        cli.answer = lambda *a, **k: [{"text": next(seq)}]
+        try:
+            return cli.deliberate(Brain(), FR, [], question)[0]
+        finally:
+            cli.answer = real
+
+    ddos = ["Un déni de service distribué sature la cible", "Le MTU est la taille maximale",
+            "Le pare-feu filtre les paquets", "Le NAT traduit les adresses"] * 2 + ["DNS résout les noms"]
+    radio = ("Comment calculer l'atténuation en espace libre, la zone de Fresnel et la marge de fade "
+             "sur un lien point-à-point en 5 GHz")
+    assert deliberate(radio, ddos) == [{"text": cli.UNKNOWN["fr"]}]
+    stray = ["Pour calculer un sous-réseau, on part du point de départ"] + ddos[1:]  # 2 words of 11
+    assert deliberate(radio, stray) == [{"text": cli.UNKNOWN["fr"]}]
+    tcp = ["TCP est fiable et ordonné, UDP non", "UDP envoie sans connexion, TCP établit une session",
+           "Le MTU est la taille maximale", "Le NAT traduit les adresses"] * 2 + ["DNS résout les noms"]
+    segs = deliberate("différence entre TCP et UDP", tcp)
+    assert segs[0]["text"].startswith(("TCP", "UDP")) and "Attention" in segs[-1]["text"]
+
+
+def test_max_majority_beats_a_stray_word():
+    """Seven tries agreeing on Redis win over two that only share one more
+    word with the question; but a lone try that covers the question wins
+    over a majority that is off topic."""
+    from vint import cli
+
+    class Brain:
+        temp, logps = 0.0, [-1.0]
+
+    def deliberate(question, answers):
+        seq = iter(answers)
+        real = cli.answer
+        cli.answer = lambda *a, **k: [{"text": next(seq)}]
+        try:
+            return cli.deliberate(Brain(), FR, [], question)[0]
+        finally:
+            cli.answer = real
+
+    redis = "Le port 6379/tcp correspond à Redis, à ne jamais exposer sur Internet"
+    udp = "Aucun service connu sur 6379/udp ; s'il est ouvert, fermez-le"
+    segs = deliberate("jai le 6379 ouvert sur le net cgrave??", [redis] * 7 + [udp] * 2)
+    assert segs == [{"text": redis}]
+    good = "La différence entre TCP et UDP : TCP est fiable et ordonné, UDP non"
+    cong = "Le contrôle de congestion de TCP ralentit l'envoi"
+    segs = deliberate("c'est quoi la difference entre le tcp et udp ?", [cong] * 5 + [good] + ["Le MTU"] * 3)
+    assert segs[0] == {"text": good} and "Attention" in segs[-1]["text"]

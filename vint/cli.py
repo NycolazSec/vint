@@ -196,6 +196,15 @@ UNSURE = {  # effort "max", when the attempts disagree
     "fr": "Attention : seuls {n} de mes {total} essais arrivent à cette réponse. Elle est peut-être fausse : vérifie-la.",
     "en": "Careful: only {n} of my {total} tries reach this answer. It may be wrong: double-check it.",
 }
+UNKNOWN = {  # effort "max", when the attempts disagree and none is about the question
+    "fr": "Je ne connais pas assez ce sujet pour te répondre correctement : mes essais partent dans "
+          "tous les sens et aucun ne traite vraiment ta question. Je préfère ne pas inventer. "
+          "Si ta question contient des fautes ou des abréviations, reformule-la et je réessaierai.",
+    "en": "I do not know this subject well enough to answer it correctly: my tries scatter and none "
+          "of them really covers your question. I would rather not make something up. "
+          "If your question has typos or abbreviations, reword it and I will try again.",
+}
+OFF_TOPIC = 0.3  # below this share of the question's words, an answer is about something else
 NO_ANSWER = {  # said when the model ends without an answer, rather than nothing
     "fr": "Je n'ai pas réussi à répondre à cette question. Reformule-la, ou essaie un autre niveau d'effort.",
     "en": "I could not answer this question. Try rewording it, or another effort level.",
@@ -249,12 +258,15 @@ def deliberate(brain, tools, history, question, on_try=None):
     A small model's mistakes scatter while the right answer keeps coming
     back, so the attempts (every effort level, greedy then sampled) vote on
     their conclusion. Before the vote, each attempt is checked against the
-    question: the attempts whose answer covers most of the question's
-    meaningful words come first (a ranking only: typos lower every score
-    alike). Then the most common conclusion, then the attempt the model was
-    surest of (mean token log-probability). When fewer than a third of the
-    attempts agree, the answer says so. Returns the segments and the vote,
-    [(conclusion, count), ...], most common first."""
+    question: only the attempts whose answer covers about as many of the
+    question's meaningful words as the best one (one word less at most) stay
+    in. Among those, the most common conclusion wins, then the attempt the
+    model was surest of (mean token log-probability). When fewer than a
+    third of the attempts agree, the answer says so; when, on top of that,
+    even the best attempt barely touches the question, the model does not
+    know the subject and says that instead of reciting something unrelated.
+    Returns the segments and the vote, [(conclusion, count), ...], most
+    common first."""
     tries, temp = [], brain.temp
     try:
         for i, (level, t) in enumerate(TRIES):
@@ -270,10 +282,17 @@ def deliberate(brain, tools, history, question, on_try=None):
         brain.temp = temp
     votes = Counter(c for _, c, _, _ in tries)
     ok = [t for t in tries if t[2] > -100] or tries
-    best = max(ok, key=lambda x: (round(x[3], 2), votes[x[1]], x[2]))
+    top = max(t[3] for t in ok)
+    # on topic: at most one meaningful word fewer than the best; a stray
+    # word ("ouvert") must not outvote seven attempts that agree
+    slack = max(0.2, 1 / max(1, len(keywords(question))))
+    near = [t for t in ok if t[3] >= top - slack - 1e-9]
+    best = max(near, key=lambda x: (votes[x[1]], x[2]))
     segs = [dict(s) for s in best[0]]
-    if votes[best[1]] * 3 < len(tries):  # fewer than a third agree
-        lang = tools.lang if tools.lang in UNSURE else "en"
+    lang = tools.lang if tools.lang in UNSURE else "en"
+    if votes[best[1]] * 3 < len(tries) and top < OFF_TOPIC:  # scattered, and all beside the point
+        segs = [{"text": UNKNOWN[lang]}]
+    elif votes[best[1]] * 3 < len(tries):  # fewer than a third agree
         segs.append({"text": UNSURE[lang].format(n=votes[best[1]], total=len(tries))})
     history.append({"user": question})
     history.append({"assistant": segs})
