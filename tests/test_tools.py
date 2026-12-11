@@ -152,12 +152,13 @@ def test_max_majority_beats_a_stray_word():
     class Brain:
         temp, logps = 0.0, [-1.0]
 
-    def deliberate(question, answers):
+    def deliberate(question, answers, votes=False):
         seq = iter(answers)
         real = cli.answer
         cli.answer = lambda *a, **k: [{"text": next(seq)}]
         try:
-            return cli.deliberate(Brain(), FR, [], question)[0]
+            out = cli.deliberate(Brain(), FR, [], question)
+            return out if votes else out[0]
         finally:
             cli.answer = real
 
@@ -169,6 +170,9 @@ def test_max_majority_beats_a_stray_word():
     cong = "Le contrôle de congestion de TCP ralentit l'envoi"
     segs = deliberate("c'est quoi la difference entre le tcp et udp ?", [cong] * 5 + [good] + ["Le MTU"] * 3)
     assert segs[0] == {"text": good} and "Attention" in segs[-1]["text"]
+    # the count shown is the kept answer's (1), not the set-aside majority's (5)
+    _, votes = deliberate("c'est quoi la difference entre le tcp et udp ?", [cong] * 5 + [good] + ["Le MTU"] * 3, True)
+    assert votes[0][1] == 1 and sum(n for _, n in votes) == 9
 
 
 def test_scan_only_allowed_targets():

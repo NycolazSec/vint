@@ -296,7 +296,10 @@ def deliberate(brain, tools, history, question, on_try=None):
         segs.append({"text": UNSURE[lang].format(n=votes[best[1]], total=len(tries))})
     history.append({"user": question})
     history.append({"assistant": segs})
-    return segs, votes.most_common()
+    # the kept answer first: "n agree" must count the answer shown, not an
+    # off-topic majority that was set aside
+    ranked = [(best[1], votes[best[1]])] + [(c, n) for c, n in votes.most_common() if c != best[1]]
+    return segs, ranked
 
 
 def show(segs):
