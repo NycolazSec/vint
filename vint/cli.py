@@ -196,12 +196,12 @@ UNSURE = {  # effort "max", when the attempts disagree
     "fr": "Attention : seuls {n} de mes {total} essais arrivent à cette réponse. Elle est peut-être fausse : vérifie-la.",
     "en": "Careful: only {n} of my {total} tries reach this answer. It may be wrong: double-check it.",
 }
-UNKNOWN = {  # effort "max", when the attempts disagree and none is about the question
-    "fr": "Je ne connais pas assez ce sujet pour te répondre correctement : mes essais partent dans "
-          "tous les sens et aucun ne traite vraiment ta question. Je préfère ne pas inventer. "
+UNKNOWN = {  # effort "max", when no attempt is about the question
+    "fr": "Je ne connais pas assez ce sujet pour te répondre correctement : aucun de mes essais ne "
+          "traite vraiment ta question. Je préfère ne pas inventer. "
           "Si ta question contient des fautes ou des abréviations, reformule-la et je réessaierai.",
-    "en": "I do not know this subject well enough to answer it correctly: my tries scatter and none "
-          "of them really covers your question. I would rather not make something up. "
+    "en": "I do not know this subject well enough to answer it correctly: none of my tries really "
+          "covers your question. I would rather not make something up. "
           "If your question has typos or abbreviations, reword it and I will try again.",
 }
 OFF_TOPIC = 0.3  # below this share of the question's words, an answer is about something else
@@ -240,6 +240,22 @@ def keywords(text):
     text = "".join(c for c in __import__("unicodedata").normalize("NFD", text.lower())
                    if __import__("unicodedata").category(c) != "Mn")
     return {w[:5] for w in re.findall(r"\w+", text) if w not in STOP and len(w) > 1}
+
+
+def anchors(question):
+    """The precise terms of a question: acronyms (ACL, VPN) and anything with
+    a digit (802.1X, L3, 6379), as keywords. An answer that repeats none of
+    them is about something else, however many attempts agree on it."""
+    words = re.findall(r"\w+", question)
+    precise = " ".join(w for w in words if any(c.isdigit() for c in w) or (len(w) > 1 and w.isupper()))
+    return keywords(precise)
+
+
+def anchored(question, segs):
+    want = anchors(question)
+    if not want:
+        return True
+    return bool(want & keywords(" ".join(v for s in segs for k, v in s.items() if k in ("call", "text", "result"))))
 
 
 def relevance(question, segs):
@@ -284,6 +300,14 @@ def deliberate(brain, tools, history, question, on_try=None):
         brain.temp = temp
     votes = Counter(c for _, c, _, _ in tries)
     ok = [t for t in tries if t[2] > -100] or tries
+    lang = tools.lang if tools.lang in UNSURE else "en"
+    # the question's precise terms (ACL, 802.1X, 6379) must show up in the answer
+    held = [t for t in ok if anchored(question, t[0])]
+    if not held:  # every try talks about something else: say so
+        history.append({"user": question})
+        history.append({"assistant": [{"text": UNKNOWN[lang]}]})
+        return [{"text": UNKNOWN[lang]}], votes.most_common()
+    ok = held
     top = max(t[3] for t in ok)
     # on topic: at most one meaningful word fewer than the best; a stray
     # word ("ouvert") must not outvote seven attempts that agree
@@ -291,7 +315,6 @@ def deliberate(brain, tools, history, question, on_try=None):
     near = [t for t in ok if t[3] >= top - slack - 1e-9]
     best = max(near, key=lambda x: (votes[x[1]], x[2]))
     segs = [dict(s) for s in best[0]]
-    lang = tools.lang if tools.lang in UNSURE else "en"
     if votes[best[1]] * 3 < len(tries) and top < OFF_TOPIC:  # scattered, and all beside the point
         segs = [{"text": UNKNOWN[lang]}]
     elif votes[best[1]] * 3 < len(tries):  # fewer than a third agree

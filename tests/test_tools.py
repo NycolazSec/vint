@@ -201,6 +201,33 @@ def test_max_prefers_a_whole_answer_to_a_cut_one():
     assert segs == [{"text": whole}] and votes[0][1] == 9
 
 
+def test_max_drops_answers_that_miss_the_precise_terms():
+    """Six tries agreeing on the hub/switch card do not answer a question on
+    ACL, L3 and 802.1X: none of those terms is in it, so Vint says it does
+    not know; a lone try that names them is kept, with a warning."""
+    from vint import cli
+
+    class Brain:
+        temp, logps, cut = 0.0, [-1.0], False
+
+    def deliberate(question, answers):
+        seq = iter(answers)
+        real = cli.answer
+        cli.answer = lambda *a, **k: [{"text": next(seq)}]
+        try:
+            return cli.deliberate(Brain(), FR, [], question)[0]
+        finally:
+            cli.answer = real
+
+    q = "Quelle différence pratique entre ACL sur switch L3, filtrage pare-feu stateful et contrôle d'accès par port type 802.1X ?"
+    hub = "Un commutateur (switch) apprend les MAC de chaque port ; un routeur relie des réseaux au niveau 3."
+    other = "Un pare-feu filtre les paquets."
+    assert deliberate(q, [hub] * 6 + [other] * 3) == [{"text": cli.UNKNOWN["fr"]}]
+    good = "Une ACL sur un switch L3 filtre paquet par paquet ; 802.1X décide qui peut se brancher."
+    segs = deliberate(q, [hub] * 6 + [other] * 2 + [good])
+    assert segs[0] == {"text": good} and "Attention" in segs[-1]["text"]
+
+
 def test_scan_only_allowed_targets():
     assert Tools("en").call('scan("203.0.113.10")').startswith("refused: no target is allowed")
     t = Tools("fr", allow=["203.0.113.10", "srv.example.com", "10.0.0.0/24"])
