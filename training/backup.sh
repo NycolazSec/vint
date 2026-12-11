@@ -6,7 +6,7 @@
 cd "$(dirname "$0")/.." || exit 1
 
 upload() {
-  for run in pre sft sft2 cpt sft3 sft4 sft5 big big-sft; do
+  for run in pre sft sft2 cpt sft3 sft4 sft5 big big-sft big-sft2; do
     [ -f "runs/$run/state.json" ] || continue
     stamp="runs/$run/.uploaded"
     if [ -f "$stamp" ] && [ ! "runs/$run/state.json" -nt "$stamp" ]; then
