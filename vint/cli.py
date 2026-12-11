@@ -191,7 +191,7 @@ def parse(brain, out):
     return segs
 
 
-BUDGET = {"low": 300, "medium": 400, "high": 550}  # new tokens per generation step
+BUDGET = {"low": 450, "medium": 500, "high": 550}  # new tokens per generation step
 UNSURE = {  # effort "max", when the attempts disagree
     "fr": "Attention : seuls {n} de mes {total} essais arrivent à cette réponse. Elle est peut-être fausse : vérifie-la.",
     "en": "Careful: only {n} of my {total} tries reach this answer. It may be wrong: double-check it.",
@@ -275,7 +275,9 @@ def deliberate(brain, tools, history, question, on_try=None):
                           printer=lambda out: None, on_result=lambda call, result: None)
             failed = segs[-1].get("text") in NO_ANSWER.values()
             sure = sum(brain.logps) / max(1, len(brain.logps))
-            tries.append((segs, conclusion(segs), sure - (100 if failed else 0), relevance(question, segs)))
+            # a try cut off by its budget loses to a whole one with the same conclusion
+            cut = 50 if getattr(brain, "cut", False) else 0
+            tries.append((segs, conclusion(segs), sure - (100 if failed else 0) - cut, relevance(question, segs)))
             if on_try:
                 on_try(i + 1, len(TRIES))
     finally:
@@ -335,6 +337,7 @@ def answer(brain, tools, history, question, hide_think=False, max_tools=3, effor
         ids, _ = render(brain.tok, {"system": system_for(effort), "turns": history + [{"assistant": segs}]})
         ids = ids[:-2]  # render closed the turn with <|end|><|endoftext|>: reopen it
         out = brain.generate(ids, stop=stop, budget=BUDGET[effort], on_token=printer)
+        brain.cut = not out or out[-1] not in stop  # ran out of budget mid-answer
         segs.extend(parse(brain, out))
         if out and out[-1] == sp["<|/tool_call|>"] and segs and "call" in segs[-1]:
             result = tools.call(segs[-1]["call"])

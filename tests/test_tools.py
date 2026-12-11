@@ -175,6 +175,32 @@ def test_max_majority_beats_a_stray_word():
     assert votes[0][1] == 1 and sum(n for _, n in votes) == 9
 
 
+def test_max_prefers_a_whole_answer_to_a_cut_one():
+    """Tries that ran out of budget mid-sentence lose to a whole answer that
+    concludes the same, even when the cut ones look more sure of themselves."""
+    from vint import cli
+
+    class Brain:
+        temp, logps, cut = 0.0, [-1.0], False
+
+    whole = "TCP est fiable et ordonné, UDP envoie des datagrammes sans garantie. Côté scan, un port UDP muet est open|filtered."
+    cut = whole[:60]
+    plan = iter([(cut, True, -0.5)] * 5 + [(whole, False, -1.0)] * 4)
+    real = cli.answer
+
+    def fake(brain, *a, **k):
+        text, brain.cut, lp = next(plan)
+        brain.logps = [lp]
+        return [{"text": text}]
+
+    cli.answer = fake
+    try:
+        segs, votes = cli.deliberate(Brain(), FR, [], "différence entre TCP et UDP")
+    finally:
+        cli.answer = real
+    assert segs == [{"text": whole}] and votes[0][1] == 9
+
+
 def test_scan_only_allowed_targets():
     assert Tools("en").call('scan("203.0.113.10")').startswith("refused: no target is allowed")
     t = Tools("fr", allow=["203.0.113.10", "srv.example.com", "10.0.0.0/24"])
