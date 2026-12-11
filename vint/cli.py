@@ -10,6 +10,7 @@ results are fed back to the model.
     vint --weights runs/pre --complete "Le protocole TCP"   # raw completion (pretrained model)
 """
 import argparse
+import json
 import os
 import platform
 import re
@@ -383,6 +384,37 @@ def answer(brain, tools, history, question, hide_think=False, max_tools=3, effor
     return segs
 
 
+def answer_json(brain, tools, question, effort):
+    """Answer one question with no history, for another program (tcpcat --ai):
+    the answer's text, the tools it called and what they returned, and how
+    sure it is. status is "ok", "unsure" (at max effort, fewer than a third
+    of the tries agree; the text then leaves out the warning, the caller
+    shows its own) or "unknown" (no answer, or Vint says it does not know)."""
+    segs = answer(brain, tools, [], question, hide_think=True, effort=effort,
+                  printer=lambda out: None, on_result=lambda call, result: None)
+    lang = tools.lang if tools.lang in UNKNOWN else "en"
+    out = {"question": question, "lang": lang, "effort": effort, "status": "ok", "answer": "", "calls": []}
+    if effort == "max":
+        votes = getattr(brain, "votes", None) or [("", 0)]
+        out["tries"], out["agree"] = sum(n for _, n in votes), votes[0][1]
+        if out["agree"] * 3 < out["tries"]:
+            out["status"] = "unsure"
+    texts = []
+    for s in segs:
+        if "call" in s:
+            out["calls"].append({"call": s["call"], "result": ""})
+        elif "result" in s and out["calls"]:
+            out["calls"][-1]["result"] = s["result"]
+        elif "text" in s:
+            t = s["text"]
+            if t in (UNKNOWN[lang], NO_ANSWER[lang]):
+                out["status"] = "unknown"
+            elif not (out["status"] == "unsure" and t == UNSURE[lang].format(n=out["agree"], total=out["tries"])):
+                texts.append(t)
+    out["answer"] = "" if out["status"] == "unknown" else " ".join(texts).strip()
+    return out
+
+
 def complete(brain, prompt, n=200):
     """Raw text completion, for a pretrained (not fine-tuned) model."""
     ids = brain.tok.encode(prompt).ids
@@ -405,6 +437,9 @@ def main():
     ap.add_argument("--port", type=int, default=8766, help="port of the web chat (with --web)")
     ap.add_argument("--allow", default="", help="the machines Vint may scan with tcpcat, comma-separated hosts, "
                                                 "IPs or networks: your own only (default: none, so it scans nothing)")
+    ap.add_argument("--json", action="store_true",
+                    help="answer as JSON, for other programs (tcpcat --ai): the question in the arguments, "
+                         "or one question per line on standard input and one JSON answer per line")
     ap.add_argument("--tokenizer", help=argparse.SUPPRESS)
     ap.add_argument("--version", action="version", version=f"vint {__version__}")
     a = ap.parse_args()
@@ -430,6 +465,12 @@ def main():
     tools = Tools(allow=allow)
     history = []
     effort = a.effort
+    if a.json:
+        questions = [" ".join(a.question)] if a.question else (line.strip() for line in sys.stdin)
+        for q in questions:
+            if q:
+                print(json.dumps(answer_json(brain, tools, q, effort), ensure_ascii=False), flush=True)
+        return
     if a.question:
         answer(brain, tools, history, " ".join(a.question), a.hide_think, effort=effort)
         return
