@@ -9,5 +9,9 @@ dist/
 corpus/
 data/*.bin
 data/cpt/*.bin
+corpus-clean/
+data-clean/*.bin
+data-clean/cpt/*.bin
+data-clean/.tokenized
 runs/
 bin/
