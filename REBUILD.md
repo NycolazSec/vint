@@ -50,6 +50,12 @@ tools), the tests (`training/eval.py`, `training/hardtest.py`, never trained
 on), tool results at run time (Vint may read tcpcat's dictionary when it
 answers).
 
+Knowledge answers now come from people through the public repository
+[NycolazSec/vint-data](https://github.com/NycolazSec/vint-data): the 66
+questions of the cards are there as prompts, and each answer is written by a
+contributor (`answers/<id>/<login>.md`, signed off, CC BY 4.0). The cards'
+own answers are not used any more.
+
 ## 3. Then
 
 1. Regenerate the conversations (`gen_sft.py`, `gen_knowledge.py`,
@@ -60,6 +66,11 @@ answers).
 
 ## 4. Before publishing
 
+- Publish only when the rebuilt model does at least as well as `big-sft2` on
+  the same tests: hard test total 330 (low 82, medium 79, high 83, max 86),
+  eval 35/40 tool calls and 32/40 answers.
+- Never train the new model on the old one's answers (no distillation): that
+  would carry the AI-written text over.
 - Publish from a fresh history: this repository's history holds the
   AI-written training files, and the private `backup` release holds weights
   trained on them. Neither may become public.
