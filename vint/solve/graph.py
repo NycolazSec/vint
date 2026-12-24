@@ -45,7 +45,7 @@ utilise utilisent bonjour salut merci hello hi please assume suppose supposons c
 
 SEP = r"\s*(?:<-+>|<=+>|-+>|↔|⇔|→|—|–|-|=>)\s*"
 UNIT_AFTER = r"(?!\s*(?:ms\b|[kmgt]?i?(?:bits?|b|o|octets?)(?:/s|ps)\b|km\b|m\b|metres?|meters?|%|µs|us\b|s\b|kg|ans\b|mois|routeurs?|routers?|sites?|noeuds?|nodes?|switch|euros?|€|hops?|sauts?|liens|links|heures?|h\b)|[.,]?\d|\s*/)"
-FILL = (r"(?:\s|[:=(,]|\b(?:ne|coutent|coute|couterait|costs?|costing|vaut|valent|vaudra|is|are|est|sont|has|have|a|ont|avec|with|at|de|d'un|of|un|une|an|the|le|la|son|its|au|to|plus|que|only|seulement|now|maintenant|desormais|passe|passent|monte|descend|baisse|augmente|rises?|drops?|"
+FILL = (r"(?:\s|[:=(,]|\b(?:ne|coutent|coute|couterait|costs?|costing|vaut|valent|vaudra|is|are|est|sont|has|have|a|ont|avec|with|at|de|des|d'un|of|un|une|an|the|le|la|son|its|au|to|plus|que|only|seulement|now|maintenant|desormais|passe|passent|monte|descend|baisse|augmente|rises?|drops?|"
         r"becomes?|devient|goes|changes?|set|cout|couts|cost|metrique|metric|poids|weight|igp|lien|link|direct|directement|directly|total|egal|equal|chacun|chacune|each|both|tous|les|deux)\b)*")
 COST = re.compile(FILL + r"(\d{1,10})" + UNIT_AFTER)
 DOWN = r"\ben maintenance|\bunder maintenance|\bfor maintenance|\bredemarr|\breboot|\brestarting|\bcasse|\bsaute(?:nt)?\b|\bmeurt|\bmort\b|\bsectionn|\barrach|\brompu|\brupture|\bk\.?o\b|\bne (?:marche|fonctionne|repond)(?:nt)? plus|\bn'est plus|\bstops? (?:working|responding)|\bis lost\b|\bwe lose\b|\bon perd\b|\bsevered|\bgone\b|tomb(?:e|ent|ait|er|erait|é|e)\b|coup(?:e|ee|es|ees|er|é|ée)\b|\ben panne\b|hors service|\bhs\b|\b(?:is|are|goes|go|went|comes?) (?:down|offline)\b|\bdown\b|\bfail(?:s|ed|ure)?\b|\bcuts?\b|\bbreaks?\b|\bbroken?\b|\bcrash(?:es|e|ed)?\b|\blache\b|\bromp|\bdebranch|\beteint|\barret|\bpowered off|\bswitched off|\bunplugged|\bdisparai|\bindisponible|\bunavailable|\bdies\b|\bdead\b|\bdesactiv|\bdisabled?\b|\bperd(?:s|ons)? (?:le|la|l')\b|\bcede\b|\bplante"
@@ -53,11 +53,11 @@ UP = r"\bretabli|\bremet|\bremis|\brestaur|\brestore|\bback (?:up|online)|\brepa
 REMOVE = r"\bsupprim|\bretir|\benlev|\bremove|\bdelete|\beffac"
 ADD = r"\bajout|\badd\b|\brajout|\bplace\b|\bmet(?:s|tre)?\b (?:un|une|deux)|\binsere|\binsert"
 RENAME = rf"\b(?:renomm\w*|rename|appel\w*|call)\b"
-PATH = r"\bchemin|\bpath|\broute\b|\btrafic|\btraffic|\bpasse(?:nt|ra|r)?\b|\bpar ou\b|\bjoindre|\batteindre|\breach|\bitineraire|\btrajet|\bpaquets?\b|\bpackets?\b|\bplus court|\bshortest|\bmoins couteux|\bmoins cher|\blowest[- ]cost|\bcheapest|\bva de\b|\baller (?:de|a|vers)\b|\bcomment aller|\bget from\b|\bget to\b|\bmeilleur|\b(?:in)?joignable|\b(?:un)?reachable|\baccessible"
+PATH = r"\bchemin|\bcombien de sauts|\bhow many hops|\bpath|\broute\b|\btrafic|\btraffic|\bpasse(?:nt|ra|r)?\b|\bpar ou\b|\bjoindre|\batteindre|\breach|\bitineraire|\btrajet|\bpaquets?\b|\bpackets?\b|\bplus court|\bshortest|\bmoins couteux|\bmoins cher|\blowest[- ]cost|\bcheapest|\bva de\b|\baller (?:de|a|vers)\b|\bcomment aller|\bget from\b|\bget to\b|\bmeilleur|\b(?:in)?joignable|\b(?:un)?reachable|\baccessible"
 TUNNEL = r"\btunnels?\b|\bvpn (?:site|ipsec)|\b(?:en|par|via|over|by|through|un|a) (?:un |le |a )?vpn\b|\bliens? vpn"
 THROUGH_NET = r"\b(?:passe(?:nt)?|passant|a travers|traverse(?:nt)?|via|over|through|across|sur|par)\s+(?:par |sur |over |through )?(?:l'|the )?internet\b"
 DRAW = r"\bsynoptique|\bschema|\bdessin|\bdiagramme?|\bdraw\b|\bcarte (?:du |de mon )?reseau|\bnetwork (?:map|diagram)|\btopologie\b.*\b(?:avec|de)\b|\brepresente[rz]?(?:-moi)? (?:le |un |mon |ce )?(?:reseau|schema|lien)|\bcartographi|\bvisualis|\bplan (?:du |de mon )?reseau|\bmaquette"
-MAKE = r"\bcree|\bcreer|\bconstrui|\bgenere|\bfais[- ]moi|\bmake\b|\bcreate\b|\bbuild\b|\bgenerate\b|\bdessine|\bdraw\b|\bmontre|\bshow\b|\bimagin|\bconcoi|\bdesign\b|\bprepare"
+MAKE = r"\bcree|\bcreer|\bconstrui|\bgenere|\bfais[- ]moi|\bmake\b|\bcreate\b|\bbuild\b|\bgenerate\b|\bdessine|\bdraw\b|\bmontre|\bshow\b|\bimagin|\bconcoi|\bdesign\b|\btrace[rz]?\b|\bschematis|\bmodelis|\brepresente|\bje v(?:eux|oudrais)\b|\bi want\b|\bprepare"
 WEAK = r"points? (?:uniques?|unitaires?) de (?:defaillance|panne)|single points? of failure|\bspof\b|point faible|weak point|maillon faible"
 SHAPES = [("triangle", r"\btriangle"), ("mesh", r"maillage complet|full[- ]?mesh|entierement maille|completement maille|tous relies entre eux|\bmaille(?:e|s|es)?\b"), ("spine", r"\bspines?\b.*\blea(?:f|ves)|\blea(?:f|ves)\b.*\bspines?\b|spine[- ]leaf|leaf[- ]spine"),
           ("ring", r"\banneau|\bring\b|\ben carre\b|\bcarre\b|\bin a square\b|\ben boucle\b|\ben losange|\ben cercle"), ("star", r"\betoile|\bstar\b|hub[- ](?:and|et|&)[- ]spoke"), ("line", r"\ben ligne\b|\ben serie\b|\ben chaine\b|\bin a (?:line|row|chain)\b|\ba la suite|\bin series\b")]
@@ -160,6 +160,7 @@ PAIRS = [
 ]
 
 
+LINKED_BEFORE = r"\brelie|\bconnect|\braccord|\bbranch|\blinked|\battached|\bjoin"
 CONTINUES = re.compile(rf"(?:\s*\([^)]*\)|\s*(?:avec |with |au |at )?(?:un |une |a |an |le )?(?:cout|cost|metrique|metric|poids)[^.;?,]{{0,14}}?\d+)?\s*(?:,|,? ?et|,? ?and|,? ?puis)\s+(a |au |aux |to |with |avec )?{D}({NAME})(?!\w)")
 
 
@@ -208,7 +209,12 @@ def pairs_in(t):
             out.append(Pair(p.a, m.group(2), m.start(2), m.end(), "joined"))
             taken.append((m.start(2), m.end()))
             at = m.end()
-    return sorted(out, key=lambda x: (x.start, x.end))
+    out.sort(key=lambda x: (x.start, x.end))
+    # "PC1 est relié à SW1, SW1 à R1, R1 à R2": the verb is said once
+    for before, x in zip(out, out[1:]):
+        if x.how == "to" and before.how == "joined" and re.fullmatch(rf"\s*(?:,|;|et|and|puis|then|,\s*(?:et|and|puis|then))\s*{D}", t[before.end:x.start]):
+            x.how = "joined"
+    return out
 
 
 ENDS = [re.compile(rf"\b(?:de|du|from|depuis|d')\s*{D}({NAME})\s+(?:vers|a|au|to|jusqu'a|jusqu'au|et|and|pour (?:aller|atteindre|joindre)(?: a| au)?)\s+{D}({NAME})(?!\w)"),
@@ -301,6 +307,10 @@ def read(text, top=None, lang="fr"):
             fails.append(p)
         elif p.how in ("between", "to") and cost is None and path_words and not re.search(r"\btunnel|\blien|\bliaison|\blink\b|\brelie|\bconnect", clause):
             continue  # the ends of a path
+        elif p.how == "joined" and k and re.search(LINKED_BEFORE, f[a:p.start]) and not re.search(r"\?", f[p.start:clause_b]) and not path_words:
+            group.append((p, cost, lat))
+            links += spread(group, t, f)
+            group = []
         elif p.how == "to" and cost is None and lat is None and not re.search(r"\brelie|\bconnect|\blink", clause):
             continue
         else:
@@ -379,6 +389,9 @@ def read(text, top=None, lang="fr"):
             wiring.per_each(f, top, turn, everywhere, lang)
         turn.left = wiring.left(t, f, top, bool(links))
         turn.unknown = wiring.unknown(t, f) if re.search(DRAW, f) and not links else []
+        heads = {re.sub(r"\d+$", "", n) for n in top.nodes} | {x for x in PREFIX.values() if len(x) > 1}
+        lost = [n for n in dict.fromkeys(re.findall(r"(?<![\w.-])[A-Z][A-Za-z]*\d+(?![\w.])", t)) if find(top, n) is None and re.sub(r"\d+$", "", n) in heads and len(top.nodes) > 1]
+        turn.left += lost[:8]  # a device that is named and is not in the drawing
     elif everywhere is not None:
         for x in top.links:
             if re.search(r"autres", f) and x.cost is not None:
@@ -418,6 +431,10 @@ def read(text, top=None, lang="fr"):
 
     # --- what is asked
     e = ends_in(t, top, loose=old is not None and len(t.split()) <= 8)
+    if not e and turn.new and not (top.source and top.target):  # "entre A-B-D et A-C-D, lequel": two ways between the same ends
+        ways = {(c[0], c[-1]) for c in (re.split(SEP, m.group(1)) for m in PAIRS[0][1].finditer(t)) if len(c) > 2}
+        ends = ways.pop() if len(ways) == 1 and len([m for m in PAIRS[0][1].finditer(t)]) > 1 else None
+        e = tuple(find(top, x) for x in ends) if ends and all(find(top, x) for x in ends) else None
     if e:
         top.source, top.target = e
     if re.search(PATH, f) or e:
@@ -472,7 +489,8 @@ def spread(group, t, f):
     if len(group) < 2:
         return group
     known = [c for _, c, _ in group if c is not None]
-    if len(known) == 1 and group[-1][1] is not None:
+    chain = len({p.start for p, _, _ in group}) == 1  # "A-C-D avec 4 et 7"
+    if (len(known) == 1 or chain and len(set(known)) == 1) and group[-1][1] is not None:
         end = group[-1][0].end
         m = COST.match(t, end)
         more = re.match(r"(?:\s*(?:,|et|and|puis)\s*(\d{1,10})" + UNIT_AFTER + ")+", f[m.end():]) if m else None
@@ -544,7 +562,8 @@ def named_devices(t, f, top, links, turn, lang, old):
             continue
         if called == "DMZ" and find(top, "DMZ"):
             continue
-        if count in ("le", "la", "the", "l'", "des") or not count and typ not in NAMED:
+        item = turn.new and not count and re.search(r"[:,]\s*(?:et |and )?$|[:,][^.:;?]*\b(?:et|and)\s+$", where[:m.start()]) and re.match(r"\s*(?:[,.;]|et\b|and\b|$)", rest)  # "un bureau : box, switch, 4 PC"
+        if count in ("le", "la", "the", "l'", "des") or not count and typ not in NAMED and not item:
             continue
         if typ == "router" and re.fullmatch(r"sites?|villes?|cities|noeuds?|nodes?|equipements?|devices?|agences?", m.group(2)) and (links or in_links):
             continue

@@ -21,7 +21,8 @@ EN_UNITS = {"zero": 0, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "se
             "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
             "eighteen": 18, "nineteen": 19}
 EN_TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90}
-BIG = {"cent": 100, "cents": 100, "hundred": 100, "mille": 1000, "thousand": 1000}
+BIG = {"cent": 100, "cents": 100, "hundred": 100, "mille": 1000, "thousand": 1000, "million": 10 ** 6, "millions": 10 ** 6, "milliard": 10 ** 9, "milliards": 10 ** 9, "billion": 10 ** 9, "billions": 10 ** 9}
+ONE_BIG = re.compile(r"(?<![\w'’-])(?:un|one|a) (?=(?:millions?|milliards?|billions?)(?![\w'’]))", re.I)  # "un million": the article counts
 ALL = {**FR_UNITS, **FR_TENS, **EN_UNITS, **EN_TENS, **BIG}
 WORDS = re.compile(r"(?<![\w'’-])(?:(?:" + "|".join(sorted(ALL, key=len, reverse=True)) +
                    r"|vingts)(?:[- ]et[- ]une?(?![\w'])|[- ]et[- ]onze|[- ]and[- ]|[- ]une?(?=[\s.,;?!]|$)|[- ]one(?!\w)|[- ])?)+(?![\w'’])", re.I)
@@ -29,6 +30,8 @@ WORDS = re.compile(r"(?<![\w'’-])(?:(?:" + "|".join(sorted(ALL, key=len, rever
 
 def words_to_digits(text):
     """"vingt-cinq routeurs" → "25 routeurs"; "un" and "one" alone stay articles, "neuf" after a noun stays "new"."""
+    text = ONE_BIG.sub("", text)
+    text = re.sub(rf"(?<![\w.,/])({NUMBER}) (millions?|milliards?|billions?)(?![\w'’])", _scaled, text, flags=re.I)
     folded = fold(text)
     if len(folded) != len(text):  # a character folded into several: keep the text as it is
         return text
@@ -48,6 +51,14 @@ def words_to_digits(text):
     return "".join(out) + text[at:]
 
 
+def _scaled(m):
+    v = number(m.group(1))
+    if v is None:
+        return m.group(0)
+    v *= BIG[m.group(2).lower()]
+    return str(int(v)) if v.denominator == 1 else m.group(0)
+
+
 def _value(words):
     total = part = 0
     for w in words:
@@ -59,6 +70,8 @@ def _value(words):
             part = (part or 1) * 100
         elif w in ("mille", "thousand"):
             total, part = total + (part or 1) * 1000, 0
+        elif BIG.get(w, 0) >= 10 ** 6:
+            total, part = (total + part or 1) * BIG[w], 0
         elif w in ALL:
             part += ALL[w]
         else:

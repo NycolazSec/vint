@@ -33,7 +33,7 @@ PHRASES = [
     (r"\b(?:la difference (?:entre|de)|the difference between) (.+?) (?:et|and) (.+)", r"(\1)-(\2)"),
     (r"\b(?:le produit de|the product of) (.+?) (?:et|par|and|by) (.+)", r"(\1)*(\2)"), (r"\b(?:le quotient de|the quotient of) (.+?) (?:et|par|and|by) (.+)", r"(\1)/(\2)"),
     (r"\b(?:le )?double (?:de |of )", "2*"), (r"\b(?:the )?double of ", "2*"), (r"\btwice ", "2*"), (r"\b(?:le )?triple (?:de |of )", "3*"), (r"\b(?:the )?triple of ", "3*"),
-    (r"\b(?:la )?moitie (?:de |des )", "1/2*"), (r"\bhalf (?:of )?", "1/2*"), (r"\b(?:le )?tiers (?:de |des )", "1/3*"), (r"\b(?:a |one )?third of ", "1/3*"),
+    (r"^double (?=[\d(])", "2*"), (r"^triple (?=[\d(])", "3*"), (r"\b(?:la )?moitie (?:de |des )", "1/2*"), (r"\bhalf (?:of )?", "1/2*"), (r"\b(?:le )?tiers (?:de |des )", "1/3*"), (r"\b(?:a |one )?third of ", "1/3*"),
     (r"\b(?:le )?quart (?:de |des )", "1/4*"), (r"\b(?:a |one )?quarter of ", "1/4*"),
     (r"\b(?:la )?racine carree (?:de |d')", "√"), (r"\b(?:la )?racine cubique (?:de |d')", "cbrt "), (r"\b(?:la )?racine (?:de |d')", "√"), (r"\b(?:the )?square root of ", "√"),
     (r"\b(?:the )?cube root of ", "cbrt "), (r"\b(?:le )?carre (?:de |d')(\S+)", r"(\1)^2"), (r"\b(?:the )?square of (\S+)", r"(\1)^2"), (r"\b(?:le )?cube (?:de |d')(\S+)", r"(\1)^3"),
@@ -46,6 +46,60 @@ PHRASES = [
     (r"\b(?:le )?(?:logarithme|log(?:arithme)?) (?:en )?(?:base 2|binaire) (?:de |d')", "log2 "), (r"\b(?:le )?cosinus (?:de |d')", "cos "), (r"\b(?:le )?sinus (?:de |d')", "sin "), (r"\b(?:la )?tangente (?:de |d')", "tan "),
     (r"\bdegr(?:es?|ees?)\b", "°"), (r"\b(?:the )?(?:sine|sin) of ", "sin "), (r"\b(?:the )?(?:cosine|cos) of ", "cos "), (r"\bpour ?cent\b|\bpercent\b", "%"),
     (r"%\s*(?:de|d'|des|du|of)\s+", "%*"), (r"(\d+\s*/\s*\d+)\s+(?:de|d'|des|du|of)\s+", r"(\1)*"), (r"^(?:les?|la|the|l')\s*", "")]
+
+
+def rounding(q):
+    """ "Arrondis 3,14159 au centième", "round 2.678 to 1 decimal"."""
+    f, lang = q.fold, q.lang
+    m = re.search(rf"\b(?:arrondi[a-z]*|valeur approchee|round(?:ed)?)\b[^\d-]*(-?{NUMBER})", f)
+    to = re.search(r"\b(?:a l'|au |a la |to the nearest )(unite|dixieme|centieme|millieme|dizaine|centaine|millier|whole number|integer|unit|tenth|hundredth|thousandth|ten|hundred|thousand)\b|(\d+) (?:decimales?|chiffres? apres la virgule|decimals?(?: places?)?)", f)
+    if not m or not to or len(re.findall(rf"(?<![\w.,]){NUMBER}(?![\w])", f)) != (2 if to.group(2) else 1):
+        return None
+    places = int(to.group(2)) if to.group(2) else {"unite": 0, "whole number": 0, "integer": 0, "unit": 0, "dixieme": 1, "tenth": 1, "centieme": 2, "hundredth": 2, "millieme": 3, "thousandth": 3, "dizaine": -1, "ten": -1, "centaine": -2, "hundred": -2, "millier": -3, "thousand": -3}[to.group(1)]
+    x = number(m.group(1), lang)
+    if x is None or places > 30:
+        return None
+    k = F(10) ** places
+    y = F(math.floor(abs(x) * k + F(1, 2))) / k * (1 if x >= 0 else -1)
+    return S("arithmetic", lang, f"{fmt(x, lang)} ≈ **{fmt(y, lang)}**", q.t("Au-dessus de la moitié (ou juste à la moitié), on arrondit vers le haut.", "From the half up, it is rounded up."), value=y, method="rounding")
+
+
+def as_fraction(q):
+    """ "0,75 en fraction", "3/8 en décimal"."""
+    f, lang = q.fold, q.lang
+    m = re.search(rf"(?<![\w.,/])(-?{NUMBER})(?![\w/])", f)
+    if m and re.search(r"\b(?:en|sous (?:la )?forme (?:de|d'une)|comme(?: une)?|as an?|into an?|to an?|as) (?:une )?(?:fraction|fraction irreductible)", f) and len(re.findall(rf"(?<![\w.,]){NUMBER}(?![\w])", f)) == 1:
+        x = number(m.group(1), lang)
+        if x is not None:
+            return S("arithmetic", lang, f"{fmt(x, lang)} = **{x.numerator}/{x.denominator}**", value=x, method="fraction")
+    return None
+
+
+USUAL = {  # function: (its derivative, one of its primitives)
+    "sin(x)": ("cos(x)", "−cos(x)"), "cos(x)": ("−sin(x)", "sin(x)"), "tan(x)": ("1 + tan²(x) = 1/cos²(x)", "−ln|cos(x)|"), "e^x": ("e^x", "e^x"), "ln(x)": ("1/x", "x·ln(x) − x"),
+    "1/x": ("−1/x²", "ln|x|"), "√x": ("1/(2√x)", "(2/3)·x·√x"), "a^x": ("ln(a)·a^x", "a^x / ln(a)"),
+}
+
+
+def usual_function(q):
+    """The derivative or a primitive of a function every table gives: sin, cos, tan, exp, ln, 1/x, √x."""
+    f, lang = q.fold, q.lang
+    d, p = re.search(r"\bderive|\bderivative|\bdifferentiate", f), re.search(r"\bprimitive|\bantiderivative|\bintegrale? (?:de|of)\b", f)
+    if bool(d) == bool(p) or re.search(r"\bentre\b|\bbetween\b|\bfrom\b|\d", re.sub(r"1 ?/ ?x", "", f)):
+        return None
+    t = re.sub(r"\s+", "", re.split(r"\b(?:de|of|fonction|function)\s+(?:la fonction |the function )?(?:f\(x\) ?= ?)?", f)[-1]).rstrip("?.!")
+    t = re.sub(r"^(?:f\(x\)=)", "", t)
+    names = {"sin(x)": "sin(x)", "sinx": "sin(x)", "sinus": "sin(x)", "cos(x)": "cos(x)", "cosx": "cos(x)", "cosinus": "cos(x)", "tan(x)": "tan(x)", "tanx": "tan(x)", "e^x": "e^x", "exp(x)": "e^x", "exponentielle": "e^x", "lafonctionexponentielle": "e^x", "ln(x)": "ln(x)", "lnx": "ln(x)",
+             "1/x": "1/x", "√x": "√x", "√(x)": "√x", "sqrt(x)": "√x", "racinedex": "√x", "racinecarreedex": "√x", "a^x": "a^x"}
+    g = names.get(t)
+    if g is None and re.search(r"racine (?:carree )?de x\b|square root of x\b", f):
+        g = "√x"
+    if g is None:
+        return None
+    shown = USUAL[g][0 if d else 1]
+    if d:
+        return S("algebra", lang, f"({g})' = **{shown}**", value=shown, method="table of derivatives")
+    return S("algebra", lang, f"**{shown} + C**", q.t(f"Sa dérivée redonne {g}.", f"Its derivative gives {g} back."), value=shown, method="table of primitives")
 
 
 def stripped(q):
@@ -499,6 +553,10 @@ def sequences(q):
         rule = f"{name}{start} × (1 − qⁿ) / (1 − q)" if geo else q.t("nombre de termes × (premier + dernier) / 2", "number of terms × (first + last) / 2")
         return S("sequence", lang, f"**{fmt(v, lang)}**", q.t(f"Somme des {n} premiers termes = {rule} ; le dernier vaut {fmt(terms[-1], lang)}.", f"Sum of the first {n} terms = {rule}; the last one is {fmt(terms[-1], lang)}."), value=v, method="sequence")
     ns = [int(x) for x in re.findall(r"\bu ?_?(\d+)\b(?! ?=)", f)]
+    rank = re.search(r"\b(\d+) ?(?:e|eme|ieme|th|st|nd|rd) (?:terme|term)\b|\bterme (?:de rang |numero )(\d+)", f)
+    if rank and not ns:  # the 10th term, counted from the first
+        k = int(rank.group(1) or rank.group(2))
+        ns = [start + k - 1] if rank.group(1) else [k]
     if not ns or ns[-1] > 5000 or ns[-1] < start:
         return None
     n = ns[-1]

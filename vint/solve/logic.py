@@ -92,6 +92,8 @@ def negated(s):
 
 def implication(q):
     f = q.fold
+    f = re.sub(r"\bs'(?=ils?\b)", "si ", f)
+    f = re.sub(r"\b([a-z]{3,})-t?-?(il|elle|on)\b(?=[^.?]*\?)", r"\2 \1", f)  # "pleut-il ?" asks whether "il pleut"
     m = re.search(r"\b(?:si|if|quand|when|whenever) (.+?)(?:,| alors| then) ?(?:alors |then )?(.+?)[.;]", f)
     if not m:
         return None

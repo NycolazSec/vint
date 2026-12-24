@@ -28,7 +28,7 @@ from vint.topology import Topology, TopologyError
 
 MAX_QUESTION = 20000
 READERS = [
-    maths.expression, maths.equality, netcalc.addressing, netcalc.sizes, netcalc.counts, netcalc.latency, netcalc.loss_rate, maths.bases, more.matrices, more.complexes, more.vectors, maths.limits, maths.sequences, maths.functions, maths.equations,
+    maths.expression, maths.rounding, maths.as_fraction, maths.equality, netcalc.addressing, netcalc.ospf_cost, netcalc.flows, netcalc.sizes, netcalc.counts, netcalc.latency, netcalc.loss_rate, maths.bases, more.matrices, more.complexes, more.vectors, maths.limits, maths.sequences, maths.usual_function, maths.functions, maths.equations,
     maths.integers, more.decibels, more.independent, more.counting, more.probability, more.geometry, maths.stats, relations.power_in_resistance, more.conversion, maths.percentages, relations.relation, words.word_problem,
     logic.ordering, logic.implication, logic.syllogism,
 ]
@@ -134,7 +134,7 @@ def one(question, lang):
     q = Q(question, lang)
     if q.has(ADVICE) and not q.has(r"\bcombien|\bhow (?:many|much|long)|\bquel|\bwhat (?:mss|mtu|mask|prefix|size)|\bwhich (?:prefix|mask)"):
         return None
-    if not re.search(r"\d|\bsi\b|\bif\b|\btous\b|\ball\b|\bplus\b|\bthan\b|\baucun|\bquand\b|[=√π]", q.fold) and not re.search(r"combien|how (?:many|long|much)|quel|what", q.fold):
+    if not re.search(r"\d|\bs'il|\bderive|\bderivative|\bprimitive|\bintegrale?|\blimite?\b|\bsi\b|\bif\b|\btous\b|\ball\b|\bplus\b|\bthan\b|\baucun|\bquand\b|[=√π]", q.fold) and not re.search(r"combien|how (?:many|long|much)|quel|what", q.fold):
         return None
     for reader in READERS:
         try:
@@ -378,7 +378,7 @@ def skipped(question, r):
 
 
 NAMED_NUMBER = re.compile(r"(?i)\b(?:vlans?|n°|numéro|numero|number|id|salle|room|étage|etage|floor|rack|baie|area|aire|zone|ipv|wi-?fi|cat|ospfv|ripv|layer|couche|niveau|en|in|depuis|since|debian|ubuntu|windows|version) ?\d+(?:\.\d+)*\b|\d+\.\d+\.\d+\.\d+(?:/\d+)?|/\d+")
-BYSTANDERS = r"technicien\w*|technicians?|employ\w+|personnes?|people|salari\w+|collegues?|collègues?|colleagues?|racks?|baies?|etages?|étages?|floors?|bureaux?|offices?|ans|years?|euros?|kg|cm|metres?|mètres?|meters?|degres|degrés|degrees|fois|times"
+BYSTANDERS = r"chemins?|routes?|itineraires?|itinéraires?|paths?|ways?|technicien\w*|technicians?|employ\w+|personnes?|people|salari\w+|collegues?|collègues?|colleagues?|racks?|baies?|etages?|étages?|floors?|bureaux?|offices?|ans|years?|euros?|kg|cm|metres?|mètres?|meters?|degres|degrés|degrees|fois|times"
 WHOLE = {"addressing", "clock", "expression", "equations", "functions", "sequences", "equality", "bases", "limits", "sizes", "stats", "matrices", "probability"}  # readers that check it themselves, or show another form of the number
 
 

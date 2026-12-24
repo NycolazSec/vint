@@ -29,6 +29,13 @@ def geometry(q):
     ask = next((a for a, p in ASKS if re.search(p, f)), None)
     if not shape or not ask:
         return None
+    # "a square whose perimeter is 36 cm: its area?": what is given is not a side
+    label = r"\b(perimetre|circonference|perimeter|circumference|aire|surface|superficie|area|volume)"
+    side = r"cote|rayon|longueur|largeur|hauteur|diametre|arete|side|radius|length|width|height|diameter|edge"
+    told = next((m for p in (rf"{label}(?: total\w*)? (?:(?:est|vaut|mesure|fait|is|de|of|egale? a|=|:) ?)*{N}", rf"{label}(?:(?!{side})[^.?;,\d])*? (?:est de|est|vaut|mesure|fait|is|equals|est egale? a|=) {N}") for m in re.finditer(p, f)
+                 if not re.search(r"(?:\bquel|\bcalcul|\btrouve|\bdetermin|\bwhat|\bfind|\bcombien)[^.?;]*$", f[:m.start()]) and not re.match(rf" ?[a-z²³]* (?:de |of |d')(?:{side})", f[m.end():])), None)
+    if told and shape in ("square", "circle", "cube", "sphere", "triangle", "right"):
+        return geometry_back(q, f, lang, shape, told)
     qs = [x for x in quantities(q.text, lang) if x.dim == "length"]
     angle = [x for x in quantities(q.text, lang) if x.dim == "angle"]
     u = qs[0].unit if qs else ""
@@ -119,17 +126,14 @@ def geometry(q):
         return out(xs[0] * xs[1], f"{w(xs[0])} × {w(xs[1])}", sq(xs[0] * xs[1]))
     if shape == "square" and xs:
         a = xs[0]
-        if re.search(rf"(?:aire|area|surface)[^.?]*?(?:est|vaut|fait|de|is|of) {N}", f) and re.search(r"cote|side|perimetre", f) and not re.search(r"cotes? (?:de|mesure|vaut)", f):
-            r = root(a)
-            return out(r, f"√{w(a)}", ln(r)) if ask != "perimeter" else out(apply2("*", F(4), r), f"4 × √{w(a)}", ln(apply2("*", F(4), r)))
         if re.search(r"diagonale", f):
             v = apply2("*", a, root(F(2)))
             return out(v, f"{w(a)} × √2", ln(v))
         return out(4 * a, f"4 × {w(a)}", ln(4 * a)) if ask in ("perimeter",) else out(a * a, f"{w(a)} × {w(a)}", sq(a * a)) if ask == "area" else None
     if shape == "rectangle":
         whole = [x for x in quantities(q.text, lang) if x.dim in ("area", "surface")]
-        m = re.search(rf"(?:aire|surface|superficie|area)[^.?\d]{{0,20}}{N}", f)
-        per = re.search(rf"(?:perimetre|perimeter)[^.?\d]{{0,20}}{N}", f)
+        m = re.search(rf"(?:aire|surface|superficie|area)(?:(?!longueur|largeur|length|width|\bcote|\bside)[^.?\d]){{0,45}}{N}", f)
+        per = re.search(rf"(?:perimetre|perimeter)(?:(?!longueur|largeur|length|width|\bcote|\bside)[^.?\d]){{0,45}}{N}", f)
         side = [x for x in xs if not per or x != number(per.group(1), lang)]
         last = re.split(r"(?<=[.])\s+", f.strip())[-1]
         if (m or per) and len(side) == 1 and re.search(r"longueur|largeur|\bcote|length|width|\bside", last) and not re.search(r"(?:quel|what)[^?]*(?:aire|area|perimetre|perimeter)", last):
@@ -186,6 +190,18 @@ def counting(q):
             k, n = int(m.group(1)), int(m.group(2))
             v = math.comb(n, k)
             return S("counting", lang, f"C({n}, {k}) = {n}! / ({k}! × {n - k}!) = **{w(v)}**", (q.t("L'ordre ne compte pas : ce sont des combinaisons.", "Order does not matter: these are combinations."), "ASSUMPTION"), value=F(v), method="combinations")
+    m = re.search(r"combien (?:de |d')[^?]*?\b(codes?|mots? de passe|numeros?|nombres|combinaisons?|pins?)\b[^?]*? (?:de |a |avec )(\d+) (chiffres|lettres)|how many (\d+)[- ](digit|letter) (?:codes?|passwords?|pins?|numbers)", f)
+    if m and not re.search(r"\bplus de|\bmoins de|\bmajuscules|\bspecia|\bou\b|\bor\b|\bpair|\beven|\bodd", f):
+        k, kind = int(m.group(2) or m.group(4)), (m.group(3) or m.group(5))[:5]
+        base = 26 if kind.startswith("lett") else 10
+        if k <= 100:
+            if re.search(r"different|distinct|sans repetition|no repeat|without repeat", f):
+                v, how = math.perm(base, k), " × ".join(str(base - i) for i in range(min(k, 8)))
+            elif m.group(1) and m.group(1).startswith("nombre"):
+                v, how = 9 * 10 ** (k - 1), f"9 × 10^{k - 1}"
+            else:
+                v, how = base ** k, f"{base}^{k}"
+            return S("counting", lang, f"{how} = **{w(v)}**", (q.t("Un nombre ne commence pas par 0.", "A number does not start with 0.") if how.startswith("9 ×") and base == 10 and k > 1 and m.group(1) and m.group(1).startswith("nombre") else q.t(f"Chaque position a {base} valeurs possibles, répétitions permises.", f"Each position has {base} possible values, repeats allowed."), "ASSUMPTION") if "different" not in f else None, value=F(v), method="product rule")
     m = re.search(r"(?:ranger|classer|ordonner|aligner|arrange|order|permuter|placer)\D*?(\d+)", f)
     if m and re.search(r"facons|manieres|ways", f) and int(m.group(1)) <= 200:
         n = int(m.group(1))
@@ -546,6 +562,51 @@ def decibels(q):
 
 
 # ------------------------------------------------------------------ unit conversion
+def geometry_back(q, f, lang, shape, told):
+    """A shape known by its perimeter or its area: its side or radius first, then what is asked."""
+    given = "perimeter" if re.match("perim|circ", told.group(1)) else "volume" if told.group(1) == "volume" else "area"
+    v = number(told.group(2), lang)
+    asks = [a for a, p in ASKS if re.search(p, f[:told.start()] + " " + f[told.end():])] or (["length"] if re.search(r"\brayon|\bradius|\bdiametre|\bdiameter|\barete", f) else [])
+    qs = [x for x in quantities(q.text, lang) if x.dim in ("length", "area", "volume")]
+    if v is None or v <= 0 or shape not in ("square", "circle", "cube") or len(re.findall(rf"(?<![\w.,]){N}(?![\w])", f)) > 1 and len(qs) != 1:
+        return None
+    u = re.match(r"[a-z]+", UNITS[qs[0].unit][2]) if qs else None
+    u = u.group(0) if u else ""
+    ask = next((a for a in asks if a != given), None)
+    if ask is None:
+        return None
+    r = lambda x: written(x, lang)  # noqa: E731
+    show = lambda x, d: f"{r(x)} {u}{'²' if d == 2 else '³' if d == 3 else ''}".strip() if u else r(x)  # noqa: E731
+    if shape == "square" and given in ("perimeter", "area"):
+        side = v / 4 if given == "perimeter" else root(v)
+        first = f"{fmt(v, lang)} / 4 = {r(side)}" if given == "perimeter" else f"√{fmt(v, lang)} = {r(side)}"
+        got = {"length": (side, 1), "area": (apply2("*", side, side), 2), "perimeter": (apply2("*", F(4), side), 1)}.get(ask)
+        name = q.t("Côté", "Side")
+        how = {"area": f"{r(side)}²", "perimeter": f"4 × {r(side)}"}.get(ask)
+    elif shape == "cube" and given == "volume":
+        side = expr.apply1("cbrt", v) if "cbrt" in getattr(expr, "FUNCTIONS", ()) else None
+        k = round(float(v) ** (1 / 3))
+        if side is None and k ** 3 != v:
+            return None
+        side = F(k)
+        first, name = f"∛{fmt(v, lang)} = {r(side)}", q.t("Arête", "Edge")
+        got = {"length": (side, 1), "area": (6 * side * side, 2)}.get(ask)
+        how = {"area": f"6 × {r(side)}²"}.get(ask)
+    elif shape == "circle" and given in ("perimeter", "area"):
+        radius = apply2("/", v, apply2("*", F(2), PI)) if given == "perimeter" else root(apply2("/", v, PI))
+        first = f"{fmt(v, lang)} / (2 × π) {r(radius)}" if given == "perimeter" else f"√({fmt(v, lang)} / π) {r(radius)}"
+        name = q.t("Rayon", "Radius")
+        wide = apply2("*", F(2), radius) if re.search(r"diametre|diameter", f) else radius
+        got = {"length": (wide, 1), "area": (apply2("*", PI, apply2("*", radius, radius)), 2), "perimeter": (apply2("*", apply2("*", F(2), PI), radius), 1)}.get(ask)
+        how = {"area": "π × r²", "perimeter": "2 × π × r"}.get(ask)
+    else:
+        return None
+    if not got:
+        return None
+    x = show(*got)
+    return S("geometry", lang, f"{name} : {first}. " + (f"{how} {'' if x.startswith('≈') else '= '}**{x}**" if how else f"**{x}**"), value=got[0], method="geometry, from the inside out")
+
+
 def conversion(q):
     lang = q.lang
     t = unaccent_units(q.text)
@@ -579,6 +640,8 @@ def conversion(q):
     if len(qs) != 1 and not (len(qs) == 2 and qs[0].dim == qs[1].dim == "time"):
         return None
     src = qs[0]
+    if any(not any(x.start <= m.start() < x.end for x in qs) for m in re.finditer(rf"(?<![\w.,/]){N}(?![\w/])", f)):
+        return None  # another number is in the question: it is about more than a unit
     rest = t[:src.start] + " " * (src.end - src.start) + t[src.end:]
     target = None
     for p in (rf"\b(?:en|in|to|into|vers) ({names})(?![\w/])", rf"(?:[Cc]ombien (?:y a-t-il |y'a |il y a |ya )?(?:de |d')|[Hh]ow many |[Nn]ombre (?:de |d'))({names})(?![\w/])", rf"(?:=|egale?|fait|font) \?? ?({names})(?![\w/])"):

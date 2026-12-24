@@ -14,7 +14,7 @@ from vint.family import fold
 from vint.solve.base import S, Statement, need
 from vint.solve.expr import written
 from vint.tools import TUNNELS
-from vint.solve.num import UNITS, best_data, duration, fmt, in_unit, number, quantities
+from vint.solve.num import UNITS, best_data, best_rate, duration, fmt, in_unit, number, quantities
 
 IP = r"(?<![\w.])(\d{1,3}(?:\.\d{1,3}){3})(?!\.?\d)"
 CIDR = re.compile(IP + r"(?:\s?/\s?(\d{1,2})(?!\d|\.\d))?")
@@ -75,7 +75,7 @@ def addressing(q):
     masks = [(ip, is_mask(ip)) for ip, p in ips if p is None and ip.startswith(("255.", "254.", "252.", "248.", "240.", "224.", "192.0.0.0", "128.0.0.0")) and is_mask(ip) is not None]
     hosts_ip = [(ip, p) for ip, p in ips if ip not in {m for m, _ in masks}]
     bare = [int(x) for x in PREFIX.findall(re.sub(IP + r"\s?/\s?\d{1,2}", " ", t))]
-    if any(x > 32 for x in bare) or IP6.search(t):
+    if any(x > 32 for x in bare) or IP6.search(t) or bare and re.search(r"\bipv6\b", f) and not hosts_ip:
         return ipv6(q)
     want = [k for k, p in ASK.items() if re.search(p, f)]
     if len(ips) == 1 and ips[0][1] is None and re.search(r"\bvalid|\bcorrect|\bpossible\b|\bexist", f) and re.search(r"\bmasque|\bmask", f):
@@ -314,10 +314,54 @@ def ipv6(q):
             if q.has(r"combien|how many"):
                 return S("subnet", lang, f"2^{128 - p} = **{w(2 ** (128 - p), q)}** adresses" if q.fr else f"2^{128 - p} = **{w(2 ** (128 - p), q)}** addresses", value=F(2 ** (128 - p)), method="powers of two")
         return None
+    if len(bare) == 1 and bare[0] <= 128 and q.has(r"combien d'(?:adresses|ip)|how many (?:ip(?:v6)? )?addresses|nombre d'adresses"):
+        p = bare[0]
+        return S("subnet", lang, f"2^{128 - p} = **{w(2 ** (128 - p), q)}** {'adresses' if q.fr else 'addresses'}", value=F(2 ** (128 - p)), method="powers of two")
     if len(bare) >= 2 and all(x <= 128 for x in bare) and q.has(r"combien|how many"):
         a, b = min(bare[:2]), max(bare[:2])
         return S("subnet", lang, q.t(f"Un /{a} contient **{w(2 ** (b - a), q)}** réseaux /{b} : 2^({b} − {a})", f"A /{a} holds **{w(2 ** (b - a), q)}** /{b} networks: 2^({b} − {a})"), value=F(2 ** (b - a)), method="powers of two")
     return None
+
+
+def flows(q):
+    """ "30 calls at 87 kb/s": the bandwidth they need together."""
+    f, lang = q.fold, q.lang
+    rates = [x for x in quantities(q.text, lang) if x.dim == "rate"]
+    if len(rates) != 1 or not re.search(r"bande passante|\bdebit (?:total|necessaire|faut|minimum)|\bquel debit|\bbandwidth|\bcapacite", f):
+        return None
+    r = rates[0]
+    m = re.search(r"(?<![\w.,/])(\d+) (?:[a-z][\w'-]* ){1,4}?(?:a|de|at|of|consommant|using|utilisant|en)\s*$", f[:r.start])
+    if not m or len(re.findall(r"(?<![\w.,/])\d+(?:[.,]\d+)?(?![\w/])", f[:r.start] + f[r.end:])) != 1:
+        return None
+    n = int(m.group(1))
+    v = n * r.value
+    return S("transfer", lang, f"{n} × {r.show(lang)} = **{best_rate(v, lang)}**", (q.t("Sans marge : les en-têtes et les pointes de trafic s'y ajoutent.", "Without any margin: headers and traffic peaks come on top."), "ASSUMPTION"), value=v, method="product")
+
+
+def ospf_cost(q):
+    """The cost of a link: reference bandwidth / bandwidth, 1 at least."""
+    f, lang = q.fold, q.lang
+    if not re.search(r"\bospf", f) or not re.search(r"\bcout|\bcost|\bmetrique|\bmetric", f) or not re.search(r"\breference|\bquel|\bwhat|\bcombien|\bcalcul|\bcomput", f):
+        return None
+    rates = [x for x in quantities(q.text, lang) if x.dim == "rate"]
+    ref = re.search(r"\breference", f)
+    if not rates or len(rates) > (2 if ref else 1) or not ref and re.search(r"\bdefault|\bdefaut", f):
+        return None
+    if ref:
+        if len(rates) != 2:
+            return None
+        near = min(rates, key=lambda x: abs(x.start - ref.start()) + (0 if x.start > ref.start() else 20))
+        band = next(x for x in rates if x is not near)
+        top = near.value
+    else:
+        band, top = rates[0], F(10 ** 8)
+    if not band.value:
+        return None
+    v = max(F(1), F(math.floor(top / band.value)))
+    show = lambda x: in_unit(x, "Mb/s", lang)  # noqa: E731
+    return S("ospf", lang, f"{show(top)} / {show(band.value)} = **{fmt(v, lang)}**",
+             None if ref else (q.t("Avec la référence habituelle de 100 Mb/s ; elle se change sur le routeur.", "With the usual reference of 100 Mb/s; it can be changed on the router."), "ASSUMPTION"),
+             (q.t("Le coût est un entier, 1 au minimum : au-dessus de la référence, tous les liens coûtent 1.", "The cost is a whole number, 1 at least: above the reference, every link costs 1."), "RETRIEVED_FACT", "OSPF auto-cost"), value=v, method="reference / bandwidth")
 
 
 # ------------------------------------------------------------------ MTU, MSS, fragments, packets

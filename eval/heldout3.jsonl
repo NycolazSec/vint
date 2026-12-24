@@ -1,0 +1,138 @@
+{"id": "m001", "category": "arith", "lang": "fr", "turns": ["17 + 25"], "facts": [{"num": 42, "tol": 0.0005}]}
+{"id": "m002", "category": "arith", "lang": "fr", "turns": ["stp 6 fois 14"], "facts": [{"num": 84, "tol": 0.0005}]}
+{"id": "m003", "category": "arith", "lang": "fr", "turns": ["Combien fait 81 divisé par 9 ?"], "facts": [{"num": 9, "tol": 0.0005}]}
+{"id": "m004", "category": "arith", "lang": "fr", "turns": ["0,1 + 0,2"], "facts": [{"num": 0.3, "tol": 0.0005}]}
+{"id": "m005", "category": "arith", "lang": "fr", "turns": ["Ça fait combien 15 pour cent de 80 ?"], "facts": [{"num": 12, "tol": 0.0005}]}
+{"id": "m006", "category": "arith", "lang": "fr", "turns": ["(12 - 4) / 2 + 3²"], "facts": [{"num": 13, "tol": 0.0005}]}
+{"id": "m007", "category": "arith", "lang": "fr", "turns": ["Quel est le reste de la division de 47 par 6 ?"], "facts": [{"num": 5, "tol": 0.0005}]}
+{"id": "m008", "category": "arith", "lang": "fr", "turns": ["racine carrée de 225"], "facts": [{"num": 15, "tol": 0.0005}]}
+{"id": "m009", "category": "arith", "lang": "fr", "turns": ["Le quart de 64 plus la moitié de 10"], "facts": [{"num": 21, "tol": 0.0005}]}
+{"id": "m010", "category": "arith", "lang": "fr", "turns": ["-7 - 5"], "facts": [{"num": -12, "tol": 0.0005}]}
+{"id": "m011", "category": "arith", "lang": "fr", "turns": ["2 puissance 12"], "facts": [{"num": 4096, "tol": 0.0005}]}
+{"id": "m012", "category": "arith", "lang": "en", "turns": ["what's 144 divided by 12?"], "facts": [{"num": 12, "tol": 0.0005}]}
+{"id": "m013", "category": "arith", "lang": "fr", "turns": ["7/8 - 1/4"], "facts": [{"any": ["5/8", "0,625"]}]}
+{"id": "m014", "category": "arith", "lang": "fr", "turns": ["Arrondis 3,14159 au centième"], "facts": [{"num": 3.14, "tol": 0.0005}]}
+{"id": "m015", "category": "arith", "lang": "fr", "turns": ["un million divisé par quatre"], "facts": [{"num": 250000, "tol": 0.0005}]}
+{"id": "m016", "category": "arith", "lang": "fr", "turns": ["1+1=?"], "facts": [{"num": 2, "tol": 0.0005}]}
+{"id": "m017", "category": "arith", "lang": "fr", "turns": ["calcule 3 x (4 + 5) - 6 / 2"], "facts": [{"num": 24, "tol": 0.0005}]}
+{"id": "m018", "category": "arith", "lang": "fr", "turns": ["Écris 0,75 sous forme de fraction"], "facts": [{"any": ["3/4"]}]}
+{"id": "m019", "category": "arith", "lang": "fr", "turns": ["20 % de réduction sur 60 €, ça fait combien ?"], "facts": [{"num": 48, "tol": 0.0005}]}
+{"id": "m020", "category": "arith", "lang": "fr", "turns": ["double 37"], "facts": [{"num": 74, "tol": 0.0005}]}
+{"id": "m021", "category": "words", "lang": "fr", "turns": ["Julie a 3 boîtes de 12 crayons. Elle en donne 8. Combien lui en reste-t-il ?"], "facts": [{"num": 28, "tol": 0.0005}]}
+{"id": "m022", "category": "words", "lang": "fr", "turns": ["Un train part à 14 h 20 et arrive à 17 h 05. Combien de temps dure le trajet ?"], "facts": [{"any": ["2 h 45"]}]}
+{"id": "m023", "category": "words", "lang": "fr", "turns": ["Une classe compte 28 élèves dont 16 filles. Combien y a-t-il de garçons ?"], "facts": [{"num": 12, "tol": 0.0005}]}
+{"id": "m024", "category": "words", "lang": "fr", "turns": ["Un jardinier plante 7 rangées de 15 salades. Combien de salades plante-t-il ?"], "facts": [{"num": 105, "tol": 0.0005}]}
+{"id": "m025", "category": "words", "lang": "fr", "turns": ["Je roule à 90 km/h pendant 2 h 30. Quelle distance ai-je parcourue ?"], "facts": [{"num": 225, "tol": 0.0005}]}
+{"id": "m026", "category": "words", "lang": "fr", "turns": ["Un article à 80 € est soldé à 25 %. Combien vais-je payer ?"], "facts": [{"num": 60, "tol": 0.0005}]}
+{"id": "m027", "category": "words", "lang": "fr", "turns": ["On partage 100 bonbons entre 7 enfants. Combien chacun en reçoit-il et combien en reste-t-il ?"], "facts": [{"num": 14, "tol": 0.0005}, {"num": 2, "tol": 0.0005}]}
+{"id": "m028", "category": "words", "lang": "fr", "turns": ["Un carré a un périmètre de 36 cm. Quelle est son aire ?"], "facts": [{"num": 81, "tol": 0.0005}]}
+{"id": "m029", "category": "words", "lang": "fr", "turns": ["Dans un triangle rectangle, les côtés de l'angle droit mesurent 6 cm et 8 cm. Combien mesure l'hypoténuse ?"], "facts": [{"num": 10, "tol": 0.0005}]}
+{"id": "m030", "category": "words", "lang": "fr", "turns": ["Deux nombres se suivent et leur somme vaut 47. Lesquels ?"], "facts": [{"num": 23, "tol": 0.0005}, {"num": 24, "tol": 0.0005}]}
+{"id": "m031", "category": "words", "lang": "fr", "turns": ["Un ouvrier gagne 12,50 € de l'heure. Combien gagne-t-il pour 35 heures ?"], "facts": [{"num": 437.5, "tol": 0.0005}]}
+{"id": "m032", "category": "words", "lang": "fr", "turns": ["Une bouteille de 1,5 L remplit combien de verres de 25 cL ?"], "facts": [{"num": 6, "tol": 0.0005}]}
+{"id": "m033", "category": "words", "lang": "en", "turns": ["Sarah has twice as many books as Ben. Ben has 14 books. How many books do they have together?"], "facts": [{"num": 42, "tol": 0.0005}]}
+{"id": "m034", "category": "words", "lang": "fr", "turns": ["Si 5 stylos coûtent 7,50 €, combien coûtent 8 stylos ?"], "facts": [{"num": 12, "tol": 0.0005}]}
+{"id": "m035", "category": "words", "lang": "fr", "turns": ["Un réservoir de 60 L est rempli aux trois quarts. Combien de litres contient-il ?"], "facts": [{"num": 45, "tol": 0.0005}]}
+{"id": "m036", "category": "words", "lang": "fr", "turns": ["La température était de -4 °C ce matin, elle a augmenté de 11 °C. Combien fait-il maintenant ?"], "facts": [{"num": 7, "tol": 0.0005}]}
+{"id": "m037", "category": "words", "lang": "fr", "turns": ["Un livre de 320 pages : j'en ai lu 40 %. Combien de pages me reste-t-il à lire ?"], "facts": [{"num": 192, "tol": 0.0005}]}
+{"id": "m038", "category": "words", "lang": "fr", "turns": ["Le prix d'un billet passe de 50 € à 58 €. Quel est le pourcentage d'augmentation ?"], "facts": [{"num": 16, "tol": 0.0005}]}
+{"id": "m039", "category": "words", "lang": "fr", "turns": ["Je place 1000 € à 5 % par an pendant 2 ans avec intérêts composés. Combien j'aurai ?"], "facts": [{"num": 1102.5, "tol": 0.0005}]}
+{"id": "m040", "category": "words", "lang": "fr", "turns": ["Il y a des poules et des lapins : 20 têtes et 56 pattes. Combien de lapins ?"], "facts": [{"num": 8, "tol": 0.0005}]}
+{"id": "m041", "category": "words", "lang": "fr", "turns": ["Trois ouvriers construisent un mur en 12 jours. Combien de jours pour 4 ouvriers ?"], "facts": [{"num": 9, "tol": 0.0005}]}
+{"id": "m042", "category": "words", "lang": "fr", "turns": ["Mes notes sont 12, 15 et 9. Quelle est ma moyenne ?"], "facts": [{"num": 12, "tol": 0.0005}]}
+{"id": "m043", "category": "algebra", "lang": "fr", "turns": ["3(x - 2) = 12"], "facts": [{"num": 6, "tol": 0.0005}]}
+{"id": "m044", "category": "algebra", "lang": "fr", "turns": ["Résous 2x² - 8 = 0"], "facts": [{"num": 2, "tol": 0.0005}, {"num": -2, "tol": 0.0005}]}
+{"id": "m045", "category": "algebra", "lang": "fr", "turns": ["Résous le système x + y = 10 et x - y = 4"], "facts": [{"num": 7, "tol": 0.0005}, {"num": 3, "tol": 0.0005}]}
+{"id": "m046", "category": "algebra", "lang": "fr", "turns": ["Développe (x + 3)²"], "facts": [{"any": ["x² + 6x + 9"]}]}
+{"id": "m047", "category": "algebra", "lang": "fr", "turns": ["Factorise x² - 9"], "facts": [{"any": ["(x - 3)(x + 3)", "(x + 3)(x - 3)"]}]}
+{"id": "m048", "category": "algebra", "lang": "fr", "turns": ["dérivée de sin(x)"], "facts": [{"any": ["cos(x)"]}]}
+{"id": "m049", "category": "algebra", "lang": "fr", "turns": ["Primitive de 2x"], "facts": [{"any": ["x²"]}]}
+{"id": "m050", "category": "algebra", "lang": "fr", "turns": ["Calcule l'intégrale de x² entre 0 et 3"], "facts": [{"num": 9, "tol": 0.0005}]}
+{"id": "m051", "category": "algebra", "lang": "fr", "turns": ["log10(1000)"], "facts": [{"num": 3, "tol": 0.0005}]}
+{"id": "m052", "category": "algebra", "lang": "fr", "turns": ["cos(60°)"], "facts": [{"num": 0.5, "tol": 0.0005}]}
+{"id": "m053", "category": "algebra", "lang": "fr", "turns": ["PGCD(48, 36)"], "facts": [{"num": 12, "tol": 0.0005}]}
+{"id": "m054", "category": "algebra", "lang": "fr", "turns": ["Est-ce que 91 est un nombre premier ?"], "facts": [{"any": ["non", "7 × 13"]}]}
+{"id": "m055", "category": "algebra", "lang": "fr", "turns": ["Convertis 1011 binaire en décimal"], "facts": [{"num": 11, "tol": 0.0005}]}
+{"id": "m056", "category": "algebra", "lang": "fr", "turns": ["Convertis 255 en binaire"], "facts": [{"any": ["11111111", "1111 1111"]}]}
+{"id": "m057", "category": "algebra", "lang": "fr", "turns": ["Suite arithmétique de premier terme 5 et de raison 3 : quel est le 10e terme ?"], "facts": [{"num": 32, "tol": 0.0005}]}
+{"id": "m058", "category": "algebra", "lang": "fr", "turns": ["Médiane de 3, 9, 1, 7, 5"], "facts": [{"num": 5, "tol": 0.0005}]}
+{"id": "m059", "category": "algebra", "lang": "fr", "turns": ["On lance deux dés. Quelle est la probabilité d'obtenir un total de 7 ?"], "facts": [{"any": ["1/6"]}]}
+{"id": "m060", "category": "algebra", "lang": "fr", "turns": ["Combien de façons d'arranger 4 livres sur une étagère ?"], "facts": [{"num": 24, "tol": 0.0005}]}
+{"id": "m061", "category": "algebra", "lang": "fr", "turns": ["Combien de mots de passe de 4 chiffres existe-t-il ?"], "facts": [{"num": 10000, "tol": 0.0005}]}
+{"id": "m062", "category": "algebra", "lang": "fr", "turns": ["Déterminant de [[1, 2], [3, 4]]"], "facts": [{"num": -2, "tol": 0.0005}]}
+{"id": "m063", "category": "algebra", "lang": "en", "turns": ["Solve 4x + 7 = 31"], "facts": [{"num": 6, "tol": 0.0005}]}
+{"id": "m064", "category": "convert", "lang": "fr", "turns": ["3,5 km en mètres"], "facts": [{"num": 3500, "tol": 0.0005}]}
+{"id": "m065", "category": "convert", "lang": "fr", "turns": ["Combien de secondes dans 2 heures ?"], "facts": [{"num": 7200, "tol": 0.0005}]}
+{"id": "m066", "category": "convert", "lang": "fr", "turns": ["Convertis 72 km/h en m/s"], "facts": [{"num": 20, "tol": 0.0005}]}
+{"id": "m067", "category": "convert", "lang": "fr", "turns": ["250 g en kg"], "facts": [{"num": 0.25, "tol": 0.0005}]}
+{"id": "m068", "category": "convert", "lang": "fr", "turns": ["Combien de minutes dans une semaine ?"], "facts": [{"num": 10080, "tol": 0.0005}]}
+{"id": "m069", "category": "convert", "lang": "fr", "turns": ["2 m² en cm²"], "facts": [{"num": 20000, "tol": 0.0005}]}
+{"id": "m070", "category": "convert", "lang": "fr", "turns": ["100 °F en °C"], "facts": [{"num": 37.78, "tol": 0.01}]}
+{"id": "m071", "category": "convert", "lang": "fr", "turns": ["Combien d'octets dans 4 Kio ?"], "facts": [{"num": 4096, "tol": 0.0005}]}
+{"id": "m072", "category": "convert", "lang": "fr", "turns": ["1 Gb/s ça fait combien de Mo/s ?"], "facts": [{"num": 125, "tol": 0.0005}]}
+{"id": "m073", "category": "graph", "lang": "fr", "turns": ["J'ai quatre routeurs. R1-R2 coûte 3, R2-R3 coûte 4, R3-R4 coûte 2 et R1-R4 coûte 12. Par où passe le trafic de R1 vers R4 ?"], "facts": [{"path": ["R1", "R2", "R3", "R4"]}, {"num": 9, "tol": 0.0005}]}
+{"id": "m074", "category": "graph", "lang": "fr", "turns": ["Topologie en anneau à 5 routeurs A, B, C, D, E, tous les liens au même coût de 10. Quel chemin de A vers C ?"], "facts": [{"path": ["A", "B", "C"]}, {"num": 20, "tol": 0.0005}]}
+{"id": "m075", "category": "graph", "lang": "fr", "turns": ["Nantes-Rennes 4, Rennes-Brest 7, Nantes-Brest 15. Quel est l'itinéraire le moins cher de Nantes à Brest ?"], "facts": [{"path": ["Nantes", "Rennes", "Brest"]}, {"num": 11, "tol": 0.0005}]}
+{"id": "m076", "category": "graph", "lang": "fr", "turns": ["A-B 1, B-C 1, C-D 1, A-D 5. Chemin de A vers D ?", "Et si B tombe ?"], "facts": [{"path": ["A", "D"]}, {"num": 5, "tol": 0.0005}]}
+{"id": "m077", "category": "graph", "lang": "fr", "turns": ["Dessine un triangle de routeurs A, B et C, tous les coûts à 10.", "Mets le coût de A-C à 30.", "Quel est le chemin de A vers C ?"], "facts": [{"path": ["A", "B", "C"]}, {"num": 20, "tol": 0.0005}]}
+{"id": "m078", "category": "graph", "lang": "en", "turns": ["Routers X, Y and Z. X-Y costs 8, Y-Z costs 8, X-Z costs 20. Which way does traffic go from X to Z, and what if Y goes down?"], "facts": [{"path": ["X", "Y", "Z"]}, {"path": ["X", "Z"]}, {"num": 16, "tol": 0.0005}, {"num": 20, "tol": 0.0005}]}
+{"id": "m079", "category": "graph", "lang": "fr", "turns": ["Le lien A-B coûte 10 et le lien B-C coûte 10. Le lien B-C tombe. A peut-il encore joindre C ?"], "facts": [{"any": ["non", "injoignable"]}]}
+{"id": "m080", "category": "graph", "lang": "fr", "turns": ["En RIP, A-B, B-C, C-D et A-D sont reliés. Combien de sauts de A à D ?"], "facts": [{"num": 1, "tol": 0.0005}]}
+{"id": "m081", "category": "graph", "lang": "fr", "turns": ["Entre deux chemins, l'un A-B-D avec des coûts 5 et 5, l'autre A-C-D avec 4 et 7, lequel OSPF choisit-il ?"], "facts": [{"path": ["A", "B", "D"]}, {"num": 10, "tol": 0.0005}]}
+{"id": "m082", "category": "graph", "lang": "fr", "turns": ["PC1 est relié à SW1, SW1 à R1, R1 à R2, R2 à SW2 et SW2 à PC2. Quels sont les points uniques de défaillance ?"], "facts": [{"any": ["SW1"]}, {"any": ["R1"]}, {"any": ["R2"]}, {"any": ["SW2"]}]}
+{"id": "m083", "category": "draw", "lang": "fr", "turns": ["Dessine un routeur relié à trois switchs."], "facts": [{"shape": [4, 3]}]}
+{"id": "m084", "category": "draw", "lang": "fr", "turns": ["Fais-moi le plan d'un petit bureau : box, switch, 4 PC et une imprimante réseau."], "facts": [{"shape": [7, 6]}]}
+{"id": "m085", "category": "draw", "lang": "fr", "turns": ["Montre-moi deux serveurs web derrière un load balancer."], "facts": [{"shape": [3, 2]}]}
+{"id": "m086", "category": "draw", "lang": "fr", "turns": ["Je voudrais un schéma avec un pare-feu entre Internet et mon LAN."], "facts": [{"shape": [3, 2]}]}
+{"id": "m087", "category": "draw", "lang": "fr", "turns": ["Peux-tu représenter une topologie en étoile de 6 switchs ?"], "facts": [{"shape": [6, 5]}]}
+{"id": "m088", "category": "draw", "lang": "fr", "turns": ["Trace un réseau maillé de 5 routeurs."], "facts": [{"shape": [5, 10]}]}
+{"id": "m089", "category": "draw", "lang": "fr", "turns": ["Construis une architecture avec 2 spines et 4 leafs et un serveur sur chaque leaf."], "facts": [{"shape": [10, 12]}]}
+{"id": "m090", "category": "draw", "lang": "fr", "turns": ["Schématise un tunnel GRE entre les routeurs Paris et Lyon."], "facts": [{"shape": [2, 1]}]}
+{"id": "m091", "category": "draw", "lang": "en", "turns": ["Draw a home network: a modem, a router, a switch, two laptops and a NAS."], "facts": [{"shape": [6, 5]}]}
+{"id": "m092", "category": "draw", "lang": "fr", "turns": ["Imagine une PME : le routeur est connecté à Internet et à un switch, le switch dessert dix postes."], "facts": [{"shape": [13, 12]}]}
+{"id": "m093", "category": "net", "lang": "fr", "turns": ["192.168.10.77/27 : adresse réseau et broadcast ?"], "facts": [{"any": ["192.168.10.64"]}, {"any": ["192.168.10.95"]}]}
+{"id": "m094", "category": "net", "lang": "fr", "turns": ["Quel masque pour au moins 60 machines ?"], "facts": [{"any": ["/26", "255.255.255.192"]}]}
+{"id": "m095", "category": "net", "lang": "fr", "turns": ["Combien d'hôtes utilisables dans un /22 ?"], "facts": [{"num": 1022, "tol": 0.0005}]}
+{"id": "m096", "category": "net", "lang": "fr", "turns": ["Découpe 10.0.0.0/24 en 4 sous-réseaux"], "facts": [{"any": ["10.0.0.64/26", "10.0.0.64"]}, {"any": ["10.0.0.192"]}]}
+{"id": "m097", "category": "net", "lang": "fr", "turns": ["Les adresses 10.1.1.20/28 et 10.1.1.35/28 sont-elles dans le même réseau ?"], "facts": [{"any": ["non"]}]}
+{"id": "m098", "category": "net", "lang": "fr", "turns": ["Temps de transfert d'un fichier de 700 Mo à 20 Mb/s ?"], "facts": [{"num": 280, "tol": 0.0005}]}
+{"id": "m099", "category": "net", "lang": "fr", "turns": ["Quel est le masque inverse de 255.255.255.224 ?"], "facts": [{"any": ["0.0.0.31"]}]}
+{"id": "m100", "category": "net", "lang": "fr", "turns": ["Résume 192.168.0.0/24 et 192.168.1.0/24 en une seule route"], "facts": [{"any": ["192.168.0.0/23"]}]}
+{"id": "m101", "category": "net", "lang": "fr", "turns": ["Combien de liens faut-il pour un maillage complet de 10 routeurs ?"], "facts": [{"num": 45, "tol": 0.0005}]}
+{"id": "m102", "category": "net", "lang": "fr", "turns": ["Coût OSPF d'un lien 100 Mb/s avec une référence de 1 Gb/s ?"], "facts": [{"num": 10, "tol": 0.0005}]}
+{"id": "m103", "category": "net", "lang": "fr", "turns": ["Écris 192.168.1.1 en binaire"], "facts": [{"any": ["11000000.10101000.00000001.00000001"]}]}
+{"id": "m104", "category": "net", "lang": "fr", "turns": ["Combien d'adresses IPv6 dans un /120 ?"], "facts": [{"num": 256, "tol": 0.0005}]}
+{"id": "m105", "category": "net", "lang": "fr", "turns": ["Un serveur disponible à 99,95 % : combien d'heures d'arrêt par an ?"], "facts": [{"num": 4.38, "tol": 0.02}]}
+{"id": "m106", "category": "net", "lang": "en", "turns": ["How long to send 5 GB over 100 Mbps?"], "facts": [{"num": 400, "tol": 0.0005}]}
+{"id": "m107", "category": "net", "lang": "fr", "turns": ["Bande passante nécessaire pour 30 appels VoIP à 87 kb/s ?"], "facts": [{"any": ["2,61 Mb", "2610", "2,61", "2 610"]}]}
+{"id": "m108", "category": "logic", "lang": "fr", "turns": ["Paul est plus grand que Marie. Marie est plus grande que Luc. Qui est le plus petit ?"], "facts": [{"any": ["Luc"]}]}
+{"id": "m109", "category": "logic", "lang": "fr", "turns": ["Tous les routeurs sont des équipements réseau. R1 est un routeur. R1 est-il un équipement réseau ?"], "facts": [{"any": ["oui"]}]}
+{"id": "m110", "category": "logic", "lang": "fr", "turns": ["S'il pleut, la route est mouillée. La route n'est pas mouillée. Pleut-il ?"], "facts": [{"any": ["non"]}]}
+{"id": "m111", "category": "missing", "lang": "fr", "turns": ["Combien de temps faut-il pour envoyer un fichier de 3 Go ?"], "facts": [{"any": ["manque"]}, {"any": ["débit"]}]}
+{"id": "m112", "category": "missing", "lang": "fr", "turns": ["Un train roule pendant 3 heures. Quelle distance parcourt-il ?"], "facts": [{"any": ["manque"]}, {"any": ["vitesse"]}]}
+{"id": "m113", "category": "missing", "lang": "fr", "turns": ["Quel est le meilleur chemin entre A et D si A-B vaut 5 et C-D vaut 6 ?"], "facts": [{"any": ["aucun", "injoignable", "pas de chemin"]}]}
+{"id": "m114", "category": "none", "lang": "fr", "turns": ["Quel est le rôle du port 443 ?"], "facts": [{"none": true}]}
+{"id": "m115", "category": "none", "lang": "fr", "turns": ["Est-ce que TCP est plus fiable qu'UDP ?"], "facts": [{"none": true}]}
+{"id": "m116", "category": "none", "lang": "fr", "turns": ["Peux-tu m'expliquer la différence entre un /16 et un /24 ?"], "facts": [{"none": true}]}
+{"id": "m117", "category": "none", "lang": "fr", "turns": ["Le serveur 2 ne répond plus depuis 3 heures"], "facts": [{"none": true}]}
+{"id": "m118", "category": "none", "lang": "fr", "turns": ["J'ai 2 switchs, lequel je garde ?"], "facts": [{"none": true}]}
+{"id": "m119", "category": "none", "lang": "fr", "turns": ["C'est quoi le RFC 1918 ?"], "facts": [{"none": true}]}
+{"id": "m120", "category": "none", "lang": "fr", "turns": ["Quels sont les 3 risques principaux d'un serveur FTP ouvert ?"], "facts": [{"none": true}]}
+{"id": "m121", "category": "none", "lang": "fr", "turns": ["Mon NAS est branché au switch mais il est introuvable"], "facts": [{"none": true}]}
+{"id": "m122", "category": "none", "lang": "fr", "turns": ["Ma box redémarre 2 fois par jour"], "facts": [{"none": true}]}
+{"id": "m123", "category": "none", "lang": "fr", "turns": ["Comment relier deux switchs en LACP ?"], "facts": [{"none": true}]}
+{"id": "m124", "category": "none", "lang": "fr", "turns": ["À quoi sert un pare-feu entre Internet et le LAN ?"], "facts": [{"none": true}]}
+{"id": "m125", "category": "none", "lang": "fr", "turns": ["IPv4 ou IPv6 ?"], "facts": [{"none": true}]}
+{"id": "m126", "category": "none", "lang": "fr", "turns": ["Combien de temps faut-il pour apprendre Linux ?"], "facts": [{"none": true}]}
+{"id": "m127", "category": "none", "lang": "fr", "turns": ["Quelles sont les 7 couches du modèle OSI ?"], "facts": [{"none": true}]}
+{"id": "m128", "category": "none", "lang": "fr", "turns": ["Est-ce que le port 3306 est dangereux ?"], "facts": [{"none": true}]}
+{"id": "m129", "category": "none", "lang": "fr", "turns": ["Donne-moi un exemple de commande nmap"], "facts": [{"none": true}]}
+{"id": "m130", "category": "none", "lang": "fr", "turns": ["Qui a inventé TCP/IP en 1974 ?"], "facts": [{"none": true}]}
+{"id": "m131", "category": "none", "lang": "fr", "turns": ["Pourquoi OSPF utilise-t-il des zones ?"], "facts": [{"none": true}]}
+{"id": "m132", "category": "none", "lang": "fr", "turns": ["Faut-il préférer WPA2 ou WPA3 ?"], "facts": [{"none": true}]}
+{"id": "m133", "category": "none", "lang": "fr", "turns": ["Quel est l'intérêt d'un VPN site à site ?"], "facts": [{"none": true}]}
+{"id": "m134", "category": "none", "lang": "fr", "turns": ["How do I secure port 22?"], "facts": [{"none": true}]}
+{"id": "m135", "category": "none", "lang": "fr", "turns": ["Que veut dire le code 503 ?"], "facts": [{"none": true}]}
+{"id": "m136", "category": "none", "lang": "fr", "turns": ["Peut-on mettre 300 machines dans un seul VLAN ?"], "facts": [{"none": true}]}
+{"id": "m137", "category": "none", "lang": "fr", "turns": ["Quelle version de Python utiliser en 2026 ?"], "facts": [{"none": true}]}
+{"id": "m138", "category": "none", "lang": "fr", "turns": ["Comment tester un lien 10 Gb/s ?"], "facts": [{"none": true}]}

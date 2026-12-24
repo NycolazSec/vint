@@ -12,10 +12,10 @@ from vint.solve.expr import written
 from vint.solve.num import NUMBER, UNITS, fmt, in_unit, number, quantities
 
 N = rf"((?:{NUMBER}))"
-GAIN = r"gagn|recoi|recu|achet|trouv|ajout|mont(?:e|ent)\b|arriv|offr|donne a (?:lui|elle)|rajout|refait|refont|collect|entrent|entre\b|naiss|\bwins?\b|\bwon\b|\bgets?\b|\bgot\b|\bbuys?\b|\bbought\b|\bfinds?\b|\bfound\b|\breceives?\b|\bgain|\badds?\b|\bjoin|\bget on\b|\barrive|\bbakes?\b|\bpicks?\b|\bearns?\b|cueill|empil|\brentre"
-LOSE = r"perd|mang|donn|vend|depens|prete|preten|casse|descend|part(?:ent)?\b|quitt|jett|utilis|consomm|enlev|retir|sort(?:ent)?\b|\bvol(?:e|ent)|\bmeur|\bgives?\b|\bgave\b|\bloses?\b|\blost\b|\beats?\b|\bate\b|\bsells?\b|\bsold\b|\bspends?\b|\bspent\b|\bleaves?\b|\bbreaks?\b|\bbroke\b|\bthrows?\b|\bget off\b|\buses?\b|\bused\b|\blends?\b|\blent\b|\bremoves?\b"
+GAIN = r"\baugment|\brises?\b|\brose\b|\bincreas|\bremonte|gagn|recoi|recu|achet|trouv|ajout|mont(?:e|ent)\b|arriv|offr|donne a (?:lui|elle)|rajout|refait|refont|collect|entrent|entre\b|naiss|\bwins?\b|\bwon\b|\bgets?\b|\bgot\b|\bbuys?\b|\bbought\b|\bfinds?\b|\bfound\b|\breceives?\b|\bgain|\badds?\b|\bjoin|\bget on\b|\barrive|\bbakes?\b|\bpicks?\b|\bearns?\b|cueill|empil|\brentre"
+LOSE = r"\bbaiss|\bdiminu|\bchut|\bdrops?\b|\bdropped|\bfalls?\b|\bfell\b|\bdecreas|perd|mang|donn|vend|depens|prete|preten|casse|descend|part(?:ent)?\b|quitt|jett|utilis|consomm|enlev|retir|sort(?:ent)?\b|\bvol(?:e|ent)|\bmeur|\bgives?\b|\bgave\b|\bloses?\b|\blost\b|\beats?\b|\bate\b|\bsells?\b|\bsold\b|\bspends?\b|\bspent\b|\bleaves?\b|\bbreaks?\b|\bbroke\b|\bthrows?\b|\bget off\b|\buses?\b|\bused\b|\blends?\b|\blent\b|\bremoves?\b"
 HAVE = r"\bavai|\ba\b|\bont\b|\bpossede|\bcompte|\bcontient|\bil y a\b|\bya\b|\bhas\b|\bhad\b|\bhave\b|\bthere (?:are|were|is)\b|\bpart(?:s)? avec\b|\bdispose|\bstarts? with\b|\bcontains?\b"
-ASKED = r"combien|quel(?:le)?s? (?:somme|quantite|distance|est|sont|montant|prix|nombre|etait|sera|total|age|annee|heure|duree|part)|how (?:many|old|long)|when|how much|what|which"
+ASKED = r"combien|\blesquels?\b|\blesquelles\b|quel(?:le)?s? (?:somme|quantite|distance|est|sont|montant|prix|nombre|etait|sera|total|age|annee|heure|duree|part)|how (?:many|old|long)|when|how much|what|which"
 
 
 def clauses(q):
@@ -68,7 +68,7 @@ def word_problem(q):
     nums = amounts(told if told != ask else f, lang)
     if not nums:
         return None
-    for reader in (number_guess, sum_and_gap, clock, years, fraction_of, times_more, more_by, shared, unit_of, one_of, rate_of, repeated, two_prices, proportion, price, groups, change):
+    for reader in (number_guess, consecutive, sum_and_gap, heads_and_legs, clock, years, fraction_of, twice_as_many, times_more, more_by, part_of, shared, unit_of, one_of, rate_of, repeated, two_prices, proportion, price, groups, change):
         r = reader(q, told, ask, nums)
         if r is not None:
             return r
@@ -106,11 +106,17 @@ def number_guess(q, told, ask, nums):
     return S("equation", q.lang, q.t(f"Ce nombre est **{written(x, q.lang)}**", f"The number is **{written(x, q.lang)}**"), f"{lhs} = {w(q, k)}, {q.t('donc', 'so')} x = {written(x, q.lang)}", value=x, method="equation", checked="put back into the statement")
 
 
+PARTS = {"demi": 2, "demis": 2, "moitie": 2, "half": 2, "tiers": 3, "third": 3, "thirds": 3, "quart": 4, "quarts": 4, "quarter": 4, "quarters": 4, "cinquieme": 5, "cinquiemes": 5, "fifth": 5, "fifths": 5, "sixieme": 6, "sixiemes": 6, "huitieme": 8, "huitiemes": 8, "eighth": 8, "eighths": 8, "dixieme": 10, "dixiemes": 10, "tenth": 10, "tenths": 10}
+
+
 def fraction_of(q, told, ask, nums):
-    """ "312 élèves, dont 3/8 sont des filles": the part, or what is left."""
-    m = re.search(r"(?<![\w./])(\d+)/(\d+)(?![\w/])", q.fold)
-    whole = [v for _, v, _ in amounts(re.sub(r"\d+/\d+", " ", q.fold), q.lang)]
-    if not m or not int(m.group(2)) or len(whole) != 1 or not re.search(r"\d/\d+ (?:d'entre \w+ |des? |du |of (?:the |them )?|sont |are )?[a-z]{2,}", q.fold):
+    """ "312 élèves, dont 3/8 sont des filles", "rempli aux trois quarts": the part, or what is left."""
+    f = re.sub(rf"(?<![\w.,/])(?:(\d+)|un|une|le|la|a|one)[ -]({'|'.join(sorted(PARTS, key=len, reverse=True))})\b", lambda m: f"{m.group(1) or 1}/{PARTS[m.group(2)]}", q.fold)
+    m = re.search(r"(?<![\w./])(\d+)/(\d+)(?![\w/])", f)
+    whole = [v for _, v, _ in amounts(re.sub(r"\d+/\d+", " ", f), q.lang)]
+    if not m or not int(m.group(2)) or len(whole) != 1 or len(re.findall(r"\d+/\d+", f)) != 1 or f == q.fold and not re.search(r"\d/\d+ (?:d'entre \w+ |des? |du |of (?:the |them )?|sont |are )?[a-z]{2,}", f):
+        return None
+    if f != q.fold and not re.search(r"\breste|\bleft\b|\bremain|contient|combien|how m|quel", ask or ""):
         return None
     part, n = F(int(m.group(1)), int(m.group(2))), whole[0]
     if re.search(r"\breste|\bleft\b|\bremain|\bne sont pas\b|\bnot\b", ask):
@@ -225,6 +231,85 @@ def repeated(q, told, ask, nums):
     big = duration(v, q.lang) if qs[0].dim == "time" else in_unit(v, u, q.lang)
     shown = f"**{small}**" + (f" (**{big}**)" if big != small else "")
     return S("word problem", q.lang, f"{w(q, n[1])} × {qs[0].show(q.lang)} = {shown}", value=v, method="repeated measure")
+
+
+def consecutive(q, told, ask, nums):
+    """ "Deux nombres consécutifs dont la somme est 47"."""
+    f = q.fold
+    m = re.search(r"\b(\d+) (?:nombres?|entiers?|numbers?|integers?)[^.?]*?(?:se suivent|consecuti)|\b(\d+) consecutive (?:numbers|integers)", f)
+    s = re.search(rf"\b(?:somme|sum|total)[^.?\d]{{0,40}}{N}", f)
+    if not m or not s or len(amounts(f, q.lang)) != 2 or re.search(r"\bpairs?\b|\bimpairs?\b|\beven\b|\bodd\b", f):
+        return None
+    k, v = int(m.group(1) or m.group(2)), number(s.group(1), q.lang)
+    if not 2 <= k <= 20 or v is None:
+        return None
+    first = (v - F(k * (k - 1), 2)) / k
+    if first.denominator != 1:
+        return S("equation", q.lang, q.t(f"**Impossible** : {k} entiers consécutifs n'ont jamais {w(q, v)} pour somme.", f"**Impossible**: {k} consecutive integers never add up to {w(q, v)}."), method="equation")
+    xs = [first + i for i in range(k)]
+    assert sum(xs) == v
+    return S("equation", q.lang, " ; ".join(f"**{w(q, x)}**" for x in xs), f"n + (n + 1){' + …' if k > 2 else ''} = {w(q, v)}, {q.t('donc', 'so')} n = {w(q, first)}.", value=xs, method="equation", checked="added up again", data={"used": [F(k)]})
+
+
+LEGS = {"poule": 2, "poulet": 2, "canard": 2, "oie": 2, "autruche": 2, "chicken": 2, "hen": 2, "duck": 2, "bird": 2, "oiseau": 2, "lapin": 4, "vache": 4, "cochon": 4, "mouton": 4, "chevre": 4, "cheval": 4, "chevaux": 4, "chien": 4, "chat": 4, "rabbit": 4, "cow": 4, "pig": 4, "sheep": 4, "goat": 4, "horse": 4,
+        "velo": 2, "moto": 2, "voiture": 4, "tricycle": 3, "bike": 2, "bicycle": 2, "motorbike": 2, "car": 4, "camion": 6}
+
+
+def heads_and_legs(q, told, ask, nums):
+    """Two kinds counted together, and their legs or wheels: two equations."""
+    f = q.fold
+    kinds = [x for x in dict.fromkeys(singular(y) for y in re.findall(r"[a-z]+", f)) if x in LEGS]
+    a = re.search(rf"{N} (?:pattes|pieds|jambes|roues|legs|feet|wheels)", f)
+    every = amounts(f, q.lang)
+    if len(kinds) != 2 or not a or len(every) != 2 or LEGS[kinds[0]] == LEGS[kinds[1]]:
+        return None
+    legs, heads = number(a.group(1), q.lang), next((v for s, v, _ in every if s != a.start(1)), None)
+    if heads is None:
+        return None
+    (x, p), (y, r) = ((k, LEGS[k]) for k in kinds)
+    ny = (legs - p * heads) / (r - p)
+    nx = heads - ny
+    if ny < 0 or nx < 0 or ny.denominator != 1:
+        return S("equation", q.lang, q.t("**Impossible** avec ces nombres : le système n'a pas de solution entière positive.", "**Impossible** with these numbers: the system has no positive whole solution."), method="linear system")
+    assert nx * p + ny * r == legs
+    want = next((k for k in kinds if re.search(rf"\b{k[:5]}", ask or "")), None)
+    text = {x: nx, y: ny}
+    lead = f"**{w(q, text[want])}** {want}{'s' if text[want] > 1 and not want.endswith('x') else ''}" if want and len([k for k in kinds if re.search(rf'\b{k[:5]}', ask or '')]) == 1 else " ; ".join(f"{k} : **{w(q, v)}**" for k, v in text.items())
+    return S("equation", q.lang, lead, (f"{x[0]} + {y[0] if y[0] != x[0] else y[:2]} = {w(q, heads)} ; {p}{x[0]} + {r}{y[0] if y[0] != x[0] else y[:2]} = {w(q, legs)}. " + q.t(f"Vérification : {w(q, nx)} × {p} + {w(q, ny)} × {r} = {w(q, legs)}.", f"Check: {w(q, nx)} × {p} + {w(q, ny)} × {r} = {w(q, legs)}."), "CALCULATED"),
+             (q.t(f"Hypothèse : {p} par {x}, {r} par {y}.", f"Assumption: {p} per {x}, {r} per {y}."), "ASSUMPTION"), value=text.get(want, ny), method="linear system", checked="put back into both sentences")
+
+
+def twice_as_many(q, told, ask, nums):
+    """ "Sarah has twice as many books as Ben. Ben has 14 books." """
+    f = q.fold
+    m = re.search(rf"\b([a-z][\w'-]*) (?:has|have|had|a|possede) (twice|half|{N} times|deux fois|la moitie)(?: as (?:many|much))?(?: [a-z'-]+){{0,3}}? (?:as|que|de) (?!many\b|much\b)([a-z][\w'-]*)", f)
+    if not m or re.search(r"\bplus\b|\bmoins\b|\bmore\b|\bless\b", m.group(0)):
+        return None
+    k = {"twice": F(2), "half": F(1, 2), "deux fois": F(2), "la moitie": F(1, 2)}.get(m.group(2)) or number(m.group(3), q.lang)
+    a, b = m.group(1), m.group(4)
+    rest = f[:m.start()] + " . " + f[m.end():]
+    given = re.search(rf"\b({re.escape(a)}|{re.escape(b)}) (?:has|have|had|a|possede) {N}", rest)
+    if not given or not k or len(amounts(rest, q.lang)) != 1:
+        return None
+    v, who = number(given.group(2), q.lang), given.group(1)
+    other = v * k if who == b else v / k
+    if re.search(r"en tout|ensemble|a eux deux|total|together|altogether", ask or ""):
+        return out(q, v + other, f"{w(q, v)} + {w(q, other)}", method="ratio")
+    return out(q, other, f"{w(q, v)} × {w(q, k)}" if who == b else f"{w(q, v)} / {w(q, k)}", method="ratio")
+
+
+def part_of(q, told, ask, nums):
+    """ "28 élèves dont 16 filles. Combien de garçons ?": the others are what is left."""
+    f = q.fold
+    a = amounts(f, q.lang)
+    m = re.search(rf"{N} ([a-z-]+)[^.;?\d]*?\b(?:dont|including|of (?:whom|which|them)|parmi (?:eux|elles|lesquels|lesquelles))\s*,? {N} ([a-z-]+)", f)
+    want = re.search(r"(?:combien (?:y a-t-il |a-t-on |reste-t-il |sont )?(?:de |d')|how many )([a-z-]+)", ask or f)
+    if not m or len(a) != 2 or not want or re.search(GAIN + "|" + LOSE, f):
+        return None
+    whole, part = number(m.group(1), q.lang), number(m.group(3), q.lang)
+    if singular(want.group(1)) in (singular(m.group(4)), singular(m.group(2))) and not re.search(r"\bne sont pas\b|\bnot\b|\bautres\b|\breste", ask or ""):
+        return None
+    return out(q, whole - part, f"{w(q, whole)} − {w(q, part)}", method="difference") if whole >= part else None
 
 
 def years(q, told, ask, nums):
@@ -510,6 +595,7 @@ def change(q, told, ask, nums):
     if re.search(r"%|€.*€.*€|chaque|chacun|each|\bpar\b|\bper\b", f) or len(nums) < 2:
         return None
     body = told
+    degrees = bool(re.search(r"°|\bdegr|\btemperature", f))
     total, how, first = None, "", True
     subject = None
     for clause in re.split(r"[.;:](?!\d)|,(?!\d)|\bpuis\b|\bthen\b|\bet (?=(?:[\w']+ ){0,7}\d)|\band (?=(?:[\w']+ ){0,7}\d)|\bensuite\b", body):
@@ -518,9 +604,15 @@ def change(q, told, ask, nums):
             if re.search(GAIN + "|" + LOSE, clause):
                 subject = clause
             continue
+        if len(ns) == 2 and first and re.match(r"\s*[a-z' -]+? (?:de|of|with|avec|contenant|containing)\s*$", clause[ns[0][2]:ns[1][0]]) and re.search(HAVE + "|achet|buys?|bought", clause):
+            x, y = ns[0][1], ns[1][1]  # "3 boîtes de 12 crayons": what there is at the start
+            total, how, first = x * y, f"{w(q, x)} × {w(q, y)}", False
+            continue
         if len(ns) > 1:
             return None
         v = ns[0][1]
+        if degrees and re.search(r"-\s*$|\bmoins\s*$|\bminus\s*$", clause[:ns[0][0]]) and first:
+            v = -v
         text = clause
         if first:
             if re.search(GAIN + "|" + LOSE, clause) and not re.search(HAVE, clause):
@@ -539,9 +631,9 @@ def change(q, told, ask, nums):
         how += f" {'−' if minus else '+'} {w(q, v)}"
     if total is None or how.count(" ") < 2:
         return None
-    if total < 0:
+    if total < 0 and not degrees:
         return None
-    return out(q, total, how, "€" if "€" in f or "euro" in f else "")
+    return out(q, total, how, "°C" if degrees and re.search(r"° ?c|celsius", f) else "€" if "€" in f or "euro" in f else "")
 
 
 def _verb(clause, pattern, at):

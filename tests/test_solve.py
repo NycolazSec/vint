@@ -134,6 +134,7 @@ def test_an_exercise_uses_no_model_no_tool_no_lookup(profile, monkeypatch):
     monkeypatch.setattr(tools, "call", lambda c: pytest.fail(f"tool called: {c}"))
     monkeypatch.setattr(run_family, "research_for", lambda *a, **kw: pytest.fail("looked up online"))
     history = []
+    run_family.answer_question(NoBrain(), tools, [], "2 + 3", profile, None, online=True)  # what is loaded once
     t = time.perf_counter()
     choice, _, res = run_family.answer_question(NoBrain(), tools, history, "1 + 1", profile, None, online=True)
     assert time.perf_counter() - t < .1
@@ -180,3 +181,46 @@ def test_only_the_explanation_goes_to_the_documents(monkeypatch):
 def test_scan_reports_are_left_to_the_model(monkeypatch):
     monkeypatch.setattr(reasoning, "_respond", lambda *a, **kw: "model")
     assert reasoning.respond(NoBrain(), Tools("fr"), [], "1 + 1", family.get("spark"), "low", mode="report") == "model"
+
+
+@pytest.mark.parametrize("q,want", [
+    ("Un carré a un périmètre de 36 cm. Quelle est son aire ?", "**81 cm²**"),  # what is given is not a side
+    ("Trois ouvriers construisent un mur en 12 jours. Combien de jours pour 4 ouvriers ?", "**9**"),  # not a conversion of 12 days
+    ("PC1 est relié à SW1, SW1 à R1, R1 à R2, R2 à SW2 et SW2 à PC2. Quels sont les points uniques de défaillance ?", "**R1**, **R2**, **SW1**, **SW2**"),  # the verb is said once
+    ("Entre deux chemins, l'un A-B-D avec des coûts 5 et 5, l'autre A-C-D avec 4 et 7, lequel OSPF choisit-il ?", "**A → B → D**"),
+])
+def test_wrong_answers_of_the_third_set_stay_fixed(q, want):
+    assert want in solve(q, []).text
+
+
+def test_a_square_from_its_perimeter_at_random():
+    rng = random.Random(3)
+    for _ in range(60):
+        side = rng.randint(1, 90)
+        assert f"**{side * side} m²**" in solve(f"Le périmètre d'un carré est de {4 * side} m. Quelle est son aire ?", []).text.replace("\u202f", "").replace("\u00a0", "")
+        n, d = rng.randint(2, 9), rng.randint(2, 9)
+        assert f"**{side * n}**" in solve(f"Avec {n} maçons il faut {side * d} jours. Combien de jours avec {d} maçons ?", []).text.replace("\u202f", "").replace("\u00a0", ""), (n, d, side)
+
+
+def test_geometry_in_many_wordings():
+    """Each statement is made from the answer, so that a value taken for another shows."""
+    from vint.solve.num import fmt
+    rng = random.Random(8)
+    bad = []
+    for _ in range(80):
+        a, b, u = rng.randint(2, 60), rng.randint(2, 60), rng.choice(["m", "cm", "km"])
+        if a == b:
+            b += 1
+        sq = f"{fmt(Fraction(a * a), 'fr')} {u}²"
+        cases = [(q.format(a=a, u=u, p=4 * a, s=a * a), sq) for q in ("Quelle est l'aire d'un carré de {a} {u} de côté ?", "Calcule l'aire d'un carré dont le côté mesure {a} {u}.", "Aire d'un carré de côté {a} {u}", "Un carré a un côté de {a} {u}. Quelle est sa surface ?", "Un carré a pour périmètre {p} {u}. Quelle est son aire ?", "Le périmètre d'un carré vaut {p} {u}. Calcule son aire.")]
+        cases += [(q.format(a=a, u=u, p=4 * a, s=a * a), f"{4 * a} {u}") for q in ("Quel est le périmètre d'un carré de {a} {u} de côté ?", "L'aire d'un carré est de {s} {u}². Quel est son périmètre ?", "Périmètre d'un carré de côté {a} {u} ?")]
+        cases += [(q.format(a=a, u=u, p=4 * a, s=a * a), f"**{a} {u}**") for q in ("L'aire d'un carré est de {s} {u}². Combien mesure son côté ?", "Un carré a un périmètre de {p} {u}. Quelle est la longueur d'un côté ?")]
+        cases += [(q.format(a=a, b=b, u=u, s=a * b, p=2 * (a + b)), f"{fmt(Fraction(a * b), 'fr')} {u}²") for q in ("Aire d'un rectangle de {a} {u} sur {b} {u} ?", "Un rectangle mesure {a} {u} de long et {b} {u} de large. Quelle est son aire ?")]
+        cases += [(q.format(a=a, b=b, u=u, s=a * b, p=2 * (a + b)), f"{fmt(Fraction(2 * (a + b)), 'fr')} {u}") for q in ("Quel est le périmètre d'un rectangle de {a} {u} par {b} {u} ?", "Un rectangle a une longueur de {a} {u} et une largeur de {b} {u}. Calcule son périmètre.")]
+        cases += [(q.format(a=a, b=b, u=u, s=a * b, p=2 * (a + b)), f"**{b} {u}**") for q in ("Un rectangle a une aire de {s} {u}² et une longueur de {a} {u}. Quelle est sa largeur ?", "Le périmètre d'un rectangle est de {p} {u} et sa longueur de {a} {u}. Quelle est sa largeur ?")]
+        cases += [(f"Quel est le volume d'un cube de {a} {u} d'arête ?", f"{fmt(Fraction(a ** 3), 'fr')} {u}³"), (f"Aire d'un triangle de base {a} {u} et de hauteur {2 * b} {u} ?", f"{fmt(Fraction(a * b), 'fr')} {u}²")]
+        for q, want in cases:
+            r = solve(q, [])
+            if r is None or want not in r.text:
+                bad.append((q, want, r and r.text))
+    assert not bad, (len(bad), bad[:6])
