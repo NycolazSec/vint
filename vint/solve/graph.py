@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 
 from vint.family import fold
 from vint.solve.base import Q, S, Solution, Statement, need
+from vint.solve import wiring
 from vint.solve.num import fmt
 from vint.topology import PROTOCOLS, Topology, TopologyError
 
@@ -19,15 +20,17 @@ DEVICES = [
     ("l3switch", r"(?:switch(?:s|es)?|commutateurs?) (?:de )?(?:niveau|couche|layer|l) ?3|(?:layer|l)[- ]?3 switch(?:es)?"), ("switch", r"switch(?:s|es)?(?: (?:de )?(?:niveau|couche|layer|l) ?2)?|commutateurs?|spines?|leaf(?:s)?|leaves"),
     ("vpn", r"(?:passerelles?|concentrateurs?|gateways?) vpn|vpn (?:gateways?|concentrators?)"), ("firewall", r"pare-feux?|firewalls?|parefeux?"), ("loadbalancer", r"load[- ]?balancers?|repartiteurs? de charge|equilibreurs? de charge"),
     ("dns", r"serveurs? dns|dns servers?"), ("dhcp", r"serveurs? dhcp|dhcp servers?"), ("proxy", r"(?:serveurs? )?prox(?:y|ys|ies)(?: servers?)?"), ("vm", r"machines? virtuelles?|serveurs? virtuels?|virtual (?:machines?|servers?)|vms?"),
-    ("nas", r"nas"), ("server", r"serveurs?(?: (?:web|physiques?|mail|de fichiers))?|(?:web |physical |mail |file )?servers?"), ("ap", r"points? d'acces(?: wi-?fi)?|bornes? wi-?fi|(?:wi-?fi )?access points?"), ("box", r"box(?: internet)?|livebox|freebox"),
+    ("nas", r"nas"), ("server", r"serveurs?(?: (?:web|physiques?|mail|de fichiers))?|(?:web |physical |mail |file )?servers?|bases? de donnees|databases?|bdd"), ("ap", r"points? d'acces(?: wi-?fi)?|bornes? wi-?fi|(?:wi-?fi )?access points?"), ("box", r"box(?: internet)?|livebox|freebox"),
     ("modem", r"modems?"), ("phone", r"smartphones?|telephones?|phones?"), ("computer", r"ordinateurs?|pcs?|postes?(?: de travail)?|clients?|computers?|laptops?|workstations?|hosts?|imprimantes?|printers?"),
-    ("datacenter", r"data ?-?centers?|centres? de donnees|datacentres?"), ("pop", r"points? de presence|pops?"), ("as", r"systemes? autonomes?|autonomous systems?|as"), ("internet", r"internet"), ("cloud", r"clouds?"), ("lan", r"lans?|reseaux? loca(?:l|ux)|local networks?"),
-    ("router", r"routeurs?|routers?|sites?|villes?|cities|noeuds?|nodes?|equipements?|devices?|agences?"),
+    ("datacenter", r"data ?-?centers?|centres? de donnees|datacentres?"), ("pop", r"points? de presence|pops?"), ("as", r"fournisseurs?(?: d'acces)?(?: a internet)?|operateurs?|isps?|fai|(?:internet |service )*providers?|systemes? autonomes?|autonomous systems?|as"), ("internet", r"internet"), ("cloud", r"clouds?"), ("lan", r"v?lans?|dmz|reseaux? loca(?:l|ux)|local networks?"),
+    ("router", r"routeurs?|routers?|sieges?(?: social)?|headquarters|hq|sites?|villes?|cities|noeuds?|nodes?|equipements?|devices?|agences?|offices?|succursales?|(?<=\d )branches|(?<=\d )spokes"),
 ]
 DEVICE = "|".join(f"(?:{p})" for _, p in DEVICES)
 NAMED = {"internet": "Internet", "cloud": "Cloud", "lan": "LAN"}
 PREFIX = {"router": "R", "switch": "SW", "l3switch": "SW", "firewall": "FW", "server": "SRV", "vm": "VM", "computer": "PC", "ap": "AP", "box": "Box", "modem": "Modem", "loadbalancer": "LB", "proxy": "Proxy", "vpn": "VPN", "dns": "DNS",
           "dhcp": "DHCP", "nas": "NAS", "phone": "Tel", "datacenter": "DC", "pop": "POP", "as": "AS", "internet": "Internet", "cloud": "Cloud", "lan": "LAN"}
+CALLED = {"dmz": "DMZ", "vlan": "VLAN", "vlans": "VLAN", "base de donnees": "BDD", "bases de donnees": "BDD", "bdd": "BDD", "database": "DB", "databases": "DB", "siege": "Siège", "siege social": "Siège", "headquarters": "HQ", "hq": "HQ", **dict.fromkeys(("fournisseur", "fournisseurs", "fournisseur d'acces", "fournisseurs d'acces", "operateur", "operateurs", "fai"), "FAI"), **dict.fromkeys(("isp", "isps", "provider", "providers"), "ISP")}
+ONCE = ("DMZ", "Siège", "HQ")  # a word that names the device better than its type
 RANK = {"internet": 0, "cloud": 0, "as": 0, "pop": 1, "datacenter": 1, "modem": 1, "box": 1, "vpn": 2, "firewall": 2, "router": 3, "loadbalancer": 4, "l3switch": 4, "proxy": 5, "switch": 5, "lan": 5, "ap": 6}
 
 NAME = r"(?:[A-Z][A-Za-zÀ-ÿ]*\d*[A-Za-z]?\d*|[a-z]{1,8}\d{1,3})(?:_\w+)?"
@@ -51,11 +54,13 @@ REMOVE = r"\bsupprim|\bretir|\benlev|\bremove|\bdelete|\beffac"
 ADD = r"\bajout|\badd\b|\brajout|\bplace\b|\bmet(?:s|tre)?\b (?:un|une|deux)|\binsere|\binsert"
 RENAME = rf"\b(?:renomm\w*|rename|appel\w*|call)\b"
 PATH = r"\bchemin|\bpath|\broute\b|\btrafic|\btraffic|\bpasse(?:nt|ra|r)?\b|\bpar ou\b|\bjoindre|\batteindre|\breach|\bitineraire|\btrajet|\bpaquets?\b|\bpackets?\b|\bplus court|\bshortest|\bmoins couteux|\bmoins cher|\blowest[- ]cost|\bcheapest|\bva de\b|\baller (?:de|a|vers)\b|\bcomment aller|\bget from\b|\bget to\b|\bmeilleur|\b(?:in)?joignable|\b(?:un)?reachable|\baccessible"
+TUNNEL = r"\btunnels?\b|\bvpn (?:site|ipsec)|\b(?:en|par|via|over|by|through|un|a) (?:un |le |a )?vpn\b|\bliens? vpn"
+THROUGH_NET = r"\b(?:passe(?:nt)?|passant|a travers|traverse(?:nt)?|via|over|through|across|sur|par)\s+(?:par |sur |over |through )?(?:l'|the )?internet\b"
 DRAW = r"\bsynoptique|\bschema|\bdessin|\bdiagramme?|\bdraw\b|\bcarte (?:du |de mon )?reseau|\bnetwork (?:map|diagram)|\btopologie\b.*\b(?:avec|de)\b|\brepresente[rz]?(?:-moi)? (?:le |un |mon |ce )?(?:reseau|schema|lien)|\bcartographi|\bvisualis|\bplan (?:du |de mon )?reseau|\bmaquette"
 MAKE = r"\bcree|\bcreer|\bconstrui|\bgenere|\bfais[- ]moi|\bmake\b|\bcreate\b|\bbuild\b|\bgenerate\b|\bdessine|\bdraw\b|\bmontre|\bshow\b|\bimagin|\bconcoi|\bdesign\b|\bprepare"
 WEAK = r"points? (?:uniques?|unitaires?) de (?:defaillance|panne)|single points? of failure|\bspof\b|point faible|weak point|maillon faible"
 SHAPES = [("triangle", r"\btriangle"), ("mesh", r"maillage complet|full[- ]?mesh|entierement maille|completement maille|tous relies entre eux|\bmaille(?:e|s|es)?\b"), ("spine", r"\bspines?\b.*\blea(?:f|ves)|\blea(?:f|ves)\b.*\bspines?\b|spine[- ]leaf|leaf[- ]spine"),
-          ("ring", r"\banneau|\bring\b|\ben carre\b|\bcarre\b|\bin a square\b|\ben boucle\b|\ben losange|\ben cercle"), ("star", r"\betoile|\bstar\b|hub[- ]and[- ]spoke"), ("line", r"\ben ligne\b|\ben serie\b|\ben chaine\b|\bin a (?:line|row|chain)\b|\ba la suite|\bin series\b")]
+          ("ring", r"\banneau|\bring\b|\ben carre\b|\bcarre\b|\bin a square\b|\ben boucle\b|\ben losange|\ben cercle"), ("star", r"\betoile|\bstar\b|hub[- ](?:and|et|&)[- ]spoke"), ("line", r"\ben ligne\b|\ben serie\b|\ben chaine\b|\bin a (?:line|row|chain)\b|\ba la suite|\bin series\b")]
 
 
 @dataclass
@@ -77,8 +82,8 @@ def dtype(word):
 
 
 def mask_protocols(text):
-    """ "IS-IS" is no link between IS and IS."""
-    return re.sub(r"\bIS[- ]?IS(?:v6)?\b", "ISIS", text, flags=re.I)
+    """ "IS-IS" is no link between IS and IS, nor "Wi-Fi" one between Wi and Fi."""
+    return re.sub(r"\bwi[- ]?fi\b", "wifi", re.sub(r"\bIS[- ]?IS(?:v6)?\b", "ISIS", text, flags=re.I), flags=re.I)
 
 
 def protocol_in(f):
@@ -121,16 +126,28 @@ ARTICLE = re.compile(rf"(?:(?<=^)|(?<=[.?!:;] ))(?:A(?= {_DEVICE_VERB}[a-z0-9])|
 
 
 # ------------------------------------------------------------------ pairs of devices in a text
-D = rf"(?:(?:le |la |l'|les |the |un |une |a |an |au |aux |du |des )?(?:{DEVICE})\s+)?(?:(?:le |la |the )?)"
+D = rf"(?:(?:le |la |l'|les |the |un |une |a |an |au |aux |du |des )?(?:{DEVICE})\s+)?(?:(?:le |la |the |l')?)"
+
+
+ROLE_WORD = re.compile(r"\b(?:(?:serveurs?|servers?) (?:DNS|DHCP|Web|WEB|FTP|SMTP|NTP)|(?:DNS|DHCP|Web|WEB) servers?|(?:switch(?:s|es)?|commutateurs?) L[23]|L[23] switch(?:es)?|(?:passerelles?|gateways?|concentrateurs?) VPN|VPN gateways?)\b", re.I)
+_LINKED = r"(?:reli[ée][es]*|connect[ée][es]*|raccord[ée][es]*|branch[ée][es]*|linked|connected|attached)"
+# the Internet as one end of a link that is described ("FW1 relié à Internet"), not the word in passing
+THE_NET = re.compile(rf"(?<!\w)internet(?= (?:est |is )?{_LINKED}|{SEP}[A-Z])|(?P<link>{_LINKED} (?:à |a |to |with |avec )?(?:the |l')?|[A-Za-z]\w*{SEP})internet(?!\w)", re.I)
+
+
+def _the_net(m):
+    return (m.group("link") or "") + "Internet"
 
 
 def devices_folded(text):
     """The text with accents gone and device words in small letters, names kept as typed (same length)."""
     text = ARTICLE.sub(lambda m: m.group(0).lower(), text)
+    text = ROLE_WORD.sub(lambda m: m.group(0).lower(), text)  # "serveur DNS", "switch L3": what it does, not its name
+    text = THE_NET.sub(_the_net, re.sub(r"\bInternet\b", "internet", text))
     out = []
     for w in re.split(r"(\w+)", text):
         f = fold(w)
-        keep = is_name(w) and not re.fullmatch(DEVICE, f)
+        keep = is_name(w) and (w == "Internet" or not re.fullmatch(DEVICE, f))
         out.append("".join(c for c in w) if keep else f if len(f) == len(w) else w.lower())
     return "".join(out)
 
@@ -212,7 +229,7 @@ def ends_in(t, top, loose=False):
             continue
         # what a failing link or a link's cost names is no path end
         s = sentence
-        for m in re.finditer(rf"\b(?:lien|liaison|link|cable|connexion|connection)s?\s+(?:directe? )?(?:entre|between)\s+{D}{NAME}\s+(?:et|and)\s+{D}{NAME}", s):
+        for m in re.finditer(rf"\b(?:lien|liaison|link|cable|connexion|connection|tunnel|vpn|GRE|gre|IPsec|ipsec|WireGuard|wireguard)s?\s+(?:directe? )?(?:entre|between)\s+{D}{NAME}\s+(?:et|and)\s+{D}{NAME}", s):
             s = s[:m.start()] + " " * (m.end() - m.start()) + s[m.end():]
         for k, p in enumerate(ENDS):
             for m in p.finditer(s):
@@ -243,7 +260,9 @@ def read(text, top=None, lang="fr"):
     f = fold(t)
     fr = lang == "fr"
     turn = Turn()
-    turn.unknown = []
+    turn.unknown, turn.left = [], []
+    turn.r_names = bool(re.search(r"\bR\d+\b", src))  # "un anneau de 6 routeurs ... de R1 vers R4"
+    turn.tunnel = bool(re.search(TUNNEL, f))
     old = top
     top = top.copy() if top is not None else Topology()
     proto = protocol_in(fold(text))
@@ -280,7 +299,7 @@ def read(text, top=None, lang="fr"):
             if p.how == "between" and path_words and not re.search(r"\blien|\bliaison|\blink|\bcable|\bconnexion", f[max(0, p.start - 25):p.start]):
                 continue
             fails.append(p)
-        elif p.how in ("between", "to") and cost is None and path_words and not re.search(r"\blien|\bliaison|\blink\b|\brelie|\bconnect", clause):
+        elif p.how in ("between", "to") and cost is None and path_words and not re.search(r"\btunnel|\blien|\bliaison|\blink\b|\brelie|\bconnect", clause):
             continue  # the ends of a path
         elif p.how == "to" and cost is None and lat is None and not re.search(r"\brelie|\bconnect|\blink", clause):
             continue
@@ -304,15 +323,26 @@ def read(text, top=None, lang="fr"):
 
     # --- all links the same: "tous les liens coûtent 10", "all links cost 1"
     m = re.search(r"\b(?:tous les (?:autres )?liens|toutes les liaisons|chaque lien|all (?:the )?(?:other )?links|each link|every link|tous les couts|all (?:the )?costs|every cost|chaque cout|les (?:autres|trois|quatre|\d+) (?:autres )?liens)\b" + r"[^.;?]{0,30}?(\d{1,10})" + UNIT_AFTER, f)
+    m = m or re.search(r"\b(?:cout|cost|metrique|metric)s? (?:de |of |=|: ?)?(\d{1,10}) (?:partout|chacun|pour (?:tous|chaque)|everywhere|each|for (?:all|each|every)|sur (?:tous|chaque|toutes))\b", f)
     everywhere = int(m.group(1)) if m else None
+    if everywhere is None and not links and any(re.search(p, f) for _, p in SHAPES):  # "un maillage de 4 routeurs avec un coût de 10": one cost, no link named
+        m = re.findall(r"\b(?:cout|cost|metrique|metric|poids|weight)s?\b\D{0,12}?(\d{1,10})" + UNIT_AFTER, f)
+        everywhere = int(m[0]) if len(m) == 1 else None
 
-    if fresh and (links or re.search(DRAW + "|" + "|".join(p for _, p in SHAPES), f) or re.search(rf"\b\d+ (?:{DEVICE})\b", f) and re.search(MAKE, f)):
-        if old is not None and (len(links) >= 2 or re.search(MAKE, f)):
+    edits = re.search("|".join((ADD, DOWN, UP, REMOVE)) + r"|\bde plus\b|\bsupplementaires?\b|\bencore\b|\bmore\b|\bextra\b", f)
+    told = not links and not edits and wiring.told(t, f, src)
+    if old is not None and not fresh and not links and not edits and re.search(MAKE + "|" + DRAW, f) and not any(find(top, x) for x in re.findall(NAME, t) if is_name(x)) and wiring.whole(t, f, src):
+        fresh = True  # "dessine une architecture spine-leaf...": another network, not a change to this one
+    if told:
+        fresh, top, old = True, Topology(), None
+        turn.asks.add("draw")
+    if fresh and (told or links or re.search(DRAW + "|" + "|".join(p for _, p in SHAPES), f) or re.search(rf"\b\d+ (?:{DEVICE})\b", f) and re.search(MAKE, f)):
+        if old is not None and (len(links) >= 2 or re.search(MAKE + "|" + DRAW, f)):
             top, old = Topology(), None
         turn.new = old is None
     if old is None and not links and not turn.new:
         return None, None
-    if old is None and links and not any(c is not None or l is not None for _, c, l in links) and not re.search(rf"\blien|\bliaison|\blinks?\b|\brelie|\bconnect|\breseau\b|\bnetwork\b|\btopolog|\bsegments?\b(?! rout)|(?<![\w-])(?:{DEVICE}) (?:{NAME})", t):
+    if old is None and links and not any(c is not None or l is not None for _, c, l in links) and not re.search(rf"\btunnel|\blien|\bliaison|\blinks?\b|\brelie|\bconnect|\breseau\b|\bnetwork\b|\btopolog|\bsegments?\b(?! rout)|(?<![\w-])(?:{DEVICE}) (?:{NAME})", t):
         ends = [n for p, _, _ in links for n in (p.a, p.b)]
         if len(links) < 2 or len(set(ends)) == len(ends) or not re.search(PATH, f):
             return None, None  # "RSVP-TE", "MP-BGP": hyphenated names, no links
@@ -320,13 +350,19 @@ def read(text, top=None, lang="fr"):
         return None, None
 
     # --- a new network: its devices, then its shape
-    described = named_devices(t, f, top, links, turn, lang, old)
+    if turn.new and proto:
+        top.protocol = proto
+    wired = turn.new and not links and wiring.wire(t, f, src, top, turn, everywhere, lang)
+    if not turn.new and not links and re.search(ADD, f):
+        wired = wiring.per_each(f, top, turn, everywhere, lang)
+    described = named_devices(t, f, top, links, turn, lang, old) if not wired else []
     for p, cost, lat in links:
         a, b = device(top, p.a, t), device(top, p.b, t)
         x = top.link(a, b)
         try:
             if x is None:
-                x = top.add_link(a, b, cost if cost is not None else everywhere, latency_ms=lat)
+                inside = clause_span(t, *sentence_of(p.start), p.start, p.end)
+                x = top.add_link(a, b, cost if cost is not None else everywhere, latency_ms=lat, kind="tunnel" if re.search(TUNNEL, f[inside[0]:inside[1]]) else "physical")
                 turn.changes.append(("add_link", (a, b, x.cost)))
             else:
                 if cost is not None and (cost != x.cost or old is not None):
@@ -337,7 +373,12 @@ def read(text, top=None, lang="fr"):
         except TopologyError:
             continue
     if turn.new:
+        through_the_net(top, f, turn)
         shape(top, f, described, turn, everywhere, lang)
+        if not wired and not links:
+            wiring.per_each(f, top, turn, everywhere, lang)
+        turn.left = wiring.left(t, f, top, bool(links))
+        turn.unknown = wiring.unknown(t, f) if re.search(DRAW, f) and not links else []
     elif everywhere is not None:
         for x in top.links:
             if re.search(r"autres", f) and x.cost is not None:
@@ -345,8 +386,8 @@ def read(text, top=None, lang="fr"):
             if x.cost != everywhere:
                 turn.changes.append(("cost", (x.source, x.target, x.cost, everywhere)))
                 x.cost = everywhere
-    if proto and proto != top.protocol:
-        if not turn.new and top.protocol:
+    if proto and proto != top.protocol and not turn.new:
+        if top.protocol:
             turn.changes.append(("protocol", proto))
         top.protocol = proto
 
@@ -396,7 +437,7 @@ def read(text, top=None, lang="fr"):
         turn.asks.add("weak")
     if re.search(r"\bisole|\bisolated|\bpartition|\bcoupe en deux|\binaccessible|\bunreachable|\binjoignable", f):
         turn.asks.add("isolated")
-    if re.search(DRAW, f) or re.search(rf"(?:{MAKE}).{{0,40}}(?:reseau|network|{DEVICE})", f) and not re.search(PATH, f):
+    if re.search(DRAW, f) or re.search(rf"(?:{MAKE}).{{0,40}}(?:tunnel|reseau|network|{DEVICE})", f) and (turn.tunnel or not re.search(PATH, f)):
         turn.asks.add("draw")
     if re.search(r"\bcout\b|\bcost\b", f) and "?" in text and top.source and top.target:
         turn.asks.add("path")
@@ -485,6 +526,13 @@ def named_devices(t, f, top, links, turn, lang, old):
         ids = [x for x in re.findall(NAME, names.group(1)) if is_name(x)] if names else []
         if ids and n > 1 and len(ids) > n:
             ids = ids[:n]
+        called = CALLED.get(m.group(2))
+        if called == "VLAN" and typ == "lan":
+            numbers = re.match(r"\s*(\d+)((?:\s*(?:,|et|and|&)\s*(?:vlan )?\d+)*)(?![\w.])", fold(rest))
+            if numbers:
+                ids = [f"VLAN{x}" for x in re.findall(r"\d+", numbers.group(0))]
+            elif n < 2 and top.protocol == "VLAN" and count is None:
+                continue  # "en VLAN": the technique, not a device
         if ids:
             for x in ids:
                 if find(top, x) is None:
@@ -493,6 +541,8 @@ def named_devices(t, f, top, links, turn, lang, old):
                     turn.changes.append(("add_node", (x, typ)))
                 elif turn.new:
                     top.nodes[find(top, x)].type = typ
+            continue
+        if called == "DMZ" and find(top, "DMZ"):
             continue
         if count in ("le", "la", "the", "l'", "des") or not count and typ not in NAMED:
             continue
@@ -504,7 +554,7 @@ def named_devices(t, f, top, links, turn, lang, old):
             turn.assumptions.append(("Je m'arrête à 200 équipements par message." if fr else "I stop at 200 devices per message."))
             n = 200
         for _ in range(n):
-            x = free_name(top, typ, n, turn.new)
+            x = called if called == "DMZ" else free_name(top, typ, n, turn.new and not turn.r_names, called)
             if x is None:
                 continue
             top.add_node(x, typ, x)
@@ -516,9 +566,11 @@ def named_devices(t, f, top, links, turn, lang, old):
     return new
 
 
-def free_name(top, typ, n, fresh):
-    base = PREFIX[typ]
-    if typ in NAMED and find(top, NAMED[typ]) is None:
+def free_name(top, typ, n, fresh, called=None):
+    base = called or PREFIX[typ]
+    if called in ONCE and find(top, called) is None:
+        return called
+    if called is None and typ in NAMED and find(top, NAMED[typ]) is None:
         return NAMED[typ]
     if typ == "router" and (fresh and n <= 8 or top.nodes and all(len(x) == 1 for x in top.nodes if top.nodes[x].type == "router")):
         return next((c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" if find(top, c) is None), None) or next(f"R{i}" for i in range(1, 2000) if find(top, f"R{i}") is None)
@@ -583,6 +635,10 @@ def shape(top, f, new, turn, cost, lang):
         for c in "ABC":
             top.add_node(c, "router", c)
         names = list("ABC")
+    if kind == "star" and re.search(r"\bhub\b", f) and names and not any(fold(n).startswith("hub") for n in names):
+        top.add_node("Hub", "router", "Hub")
+        top.nodes = {"Hub": top.nodes.pop("Hub"), **top.nodes}
+        names = list(top.nodes)
     core = [n for n in names if top.nodes[n].type in ("router", "switch", "l3switch", "datacenter", "pop", "as")] or names
     if kind in ("triangle", "ring", "mesh", "star", "line") and len(core) >= 2 and not (top.links and kind not in ("triangle", "mesh") and len(top.links) >= len(core) - 1):
         if kind == "mesh" and len(core) <= 60:
@@ -595,7 +651,8 @@ def shape(top, f, new, turn, cost, lang):
         elif kind == "star":
             for b in core[1:]:
                 link(core[0], b)
-            turn.assumptions.append(f"{core[0]} est au centre de l'étoile." if fr else f"{core[0]} is at the centre of the star.")
+            if core[0] != "Hub":
+                turn.assumptions.append(f"{core[0]} est au centre de l'étoile." if fr else f"{core[0]} is at the centre of the star.")
         else:
             for a, b in zip(core, core[1:]):
                 link(a, b)
@@ -605,7 +662,9 @@ def shape(top, f, new, turn, cost, lang):
     if not top.links and all(top.nodes[n].type == top.nodes[names[0]].type for n in names) and re.search(MAKE + "|" + DRAW, f):
         ring = len(names) >= 3
         for a, b in zip(names, names[1:] + (names[:1] if ring else [])):
-            link(a, b)
+            link(a, b, "tunnel" if turn.tunnel else "physical")
+        if len(names) == 2 and re.search(r"\brelie|\bconnect|\blink|\bjoin|\btunnel", f):
+            return  # said: "deux sites reliés par un tunnel"
         how = ("en triangle" if len(names) == 3 else "en anneau") if ring else "directement"
         en = ("in a triangle" if len(names) == 3 else "in a ring") if ring else "directly"
         turn.assumptions.append(f"Tu n'as pas dit comment ils sont reliés : je les ai reliés {how}." if fr else f"You did not say how they are linked: I linked them {en}.")
@@ -615,17 +674,38 @@ def shape(top, f, new, turn, cost, lang):
         rank = lambda n: RANK.get(top.nodes[n].type, 7)  # noqa: E731
         done = 0
         for n in sorted(alone, key=rank):
-            above = [x for x in top.nodes if rank(x) < rank(n)]
+            above = [x for x in top.nodes if rank(x) < rank(n) and (top.nodes[x].type != "ap" or top.nodes[n].type == "phone")]  # machines hang from the switch, phones from the Wi-Fi
             if not above:
                 peers = [x for x in top.nodes if x != n and rank(x) == rank(n) and any(x in y.ends for y in top.links)]
                 above = peers
             if above:
                 best = max(rank(x) for x in above)
                 layer = [x for x in above if rank(x) == best]
-                link(layer[done % len(layer)], n)
+                # a redundant pair (VRRP, HSRP): each device under it hangs from both
+                for x in layer if top.protocol in ("VRRP", "HSRP") or re.search(r"\bredondan|\bredundan", f) else [layer[done % len(layer)]]:
+                    link(x, n)
                 done += 1
+        for n in sorted(top.nodes, key=rank):  # what had nothing above it, and nothing under it yet
+            if any(n in x.ends for x in top.links):
+                continue
+            under = [x for x in top.nodes if rank(x) > rank(n)]
+            if under:
+                link(n, min(under, key=rank))
         turn.assumptions.append("Tu n'as pas précisé toutes les liaisons : je les ai placées dans l'ordre habituel, d'Internet vers les machines." if fr else
                                 "You did not give every link: I placed them in the usual order, from the Internet to the machines.")
+
+
+def through_the_net(top, f, turn):
+    """"un tunnel entre R1 et R2 qui passe par Internet": the tunnel is drawn above the links it uses."""
+    ends = [x for x in top.links if x.kind == "tunnel"]
+    if not ends or not re.search(THROUGH_NET, f):
+        return
+    top.add_node("Internet", "internet", "Internet")
+    for x in ends:
+        for n in (x.source, x.target):
+            if not top.link(n, "Internet") and n != "Internet":
+                top.add_link(n, "Internet")
+                turn.changes.append(("add_link", (n, "Internet", None)))
 
 
 def node_events(t, f, top, turn, fails, ups, pairs):
@@ -800,10 +880,16 @@ def weak_lines(top, lang):
 
 def simulation(top):
     """What the drawing shows: the kept paths, the state before the failures, the weak points."""
+    works, _ = top.service()
     out = {"analysis": top.analyse(), "metric": top.metric}
+    dead = [i for i, x in enumerate(top.links) if x.status == "up" and not works(x)]
+    if dead:
+        out["dead"] = dead  # not cut themselves: an end or what carries them has failed
     if top.source and top.target:
         best = top.best()
         out["best"] = best.as_dict() if best else None
+        if best and best.reachable:
+            out["others"] = [{"cost": c, "path": p} for c, p in top.runners_up(best, 3)]
         if any(x.status == "down" for x in top.links) or top.node_down:
             b = all_up(top).best()
             out["before"] = b.as_dict() if b else None
@@ -916,6 +1002,12 @@ def answer(top, turn, lang, had=False):
     if turn.new and "draw" in turn.asks:
         st.append(Statement((f"Voici le synoptique : {summary(top, lang)}{', protocole ' + top.protocol if top.protocol else ''}." if fr else f"Here is the diagram: {summary(top, lang)}{', protocol ' + top.protocol if top.protocol else ''}."), "USER_INPUT"))
     st += [Statement(a, "ASSUMPTION") for a in turn.assumptions]
+    if turn.unknown:
+        what = ", ".join(turn.unknown)
+        st.append(Statement((f"Je n'ai pas d'équipement de ce genre à dessiner : **{what}**." if fr else f"I have no such device to draw: **{what}**."), "UNKNOWN"))
+    if turn.left:
+        what = ", ".join(turn.left)
+        st.append(Statement((f"Je n'ai pas su placer : **{what}**. Dis-moi à quoi les relier." if fr else f"I could not place: **{what}**. Tell me what they are linked to."), "UNKNOWN"))
     wants = turn.asks & {"path", "compare"} or (had and top.source and top.target and changed)
     if wants and not (top.source and top.target):
         if turn.asks & {"path", "compare"} and not (turn.new and "draw" in turn.asks and not re_path(turn)):
@@ -931,6 +1023,8 @@ def answer(top, turn, lang, had=False):
             a = [Statement("Rien n'est en panne : il n'y a qu'une situation à montrer." if fr else "Nothing is down: there is only one situation to show.", "USER_INPUT")]
             st += a
         more, lack = explain_state(top, lang)
+        if had and not turn.new and top.metric is not None and not any(k == "protocol" for k, _ in turn.changes):
+            more = [s for s in more if s.origin != "RETRIEVED_FACT"]  # how the protocol chooses was said already
         if turn.yesno and not lack and top.metric is not None:
             now, was = top.best(), all_up(top).best()
             yes = now.reachable if turn.yesno == "reach" else now.paths != was.paths

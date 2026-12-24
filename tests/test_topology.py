@@ -139,3 +139,154 @@ def test_a_change_made_by_hand_counts():
 def test_an_ambiguous_description_is_not_guessed():
     r = solve("Trois routeurs A, B et C reliés en triangle en OSPF. Quel chemin prend le trafic de A vers C ?")
     assert r.missing or any(s.origin == "ASSUMPTION" for s in r.statements)
+
+
+def test_a_tunnel_falls_with_the_links_that_carry_it():
+    t = net([("LAN1", "R1"), ("R1", "Internet"), ("Internet", "R2"), ("R2", "LAN2")])
+    t.add_link("R1", "R2", kind="tunnel")
+    assert t.best("LAN1", "LAN2").paths == [["LAN1", "R1", "R2", "LAN2"]]
+    assert "Internet" in t.analyse()["weak_nodes"]  # a tunnel is no spare link
+    t.link("R1", "Internet").status = "down"
+    assert not t.best("LAN1", "LAN2").reachable
+    alone = net([("LAN1", "R1"), ("R2", "LAN2")])
+    alone.add_link("R1", "R2", kind="tunnel")  # what carries it is not drawn: nothing to say about it
+    assert alone.best("LAN1", "LAN2").reachable
+
+
+# ------------------------------------------------------------------ the page's side (vint/atlas.py)
+def test_evaluate_speaks_as_the_conversation_does():
+    from vint import atlas
+    q = "Trois routeurs A, B et C en triangle en IS-IS : A-B coûte 10, B-C 10, A-C 50. Quel chemin de A vers C si B-C tombe ?"
+    said = solve(q)
+    page = atlas.evaluate(json.loads(json.dumps(said.topology.to_dict())), "fr")
+    assert page["ok"] and page["simulation"]["best"] == said.simulation["best"] and page["simulation"]["best"]["cost"] == 50
+    texts = [s["text"] for s in page["statements"]]
+    assert all(s.text in texts for s in said.statements if "A →" in s.text)
+
+
+def test_evaluate_refuses_politely():
+    from vint import atlas
+    for bad in ([], {"schema": 1, "nodes": []}, {"schema": 1, "nodes": [{"id": "A"}], "links": [{"source": "A", "target": "A"}]}):
+        r = atlas.evaluate(bad, "fr")
+        assert not r["ok"] and r["error"]
+
+
+def test_examples_are_said_to_be_examples():
+    from vint import atlas
+    for name, _, _ in atlas.EXAMPLES:
+        r = atlas.example(name, "fr")
+        assert r["ok"] and r["statements"][0]["origin"] == "ASSUMPTION" and "pas ton réseau" in r["statements"][0]["text"]
+    assert atlas.example("nothing") is None
+    assert atlas.suggest("Comment fonctionne VRRP ?") == "vrrp" and atlas.suggest("C'est quoi le port 443 ?") is None
+
+
+@pytest.mark.parametrize("text,links", [
+    ("Dessine un synoptique : FW1 relié à SW1, SW1 relié à SRV1 et SRV2, FW1 relié à Internet", {"FW1-SW1", "SRV1-SW1", "SRV2-SW1", "FW1-Internet"}),
+    ("Dessine deux sites reliés par un tunnel VPN", {"A-B"}), ("Dessine un anneau de 4 routeurs avec un coût de 10 partout", {"A-B", "B-C", "C-D", "A-D"}),
+    ("Draw a hub and spoke network with 3 branches", {"A-Hub", "B-Hub", "C-Hub"}), ("Crée un tunnel GRE entre R1 et R2 qui passe par Internet", {"R1-R2", "Internet-R1", "Internet-R2"}),
+    ("Dessine un switch L3 avec les VLAN 10, 20 et 30", {"SW1-VLAN10", "SW1-VLAN20", "SW1-VLAN30"}),
+])
+def test_descriptions_are_drawn_whole(text, links):
+    r = solve(text)
+    assert {"-".join(sorted(x.ends)) for x in r.topology.links} == links
+    assert not any(n for n in r.topology.nodes if not any(n in x.ends for x in r.topology.links))
+
+
+def test_only_a_cost_that_can_matter_is_asked_for():
+    t = net(TRIANGLE + [("C", "SRV1")])
+    t.source, t.target = "A", "C"
+    assert t.missing_costs() == [] and t.best().cost == 20
+    t.target = "SRV1"  # now the link is on the way
+    assert [x.ends for x in t.missing_costs()] == [frozenset(("C", "SRV1"))]
+    # against the definition itself: the links of every path without a loop
+    rng = random.Random(5)
+    for _ in range(200):
+        names = [f"R{i}" for i in range(rng.randint(3, 7))]
+        g = net([(a, b, None if rng.random() < .5 else 1) for a, b in itertools.combinations(names, 2) if rng.random() < .4] or [("R0", "R1", 1)], nodes=names)
+        g.source, g.target = names[0], names[-1]
+        if g.metric != "cost":
+            continue
+        on, adj = set(), {}
+        for x in g.links:
+            adj.setdefault(x.source, set()).add(x.target)
+            adj.setdefault(x.target, set()).add(x.source)
+
+        def walk(p):
+            if p[-1] == g.target:
+                on.update(frozenset(e) for e in zip(p, p[1:]))
+                return
+            for b in adj.get(p[-1], ()):
+                if b not in p:
+                    walk(p + [b])
+        walk([g.source])
+        assert {x.ends for x in g.missing_costs()} == {x.ends for x in g.links if x.cost is None and x.ends in on}
+
+
+def drawn(q, history=None):
+    from vint.solve import solve
+    r = solve(q, history or [])
+    return r and r.topology, r
+
+
+def wires(top):
+    """The links by kind of device: a drawing read back whatever the names given."""
+    return sorted(tuple(sorted((top.nodes[x.source].type, top.nodes[x.target].type))) for x in top.links)
+
+
+def test_a_network_told_without_names():
+    top, _ = drawn("Internet est relié à une box, la box à un pare-feu, le pare-feu à un switch L3, et le switch L3 à un serveur DNS, un NAS et un point d'accès Wi-Fi.")
+    assert wires(top) == sorted([("box", "internet"), ("box", "firewall"), ("firewall", "l3switch"), ("dns", "l3switch"), ("l3switch", "nas"), ("ap", "l3switch")])
+    top, _ = drawn("Dessine une architecture spine-leaf avec 3 spines et 6 leafs, deux serveurs derrière chaque leaf.")
+    assert len(top.nodes) == 21 and len(top.links) == 30
+    top, _ = drawn("Dessine deux datacenters reliés entre eux, avec chacun deux routeurs et un switch.")
+    assert len(top.nodes) == 8 and len(top.links) == 9 and not top.analyse()["isolated"]
+    top, _ = drawn("Dessine-moi une entreprise avec deux agences reliées au siège par un VPN.")
+    assert {x.kind for x in top.links} == {"tunnel"} and len(top.links) == 2
+    # not descriptions: a complaint, a question about a technique
+    assert drawn("Mon PC est connecté en Wi-Fi à la box mais internet est lent.")[1] is None
+    assert drawn("Le serveur est connecté au switch mais ne répond plus")[1] is None
+    assert drawn("Explique-moi comment un PC est relié à une box.")[1] is None
+
+
+def test_what_is_not_placed_is_said():
+    _, r = drawn("Dessine un réseau avec un routeur, un switch, un onduleur et trois serveurs.")
+    assert "onduleur" in r.text
+
+
+def test_random_descriptions_are_drawn_as_told():
+    """Trees told in sentences ("un routeur est relié à deux switchs, et chaque switch à trois ordinateurs")."""
+    kinds = {"router": ("routeur", "routeurs"), "switch": ("switch", "switchs"), "firewall": ("pare-feu", "pare-feux"), "server": ("serveur", "serveurs"), "computer": ("ordinateur", "ordinateurs"), "box": ("box", "box"), "nas": ("NAS", "NAS"), "ap": ("borne Wi-Fi", "bornes Wi-Fi")}
+    number = {1: "un", 2: "deux", 3: "trois", 4: "quatre", 5: "cinq"}
+    fem = {"box", "ap"}
+    rng = random.Random(11)
+
+    def some(k, n):
+        return f"{number[n] if n > 1 else 'une' if k in fem else 'un'} {kinds[k][n > 1]}"
+
+    for _ in range(400):
+        a, b, c, d = rng.sample(list(kinds), 4)
+        n, m = rng.randint(1, 5), rng.randint(1, 5)
+        how = rng.randrange(6)
+        if how == 0:
+            q, want = f"{some(a, 1)} est relié à {some(b, n)}, et chaque {kinds[b][0]} à {some(c, m)}.", [(a, b)] * n + [(b, c)] * (n * m)
+        elif how == 1:
+            q, want = f"Dessine {some(a, n)} derrière {some(b, 1)}, lui-même relié à {some(c, 1)}.", [(a, b)] * n + [(b, c)]
+        elif how == 2:
+            q, want = f"Fais un schéma : {some(a, 1)} devant {some(b, n)}, eux-mêmes reliés à {some(c, 1)}.", [(a, b)] * n + [(b, c)] * n
+        elif how == 3:
+            q, want = f"{some(a, n)} et {some(b, m)} sont connectés à {some(c, 1)}, qui est relié à {some(d, 1)}.", [(a, c)] * n + [(b, c)] * m + [(c, d)]
+        elif how == 4:
+            q, want = f"Schéma : {some(a, 1)} suivi d'{some(b, 1)} puis d'{some(c, 1)}, avec {some(d, n)} sur {'la' if c in fem else 'le'} {kinds[c][0]}.", [(a, b), (b, c)] + [(c, d)] * n
+        else:
+            q, want = f"Dessine {some(a, n)} connectés à {some(b, 1)} via {some(c, 1)}.", [(a, c)] * n + [(b, c)]
+        top, _ = drawn(q[0].upper() + q[1:])
+        assert top is not None and wires(top) == sorted(tuple(sorted(x)) for x in want), q
+
+
+def test_a_new_network_in_a_conversation_that_has_one():
+    top, r = drawn("Triangle de routeurs A, B et C en IS-IS : A-B coûte 10, B-C 10, A-C 50. Quel chemin de A vers C ?")
+    h = [{"user": "...", "assistant": [{"text": r.text}, {"topology": top.to_dict()}]}]
+    for q, nodes in (("Dessine une architecture spine-leaf avec 3 spines et 6 leafs, deux serveurs derrière chaque leaf.", 21), ("Un PC est connecté en Wi-Fi à une box, qui est reliée à Internet.", 3), ("Schéma : un pare-feu devant deux serveurs.", 3),
+                     ("Ajoute un serveur derrière le routeur C.", 4), ("Ajoute deux serveurs derrière chaque routeur.", 9), ("Crée un quatrième routeur D.", None), ("Montre-moi le schéma.", None), ("Coupe la liaison entre B et C.", 3)):
+        top2, r2 = drawn(q, h)
+        assert nodes is None and (top2 is None or set("ABC") <= set(top2.nodes)) or top2 is not None and len(top2.nodes) == nodes, (q, top2 and list(top2.nodes))

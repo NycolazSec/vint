@@ -41,6 +41,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from vint import NAME, __version__
 
+ATLAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "atlas.js")
 PAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "web.html")
 
 
@@ -194,6 +195,7 @@ class Worker(threading.Thread):
     def answer_family(self, req, history, memory, emit, events):
         """One answer by a model profile: choice, online lookups, checked tries."""
         from vint import family, resources, trace
+        from vint.atlas import suggest
         from vint.run_family import answer_question, to_json
         q = str(req["question"])
         model = req["model"] if req["model"] in family.profiles() or req["model"] == "auto" else "auto"
@@ -230,11 +232,13 @@ class Worker(threading.Thread):
         events.put({"t": "done", "segs": res.segs, "lang": self.tools.lang, "family": {
             "model": choice.profile.id, "title": choice.profile.title, "level": choice.level, "status": res.status,
             "tries": len(res.tries), "agree": res.agree, "kept": res.kept + 1 if res.tries else 0,
-            "skipped": res.skipped, "seconds": round(res.seconds, 1), "backend": self.plan.backend,
+            "skipped": res.skipped, "seconds": round(res.seconds, 1), "ms": round(res.seconds * 1000, 1), "backend": self.plan.backend,
             "quiet": self.plan.quiet, "why": choice.why, "verification": j["verification"],
             "online": bool(research and research.network_used),
             "lookups": research.log_lines(lang) if research is not None else [], "runs": runs,
-            "early_stop": res.early_stop, "diagnostic": res.diagnostic}})
+            "early_stop": res.early_stop, "diagnostic": res.diagnostic, "knowledge": res.knowledge,
+            # a typical diagram would help here: the page offers it, it is never drawn unasked
+            "atlas": None if any("topology" in s for s in res.segs) or res.status in ("no_answer", "clarify") else suggest(q)}})
 
 
 def make_handler(worker):
@@ -256,12 +260,34 @@ def make_handler(worker):
             if self.path in ("/", "/index.html"):
                 with open(PAGE, "rb") as f:
                     return self._send(200, f.read(), "text/html; charset=utf-8")
+            if self.path.split("?")[0] == "/atlas.js":  # asked for when a message has a diagram
+                with open(ATLAS, "rb") as f:
+                    return self._send(200, f.read(), "text/javascript; charset=utf-8")
             if self.path == "/api/info":
                 worker.ready.wait()
                 return self._send(200, json.dumps(worker.info).encode(), "application/json")
             self._send(404, b"not found", "text/plain")
 
+        def topology(self):
+            """Vint Atlas after a change: a calculation (vint/atlas.py), without the model or its queue."""
+            from vint import atlas
+            n = int(self.headers.get("Content-Length") or 0)
+            if not 0 < n <= atlas.MAX_BODY:
+                return self._send(413, b"too big", "text/plain")
+            try:
+                req = json.loads(self.rfile.read(n))
+                assert isinstance(req, dict)
+            except (ValueError, AssertionError, RecursionError):
+                return self._send(400, b"bad request", "text/plain")
+            lang = "en" if req.get("lang") == "en" else "fr"
+            r = atlas.example(str(req["example"]), lang) if req.get("example") else atlas.evaluate(req.get("topology"), lang)
+            if r is None:
+                return self._send(404, b"not found", "text/plain")
+            self._send(200, json.dumps(r, ensure_ascii=False).encode(), "application/json; charset=utf-8")
+
         def do_POST(self):
+            if self.path == "/api/topology":
+                return self.topology()
             if self.path != "/api/chat":
                 return self._send(404, b"not found", "text/plain")
             try:

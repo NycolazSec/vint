@@ -125,6 +125,8 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .actions svg { width: 16px; height: 16px; }
 .actions .tag { font-size: 12px; color: var(--faint); align-self: center; margin-left: 6px; }
 .note { font: 13px var(--sans); color: var(--faint); margin-top: 6px; }
+.atlas-slot { min-height: 60px; }
+.actions .diagram { width: auto !important; padding: 0 10px; display: inline-flex !important; align-items: center; gap: 6px; font: 13px var(--sans); border: 1px solid var(--border); }
 .err { color: #c0392b; font: 14px var(--sans); }
 
 .typing { display: flex; gap: 5px; align-items: center; height: 34px; }
@@ -256,7 +258,7 @@ const T = FR ? {
   delAsk: "Supprimer cette conversation ?", stopped: "Réponse interrompue.", offline: "Le serveur Vint ne répond pas.",
   hide: "Masquer le panneau", show: "Afficher le panneau", theme: "Thème : clair, sombre ou automatique",
   sugg: ["C'est quoi le port 6379 ?", "Dois-je fermer le port 445 ?", "OpenSSH 9.6 est-il touché par CVE-2024-6387 ?",
-         "Vérifie les sources sur la CVE-2021-44228", "Identifie : SSH-2.0-OpenSSH_9.6p1 Ubuntu"],
+         "Triangle de routeurs A, B et C en OSPF : A-B coûte 10, B-C 10, A-C 50. Quel chemin de A vers C ?", "Identifie : SSH-2.0-OpenSSH_9.6p1 Ubuntu"],
   model: "Modèle", modelHead: "Profil de Vint (mêmes poids, méthode différente)", classic: ["Classique", "L'ancien réglage d'effort, comme tcpcat aujourd'hui"],
   auto: ["Auto", "Choisit le profil selon la question"],
   reason: "Réflexion", reasonHead: "Niveau de réflexion", reasonDefault: ["Par défaut", "Le niveau habituel du profil"],
@@ -271,7 +273,9 @@ const T = FR ? {
   famDone: (t, l, n, agree, st, s) => `${t} · ${l} · ${n} essai${n > 1 ? "s" : ""}, ${agree} d'accord · ${st} · ${s}`,
   st: {verified: "affirmations confirmées par les sources", ok: "non vérifiée", unconfirmed: "en partie non confirmée",
        unsure: "essais en désaccord", cannot_confirm: "abstention", no_answer: "pas de réponse",
-       sourced: "extraits cités des sources", clarify: "question à préciser"},
+       sourced: "extraits cités des sources", clarify: "question à préciser", calculated: "calculé et vérifié"},
+  calcDone: (t, l, ms, n) => `${t} · ${l} · calcul exact, sans le modèle · ${ms}${n ? ` · explication : ${n} essai${n > 1 ? "s" : ""}` : ""}`,
+  diagram: "Générer un synoptique", drawing: "Dessin…",
   why: "Pourquoi ce choix", checked: "Vérifié", unconf: "Non confirmé", contra: "Contredit", sent: "Ce qui est parti sur Internet",
   quiet: "processeur seul, en arrière-plan : un entraînement utilise le GPU", skipped: n => `${n} essai(s) sauté(s) faute de temps`,
   famSearch: (t, l) => `${t} · ${l} — recherche sur Internet…`, tryN: n => `Essai ${n}`, runs: "Essais", keptTry: "réponse retenue", differs: "dit autre chose",
@@ -300,7 +304,7 @@ const T = FR ? {
   delAsk: "Delete this conversation?", stopped: "Answer stopped.", offline: "The Vint server is not answering.",
   hide: "Hide sidebar", show: "Show sidebar", theme: "Theme: light, dark or auto",
   sugg: ["What is port 6379?", "Should I close port 445?", "Is OpenSSH 9.6 affected by CVE-2024-6387?",
-         "Verify the sources on CVE-2021-44228", "Identify: SSH-2.0-OpenSSH_9.6p1 Ubuntu"],
+         "Triangle of routers A, B and C in OSPF: A-B costs 10, B-C 10, A-C 50. Which path from A to C?", "Identify: SSH-2.0-OpenSSH_9.6p1 Ubuntu"],
   model: "Model", modelHead: "Vint profile (same weights, another method)", classic: ["Classic", "The old effort setting, as tcpcat uses today"],
   auto: ["Auto", "Picks the profile from the question"],
   reason: "Reasoning", reasonHead: "Reasoning level", reasonDefault: ["Default", "The profile's usual level"],
@@ -314,7 +318,9 @@ const T = FR ? {
   famLive: (t, l, n, of, s) => `${t} · ${l} — try ${Math.min(n + 1, of)} of ${of} · ${s}`,
   famDone: (t, l, n, agree, st, s) => `${t} · ${l} · ${n} tr${n > 1 ? "ies" : "y"}, ${agree} agree · ${st} · ${s}`,
   st: {verified: "claims backed by sources", ok: "not verified", unconfirmed: "partly unconfirmed",
-       unsure: "tries disagree", cannot_confirm: "abstained", no_answer: "no answer", sourced: "quoted from sources", clarify: "needs clarifying"},
+       unsure: "tries disagree", cannot_confirm: "abstained", no_answer: "no answer", sourced: "quoted from sources", clarify: "needs clarifying", calculated: "computed and checked"},
+  calcDone: (t, l, ms, n) => `${t} · ${l} · exact calculation, without the model · ${ms}${n ? ` · explanation: ${n} tr${n > 1 ? "ies" : "y"}` : ""}`,
+  diagram: "Generate a diagram", drawing: "Drawing…",
   why: "Why this choice", checked: "Verified", unconf: "Unconfirmed", contra: "Contradicts", sent: "What went out to the Internet",
   quiet: "CPU only, in the background: a training run has the GPU", skipped: n => `${n} tr(ies) skipped for time`,
   famSearch: (t, l) => `${t} · ${l} — searching the Internet…`, tryN: n => `Try ${n}`, runs: "Tries", keptTry: "answer kept", differs: "says something else",
@@ -395,7 +401,13 @@ let reasoning = localStorage.getItem("vint.reasoning") || "";
 let online = localStorage.getItem("vint.online") === "1";
 let maxTime = localStorage.getItem("vint.maxtime") || "";
 // the diagnostic stays in this tab only: it is large, and the browser's storage is small
-const save = () => localStorage.setItem("vint.convs", JSON.stringify(convs.slice(0, 200), (k, v) => k === "diagnostic" ? undefined : v));
+function save() {
+  const put = (n, drop) => localStorage.setItem("vint.convs", JSON.stringify(convs.slice(0, n), (k, v) => drop.includes(k) ? undefined : v));
+  // when the storage is full: the diagrams' versions go first, then the oldest conversations
+  for (const [n, drop] of [[200, ["diagnostic"]], [200, ["diagnostic", "versions"]], [60, ["diagnostic", "versions", "initial"]], [15, ["diagnostic", "versions", "initial"]]]) {
+    try { return put(n, drop); } catch (e) { if (e.name !== "QuotaExceededError") throw e; }
+  }
+}
 const conv = () => convs.find(c => c.id === current);
 
 // the model's history: [{user}, {assistant: segs}] without the turn being answered
@@ -403,8 +415,13 @@ function history(c) {
   const h = [];
   for (const m of c.messages) {
     if (m.role === "user") h.push({user: m.text});
-    else if (m.segs && m.segs.length && !m.error) h.push({assistant: m.segs.filter(s => !("pending" in s))});
+    else if (m.segs && m.segs.length && !m.error) h.push({assistant: m.segs.filter(s => !("pending" in s)).map(s => "topology" in s ? {topology: s.topology} : s)});
   }
+  // a diagram changed by hand after the last answer is the one the next message speaks about
+  const drawn = c.messages.flatMap(m => (m.segs || []).filter(s => "topology" in s)), last = drawn[drawn.length - 1];
+  const edited = drawn.filter(s => s !== last && s.touched > (last.touched || last.born || 0)).sort((a, b) => b.touched - a.touched)[0];
+  const turn = edited && h.filter(x => x.assistant).pop();
+  if (turn) turn.assistant.push({topology: edited.topology});
   return h;
 }
 
@@ -464,9 +481,25 @@ function webHTML(m, live) {
   return `<details class="think"><summary>${ICON.globe}<span class="label">${esc(T.webDone(official, web, secs(f.webMs || 0)))}</span>${ICON.chev}</summary><div class="content"><ul class="steps">${items}</ul><div class="note">${T.sentNote}</div></div></details>`;
 }
 
+function calcHTML(k) {
+  const L = FR ? {title: "Diagnostic du calcul", kind: "Exercice reconnu", method: "Méthode", checked: "Contrôle", ignored: "Nombres laissés de côté", from: "Origine de chaque affirmation",
+                  o: {USER_INPUT: "donnée de la question", CALCULATED: "calculé", INFERRED: "déduit", ASSUMPTION: "hypothèse", RETRIEVED_FACT: "documentation", UNKNOWN: "manquant"}}
+               : {title: "Calculation diagnostic", kind: "Exercise read", method: "Method", checked: "Check", ignored: "Numbers left aside", from: "Where each statement comes from",
+                  o: {USER_INPUT: "given in the question", CALCULATED: "computed", INFERRED: "deduced", ASSUMPTION: "assumption", RETRIEVED_FACT: "documentation", UNKNOWN: "missing"}};
+  return `<details class="think"><summary><span class="label">${L.title}</span>${ICON.chev}</summary><div class="content"><p><b>${L.kind}</b> : ${esc(k.kind)}${k.method ? ` · <b>${L.method}</b> : ${esc(k.method)}` : ""}${k.checked ? ` · <b>${L.checked}</b> : ${esc(k.checked)}` : ""}${(k.ignored || []).length ? ` · <b>${L.ignored}</b> : ${esc(k.ignored.join(", "))}` : ""}</p>
+    <p><b>${L.from}</b></p><ul>${(k.statements || []).map(s => `<li><b>${esc(L.o[s.origin] || s.origin)}</b> ${inline(s.text)}${s.basis ? ` <span class="muted">← ${esc(s.basis)}</span>` : ""}</li>`).join("")}</ul></div></details>`;
+}
+
 function diagHTML(f) {
   const d = f.diagnostic;
-  if (!d || !d.understanding) return "";
+  if (!d) return "";
+  const calc = d.calculation ? calcHTML(d.calculation) : "";
+  if (!d.understanding) return calc;
+  return calc + readHTML(f);
+}
+
+function readHTML(f) {
+  const d = f.diagnostic;
   const u = d.understanding, ev = d.evidence || {}, fr = FR;
   const L = fr ? {title: "Diagnostic", subject: "Sujet principal", second: "Sujets secondaires", aspects: "Aspects",
                   intent: "Intention", detail: "Détail attendu", fixes: "Corrections d'orthographe", subs: "Sous-questions",
@@ -524,7 +557,7 @@ function famHTML(m, live) {
   const runs = runsHTML(f, false);
   let body = (runs ? `<div class="sub">${T.runs}</div><ul class="steps">${runs}</ul>` : "") + list(T.why, f.why) + list(T.checked, v.verified) + list(T.unconf, v.unconfirmed) + list(T.contra, v.contradictions)
     + list(T.sent, f.lookups) + (f.quiet ? `<div class="note">${T.quiet}</div>` : "") + (f.skipped ? `<div class="note">${T.skipped(f.skipped)}</div>` : "");
-  const label = T.famDone(f.title, lv(f.level), f.tries, f.agree, T.st[f.status] || f.status, secs(f.seconds * 1000));
+  const label = f.status === "calculated" ? T.calcDone(f.title, lv(f.level), f.ms < 1000 ? `${String(f.ms).replace(".", FR ? "," : ".")} ms` : secs(f.ms), f.tries) : T.famDone(f.title, lv(f.level), f.tries, f.agree, T.st[f.status] || f.status, secs(f.seconds * 1000));
   return `<details class="think fam"><summary>${ICON.bulb}<span class="label">${esc(label)}</span>${ICON.chev}</summary><div class="content">${body}</div></details>`;
 }
 
@@ -549,6 +582,8 @@ function assistantHTML(m, live) {
       html += `<details class="tool"><summary>${ICON.wrench}<span>${T.tool}</span><code class="call">${esc(s.call)}</code>${state}${ICON.chev}</summary>${res !== null ? `<pre class="result">${esc(res)}</pre>` : ""}</details>`;
     } else if ("text" in s) {
       html += `<div class="prose">${md(s.text)}</div>`;
+    } else if ("topology" in s && !live) {
+      html += `<div class="atlas-slot" data-seg="${i}"></div>`;
     }
     i++;
   }
@@ -558,7 +593,7 @@ function assistantHTML(m, live) {
   if (!live) {
     const tag = m.fam && m.fam.title ? `${m.fam.title} · ${(T.lv[m.fam.level] || [m.fam.level])[0]}${m.fam.online ? " · " + T.online : ""}`
       : `${T.effort} : ${T[m.effort || "medium"][0]}`;
-    html += `<div class="actions"><button data-act="copy" title="${T.copy}">${ICON.copy}</button><button data-act="retry" title="${T.retry}">${ICON.retry}</button><span class="tag">${esc(tag)}</span></div>`;
+    html += `<div class="actions"><button data-act="copy" title="${T.copy}">${ICON.copy}</button><button data-act="retry" title="${T.retry}">${ICON.retry}</button>${m.fam && m.fam.atlas && !segs.some(s => "topology" in s) ? `<button class="diagram" data-act="diagram">${T.diagram}</button>` : ""}<span class="tag">${esc(tag)}</span></div>`;
   }
   return html;
 }
@@ -581,7 +616,42 @@ function renderThread() {
   if (!c) return;
   c.messages.forEach((m, i) => thread.appendChild(messageEl(m, i, busy && busy.conv === c.id && i === c.messages.length - 1)));
   keepTime(thread);
+  slots(thread);
   scrollDown(true);
+}
+
+// ------------------------------------------------------------------ diagrams (Vint Atlas, /atlas.js: loaded with the first one)
+let atlasJS = null;
+const loadAtlas = () => atlasJS = atlasJS || new Promise((ok, no) => {
+  const s = document.createElement("script");
+  s.src = "/atlas.js"; s.onload = () => ok(window.VintAtlas); s.onerror = () => { atlasJS = null; no(); };
+  document.head.appendChild(s);
+});
+const mounted = new Set();
+const seen = new IntersectionObserver(es => es.forEach(e => {
+  const slot = e.target;
+  if (e.isIntersecting && !slot.firstChild) mountSlot(slot);
+  else if (!e.isIntersecting && slot.firstChild && mounted.size > 6 && !slot.querySelector(".va-full")) {  // far away: its drawing leaves the page, not its state
+    slot.style.minHeight = slot.offsetHeight + "px"; slot.replaceChildren(); mounted.delete(slot);
+  }
+}), {root: $("scroller"), rootMargin: "900px 0px"});
+function slots(root) { mounted.clear(); seen.disconnect(); root.querySelectorAll(".atlas-slot").forEach(x => seen.observe(x)); }
+async function mountSlot(slot) {
+  const c = conv(), m = c && c.messages[+slot.closest(".msg").dataset.idx], seg = m && m.segs[+slot.dataset.seg];
+  if (!seg) return;
+  try {
+    const A = await loadAtlas();
+    if (!slot.isConnected) return;
+    seg.born = seg.born || c.updated;
+    A.mount(slot, seg, {lang: () => c.lang || (FR ? "fr" : "en"), onChange: s => { if (s.touched) c.updated = Date.now(); save(); }});
+    slot.style.minHeight = ""; mounted.add(slot);
+    scrollDown(false);
+  } catch (e) { slot.innerHTML = `<div class="err">${T.offline}</div>`; }
+}
+async function diagram(m, name, c) {
+  const r = await (await fetch("/api/topology", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({example: name, lang: c.lang || (FR ? "fr" : "en")})})).json();
+  if (!r.ok) throw new Error(r.error);
+  m.segs.push({topology: r.topology, simulation: r.simulation, statements: r.statements, note: r.statements[0], example: name, born: Date.now()});
 }
 
 // the live answer is rebuilt at each event and every half second: the spinners, the shine and the dots
@@ -821,6 +891,9 @@ $("thread").addEventListener("click", async e => {
   if (act.dataset.act === "copy") {
     await navigator.clipboard.writeText((m.segs || []).filter(s => "text" in s).map(s => s.text).join("\n\n"));
     act.innerHTML = ICON.check; setTimeout(() => act.innerHTML = ICON.copy, 1400);
+  } else if (act.dataset.act === "diagram") {
+    act.disabled = true; act.textContent = T.drawing;
+    try { await diagram(m, m.fam.atlas, c); save(); renderThread(); } catch (e) { act.textContent = T.offline; }
   } else if (act.dataset.act === "retry" && !busy) {
     const q = c.messages[idx - 1] && c.messages[idx - 1].text;
     c.messages.splice(idx);

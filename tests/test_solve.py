@@ -112,6 +112,7 @@ def test_the_frozen_sets_stay_solved(name):
             if r and r.topology:
                 segs.append({"topology": r.topology.to_dict()})
             history += [{"user": q}, {"assistant": segs}]
+            json.dumps(r.as_dict() if r else None)  # goes into the JSON output, the traces and the page
         if x["facts"][0].get("none"):  # not an exercise: nothing to compute
             wrong += [x["id"]] if r else []
         elif not bench_math.grade(x, r.text if r else ""):

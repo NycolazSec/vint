@@ -3,6 +3,7 @@ model family (vint/family.py, vint/reasoning.py). Without those options,
 vint/cli.py answers exactly as before."""
 import json
 import sys
+import time
 
 from vint import family, reasoning, resources, trace
 from vint.chat_format import detect_lang
@@ -37,7 +38,8 @@ def answer_question(brain, tools, history, q, model="auto", level=None, online=F
     an exercise is computed first (vint/solve); only what asks for knowledge goes to the model, the
     documents and the online sources, never the exercise's own values. `memory`: the whole
     conversation when `history` was shortened for the model. Returns (choice, analysis, Result)."""
-    model, level = getattr(model, "id", model), level
+    t0 = time.perf_counter()
+    model = getattr(model, "id", model)
     problem = reasoning.exercise(q, history if memory is None else memory, tools, mode)
     about = q if problem is None else problem.knowledge
     choice, analysis = family.choose(model, level, about or q, history, tools, online, max_time, per_try)
@@ -48,6 +50,8 @@ def answer_question(brain, tools, history, q, model="auto", level=None, online=F
     research = research_for(about, analysis, choice, online, tools, mode, on_step=on_step) if about else None
     res = reasoning.respond(brain, tools, history, q, choice.profile, choice.level, max_time=max_time,
                             hard_deadline=bool(max_time), mode=mode, research=research, problem=problem, **events)
+    if problem is not None:
+        res.seconds = time.perf_counter() - t0  # reading the question counts: it is most of the work
     return choice, analysis, res
 
 

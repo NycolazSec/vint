@@ -10,11 +10,23 @@ Origins (each statement of an answer has one):
 """
 import re
 from dataclasses import dataclass, field
+from fractions import Fraction
 
 from vint.family import fold
 from vint.solve.num import words_to_digits
 
 ORIGINS = ("USER_INPUT", "CALCULATED", "INFERRED", "ASSUMPTION", "RETRIEVED_FACT", "UNKNOWN")
+
+
+def plain(x):
+    """The same with what JSON knows: a fraction becomes a number when it is one, else "2/3"."""
+    if isinstance(x, dict):
+        return {str(k): plain(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple, set, frozenset)):
+        return [plain(v) for v in x]
+    if isinstance(x, Fraction):
+        return int(x) if x.denominator == 1 else str(x)
+    return x if x is None or isinstance(x, (bool, int, float, str)) else str(x)
 
 
 @dataclass
@@ -51,7 +63,7 @@ class Solution:
         """For the diagnostic view and the measures."""
         v = self.value
         d = {"kind": self.kind, "value": str(v) if v is not None else None, "method": self.method, "checked": self.checked,
-             "missing": self.missing, "ignored": self.ignored, "knowledge": self.knowledge, "data": self.data,
+             "missing": self.missing, "ignored": self.ignored, "knowledge": self.knowledge, "data": plain({k: v for k, v in self.data.items() if k != "used"}),
              "statements": [{"text": s.text, "origin": s.origin, "basis": s.basis} for s in self.statements]}
         return d
 

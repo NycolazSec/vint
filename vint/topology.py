@@ -60,7 +60,7 @@ SAY = {
     "schema": ("format version {v} is not supported (this Vint reads version 1)",
                "la version de format {v} n'est pas prise en charge (ce Vint lit la version 1)"),
     "nodes": ("no device in this topology", "aucun équipement dans cette topologie"),
-    "too_big": ("too large: {n} {what}, {max} at most", "trop grande : {n} {what}, {max} au maximum"),
+    "too_big": ("topology too large: {n} {what}, {max} at most", "topologie trop grande : {n} {what}, {max} au maximum"),
     "id": ("a device has no usable name", "un équipement n'a pas de nom utilisable"),
     "twice": ("two devices are called {id}", "deux équipements s'appellent {id}"),
     "end": ("a link goes to {id}, which is not in the topology", "un lien mène à {id}, qui n'est pas dans la topologie"),
@@ -73,7 +73,12 @@ SAY = {
 }
 
 
+WHAT = {"nodes": ("devices", "équipements"), "links": ("links", "liens"), "link": ("link", "lien"), "status": ("status", "état"), "kind": ("kind", "genre"), "latency_ms": ("latency", "latence")}
+
+
 def say(code, lang, **values):
+    if values.get("what") in WHAT:
+        values["what"] = WHAT[values["what"]][lang == "fr"]
     return SAY[code][lang == "fr"].format(**values)
 
 
@@ -264,20 +269,57 @@ class Topology:
         return "cost" if any(x.cost is not None for x in self.links) else "hops"
 
     def missing_costs(self):
-        """Links in service without a cost, when the others have one."""
+        """Links in service without a cost, when the others have one, that could change the path asked
+        for: a link to a server behind the destination is on no way from one end to the other."""
         if self.metric != "cost":
             return []
-        return [x for x in self.links if x.cost is None and self.in_service(x)]
+        works, _ = self.service()
+        lack = [x for x in self.links if x.cost is None and works(x)]
+        if not lack or self.source not in self.nodes or self.target not in self.nodes or self.source == self.target:
+            return lack
+        useful = _between([x for x in self.links if works(x)], self.source, self.target)
+        return [x for x in lack if x.ends in useful]
+
+    def service(self):
+        """(works(link), carried(link)) for the state as it is now. A link works when it is up between devices that
+        work; a tunnel also needs a path under it, when the drawing has one (carried): it is no spare link."""
+        whole, now = None, None
+        if any(x.kind == "tunnel" for x in self.links):
+            under = [x for x in self.links if x.kind != "tunnel"]
+            whole = self._islands(under)
+            now = self._islands([x for x in under if x.status == "up" and not (x.ends & self.node_down)])
+
+        def carried(x):
+            return x.kind == "tunnel" and whole[x.source] == whole[x.target]
+
+        def works(x):
+            return x.status == "up" and not (x.ends & self.node_down) and (not carried(x) or now[x.source] == now[x.target])
+        return works, carried
+
+    def _islands(self, links):
+        """{device: the part it belongs to} with these links only."""
+        up = {n: n for n in self.nodes}
+
+        def top(n):
+            while up[n] != n:
+                up[n] = up[up[n]]
+                n = up[n]
+            return n
+        for x in links:
+            up[top(x.source)] = top(x.target)
+        return {n: top(n) for n in self.nodes}
 
     def in_service(self, x):
-        return x.status == "up" and not (x.ends & self.node_down)
+        return self.service()[0](x)
 
-    def edges(self, metric=None):
-        """{node: {neighbour: weight}} for what is in service (the cheapest of parallel links)."""
+    def edges(self, metric=None, spare=False):
+        """{node: {neighbour: weight}} for what is in service (the cheapest of parallel links).
+        spare: without the tunnels that other links carry, to look for single points of failure."""
+        works, carried = self.service()
         metric = metric or self.metric or "hops"
         adj = {n: {} for n in self.nodes if n not in self.node_down}
         for x in self.links:
-            if not self.in_service(x) or (metric == "cost" and x.cost is None):
+            if not works(x) or (metric == "cost" and x.cost is None) or spare and carried(x):
                 continue
             w = 1 if metric == "hops" else x.cost
             for a, b in ((x.source, x.target), (x.target, x.source)):
@@ -370,11 +412,12 @@ class Topology:
     def analyse(self):
         """What a failure would do: isolated devices, parts, and single points of failure."""
         adj, parts = self.edges("hops"), self.parts()
-        nodes, links = _cut_points(adj)
+        works, _ = self.service()
+        nodes, links = _cut_points(self.edges("hops", spare=True))
         # two parallel links between the same devices: losing one cuts nothing
         double = {}
         for x in self.links:
-            if self.in_service(x):
+            if works(x):
                 double[x.ends] = double.get(x.ends, 0) + 1
         links = [(a, b) for a, b in links if double.get(frozenset((a, b)), 1) < 2]
         return {"parts": [sorted(p) for p in parts], "isolated": [n for n in adj if not adj[n] and len(self.nodes) > 1],
@@ -432,6 +475,42 @@ def _paths(before, s, t):
             if a not in p:
                 todo.append(p + [a])
     return sorted(out, key=lambda x: (len(x), x)), False
+
+
+def _between(links, s, t):
+    """The links (as pairs of ends) that lie on at least one path without a loop from s to t: those of the
+    same biconnected part as a link s-t added for the purpose (Tarjan, without recursion)."""
+    adj = {s: [t], t: [s]}
+    for x in links:
+        adj.setdefault(x.source, []).append(x.target)
+        adj.setdefault(x.target, []).append(x.source)
+    want, order, low, edges, n = frozenset((s, t)), {s: 0}, {s: 0}, [], 1
+    stack = [(s, None, iter(adj[s]))]
+    while stack:
+        a, parent, near = stack[-1]
+        b = next(near, None)
+        if b is None:
+            stack.pop()
+            if not stack:
+                break
+            up = stack[-1][0]
+            low[up] = min(low[up], low[a])
+            if low[a] >= order[up]:  # a whole part is done: the links since up-a
+                part, last = set(), None
+                while last != (up, a):
+                    last = edges.pop()
+                    part.add(frozenset(last))
+                if want in part:
+                    return part
+        elif b not in order:
+            order[b] = low[b] = n
+            n += 1
+            edges.append((a, b))
+            stack.append((b, a, iter(adj[b])))
+        elif b != parent and order[b] < order[a]:
+            edges.append((a, b))
+            low[a] = min(low[a], order[b])
+    return {want}
 
 
 def _cut_points(adj):
