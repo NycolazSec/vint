@@ -14,6 +14,20 @@ back as a stream of JSON lines while the model writes it:
     {"t": "try", "n": 3, "of": 9}                    effort "max": attempts so far
                                                      (its "done" adds "votes")
 
+With a model profile (Spark ... Zenith, or auto), the request carries
+"model", "reasoning", "online" and "max_time"; the answer then comes as
+
+    {"t": "choice", "model": "zenith", "title": ..., "level": "ultra", "tries": 9, "why": [...]}
+    {"t": "lookup", "state": "start" | "done", "kind": "nvd_cve", "what": "CVE-...", "found": true}
+    {"t": "try_start", "n": 3, "of": 9}   (the tries are not streamed: the answer comes once, in done)
+    {"t": "phase", "kind": "think" | "text" | "call" | "result", "call": "port 9200"}   what the try is doing
+    {"t": "try", "n": 3, "of": 9}
+    {"t": "done", "segs": [...], "family": {status, tries, agree, seconds, verification, lookups...}}
+
+and the online lookups follow vint/online (official sources, the local
+SearXNG for Astral and Zenith, nothing private ever sent). While a training
+runs, the model answers on the CPU at background priority, like the terminal.
+
 One worker thread owns the model (MLX wants its arrays used on the thread
 that made them); requests queue for it. The server listens on 127.0.0.1
 only, unless told otherwise.
@@ -72,6 +86,35 @@ class StreamPrinter:
         self.kind, self.buf, self.sent = "text", [], ""
 
 
+class PhasePrinter:
+    """What a try is doing, without its text (the web chat lists the tries
+    instead of writing each one out): {"t": "phase", "kind": "think"} or
+    "text" when it starts thinking or writing, "call" with the tool it calls."""
+
+    def __init__(self, brain, emit):
+        self.b, self.emit = brain, emit
+        self.kind, self.buf = None, []
+
+    def __call__(self, out):
+        sp, t = self.b.sp, out[-1]
+        if t == sp["<|think|>"]:
+            self.kind = "think"
+            return self.emit({"t": "phase", "kind": "think"})
+        if t == sp["<|tool_call|>"]:
+            self.kind, self.buf = "call", []
+            return
+        if t in (sp["<|/think|>"], sp["<|/tool_call|>"], sp["<|end|>"], sp["<|endoftext|>"]):
+            if self.kind == "call":
+                self.emit({"t": "phase", "kind": "call", "call": self.b.tok.decode(self.buf).strip()[:80]})
+            self.kind = None
+            return
+        if self.kind == "call":
+            self.buf.append(t)
+        elif self.kind is None and self.b.tok.decode([t]).strip():
+            self.kind = "text"
+            self.emit({"t": "phase", "kind": "text"})
+
+
 class Worker(threading.Thread):
     """Loads the model and answers the queued requests, one at a time."""
 
@@ -83,17 +126,25 @@ class Worker(threading.Thread):
         self.info = {}
 
     def run(self):
+        from vint import family, resources
         from vint.cli import LEVELS, Brain
         from vint.tools import Tools
         weights, backend, temp, allow = self.args
-        self.brain = Brain(weights, temp=temp, backend=backend)
+        self.plan = resources.plan(weights, backend)  # CPU and background priority while a training runs
+        self.brain = Brain(weights, temp=temp, backend=self.plan.backend)
         self.tools = Tools(allow=allow)
         c = self.brain.c
         params = c.vocab * c.dim + c.layers * (  # tied embeddings, then each layer
             c.dim * c.dim * 2 + 2 * c.dim * (c.dim // c.heads) * c.kv_heads + 3 * c.dim * c.hidden + 2 * c.dim) + c.dim
         self.info = {"name": NAME, "version": __version__, "backend": self.brain.engine.backend,
                      "params": f"{params / 1e6:.0f}M", "weights": os.path.basename(os.path.normpath(weights)),
-                     "efforts": list(LEVELS), "context": c.context}
+                     "efforts": list(LEVELS), "context": c.context, "quiet": self.plan.quiet,
+                     "models": [{"id": p.id, "title": p.title, "default": p.default_level, "max": p.max_level,
+                                 "tools": p.tools["max_calls"], "online": bool(p.online.get("allowed")),
+                                 "sources": p.online.get("max_sources", 0), "web": p.online.get("web_queries", 0),
+                                 "contradictions": bool(p.online.get("contradictions")), "time": p.max_time}
+                                for p in family.profiles().values()],
+                     "levels": family.LEVEL_ORDER}
         self.ready.set()
         while True:
             job = self.jobs.get()
@@ -113,6 +164,8 @@ class Worker(threading.Thread):
                                            for t in history) > self.brain.c.context * 0.6:
                 history[:2] = []  # forget the oldest exchange
             self.tools.lang = req.get("lang") if req.get("lang") in ("fr", "en") else "en"
+            if req.get("model") and req.get("model") != "classic":
+                return self.answer_family(req, history, emit, events)
             effort = req.get("effort") if req.get("effort") in LEVELS else "medium"
             segs = answer(self.brain, self.tools, history, str(req["question"]), effort=effort,
                           printer=StreamPrinter(self.brain, emit),
@@ -128,6 +181,52 @@ class Worker(threading.Thread):
             events.put({"t": "error", "text": f"{type(e).__name__}: {e}"})
         finally:
             events.put(None)
+
+    def answer_family(self, req, history, emit, events):
+        """One answer by a model profile: choice, online lookups, checked tries."""
+        from vint import family, reasoning, resources, trace
+        from vint.run_family import research_for, to_json
+        q = str(req["question"])
+        model = req["model"] if req["model"] in family.profiles() or req["model"] == "auto" else "auto"
+        level = req.get("reasoning") if req.get("reasoning") in list(family.LEVEL_ORDER) + ["auto"] else None
+        online = bool(req.get("online"))
+        try:
+            max_time = float(req["max_time"]) if req.get("max_time") else None
+        except (TypeError, ValueError):
+            max_time = None
+        choice, analysis = family.choose(model, level, q, history, self.tools, online, max_time,
+                                         resources.seconds_per_try(self.plan.backend))
+        emit({"t": "choice", "model": choice.profile.id, "title": choice.profile.title, "level": choice.level,
+              "tries": len(family.LEVELS[choice.level]["tries"]), "why": choice.why})
+        steps = []
+
+        def step(ev):
+            steps.append(ev)
+            emit({"t": "lookup", **ev})
+
+        research = research_for(q, analysis, choice, online, self.tools, None, on_step=step)
+        res = reasoning.respond(self.brain, self.tools, history, q, choice.profile, choice.level, max_time=max_time,
+                                hard_deadline=bool(max_time), research=research,
+                                on_start=lambda n, total: emit({"t": "try_start", "n": n, "of": total}),
+                                on_prefill=lambda call: (emit({"t": "phase", "kind": "call", "call": call}),
+                                                         emit({"t": "phase", "kind": "result", "call": call})),
+                                printer_for=lambda: PhasePrinter(self.brain, emit),
+                                on_result=lambda call, result: emit({"t": "phase", "kind": "result",
+                                                                     "call": str(call)[:80]}),
+                                on_try=lambda n, total: emit({"t": "try", "n": n, "of": total}))
+        trace.save(res, q, "web", analysis=analysis, why=choice.why, steps=steps)
+        j = to_json(q, choice, analysis, res, self.plan, self.tools.lang)
+        lang = res.lang or self.tools.lang
+        runs = [{"n": i + 1, "agrees": i in res.agreeing, "kept": i == res.kept,
+                 "issues": x.report.labels("hard", lang) + x.report.labels("soft", lang)} for i, x in enumerate(res.tries)]
+        events.put({"t": "done", "segs": res.segs, "lang": self.tools.lang, "family": {
+            "model": choice.profile.id, "title": choice.profile.title, "level": choice.level, "status": res.status,
+            "tries": len(res.tries), "agree": res.agree, "kept": res.kept + 1 if res.tries else 0,
+            "skipped": res.skipped, "seconds": round(res.seconds, 1), "backend": self.plan.backend,
+            "quiet": self.plan.quiet, "why": choice.why, "verification": j["verification"],
+            "online": bool(research and research.network_used),
+            "lookups": research.log_lines(lang) if research is not None else [], "runs": runs,
+            "early_stop": res.early_stop, "diagnostic": res.diagnostic}})
 
 
 def make_handler(worker):
@@ -201,6 +300,9 @@ def serve(weights, port=8766, host="127.0.0.1", backend="auto", temp=0.5, effort
 
 
 if __name__ == "__main__":
+    import sys
+    from vint.resources import early_setup
+    early_setup(sys.argv[1:])  # before NumPy: few threads while a training runs
     import argparse
     from vint.weights import resolve
     ap = argparse.ArgumentParser(prog="python -m vint.web")

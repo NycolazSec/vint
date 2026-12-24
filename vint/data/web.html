@@ -140,6 +140,19 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .composer textarea::placeholder { color: var(--faint); }
 .composer-row { display: flex; align-items: center; justify-content: space-between; }
 .effort { position: relative; }
+.chips { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+.chip.on-line { color: var(--accent); }
+.fam .content ul { margin: 4px 0 8px 18px; padding: 0; }
+.fam .content li { margin: 2px 0; }
+.fam .content .sub { font-weight: 550; margin-top: 6px; }
+.prose a { color: var(--accent); text-decoration: underline; word-break: break-all; }
+.steps { list-style: none; margin: 2px 0 4px; padding: 0; }
+.steps li { display: flex; align-items: center; gap: 9px; padding: 3px 0; }
+.steps li code { font-size: 12.5px; }
+.steps .muted { color: var(--faint); font-size: 12.5px; }
+.no-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); flex: none; }
+.bad-dot { width: 8px; height: 8px; border-radius: 50%; background: #d08a2e; flex: none; }
+.steps .spin, .steps .ok-dot { flex: none; }
 .chip { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; font-size: 13.5px; color: var(--muted); }
 .chip:hover { background: var(--hover); color: var(--text); }
 .chip svg { width: 13px; height: 13px; }
@@ -203,9 +216,15 @@ details[open] > summary .chev { transform: rotate(180deg); }
       <form class="composer" id="composer">
         <textarea id="input" rows="1" autofocus></textarea>
         <div class="composer-row">
-          <div class="effort">
-            <button type="button" class="chip" id="effortBtn"></button>
-            <div class="menu" id="effortMenu"></div>
+          <div class="chips">
+            <div class="effort"><button type="button" class="chip" id="modelBtn"></button><div class="menu" id="modelMenu"></div></div>
+            <div class="effort" id="effortBox">
+              <button type="button" class="chip" id="effortBtn"></button>
+              <div class="menu" id="effortMenu"></div>
+            </div>
+            <div class="effort" id="reasonBox"><button type="button" class="chip" id="reasonBtn"></button><div class="menu" id="reasonMenu"></div></div>
+            <button type="button" class="chip" id="onlineBtn"></button>
+            <div class="effort" id="timeBox"><button type="button" class="chip" id="timeBtn"></button><div class="menu" id="timeMenu"></div></div>
           </div>
           <button type="submit" class="send" id="sendBtn" disabled></button>
         </div>
@@ -236,8 +255,34 @@ const T = FR ? {
   copy: "Copier", copied: "Copié", retry: "Réessayer", stop: "Arrêter", send: "Envoyer", del: "Supprimer",
   delAsk: "Supprimer cette conversation ?", stopped: "Réponse interrompue.", offline: "Le serveur Vint ne répond pas.",
   hide: "Masquer le panneau", show: "Afficher le panneau", theme: "Thème : clair, sombre ou automatique",
-  sugg: ["C'est quoi le port 6379 ?", "Découpe 10.0.0.0/24 en 4 sous-réseaux de 50 machines", "Quelle RFC définit TLS 1.3 ?",
-         "Identifie : SSH-2.0-OpenSSH_9.6p1 Ubuntu", "Quel MSS dans un tunnel WireGuard à MTU 1492 ?"],
+  sugg: ["C'est quoi le port 6379 ?", "Dois-je fermer le port 445 ?", "OpenSSH 9.6 est-il touché par CVE-2024-6387 ?",
+         "Vérifie les sources sur la CVE-2021-44228", "Identifie : SSH-2.0-OpenSSH_9.6p1 Ubuntu"],
+  model: "Modèle", modelHead: "Profil de Vint (mêmes poids, méthode différente)", classic: ["Classique", "L'ancien réglage d'effort, comme tcpcat aujourd'hui"],
+  auto: ["Auto", "Choisit le profil selon la question"],
+  reason: "Réflexion", reasonHead: "Niveau de réflexion", reasonDefault: ["Par défaut", "Le niveau habituel du profil"],
+  lv: {minimal: ["Minimal", "1 essai, aucune relance"], low: ["Low", "1 essai, relancé en cas de contradiction"],
+       medium: ["Medium", "3 essais, le mieux vérifié est gardé"], high: ["High", "5 essais, objectif et contrôle écrits"],
+       ultra: ["Ultra", "9 essais, abstention si rien n'est vérifié"], auto: ["Auto", "Choisi selon la question"]},
+  online: "Internet", onlineOn: "Internet : activé", onlineOff: "Internet : non",
+  onlineTip: "Nova, Astral et Zenith consultent les sources officielles (et SearXNG pour Astral et Zenith). Seuls des identifiants publics sortent.",
+  time: "Temps", timeHead: "Temps maximal par réponse", timeFree: ["Libre", "Pas de limite"],
+  prof: p => `${p.tools} outil(s), ${p.online ? `${p.sources} source(s)${p.web ? ` + ${p.web} recherche(s) web` : ""}` : "hors ligne"}, ~${p.time} s`,
+  famLive: (t, l, n, of, s) => `${t} · ${l} — essai ${Math.min(n + 1, of)} sur ${of} · ${s}`,
+  famDone: (t, l, n, agree, st, s) => `${t} · ${l} · ${n} essai${n > 1 ? "s" : ""}, ${agree} d'accord · ${st} · ${s}`,
+  st: {verified: "affirmations confirmées par les sources", ok: "non vérifiée", unconfirmed: "en partie non confirmée",
+       unsure: "essais en désaccord", cannot_confirm: "abstention", no_answer: "pas de réponse",
+       sourced: "extraits cités des sources", clarify: "question à préciser"},
+  why: "Pourquoi ce choix", checked: "Vérifié", unconf: "Non confirmé", contra: "Contredit", sent: "Ce qui est parti sur Internet",
+  quiet: "processeur seul, en arrière-plan : un entraînement utilise le GPU", skipped: n => `${n} essai(s) sauté(s) faute de temps`,
+  famSearch: (t, l) => `${t} · ${l} — recherche sur Internet…`, tryN: n => `Essai ${n}`, runs: "Essais", keptTry: "réponse retenue", differs: "dit autre chose",
+  ph: {think: "réfléchit…", text: "rédige la réponse…"},
+  webLive: name => `Recherche sur Internet… ${name}`,
+  webDone: (n, w, s) => `Recherché sur Internet · ${n} source${n > 1 ? "s" : ""} officielle${n > 1 ? "s" : ""}${w ? `, ${w} recherche${w > 1 ? "s" : ""} web` : ""} · ${s}`,
+  src: {nvd_cve: "NVD (NIST)", nvd_recent: "NVD (NIST), CVE récentes", kev: "CISA KEV", certfr: "CERT-FR (ANSSI)",
+        epss: "FIRST EPSS", ghsa: "GitHub Advisory Database", osv: "OSV", rfc: "RFC Editor", web: "Recherche web (SearXNG)",
+        page: "Lecture de la page"},
+  how: {cache: "depuis le cache", stale: "cache ancien", none: "rien trouvé", refused: "refusé", error: "injoignable"},
+  results: n => `${n} résultat${n > 1 ? "s" : ""}`, sentNote: "Seul l'identifiant indiqué part sur Internet.",
 } : {
   new: "New chat", recents: "Recents", none: "No conversations yet",
   placeholder: "Ask about a port, a service, an address…", reply: "Reply…",
@@ -254,8 +299,33 @@ const T = FR ? {
   copy: "Copy", copied: "Copied", retry: "Retry", stop: "Stop", send: "Send", del: "Delete",
   delAsk: "Delete this conversation?", stopped: "Answer stopped.", offline: "The Vint server is not answering.",
   hide: "Hide sidebar", show: "Show sidebar", theme: "Theme: light, dark or auto",
-  sugg: ["What is port 6379?", "Split 10.0.0.0/24 into 4 subnets of 50 hosts", "Which RFC defines TLS 1.3?",
-         "Identify: SSH-2.0-OpenSSH_9.6p1 Ubuntu", "MSS inside a WireGuard tunnel at MTU 1492?"],
+  sugg: ["What is port 6379?", "Should I close port 445?", "Is OpenSSH 9.6 affected by CVE-2024-6387?",
+         "Verify the sources on CVE-2021-44228", "Identify: SSH-2.0-OpenSSH_9.6p1 Ubuntu"],
+  model: "Model", modelHead: "Vint profile (same weights, another method)", classic: ["Classic", "The old effort setting, as tcpcat uses today"],
+  auto: ["Auto", "Picks the profile from the question"],
+  reason: "Reasoning", reasonHead: "Reasoning level", reasonDefault: ["Default", "The profile's usual level"],
+  lv: {minimal: ["Minimal", "1 try, never retried"], low: ["Low", "1 try, retried on a contradiction"],
+       medium: ["Medium", "3 tries, the best checked one kept"], high: ["High", "5 tries, goal and check written"],
+       ultra: ["Ultra", "9 tries, abstains when nothing is verified"], auto: ["Auto", "Picked from the question"]},
+  online: "Internet", onlineOn: "Internet: on", onlineOff: "Internet: off",
+  onlineTip: "Nova, Astral and Zenith consult official sources (and SearXNG for Astral and Zenith). Only public identifiers go out.",
+  time: "Time", timeHead: "Longest time per answer", timeFree: ["Free", "No limit"],
+  prof: p => `${p.tools} tool call(s), ${p.online ? `${p.sources} source(s)${p.web ? ` + ${p.web} web search(es)` : ""}` : "offline"}, ~${p.time} s`,
+  famLive: (t, l, n, of, s) => `${t} · ${l} — try ${Math.min(n + 1, of)} of ${of} · ${s}`,
+  famDone: (t, l, n, agree, st, s) => `${t} · ${l} · ${n} tr${n > 1 ? "ies" : "y"}, ${agree} agree · ${st} · ${s}`,
+  st: {verified: "claims backed by sources", ok: "not verified", unconfirmed: "partly unconfirmed",
+       unsure: "tries disagree", cannot_confirm: "abstained", no_answer: "no answer", sourced: "quoted from sources", clarify: "needs clarifying"},
+  why: "Why this choice", checked: "Verified", unconf: "Unconfirmed", contra: "Contradicts", sent: "What went out to the Internet",
+  quiet: "CPU only, in the background: a training run has the GPU", skipped: n => `${n} tr(ies) skipped for time`,
+  famSearch: (t, l) => `${t} · ${l} — searching the Internet…`, tryN: n => `Try ${n}`, runs: "Tries", keptTry: "answer kept", differs: "says something else",
+  ph: {think: "thinking…", text: "writing the answer…"},
+  webLive: name => `Searching the Internet… ${name}`,
+  webDone: (n, w, s) => `Searched the Internet · ${n} official source${n > 1 ? "s" : ""}${w ? `, ${w} web search${w > 1 ? "es" : ""}` : ""} · ${s}`,
+  src: {nvd_cve: "NVD (NIST)", nvd_recent: "NVD (NIST), recent CVEs", kev: "CISA KEV", certfr: "CERT-FR (ANSSI)",
+        epss: "FIRST EPSS", ghsa: "GitHub Advisory Database", osv: "OSV", rfc: "RFC Editor", web: "Web search (SearXNG)",
+        page: "Reading the page"},
+  how: {cache: "from the cache", stale: "old cache", none: "nothing found", refused: "refused", error: "unreachable"},
+  results: n => `${n} result${n > 1 ? "s" : ""}`, sentNote: "Only the identifier shown goes out.",
 };
 document.documentElement.lang = FR ? "fr" : "en";
 document.querySelectorAll("[data-t]").forEach(el => el.textContent = T[el.dataset.t]);
@@ -271,6 +341,7 @@ const ICON = {
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
   bulb: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
   wrench: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8-1.3-1.3a4 4 0 0 0-5-5L14 2l.7 4.3zM3 21l6-6"/></svg>',
+  globe: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></svg>',
   gauge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg>',
   mark: '<svg viewBox="12 6 40 54"><path d="M13 26 L17 7 L28.5 17.5 H35.5 L47 7 L51 26 V43 C51 53 42.5 59 32 59 C21.5 59 13 53 13 43 Z" fill="var(--mark)"/><circle cx="23" cy="34.5" r="4" fill="#1f4fd1"/><circle cx="32" cy="34.5" r="4" fill="#1f4fd1"/><circle cx="41" cy="34.5" r="4" fill="#1f4fd1"/></svg>',
 };
@@ -281,7 +352,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;",
 function inline(s) {
   return esc(s)
     .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[\s(])(https?:\/\/[^\s<]+[^\s<.,;)])/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
 }
 function md(text) {
   const out = [];
@@ -297,11 +369,13 @@ function md(text) {
     let list = null;
     const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
     part.split("\n").forEach(line => {
-      const ul = line.match(/^\s*[-•*]\s+(.*)$/), ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
+      const ul = line.match(/^\s*[-•*]\s+(.*)$/), ol = line.match(/^\s*(\d+)[.)]\s+(.*)$/);
       if (ul || ol) {
         const kind = ul ? "ul" : "ol";
-        if (list !== kind) { close(); out.push(`<${kind}>`); list = kind; }
-        out.push(`<li>${inline((ul || ol)[1])}</li>`);
+        if (list !== kind) {  // a numbered list cut by bullets goes on at its own number
+          close(); out.push(kind === "ol" && +ol[1] > 1 ? `<ol start="${+ol[1]}">` : `<${kind}>`); list = kind;
+        }
+        out.push(`<li>${inline(ul ? ul[1] : ol[2])}</li>`);
       } else if (line.trim()) {
         close();
         out.push(`<p>${inline(line)}</p>`);
@@ -316,7 +390,12 @@ function md(text) {
 let convs = JSON.parse(localStorage.getItem("vint.convs") || "[]");
 let current = null, busy = null, info = null;
 let effort = localStorage.getItem("vint.effort") || "medium";
-const save = () => localStorage.setItem("vint.convs", JSON.stringify(convs.slice(0, 200)));
+let model = localStorage.getItem("vint.model") || "auto";
+let reasoning = localStorage.getItem("vint.reasoning") || "";
+let online = localStorage.getItem("vint.online") === "1";
+let maxTime = localStorage.getItem("vint.maxtime") || "";
+// the diagnostic stays in this tab only: it is large, and the browser's storage is small
+const save = () => localStorage.setItem("vint.convs", JSON.stringify(convs.slice(0, 200), (k, v) => k === "diagnostic" ? undefined : v));
 const conv = () => convs.find(c => c.id === current);
 
 // the model's history: [{user}, {assistant: segs}] without the turn being answered
@@ -364,9 +443,94 @@ function delibHTML(m, live) {
   return `<details class="think"><summary>${ICON.bulb}<span class="label">${T.delibDone(secs(d.ms || 0), total || d.of, votes.length ? votes[0][1] : 0)}</span>${ICON.chev}</summary><div class="content">${esc(T.delibHow)}<ul class="votes">${list}</ul></div></details>`;
 }
 
+function webHTML(m, live) {
+  const f = m.fam, steps = f.steps || [];
+  if (!steps.length) return "";
+  const running = steps.find(x => x.state === "start");
+  const name = x => (T.src[x.kind] || x.kind) + (x.what ? ` · ${x.what}` : "");
+  const items = steps.map(x => {
+    const dot = x.state === "start" ? `<span class="spin"></span>` : x.found ? `<span class="ok-dot"></span>`
+      : ["refused", "error"].includes(x.how) ? `<span class="bad-dot"></span>` : `<span class="no-dot"></span>`;
+    const extra = x.state === "start" ? "" : (x.kind === "web" || x.kind === "page") && x.found ? T.results(x.n || 0)
+      : !x.found ? (T.how[x.how] || T.how.none) : ["cache", "stale"].includes(x.how) ? T.how[x.how] : "";
+    return `<li>${dot}<span>${esc(T.src[x.kind] || x.kind)}</span>${x.what ? `<code>${esc(x.what)}</code>` : ""}${extra ? `<span class="muted">${esc(extra)}</span>` : ""}</li>`;
+  }).join("");
+  const searching = live && f.searching;
+  if (searching) {
+    return `<details class="think live" open><summary>${ICON.globe}<span class="label">${esc(T.webLive(running ? name(running) : ""))}</span>${ICON.chev}</summary><div class="content"><ul class="steps">${items}</ul><div class="note">${T.sentNote}</div></div></details>`;
+  }
+  const official = steps.filter(x => x.kind !== "web" && x.kind !== "page" && x.state === "done" && x.found).length;
+  const web = steps.filter(x => (x.kind === "web" || x.kind === "page") && x.state === "done").length;
+  return `<details class="think"><summary>${ICON.globe}<span class="label">${esc(T.webDone(official, web, secs(f.webMs || 0)))}</span>${ICON.chev}</summary><div class="content"><ul class="steps">${items}</ul><div class="note">${T.sentNote}</div></div></details>`;
+}
+
+function diagHTML(f) {
+  const d = f.diagnostic;
+  if (!d || !d.understanding) return "";
+  const u = d.understanding, ev = d.evidence || {}, fr = FR;
+  const L = fr ? {title: "Diagnostic", subject: "Sujet principal", second: "Sujets secondaires", aspects: "Aspects",
+                  intent: "Intention", detail: "Détail attendu", fixes: "Corrections d'orthographe", subs: "Sous-questions",
+                  docs: "Documents retenus", claims: "Affirmations de l'essai retenu", reasons: "Raisons", times: "Temps par étape",
+                  stop: "Arrêt anticipé", none: "aucun", premises: "Prémisses de la question vérifiées",
+                  amb: "Sens possibles"}
+                : {title: "Diagnostic", subject: "Main subject", second: "Secondary subjects", aspects: "Aspects",
+                  intent: "Intent", detail: "Detail expected", fixes: "Spelling fixes", subs: "Sub-questions",
+                  docs: "Documents kept", claims: "Claims of the kept try", reasons: "Reasons", times: "Time per step",
+                  stop: "Early stop", none: "none", premises: "Premises of the question checked",
+                  amb: "Possible meanings"};
+  const li = xs => xs.length ? `<ul>${xs.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p class="muted">${L.none}</p>`;
+  const subs = (ev.by_sub || []).map(s => `${esc(s.sub)} — ${(s.docs || []).slice(0, 2).map(x => `${esc(x.label)} <span class="muted">(${x.score})</span>`).join(" ; ") || `<span class="muted">${L.none}</span>`}`);
+  const kept = (d.tries || [])[d.kept - 1] || {};
+  const claims = ((kept.check || {}).claims || []).map(c => `<b>${esc(c.state)}</b> ${esc(c.text)}${c.source ? ` <span class="muted">← ${esc(c.source)}</span>` : ""}${c.why ? ` <span class="muted">(${esc(c.why)})</span>` : ""}`);
+  const reasons = ((kept.check || {}).reasons || []).map(esc);
+  const times = Object.entries(d.timings || {}).map(([k, v]) => `${esc(k)} : ${v} s`);
+  const premises = (d.premises || []).map(p => `${esc(p.text)}${p.source ? ` <span class="muted">← ${esc(p.source)}</span>` : ""}`);
+  const meanings = ((d.ambiguity || {}).meanings || []).map(m => `${esc(m.expansion)} <span class="muted">(${m.docs} documents)</span>`);
+  return `<details class="think"><summary><span class="label">${L.title}</span>${ICON.chev}</summary><div class="content">
+    <p><b>${L.subject}</b> : ${esc(u.main || L.none)} · <b>${L.second}</b> : ${esc((u.secondary || []).join(", ") || L.none)} · <b>${L.aspects}</b> : ${esc((u.aspects || []).join(", ") || L.none)}</p>
+    <p><b>${L.intent}</b> : ${esc(u.intent)} · <b>${L.detail}</b> : ${esc(u.detail)}${(u.fixes || []).length ? ` · <b>${L.fixes}</b> : ${esc(u.fixes.map(x => x.join(" → ")).join(", "))}` : ""}${d.early_stop ? ` · <b>${L.stop}</b> : ${esc(d.early_stop)}` : ""}</p>
+    <p><b>${L.subs}</b></p>${li(subs)}
+    ${premises.length ? `<p><b>${L.premises}</b></p>${li(premises)}` : ""}
+    ${meanings.length ? `<p><b>${L.amb}</b></p>${li(meanings)}` : ""}
+    <p><b>${L.claims}</b></p>${li(claims)}
+    <p><b>${L.reasons}</b></p>${li(reasons)}
+    <p><b>${L.times}</b></p>${li(times)}
+  </div></details>`;
+}
+
+function runsHTML(f, live) {
+  return (f.runs || []).map(r => {
+    const going = live && r.ms == null;
+    const tools = (r.tools || []).map(x => `<code>${esc(x.call)}</code>${going && !x.done ? `<span class="spin"></span>` : ""}`).join("");
+    const now = going && r.phase && r.phase !== "call" && r.phase !== "result" ? `<span class="muted">${esc(T.ph[r.phase] || "")}</span>` : "";
+    // at the end: green when the try says what the kept answer says, grey when it says something else
+    const dot = going ? `<span class="spin"></span>` : r.agrees === false ? `<span class="no-dot"></span>` : `<span class="ok-dot"></span>`;
+    const tag = going ? "" : r.kept ? T.keptTry : r.agrees === false ? T.differs : "";
+    const issues = going || !(r.issues || []).length ? "" : r.issues.slice(0, 2).join(", ");
+    const time = going ? Date.now() - r.t0 : r.ms;
+    return `<li>${dot}<span>${esc(T.tryN(r.n))}</span>${tools}${now}${tag ? `<span class="muted">${esc(tag)}</span>` : ""}${issues ? `<span class="muted">${esc(issues)}</span>` : ""}${time != null && !isNaN(time) ? `<span class="muted">${secs(time)}</span>` : ""}</li>`;
+  }).join("");
+}
+
+function famHTML(m, live) {
+  const f = m.fam, lv = l => (T.lv[l] || [l])[0];
+  if (!f.status) {
+    const label = !f.title ? T.thinkingLive : f.searching ? T.famSearch(f.title, lv(f.level))
+      : T.famLive(f.title, lv(f.level), f.n || 0, f.tries || 1, secs(Date.now() - f.t0));
+    const runs = runsHTML(f, true);
+    return `<details class="think live fam" open><summary>${ICON.bulb}<span class="label">${esc(label)}</span>${ICON.chev}</summary><div class="content">${runs ? `<ul class="steps">${runs}</ul>` : ""}${(f.why || []).map(w => esc(w)).join("<br>")}</div></details>`;
+  }
+  const v = f.verification || {}, list = (h, xs) => xs && xs.length ? `<div class="sub">${h}</div><ul>${xs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const runs = runsHTML(f, false);
+  let body = (runs ? `<div class="sub">${T.runs}</div><ul class="steps">${runs}</ul>` : "") + list(T.why, f.why) + list(T.checked, v.verified) + list(T.unconf, v.unconfirmed) + list(T.contra, v.contradictions)
+    + list(T.sent, f.lookups) + (f.quiet ? `<div class="note">${T.quiet}</div>` : "") + (f.skipped ? `<div class="note">${T.skipped(f.skipped)}</div>` : "");
+  const label = T.famDone(f.title, lv(f.level), f.tries, f.agree, T.st[f.status] || f.status, secs(f.seconds * 1000));
+  return `<details class="think fam"><summary>${ICON.bulb}<span class="label">${esc(label)}</span>${ICON.chev}</summary><div class="content">${body}</div></details>`;
+}
+
 function assistantHTML(m, live) {
   const segs = m.segs || [];
-  let html = m.delib ? delibHTML(m, live) : "", i = 0, k = 0;
+  let html = m.fam ? famHTML(m, live) + webHTML(m, live) + (live ? "" : diagHTML(m.fam)) : m.delib ? delibHTML(m, live) : "", i = 0, k = 0;
   while (i < segs.length) {
     const s = segs[i];
     if ("think" in s) {
@@ -388,12 +552,13 @@ function assistantHTML(m, live) {
     }
     i++;
   }
-  if (live && !segs.length && !m.delib) html += `<div class="typing"><i></i><i></i><i></i></div>`;
+  if (live && !segs.length && !m.delib && (!m.fam || (m.fam.title && !m.fam.searching))) html += `<div class="typing"><i></i><i></i><i></i></div>`;
   if (m.error) html += `<div class="err">${esc(m.error)}</div>`;
   if (m.stopped) html += `<div class="note">${T.stopped}</div>`;
   if (!live) {
-    const lvl = T[m.effort || "medium"][0];
-    html += `<div class="actions"><button data-act="copy" title="${T.copy}">${ICON.copy}</button><button data-act="retry" title="${T.retry}">${ICON.retry}</button><span class="tag">${T.effort} : ${esc(lvl)}</span></div>`;
+    const tag = m.fam && m.fam.title ? `${m.fam.title} · ${(T.lv[m.fam.level] || [m.fam.level])[0]}${m.fam.online ? " · " + T.online : ""}`
+      : `${T.effort} : ${T[m.effort || "medium"][0]}`;
+    html += `<div class="actions"><button data-act="copy" title="${T.copy}">${ICON.copy}</button><button data-act="retry" title="${T.retry}">${ICON.retry}</button><span class="tag">${esc(tag)}</span></div>`;
   }
   return html;
 }
@@ -415,7 +580,16 @@ function renderThread() {
   thread.innerHTML = "";
   if (!c) return;
   c.messages.forEach((m, i) => thread.appendChild(messageEl(m, i, busy && busy.conv === c.id && i === c.messages.length - 1)));
+  keepTime(thread);
   scrollDown(true);
+}
+
+// the live answer is rebuilt at each event and every half second: the spinners, the shine and the dots
+// run on the page's one clock (start time 0), so a rebuilt one goes on where the old one was
+function keepTime(root) {
+  if (!root.getAnimations) return;
+  for (const a of root.getAnimations({subtree: true}))
+    if (["shine", "rot", "pulse"].includes(a.animationName) && a.startTime !== 0) a.startTime = 0;
 }
 
 let raf = 0;
@@ -431,6 +605,7 @@ function renderLive() {
     const fresh = messageEl(c.messages[idx], idx, true);
     fresh.querySelectorAll("details").forEach((d, i) => { if (i < keepOpen.length - 1) d.open = keepOpen[i]; });
     old.replaceWith(fresh);
+    keepTime(fresh);
     scrollDown(false);
   });
 }
@@ -462,8 +637,10 @@ function remove(id) {
 
 // ------------------------------------------------------------------ talking to the model
 async function ask(question, c) {
+  const fam = model !== "classic";
   const m = {role: "assistant", segs: [], effort};
-  if (effort === "max") m.delib = {t0: Date.now(), n: 0, of: 9};
+  if (fam) m.fam = {t0: Date.now(), n: 0};
+  else if (effort === "max") m.delib = {t0: Date.now(), n: 0, of: 9};
   c.messages.push(m);
   c.updated = Date.now();
   const ctl = new AbortController();
@@ -474,7 +651,8 @@ async function ask(question, c) {
   try {
     const res = await fetch("/api/chat", {
       method: "POST", headers: {"Content-Type": "application/json"}, signal: ctl.signal,
-      body: JSON.stringify({question, history: history(c).slice(0, -1), effort, lang: c.lang || (FR ? "fr" : "en")}),
+      body: JSON.stringify(Object.assign({question, history: history(c).slice(0, -1), effort, lang: c.lang || (FR ? "fr" : "en")},
+        fam ? {model, reasoning: reasoning || null, online, max_time: maxTime ? +maxTime : null} : {})),
     });
     if (!res.ok || !res.body) throw new Error(T.offline);
     const reader = res.body.getReader(), dec = new TextDecoder();
@@ -497,8 +675,40 @@ async function ask(question, c) {
           cur[ev.kind] += ev.text;
         } else if (ev.t === "close") { endThink(m); cur = null; }
         else if (ev.t === "result") { m.segs.push({result: ev.text}); cur = null; }
-        else if (ev.t === "try") { m.delib.n = ev.n; m.delib.of = ev.of; }
+        else if (ev.t === "choice") Object.assign(m.fam, ev);
+        else if (ev.t === "lookup") {
+          const f = m.fam, steps = f.steps = f.steps || [];
+          if (!f.webT0) f.webT0 = Date.now();
+          f.searching = true;
+          const same = steps.find(x => x.kind === ev.kind && x.what === ev.what && x.state === "start");
+          if (ev.state === "start" && !same) steps.push({kind: ev.kind, what: ev.what, state: "start"});
+          else if (same) Object.assign(same, ev);
+        }
+        else if (ev.t === "try_start") {
+          const f = m.fam;
+          if (f.searching) { f.searching = false; f.webMs = Date.now() - f.webT0; }
+          f.n = ev.n - 1; f.tries = ev.of;
+          (f.runs = f.runs || []).push({n: ev.n, t0: Date.now()});  // listed, not written out: the answer comes once, at the end
+        }
+        else if (ev.t === "phase" && m.fam) {
+          const r = (m.fam.runs || []).find(x => x.ms == null);
+          if (r) {
+            r.phase = ev.kind;
+            if (ev.kind === "call") (r.tools = r.tools || []).push({call: ev.call});
+            if (ev.kind === "result") { const x = (r.tools || []).find(y => !y.done); if (x) x.done = true; }
+          }
+        }
+        else if (ev.t === "try") {
+          const d = m.fam || m.delib; d.n = ev.n;
+          if (m.fam) { m.fam.tries = ev.of; const r = (m.fam.runs || []).find(x => x.n === ev.n); if (r && r.ms == null) r.ms = Date.now() - r.t0; }
+          else d.of = ev.of;
+        }
         else if (ev.t === "done") {
+          if (m.fam && ev.family) {
+            const mine = m.fam.runs || [];
+            Object.assign(m.fam, ev.family); m.fam.searching = false; m.think = null;
+            m.fam.runs = (ev.family.runs || []).map(x => Object.assign({}, mine.find(y => y.n === x.n) || {}, x));
+          }
           if (m.delib) { m.delib.ms = Date.now() - m.delib.t0; m.delib.votes = ev.votes || []; }
           endThink(m); if (ev.segs) m.segs = ev.segs; if (ev.lang) c.lang = ev.lang; if (ev.stopped) m.stopped = true; }
         else if (ev.t === "error") m.error = ev.text;
@@ -510,6 +720,7 @@ async function ask(question, c) {
     else m.error = e.message === T.offline ? T.offline : `${T.offline} (${e.message})`;
   }
   endThink(m);
+  if (m.fam && !m.fam.status) m.fam = null;  // stopped or failed before the end
   busy = null;
   c.updated = Date.now();
   save(); setSend(); renderThread(); renderList();
@@ -558,7 +769,40 @@ $("effortMenu").onclick = e => {
   effort = b.dataset.effort; localStorage.setItem("vint.effort", effort);
   renderEffort(); $("effortMenu").classList.remove("open"); input.focus();
 };
-document.addEventListener("click", () => $("effortMenu").classList.remove("open"));
+document.addEventListener("click", () => ["effortMenu", "modelMenu", "reasonMenu", "timeMenu"].forEach(id => $(id).classList.remove("open")));
+
+function item(attr, key, on, name, desc) {
+  return `<button type="button" data-${attr}="${esc(key)}" class="${on ? "on" : ""}"><div><div class="name">${esc(name)}</div><div class="desc">${esc(desc)}</div></div><span class="check">${ICON.check}</span></button>`;
+}
+function renderFamily() {
+  const profs = (info && info.models) || [];
+  const cur = model === "auto" ? T.auto[0] : model === "classic" ? T.classic[0] : ((profs.find(p => p.id === model) || {}).title || model).replace("Vint ", "");
+  $("modelBtn").innerHTML = `${ICON.mark.replace("<svg", '<svg style="width:14px;height:14px"')}<span>${T.model} : ${esc(cur)}</span>${ICON.chev.replace('class="chev"', "")}`;
+  $("modelMenu").innerHTML = `<div class="head">${T.modelHead}</div>` + item("model", "auto", model === "auto", T.auto[0], T.auto[1])
+    + profs.map(p => item("model", p.id, model === p.id, p.title, T.prof(p))).join("") + item("model", "classic", model === "classic", T.classic[0], T.classic[1]);
+  const fam = model !== "classic";
+  $("effortBox").style.display = fam ? "none" : "";
+  ["reasonBox", "timeBox"].forEach(id => $(id).style.display = fam ? "" : "none");
+  $("onlineBtn").style.display = fam ? "" : "none";
+  const rl = reasoning ? T.lv[reasoning][0] : T.reasonDefault[0];
+  $("reasonBtn").innerHTML = `${ICON.gauge}<span>${T.reason} : ${esc(rl)}</span>${ICON.chev.replace('class="chev"', "")}`;
+  $("reasonMenu").innerHTML = `<div class="head">${T.reasonHead}</div>` + item("reason", "", !reasoning, T.reasonDefault[0], T.reasonDefault[1])
+    + ["auto", "minimal", "low", "medium", "high", "ultra"].map(k => item("reason", k, reasoning === k, T.lv[k][0], T.lv[k][1])).join("");
+  $("onlineBtn").innerHTML = `<span>${online ? T.onlineOn : T.onlineOff}</span>`;
+  $("onlineBtn").classList.toggle("on-line", online);
+  $("onlineBtn").title = T.onlineTip;
+  $("timeBtn").innerHTML = `<span>${T.time} : ${maxTime ? maxTime + " s" : T.timeFree[0]}</span>${ICON.chev.replace('class="chev"', "")}`;
+  $("timeMenu").innerHTML = `<div class="head">${T.timeHead}</div>` + item("time", "", !maxTime, T.timeFree[0], T.timeFree[1])
+    + ["10", "20", "40", "60", "120"].map(k => item("time", k, maxTime === k, k + " s", k === "40" ? "tcpcat --ai-deep" : "")).join("");
+}
+for (const [btn, menu] of [["modelBtn", "modelMenu"], ["reasonBtn", "reasonMenu"], ["timeBtn", "timeMenu"]]) {
+  $(btn).onclick = e => { e.stopPropagation(); ["effortMenu", "modelMenu", "reasonMenu", "timeMenu"].forEach(id => id !== menu && $(id).classList.remove("open")); $(menu).classList.toggle("open"); };
+}
+$("modelMenu").onclick = e => { const b = e.target.closest("[data-model]"); if (!b) return; model = b.dataset.model; localStorage.setItem("vint.model", model); renderFamily(); $("modelMenu").classList.remove("open"); input.focus(); };
+$("reasonMenu").onclick = e => { const b = e.target.closest("[data-reason]"); if (!b) return; reasoning = b.dataset.reason; localStorage.setItem("vint.reasoning", reasoning); renderFamily(); $("reasonMenu").classList.remove("open"); input.focus(); };
+$("timeMenu").onclick = e => { const b = e.target.closest("[data-time]"); if (!b) return; maxTime = b.dataset.time; localStorage.setItem("vint.maxtime", maxTime); renderFamily(); $("timeMenu").classList.remove("open"); input.focus(); };
+$("onlineBtn").onclick = () => { online = !online; localStorage.setItem("vint.online", online ? "1" : "0"); renderFamily(); input.focus(); };
+setInterval(() => { if (busy) { const c = conv(); const m = c && c.messages[c.messages.length - 1]; if (m && m.fam && !m.fam.status) renderLive(); } }, 500);
 
 $("suggestions").innerHTML = T.sugg.map(s => `<button type="button">${esc(s)}</button>`).join("");
 $("suggestions").onclick = e => { const b = e.target.closest("button"); if (b) submit(b.textContent); };
@@ -613,9 +857,11 @@ fetch("/api/info").then(r => r.json()).then(i => {
   info = i;
   $("modelInfo").innerHTML = `<b>${esc(i.name)}</b> ${esc(i.version)} · ${esc(i.params)} · ${esc(i.backend.toUpperCase())}`;
   $("modelInfo").title = `${i.weights} · context ${i.context}`;
+  if (i.quiet) $("modelInfo").innerHTML += ` · ${FR ? "discret" : "quiet"}`;
+  renderFamily();
 }).catch(() => { $("modelInfo").textContent = T.offline; });
 
-renderEffort(); setSend(); renderList(); renderThread();
+renderEffort(); renderFamily(); setSend(); renderList(); renderThread();
 </script>
 </body>
 </html>
