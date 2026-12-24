@@ -1,0 +1,1368 @@
+# Phrases-types de Vint pour tcpcat --ai et --ai-deep : à écrire toi-même.
+#
+# Ces phrases sont tout ce que Vint écrit quand on l'interroge sur un port :
+# son raisonnement (think, goal, check) et sa réponse (text). Elles remplacent
+# celles de training/gen_sft.py écrites avec Claude.
+#
+# RÈGLE : tes propres mots. Ne pars ni de mes phrases d'origine dans
+# gen_sft.py, ni des textes du dictionnaire de tcpcat, ni d'un outil d'IA ou
+# de traduction automatique. Écris toi-même le français ET l'anglais.
+#
+# COMMENT REMPLIR
+# - Sous `fr:` et `en:`, écris de 1 à 3 versions par langue. Plus il y a de
+#   versions, plus Vint varie ses tournures. Chaque version commence par
+#   « - | » et le texte va sur la ligne suivante, indenté de 8 espaces :
+#
+#     fr:
+#       - |
+#         Ta phrase, avec {p} si besoin.
+#       - |
+#         Une autre façon de le dire.
+#
+# - Les variables entre accolades sont remplacées automatiquement. Utilise
+#   seulement celles listées dans `variables`, écrites exactement ainsi. Tu
+#   peux en omettre, pas en inventer.
+# - Le français et l'anglais doivent dire la même chose, pas forcément mot à
+#   mot.
+# - Les questions des utilisateurs de gen_sft.py restent (du contexte, jamais
+#   appris). Tu peux en ajouter de ta main dans la section N (facultative) :
+#   c'est ce qui apprend à Vint les vraies façons de demander.
+# - Vérification : .venv/bin/python training/human/check_phrases.py
+#
+# TYPES DE PHRASES
+# - think : raisonnement avant ou après l'outil. 1 ou 2 phrases courtes, à la
+#   1re personne, sans mise en forme ni commande.
+# - goal : au niveau d'effort élevé, ce que Vint comprend de la demande. Une
+#   phrase. Garde le même début pour tous les goal.
+# - check : au niveau d'effort élevé, la vérification finale. Une phrase.
+#   Garde le même début pour tous les check.
+# - text : la réponse lue par l'utilisateur. Phrases complètes, commandes
+#   entre accents graves (`...`).
+#
+# TYPOGRAPHIE
+# - Français : espace avant « : ; ? ! », guillemets « ».
+# - Anglais : pas d'espace avant la ponctuation, guillemets " ".
+#
+# VARIABLES
+#   {p}            numéro du port (ex. 6379)
+#   {proto}        tcp ou udp
+#   {PROTO}        TCP ou UDP
+#   {name}         nom du service donné par l'outil (ex. Redis)
+#   {expo}         exposition prévue : public / restreint / privé (en : public / restricted / private)
+#   {risk}         niveau de risque : info / faible / moyen / élevé / critique (en : info / low / medium / high / critical)
+#   {iana}         nom que le registre IANA attribue au port
+#   {others}       autres noms IANA du même port, séparés par des virgules
+#   {also}         ta phrase P18 remplie, ou rien s'il n'y a qu'un nom
+#   {range}        ton libellé de plage (P25) : système, enregistrée ou dynamique
+#   {cmd_listen}   `sudo ss -ltnp | grep :{p}` (ou -lunp en UDP)
+#   {cmd_process}  `sudo ss -ltnp` (ou -lunp en UDP)
+#   {cmd_linux}    `sudo ss -ltnp | grep :{p}`
+#   {cmd_macos}    `sudo lsof -nP -iTCP:{p} -sTCP:LISTEN`
+#   (sudo : sans lui, ss et lsof ne montrent pas les processus des autres utilisateurs)
+#
+# ASSEMBLAGE : le code met en minuscule la première lettre d'une phrase
+# placée après « : » (P13, S05, S06), et normalise les apostrophes en '.
+
+version: 1
+
+# Écris « humain » quand tout le texte de ce fichier est de ta main (sans IA ni
+# traduction automatique). Sans cela, aucune donnée d'entraînement n'est écrite.
+provenance: ""
+
+slots:
+
+# ===================================================================
+# PORTS : 30 phrases-types
+# ===================================================================
+
+# --- A. Port connu du dictionnaire de tcpcat : raisonnement ---------
+
+- id: P01
+  type: think
+  situation: "Question sur un port que tcpcat connaît. Vint va appeler l'outil port()."
+  variables: [p, proto, PROTO]
+  sens: "Nommer le port en jeu et dire qu'on le vérifie avec l'outil plutôt que de répondre de mémoire."
+  format: "1 ou 2 phrases."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P02
+  type: think
+  situation: "La question demande en plus si c'est grave ou dangereux. Ajouté juste après P01."
+  variables: []
+  sens: "Noter qu'il faudra aussi l'exposition prévue du service pour juger de la gravité."
+  format: "1 phrase complète."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P03
+  type: think
+  situation: "L'outil a répondu avec le service et son exposition prévue."
+  variables: [name, expo]
+  sens: "Résumer ce que dit l'outil et annoncer qu'on répond sur cette base."
+  format: "1 phrase."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P04
+  type: goal
+  situation: "Reformulation de la demande avant de répondre."
+  variables: [p, proto]
+  sens: "Énoncer la demande : identifier le service du port."
+  format: "SANS ponctuation finale. Le code ajoute un point, ou P05 si on demande si c'est grave."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P05
+  type: goal
+  situation: "Suite de P04 quand la question demande aussi si c'est grave."
+  variables: []
+  sens: "Ajouter la seconde partie de la demande : la gravité de cette ouverture."
+  format: "Commence par une virgule, se termine par un point."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P06
+  type: check
+  situation: "Vérification finale sur un port connu."
+  variables: [name, p, proto, expo]
+  sens: "Confirmer que la réponse repose sur le résultat de l'outil et sur rien d'autre."
+  format: "1 phrase."
+  fr:
+    - |
+  en:
+    - |
+
+# --- B. Port connu du dictionnaire : la réponse ----------------------
+# Ces morceaux sont assemblés dans cet ordre : P07, P08 à P11 (un seul selon
+# l'exposition), P30 (facultatif), P12 (si le protocole est en clair), P13 +
+# P14 ou P15 (si le service n'est pas public). Si on a demandé si c'est
+# grave, le verdict (P08 à P11) passe en premier.
+# Le texte du dictionnaire (description, raison, conseil) n'est plus repris :
+# je l'ai écrit avec Claude.
+
+- id: P07
+  type: text
+  situation: "Annoncer le service trouvé sur le port."
+  variables: [p, proto, name]
+  sens: "Associer le port au service trouvé par l'outil."
+  format: "1 phrase. {name} peut être un nom commun (« Serveur Minecraft », « Agent A2A ») : choisis une tournure qui marche avec ou sans article."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P08
+  type: text
+  situation: "Verdict pour un service à exposition publique."
+  variables: [name]
+  sens: "Verdict rassurant, justifié par la nature publique de ce type de service."
+  format: "1 phrase."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P09
+  type: text
+  situation: "Verdict pour un service à exposition restreinte. Première phrase de la réponse à « c'est grave ? », et constat des rapports de tcpcat."
+  variables: [name, risk]
+  sens: "Verdict nuancé qui répond directement : exposition acceptable sous condition ; si tu peux, le niveau de risque {risk} quand tout Internet peut le joindre. Pas de mesure ici, le conseil suit (sinon il serait dit deux fois)."
+  format: "1 phrase."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P10
+  type: text
+  situation: "Service privé à risque élevé ou critique, et l'utilisateur demande si c'est grave."
+  variables: [name, risk]
+  sens: "Verdict ferme : confirmer la gravité, dire où le service ne doit pas être joignable, citer {risk}."
+  format: "1 phrase. Doit se lire aussi après « Que dois-je en penser ? » : ne commence pas par oui ou non."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P11
+  type: text
+  situation: "Service privé, dans les autres cas."
+  variables: [name, risk]
+  sens: "Verdict : le service ne doit pas être exposé à Internet ; citer {risk}."
+  format: "1 phrase."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P12
+  type: text
+  situation: "Le protocole du service n'est pas chiffré."
+  variables: []
+  sens: "Avertir du risque propre à un protocole non chiffré."
+  format: "1 phrase."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P13
+  type: text
+  situation: "Introduit l'action recommandée (suivie de P14 ou P15)."
+  variables: []
+  sens: "Une courte amorce du genre « que faire »."
+  format: "Quelques mots terminés par « : ». Idéalement 2 ou 3 versions."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P14
+  type: text
+  situation: "Conseil pour un service qui doit rester privé (suit P13)."
+  variables: [p]
+  sens: "Mesures concrètes pour garder le service privé (où il écoute, filtrage du port {p}, accès d'administration). Choisis toi-même les mesures et leur formulation."
+  format: "Commence par une minuscule. 1 phrase."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P15
+  type: text
+  situation: "Conseil pour un service à exposition restreinte (suit P13)."
+  variables: [p]
+  sens: "Mesure concrète pour limiter l'accès au port {p} à des sources de confiance."
+  format: "Commence par une minuscule. 1 phrase."
+  fr:
+    - |
+  en:
+    - |
+
+# --- C. Port connu seulement du registre IANA -------------------------
+# C'est le cas le plus fréquent dans tcpcat --ai : tcpcat n'interroge Vint
+# que sur les ports que son dictionnaire ne connaît pas.
+
+- id: P16
+  type: think
+  situation: "Avant d'appeler l'outil, version courte. Sert pour le registre IANA, les ports inconnus et le premier tour des conversations de suivi."
+  variables: [p, proto]
+  sens: "Nommer le port et dire qu'on vérifie avec l'outil."
+  format: "Très court, 1 phrase."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P17
+  type: think
+  situation: "L'outil ne trouve le port que dans le registre IANA."
+  variables: []
+  sens: "Constater la source unique (registre IANA, aucun avis de sécurité de tcpcat) et annoncer comment on va répondre."
+  format: "1 ou 2 phrases."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P18
+  type: text
+  situation: "Le registre donne plusieurs noms pour ce port."
+  variables: [others]
+  sens: "Mentionner les autres noms."
+  format: "Entre parenthèses. Placé après le nom principal dans P19 ; le code ajoute l'espace avant."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P19
+  type: text
+  situation: "Réponse principale pour un port connu seulement de l'IANA."
+  variables: [p, proto, iana, also]
+  sens: "Donner le nom attribué par le registre IANA et préciser la valeur de cette information (une attribution, pas une preuve de ce qui écoute)."
+  format: "1 ou 2 phrases. {iana} entre guillemets (« » en français, \" \" en anglais), {also} juste après le guillemet fermant."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P20
+  type: text
+  situation: "Suite de P19, première variante de conseil."
+  variables: [p, cmd_listen]
+  sens: "Indiquer un moyen de vérifier ce qui écoute réellement ({cmd_listen}, ou un scan tcpcat -sV)."
+  format: "1 phrase. La commande telle quelle."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P21
+  type: text
+  situation: "Suite de P19, seconde variante de conseil."
+  variables: [cmd_process]
+  sens: "Indiquer comment identifier le processus ({cmd_process}) et quoi faire s'il n'a pas à être joignable depuis Internet."
+  format: "1 phrase."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P22
+  type: goal
+  situation: "Reformulation de la demande. Sert pour le registre IANA et les ports inconnus."
+  variables: [p, proto]
+  sens: "Énoncer la demande : savoir ce qui tourne sur ce port."
+  format: "Même début que P04. Se termine par un point."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P23
+  type: check
+  situation: "Vérification finale, port connu seulement de l'IANA."
+  variables: [iana]
+  sens: "Confirmer que seule l'IANA nomme le port et que la réponse reste prudente sur ce point."
+  format: "1 phrase. Même début que P06."
+  fr:
+    - |
+  en:
+    - |
+
+# --- D. Port inconnu de tous ------------------------------------------
+
+- id: P24
+  type: think
+  situation: "Ni tcpcat ni l'IANA ne connaissent le port."
+  variables: []
+  sens: "Constater qu'aucune source ne connaît le port, s'engager à ne pas deviner, annoncer le contenu de la réponse (plage, recherche du processus)."
+  format: "1 ou 2 phrases."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P25
+  type: libellés
+  situation: "Nom des trois plages de ports, insérés dans P26 à la place de {range}."
+  variables: []
+  sens: "Plage système : ports 0 à 1023. Plage enregistrée : 1024 à 49151. Plage dynamique ou éphémère : 49152 à 65535."
+  format: "Quelques mots chacun, sans majuscule ni point."
+  fr_plages:
+    systeme: ""
+    enregistree: ""
+    dynamique: ""
+  en_plages:
+    systeme: ""
+    enregistree: ""
+    dynamique: ""
+
+- id: P26
+  type: text
+  situation: "Réponse pour un port inconnu de tous."
+  variables: [p, range]
+  sens: "Dire qu'aucune source (dictionnaire de tcpcat, registre IANA) ne connaît ce port, et donner sa plage."
+  format: "SANS ponctuation finale. Le code ajoute P27 pour un port dynamique, un point sinon."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P27
+  type: text
+  situation: "Suite de P26 quand le port est dans la plage dynamique (49152 et plus)."
+  variables: []
+  sens: "Expliquer à quoi servent habituellement les ports de cette plage et ce que cela suggère ici."
+  format: "Commence par un deux-points (en français avec une espace avant, en anglais sans), se termine par un point."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P28
+  type: text
+  situation: "Fin de la réponse pour un port inconnu."
+  variables: [p, cmd_linux, cmd_macos]
+  sens: "Indiquer comment trouver le processus ({cmd_linux}, {cmd_macos}) et quoi faire si le port n'a pas de raison d'être ouvert."
+  format: "1 ou 2 phrases."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P29
+  type: check
+  situation: "Vérification finale, port inconnu."
+  variables: []
+  sens: "Confirmer qu'aucune source ne connaît le port et qu'aucun service n'est avancé."
+  format: "1 phrase. Même début que P06."
+  fr:
+    - |
+  en:
+    - |
+
+- id: P30
+  type: text
+  facultatif: true
+  situation: "Nouveau : remplace la raison tirée du dictionnaire (que je ne peux pas te laisser reprendre). Pour un service privé ou restreint."
+  variables: [name]
+  sens: "Une raison générale pour laquelle exposer un service interne ou d'administration est risqué."
+  format: "1 phrase. Laisse vide si tu n'en veux pas."
+  fr:
+    - |
+  en:
+    - |
+
+# ===================================================================
+# SUIVI : 8 phrases-types
+# (+ réutilisation de P16, P04 et P07 à P15 pour le premier tour)
+# ===================================================================
+
+- id: S01
+  type: check
+  situation: "Premier tour d'une conversation de suivi, vérification courte."
+  variables: [name]
+  sens: "Confirmer que l'outil a trouvé le service."
+  format: "1 phrase courte. Même début que P06."
+  fr:
+    - |
+  en:
+    - |
+
+- id: S02
+  type: think
+  situation: "L'utilisateur remercie."
+  variables: []
+  sens: "C'est un remerciement, il n'y a ni question ni outil à appeler."
+  format: "1 phrase."
+  fr:
+    - |
+  en:
+    - |
+
+- id: S03
+  type: text
+  situation: "Réponse à un remerciement."
+  variables: []
+  sens: "Une réponse courte et amicale, qui peut inviter à poser une autre question réseau ou sécurité."
+  format: "1 ou 2 phrases. Idéalement 3 versions."
+  fr:
+    - |
+  en:
+    - |
+
+- id: S04
+  type: think
+  situation: "Question de suivi avec un pronom (« et c'est dangereux ? », « comment le protéger ? »)."
+  variables: [name, p]
+  sens: "Résoudre le pronom : identifier le service dont on parlait ({name}, port {p}) et annoncer qu'on consulte à nouveau l'outil."
+  format: "1 ou 2 phrases."
+  fr:
+    - |
+  en:
+    - |
+
+- id: S05
+  type: text
+  situation: "Suivi « est-ce dangereux ? ». Amorce placée avant la raison (P30), après le verdict."
+  variables: []
+  sens: "Une amorce du genre « pourquoi »."
+  format: "1 ou 2 mots terminés par « : »."
+  fr:
+    - |
+  en:
+    - |
+
+- id: S06
+  type: text
+  situation: "Suivi « comment le sécuriser ? ». Amorce placée après le conseil (P14 ou P15), avant la raison (P30)."
+  variables: []
+  sens: "Une amorce du genre « la raison »."
+  format: "Quelques mots terminés par « : »."
+  fr:
+    - |
+  en:
+    - |
+
+- id: S07
+  type: goal
+  situation: "Reformulation d'une question de suivi."
+  variables: [name]
+  sens: "Énoncer la demande en la rattachant au service de la question précédente ({name})."
+  format: "1 phrase. Même début que P04."
+  fr:
+    - |
+  en:
+    - |
+
+- id: S08
+  type: check
+  situation: "Vérification finale d'une question de suivi."
+  variables: [name]
+  sens: "Confirmer que la réponse porte sur le bon service ({name})."
+  format: "1 phrase. Même début que P06."
+  fr:
+    - |
+  en:
+    - |
+
+# ===================================================================
+# VERSION 2 : 29 cases facultatives pour des réponses d'ingénieur
+# ===================================================================
+# Toutes facultatives : une case vide laisse la réponse générique (P08 à P15).
+# Même règle : tes propres mots, sans IA ni traduction automatique.
+
+# --- E. Répondre directement à « dois-je le fermer ? » -------------
+
+- id: C01
+  type: text
+  facultatif: true
+  situation: "Question « dois-je fermer ce port ? », service public."
+  variables: [name]
+  sens: "Répondre d'emblée : pas besoin de le fermer si ce service est voulu, et à quelle condition."
+  format: "1 phrase complète, en tête de réponse."
+  fr:
+    - |
+  en:
+    - |
+
+- id: C02
+  type: text
+  facultatif: true
+  situation: "Question « dois-je fermer ce port ? », service restreint."
+  variables: [name]
+  sens: "Répondre d'emblée : le garder, mais seulement pour des sources connues."
+  format: "1 phrase complète, en tête de réponse."
+  fr:
+    - |
+  en:
+    - |
+
+- id: C03
+  type: text
+  facultatif: true
+  situation: "Question « dois-je fermer ce port ? », service privé."
+  variables: [name, risk]
+  sens: "Répondre d'emblée : oui, le fermer à Internet, ce qui ne veut pas dire arrêter le service."
+  format: "1 phrase complète, en tête de réponse."
+  fr:
+    - |
+  en:
+    - |
+
+# --- F. Port ouvert, service présumé, exposition dangereuse --------
+
+- id: L01
+  type: text
+  facultatif: true
+  situation: "Analyse détaillée de tcpcat --ai-deep seulement (depuis la V6, plus en conversation). Placée après l'annonce du service. Pas de question."
+  variables: [p, proto, name]
+  sens: "Distinguer le port ouvert (un fait) du service (seulement présumé d'après le numéro) ; dire comment le confirmer, par exemple `tcpcat -sV`."
+  format: "1 ou 2 phrases complètes."
+  fr:
+    - |
+  en:
+    - |
+
+- id: L02
+  type: text
+  facultatif: true
+  situation: "Service privé ou restreint, dans l'analyse détaillée de tcpcat --ai-deep seulement (depuis la V6, plus en conversation ni en suivi). Pas de question."
+  variables: [name, risk]
+  sens: "Le danger réel dépend d'où le port est joignable : depuis Internet ou seulement depuis le réseau local."
+  format: "1 ou 2 phrases complètes."
+  fr:
+    - |
+  en:
+    - |
+
+# --- G. Conseils adaptés au type de service -------------------------
+# Chaque case remplace le conseil générique (P13 + P14/P15) pour tous les
+# services de sa catégorie. Le conseil doit protéger sans casser l'usage
+# normal du service.
+
+- id: A-web
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie web : Serveur web (HTTP), Serveur web (HTTPS), Service web sur un port alternatif, nginx, Apache httpd, Microsoft IIS, Caddy, lighttpd et 6 autres."
+  variables: [name, p]
+  sens: "Ce qui compte pour un service web : chiffrement, mises à jour, interfaces d'administration mises à part."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-database
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie database : MySQL / MariaDB, MariaDB, PostgreSQL, Microsoft SQL Server, Écouteur Oracle Database, MongoDB, Redis, Memcached et 6 autres."
+  variables: [name, p]
+  sens: "Garder la base joignable par les serveurs d'application qui l'utilisent, et par eux seuls."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-file-transfer
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie file-transfer : FTP, vsftpd, ProFTPD, Pure-FTPd, FileZilla Server, Microsoft FTP Service, NFS, rpcbind / portmapper et 3 autres."
+  variables: [name, p]
+  sens: "Partage ou transfert de fichiers : version chiffrée, et seulement pour les machines qui en ont besoin."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-mail
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie mail : Serveur de mail (SMTP), Envoi de mail, Postfix, Exim, Sendmail, Microsoft Exchange SMTP, POP3 (en clair), IMAP (en clair) et 3 autres."
+  variables: [name, p]
+  sens: "Messagerie : ce qui doit rester public pour recevoir le courrier, et ce qui doit être protégé."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-orchestration
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie orchestration : API du moteur Docker, API du moteur Docker (TLS), Serveur d'API Kubernetes, Kubelet API, API kubelet en lecture seule, etcd, Ordonnanceur / contrôleur Kubernetes, kube-proxy health et 3 autres."
+  variables: [name, p]
+  sens: "Protéger sans couper la communication entre les nœuds du cluster."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-industrial
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie industrial : Modbus/TCP, Siemens S7, BACnet, DNP3, IEC 60870-5-104, EtherNet/IP, OPC UA, Niagara Fox et 3 autres."
+  variables: [name, p]
+  sens: "Automates et protocoles industriels : réseau isolé, accès distant seulement par un chemin contrôlé."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-remote-access
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie remote-access : SSH, Piège à SSH (tarpit), OpenSSH, Dropbear SSH, libssh, Telnet, Bureau à distance (RDP), VNC et 2 autres."
+  variables: [name, p]
+  sens: "Réduire qui peut se connecter, sans se couper soi-même l'accès."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-ai
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie ai : Ollama, vLLM, Serveur llama.cpp, API de modèles compatible OpenAI, Open WebUI, ComfyUI, Serveur MCP, Serveur MCP (autorisation requise)."
+  variables: [name, p]
+  sens: "Service d'IA souvent sans authentification : comment le garder utilisable sans l'ouvrir à tous."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-game
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie game : Serveur Minecraft, Minecraft RCON, Serveur TeamSpeak 3, ServerQuery de TeamSpeak, Serveur Rust, RCON Rust, Mumble, Pterodactyl Wings."
+  variables: [name, p]
+  sens: "Le port du jeu reste public ; les consoles et ports d'administration, non."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-administration
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie administration : Portainer, IPMI / BMC, Webmin, Jenkins, Gitea / Forgejo, Jupyter, MinIO."
+  variables: [name, p]
+  sens: "Interface d'administration : jamais publique ; par où y accéder quand même."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-monitoring
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie monitoring : Prometheus, Exporteur de métriques Prometheus, Alertmanager, Grafana, Uptime Kuma, Kibana, SNMP."
+  variables: [name, p]
+  sens: "Rester joignable par le serveur de supervision, et par lui seul."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-messaging
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie messaging : RabbitMQ, Apache Kafka, ZooKeeper, MQTT, MQTT over TLS, NATS."
+  variables: [name, p]
+  sens: "Joignable par les applications qui publient et consomment, pas au-delà."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-windows
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie windows : WinRM, SMB (partage Windows), Session NetBIOS, Microsoft RPC."
+  variables: [name, p]
+  sens: "Services réseau Windows : où ils ont leur place et où ils ne l'ont pas."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-vpn
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie vpn : OpenVPN, WireGuard."
+  variables: [name, p]
+  sens: "C'est le point d'entrée public : ce qui compte pour qu'il le reste sans risque."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-printing
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie printing : IPP / CUPS, Port d'impression brut (JetDirect)."
+  variables: [name, p]
+  sens: "Impression : où ce service a sa place."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-secrets
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie secrets : HashiCorp Vault."
+  variables: [name, p]
+  sens: "Gestion des secrets : qui doit pouvoir le joindre, et comment."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-voice
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie voice : SIP (téléphonie IP)."
+  variables: [name, p]
+  sens: "Voix sur IP : limiter aux opérateurs et appareils connus sans couper les appels."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: A-iot
+  type: text
+  facultatif: true
+  situation: "Conseil pour un service de catégorie iot : RTSP (flux vidéo)."
+  variables: [name, p]
+  sens: "Caméras et objets connectés : comment y accéder sans les exposer directement."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+# --- H. Usages différents d'un même protocole ------------------------
+# Remplacent la case de leur catégorie pour ce seul service. Tout service peut
+# avoir la sienne : voir la section M plus bas. Pas de question ici (elles
+# servent aussi dans les rapports de tcpcat) : la question va dans K-<id>.
+
+- id: X-dns
+  type: text
+  facultatif: true
+  situation: "Conseil pour le DNS (port 53, TCP et UDP)."
+  variables: [name, p]
+  sens: "Distinguer les deux usages : serveur faisant autorité et résolveur, et dire ce que chacun doit accepter."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: X-http
+  type: text
+  facultatif: true
+  situation: "Conseil pour HTTP (port 80)."
+  variables: [name, p]
+  sens: "Distinguer un site public d'une interface d'administration ou d'une API interne servie en HTTP."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: X-etcd
+  type: text
+  facultatif: true
+  situation: "Conseil pour etcd (2379 : clients comme l'API Kubernetes ; 2380 : les autres membres etcd)."
+  variables: [name, p]
+  sens: "Protéger etcd sans couper le cluster, en tenant compte du rôle du port {p}."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: X-snmp
+  type: text
+  facultatif: true
+  situation: "Conseil pour SNMP (161/udp)."
+  variables: [name, p]
+  sens: "Rester joignable par le serveur de supervision ; distinguer SNMP v1/v2c et v3."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+# --- I. Mieux comprendre les questions de suivi ----------------------
+
+- id: S09
+  type: think
+  facultatif: true
+  situation: "Suivi « est-ce dangereux ? ». Ajouté après S04."
+  variables: [name]
+  sens: "Dire ce que la question de suivi demande : la gravité pour {name}."
+  format: "1 phrase."
+  fr:
+    - |
+  en:
+    - |
+
+- id: S10
+  type: think
+  facultatif: true
+  situation: "Suivi « comment le sécuriser ? ». Ajouté après S04."
+  variables: [name]
+  sens: "Dire ce que la question de suivi demande : protéger {name} sans l'empêcher de fonctionner."
+  format: "1 phrase."
+  fr:
+    - |
+  en:
+    - |
+
+# ===================================================================
+# VERSION 3 : 17 cases facultatives (réponse directe, reformulation,
+# question quand le contexte manque, conseils propres à un service)
+# ===================================================================
+# Même règle : tes propres mots, sans IA ni traduction automatique.
+#
+# LONGUEUR DES RÉPONSES (fixée par le code, pas par tes phrases) :
+#   « c'est quoi ? »        le service, ce qu'il fait (services_fonction.yaml)
+#                           et, pour un service privé, qu'il doit le rester :
+#                           3 phrases au plus, sans conseil non demandé ;
+#   « c'est grave ? »,
+#   « dois-je fermer ? »    la réponse directe d'abord, puis le conseil
+#                           (le détail L01, L02 est pour tcpcat --ai-deep) ;
+#   tcpcat --ai             3 phrases au plus, sans question : le constat, le
+#                           service, puis la 1re phrase du conseil seulement
+#                           (mets la mesure principale en premier) ;
+#   tcpcat --ai-deep        l'analyse détaillée, sans question.
+
+# --- J. Réponse directe pour un port non identifié --------------------
+
+- id: U01
+  type: text
+  facultatif: true
+  situation: "Port inconnu de tcpcat et de l'IANA, et la question demande si c'est dangereux ou s'il faut le fermer. Placée en tête de la réponse, avant P26. Sert aussi dans tcpcat --ai-deep."
+  variables: [p, proto]
+  sens: "Répondre d'abord à la question : on ne peut pas juger sans savoir quel programme écoute ; dire ce qui permettra de juger."
+  format: "1 phrase complète, commençant par une majuscule. Pas de question."
+  fr:
+    - |
+  en:
+    - |
+
+- id: U02
+  type: text
+  facultatif: true
+  situation: "Port connu seulement du registre IANA, et la question demande si c'est dangereux ou s'il faut le fermer. Placée en tête de la réponse, avant P19. Sert aussi dans tcpcat --ai-deep."
+  variables: [p, proto, iana]
+  sens: "Répondre d'abord : le nom donné par l'IANA ne suffit pas à juger le danger ; c'est le programme réellement présent qui compte."
+  format: "1 phrase complète, commençant par une majuscule. Pas de question."
+  fr:
+    - |
+  en:
+    - |
+
+# --- K. Reformuler selon ce qui est demandé --------------------------
+
+- id: G01
+  type: goal
+  facultatif: true
+  situation: "Reformulation quand la question est « dois-je fermer ce port ? » (port connu de tcpcat). Remplace P04 + P05."
+  variables: [p, proto]
+  sens: "Énoncer la demande : savoir s'il faut fermer ce port, et ce que la fermeture changerait."
+  format: "1 phrase. Même début que P04. Se termine par un point."
+  fr:
+    - |
+  en:
+    - |
+
+- id: G02
+  type: goal
+  facultatif: true
+  situation: "Reformulation pour un port connu seulement de l'IANA ou inconnu, quand la question demande si c'est dangereux ou s'il faut le fermer. Remplace P22."
+  variables: [p, proto]
+  sens: "Énoncer la demande : savoir si ce port présente un danger, alors qu'aucun service n'est identifié avec certitude."
+  format: "1 phrase. Même début que P04. Se termine par un point."
+  fr:
+    - |
+  en:
+    - |
+
+- id: S11
+  type: goal
+  facultatif: true
+  situation: "Suivi « est-ce dangereux ? ». Remplace S07."
+  variables: [name]
+  sens: "Énoncer la demande : le danger de laisser {name} joignable."
+  format: "1 phrase. Même début que P04. Se termine par un point."
+  fr:
+    - |
+  en:
+    - |
+
+- id: S12
+  type: goal
+  facultatif: true
+  situation: "Suivi « comment le sécuriser ? ». Remplace S07."
+  variables: [name]
+  sens: "Énoncer la demande : protéger {name} sans l'empêcher de servir ceux qui en ont besoin."
+  format: "1 phrase. Même début que P04. Se termine par un point."
+  fr:
+    - |
+  en:
+    - |
+
+# --- L. Demander le contexte quand il manque -------------------------
+# Pour un service restreint (SSH, DNS…), la bonne réponse dépend de qui doit
+# le joindre. En conversation, Vint pose alors la question (K01, ou K-<id>
+# pour un service précis, par exemple K-dns) au lieu d'un conseil au hasard ;
+# la personne répond (R01 ou R02, écrits par toi : ce que dirait quelqu'un) ;
+# Vint conseille ensuite (R11 ou R12, puis le conseil du service).
+# Jamais dans les rapports de tcpcat, qui ne peuvent pas répondre.
+# Quand la question donne déjà ce contexte (R03, R04, écrits par toi), Vint
+# répond directement. Ces conversations ne sont générées que si leurs cases
+# sont toutes remplies (K01, R01, R02, R10, R11, R12 ; R03, R04, R11, R12).
+
+- id: K01
+  type: text
+  facultatif: true
+  situation: "Service restreint, question « c'est grave ? » ou « dois-je fermer ? » sans contexte. Dernière phrase de la réponse."
+  variables: [name, p]
+  sens: "Demander qui doit pouvoir joindre {name} (tout Internet, quelques adresses connues, ou seulement le réseau local), parce que la réponse en dépend."
+  format: "1 question, terminée par « ? »."
+  fr:
+    - |
+  en:
+    - |
+
+- id: R01
+  type: user
+  facultatif: true
+  situation: "Réponse de la personne à K01 : le service doit être joignable depuis Internet. C'est la personne qui parle, pas Vint."
+  variables: [name]
+  sens: "Dire, comme le dirait quelqu'un, que {name} doit rester accessible depuis Internet (par exemple pour travailler à distance)."
+  format: "1 phrase courte, ton naturel (fautes de frappe permises)."
+  fr:
+    - |
+  en:
+    - |
+
+- id: R02
+  type: user
+  facultatif: true
+  situation: "Réponse de la personne à K01 : seul le réseau local ou quelques adresses doivent joindre le service. C'est la personne qui parle."
+  variables: [name]
+  sens: "Dire, comme le dirait quelqu'un, que {name} ne sert qu'en interne ou depuis quelques adresses connues."
+  format: "1 phrase courte, ton naturel."
+  fr:
+    - |
+  en:
+    - |
+
+- id: R03
+  type: user
+  facultatif: true
+  situation: "Question de la personne qui donne déjà le contexte : le service restreint doit être joignable depuis Internet. C'est la personne qui parle. Vint répond alors sans redemander (R11, puis le conseil)."
+  variables: [name, p]
+  sens: "Demander si c'est grave ou s'il faut fermer le port {p}, en disant dans la même question que {name} doit rester accessible depuis Internet."
+  format: "1 question, ton naturel."
+  fr:
+    - |
+  en:
+    - |
+
+- id: R04
+  type: user
+  facultatif: true
+  situation: "Question de la personne qui donne déjà le contexte : le service ne sert qu'en interne, mais il répond depuis Internet. C'est la personne qui parle. Vint répond sans redemander (R12, puis le conseil)."
+  variables: [name, p]
+  sens: "Demander si c'est grave, en disant dans la même question que {name} ne devrait servir qu'au réseau local ou à quelques adresses."
+  format: "1 question, ton naturel."
+  fr:
+    - |
+  en:
+    - |
+
+- id: R10
+  type: think
+  facultatif: true
+  situation: "Vint lit la réponse à sa question K01. Pas de nouvel appel d'outil."
+  variables: [name]
+  sens: "Noter ce que la personne vient de préciser sur l'usage de {name}, et que cela suffit pour conseiller."
+  format: "1 phrase."
+  fr:
+    - |
+  en:
+    - |
+
+- id: R11
+  type: text
+  facultatif: true
+  situation: "Réponse de Vint après R01 (accès depuis Internet voulu). Suivie du conseil du service."
+  variables: [name, p]
+  sens: "Constat d'abord : l'ouverture est alors justifiée, et la protection passe par le service lui-même plutôt que par la fermeture. Pas de mesure précise ici : le conseil pour cet usage suit (sinon il serait dit deux fois)."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: R12
+  type: text
+  facultatif: true
+  situation: "Réponse de Vint après R02 (usage interne seulement). Suivie du conseil du service."
+  variables: [name, p]
+  sens: "Constat d'abord : l'accès depuis Internet n'a alors pas de raison d'être. Pas de mesure précise ici (« limite les connexions… ») : le conseil pour cet usage suit (sinon il serait dit deux fois)."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+# --- M. Conseils propres à un service --------------------------------
+# Une case X-<id> remplace le conseil de la catégorie pour ce seul service.
+# <id> est le nom entre crochets dans le résultat de l'outil : « Redis [redis] »
+# donne X-redis. Tu peux en ajouter pour n'importe quel service, sur le modèle
+# de celles-ci ; le vérificateur refuse un <id> inconnu. Pas de question ici.
+
+- id: X-telnet
+  type: text
+  facultatif: true
+  situation: "Conseil pour Telnet (23/tcp, 2323/tcp), souvent sur un routeur, une caméra ou un objet connecté."
+  variables: [name, p]
+  sens: "Passer à un accès chiffré quand l'appareil le permet, sinon limiter Telnet au réseau d'administration ; garder un accès de secours pendant le changement."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: X-redis
+  type: text
+  facultatif: true
+  situation: "Conseil pour Redis (6379/tcp)."
+  variables: [name, p]
+  sens: "Protéger Redis sans couper les applications qui l'utilisent : écoute limitée au réseau privé, mot de passe ou comptes, mode protégé."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: X-postgresql
+  type: text
+  facultatif: true
+  situation: "Conseil pour PostgreSQL (5432/tcp)."
+  variables: [name, p]
+  sens: "Protéger PostgreSQL au-delà du pare-feu : règles d'accès par adresse et par compte, authentification forte, connexions chiffrées."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+
+# ===================================================================
+# VERSION 4 (V6) : 17 cases facultatives (tes propres questions,
+# réponse directe avant la question de contexte, contexte gardé,
+# conseils selon l'usage)
+# ===================================================================
+# Même règle : tes propres mots, sans IA ni traduction automatique.
+
+# --- N. Tes propres questions ----------------------------------------
+# Vint apprend ce que demande une question d'après la case où tu l'écris,
+# pas d'après des mots-clés. Écris-les comme les gens les tapent vraiment :
+# familières, abrégées (« c grave ? »), avec des fautes, indirectes (« mon
+# hébergeur me signale le {p}… », « je vois le {p} dans mon scan, normal ? »).
+# Jusqu'à 10 versions par langue dans ces cases. Le code ajoute en plus, au
+# hasard, des fautes de frappe et des abréviations. Ne reprends aucune
+# question des fichiers de test : le vérificateur la refuse, pour que
+# l'évaluation reste inédite. Ce sont des questions de la personne : jamais
+# apprises comme réponses de Vint.
+
+- id: Q01
+  type: user
+  facultatif: true
+  situation: "Première question de la personne : à quoi sert un port (le port connu, ou non, de tcpcat)."
+  variables: [p]
+  sens: "Demander ce qu'est le port {p} ou ce qui l'utilise, de toutes les façons dont quelqu'un le demanderait."
+  format: "1 question ou phrase de personne, avec {p}. Jusqu'à 10 versions."
+  fr:
+    - |
+  en:
+    - |
+
+- id: Q02
+  type: user
+  facultatif: true
+  situation: "Première question : est-ce grave que ce port soit ouvert."
+  variables: [p]
+  sens: "Demander si le port {p} ouvert est dangereux, inquiétant, normal… y compris sans les mots « grave » ou « dangereux »."
+  format: "1 question ou phrase de personne, avec {p}. Jusqu'à 10 versions."
+  fr:
+    - |
+  en:
+    - |
+
+- id: Q03
+  type: user
+  facultatif: true
+  situation: "Première question : faut-il fermer ce port."
+  variables: [p]
+  sens: "Demander s'il faut fermer, bloquer, couper le port {p}, y compris sans le mot « fermer »."
+  format: "1 question ou phrase de personne, avec {p}. Jusqu'à 10 versions."
+  fr:
+    - |
+  en:
+    - |
+
+- id: Q04
+  type: user
+  facultatif: true
+  situation: "Première question : comment protéger le service de ce port (port connu de tcpcat). Vint répond par le conseil d'abord."
+  variables: [p]
+  sens: "Demander comment sécuriser, protéger, durcir ce qui tourne sur le port {p}."
+  format: "1 question ou phrase de personne, avec {p}. Jusqu'à 10 versions."
+  fr:
+    - |
+  en:
+    - |
+
+- id: Q05
+  type: user
+  facultatif: true
+  situation: "Question qui nomme le service sans donner de port. Vint cherche alors le service par son nom (T01)."
+  variables: [service]
+  sens: "Demander ce qu'est {service} ou à quoi il sert ({service} est le nom court : Redis, SSH, etcd…)."
+  format: "1 question ou phrase de personne, avec {service}, sans numéro de port. Jusqu'à 10 versions."
+  fr:
+    - |
+  en:
+    - |
+
+- id: Q06
+  type: user
+  facultatif: true
+  situation: "Question qui nomme le service sans port et demande si c'est grave qu'il soit joignable."
+  variables: [service]
+  sens: "Demander si {service} exposé ou joignable de l'extérieur pose un problème."
+  format: "1 question ou phrase de personne, avec {service}, sans numéro de port. Jusqu'à 10 versions."
+  fr:
+    - |
+  en:
+    - |
+
+- id: Q07
+  type: user
+  facultatif: true
+  situation: "Question de suite, après une première réponse sur un service : est-ce dangereux de le laisser joignable."
+  variables: []
+  sens: "Demander, sans renommer le service, ce qu'on risque à le laisser ouvert ou joignable depuis Internet."
+  format: "1 question courte de personne. Jusqu'à 10 versions."
+  fr:
+    - |
+  en:
+    - |
+
+- id: Q08
+  type: user
+  facultatif: true
+  situation: "Question de suite : comment le protéger."
+  variables: []
+  sens: "Demander, sans renommer le service, comment le sécuriser."
+  format: "1 question courte de personne. Jusqu'à 10 versions."
+  fr:
+    - |
+  en:
+    - |
+
+- id: Q09
+  type: user
+  facultatif: true
+  situation: "Question de suite : faut-il le fermer. Sert aussi après que la personne a dit qui doit joindre le service : Vint répond alors sans redemander."
+  variables: []
+  sens: "Demander, sans renommer le service, s'il faut le fermer ou le bloquer."
+  format: "1 question courte de personne. Jusqu'à 10 versions."
+  fr:
+    - |
+  en:
+    - |
+
+- id: Q10
+  type: user
+  facultatif: true
+  situation: "La personne remercie (Vint répond par S03)."
+  variables: []
+  sens: "Remercier, comme on le ferait vraiment (« merci », « ok top », « parfait c'est clair »…)."
+  format: "Quelques mots. Jusqu'à 10 versions."
+  fr:
+    - |
+  en:
+    - |
+
+- id: T01
+  type: think
+  facultatif: true
+  situation: "Vint cherche le service nommé dans la question (Q05, Q06), sans numéro de port. Avant l'appel de l'outil service()."
+  variables: [service]
+  sens: "Dire qu'il cherche la fiche de {service} dans le dictionnaire de tcpcat."
+  format: "1 phrase, à la 1re personne."
+  fr:
+    - |
+  en:
+    - |
+
+# --- O. Garder le contexte -------------------------------------------
+# Quand la personne a dit qui doit joindre le service (R01/R02, ou R03/R04
+# dans sa question), Vint s'en souvient pour toute la conversation : à la
+# question suivante (Q09 ou Q07), il répond (C01/C03, P08/P11) sans redemander.
+
+- id: K02
+  type: text
+  facultatif: true
+  situation: "Service restreint, « c'est grave ? » ou « dois-je fermer ? » sans contexte : première phrase, juste avant ta question K01. Remplace P09 (ou C02) dans ce cas, pour ne pas annoncer la question puis la poser."
+  variables: [name, risk]
+  sens: "Répondre directement : cela dépend de qui doit joindre {name} ; ouvert à tout Internet, le risque est {risk}. Ne dis pas de vérifier qui doit y accéder : ta question suit."
+  format: "1 phrase complète, commençant par une majuscule, avec {risk}. Pas de question."
+  fr:
+    - |
+  en:
+    - |
+
+- id: R13
+  type: think
+  facultatif: true
+  situation: "Vint lit une nouvelle question après que la personne a dit qui doit joindre le service. Pas d'appel d'outil."
+  variables: [name]
+  sens: "Noter qu'il sait déjà à qui sert {name} et qu'il répond à partir de là, sans redemander."
+  format: "1 phrase, à la 1re personne."
+  fr:
+    - |
+  en:
+    - |
+
+# --- P. Conseils selon l'usage ---------------------------------------
+# X-<id>-public et X-<id>-interne (et, pour toute une catégorie,
+# A-<catégorie>-public et A-<catégorie>-interne) servent seulement quand la
+# personne a dit si le service doit être joignable depuis Internet (public) ou
+# seulement en interne. Ils passent avant X-<id> et A-<catégorie>. Un seul
+# usage par case : ne parle pas de l'autre. Pas de question ici.
+
+- id: X-dns-public
+  type: text
+  facultatif: true
+  situation: "Conseil pour DNS quand la personne a dit qu'il doit répondre depuis Internet (serveur qui publie un domaine)."
+  variables: [name, p]
+  sens: "Garder les réponses publiques pour les zones publiées, sans servir de résolveur à tout Internet."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: X-dns-interne
+  type: text
+  facultatif: true
+  situation: "Conseil pour DNS quand la personne a dit qu'il ne sert qu'en interne (résolveur du bureau, de la maison)."
+  variables: [name, p]
+  sens: "Ne répondre qu'au réseau interne ; ne rien dire sur la publication d'un domaine."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: X-ssh-public
+  type: text
+  facultatif: true
+  situation: "Conseil pour SSH quand la personne a dit qu'il doit rester joignable depuis Internet (administration à distance)."
+  variables: [name, p]
+  sens: "Protéger un SSH qui reste ouvert : connexion par clé, pas de mot de passe, pas de connexion directe de root, protection contre les essais répétés."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |
+
+- id: X-ssh-interne
+  type: text
+  facultatif: true
+  situation: "Conseil pour SSH quand la personne a dit qu'il ne sert qu'en interne."
+  variables: [name, p]
+  sens: "Ne l'ouvrir qu'au réseau interne ou à quelques adresses ; un VPN pour y accéder de l'extérieur."
+  format: "1 ou 2 phrases complètes, commençant par une majuscule."
+  fr:
+    - |
+  en:
+    - |

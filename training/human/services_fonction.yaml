@@ -1,0 +1,989 @@
+# Vint : ce que fait chaque service, avec tes mots.
+#
+# Une phrase par service et par langue, qui dit à quoi il sert : c'est elle
+# que Vint donne quand on demande « c'est quoi le port 6379 ? », juste après
+# le nom du service. Pas de conseil de sécurité ici (il vient après, seulement
+# quand on le demande).
+#
+# RÈGLES
+#   - Tes propres mots, sans IA ni traduction automatique.
+#   - Ne recopie pas la description affichée par l'outil (« Base de données et
+#     cache en mémoire. ») : elle a été écrite avec Claude, et le vérificateur
+#     la compare à ta phrase.
+#   - 1 phrase, commençant par une majuscule et finissant par un point.
+#     {name} est permis (le nom du service, dans la langue de la question).
+#   - Une case vide laisse la réponse sans explication, rien d'autre.
+#   - Remplis le français et l'anglais ensemble.
+#
+# Vérifier :  .venv/bin/python training/human/check_phrases.py training/human/services_fonction.yaml
+
+# Écris « humain » quand tout le texte de ce fichier est de ta main.
+provenance: ""
+
+services:
+
+# --- web (14) ---------------------------------------------------------
+
+- id: http
+  nom: "Serveur web (HTTP)"
+  name: "Web server (HTTP)"
+  ports: "80/tcp"
+  fr: ""
+  en: ""
+
+- id: https
+  nom: "Serveur web (HTTPS)"
+  name: "Web server (HTTPS)"
+  ports: "443/tcp"
+  fr: ""
+  en: ""
+
+- id: http-alt
+  nom: "Service web sur un port alternatif"
+  name: "Web service on an alternate port"
+  ports: "8080/tcp, 8000/tcp, 8008/tcp, 8081/tcp, 8888/tcp, 8443/tcp"
+  fr: ""
+  en: ""
+
+- id: nginx
+  nom: "nginx"
+  name: "nginx"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: apache
+  nom: "Apache httpd"
+  name: "Apache httpd"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: iis
+  nom: "Microsoft IIS"
+  name: "Microsoft IIS"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: caddy
+  nom: "Caddy"
+  name: "Caddy"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: lighttpd
+  nom: "lighttpd"
+  name: "lighttpd"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: litespeed
+  nom: "LiteSpeed"
+  name: "LiteSpeed"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: cloudflare
+  nom: "Cloudflare"
+  name: "Cloudflare"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: squid
+  nom: "Proxy Squid"
+  name: "Squid proxy"
+  ports: "3128/tcp"
+  fr: ""
+  en: ""
+
+- id: socks
+  nom: "Proxy SOCKS"
+  name: "SOCKS proxy"
+  ports: "1080/tcp"
+  fr: ""
+  en: ""
+
+- id: php-fpm
+  nom: "PHP-FPM (FastCGI)"
+  name: "PHP-FPM (FastCGI)"
+  ports: "9000/tcp"
+  fr: ""
+  en: ""
+
+- id: plex
+  nom: "Serveur multimédia Plex"
+  name: "Plex Media Server"
+  ports: "32400/tcp"
+  fr: ""
+  en: ""
+
+
+# --- database (14) ----------------------------------------------------
+
+- id: mysql
+  nom: "MySQL / MariaDB"
+  name: "MySQL / MariaDB"
+  ports: "3306/tcp"
+  fr: ""
+  en: ""
+
+- id: mariadb
+  nom: "MariaDB"
+  name: "MariaDB"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: postgresql
+  nom: "PostgreSQL"
+  name: "PostgreSQL"
+  ports: "5432/tcp"
+  fr: ""
+  en: ""
+
+- id: mssql
+  nom: "Microsoft SQL Server"
+  name: "Microsoft SQL Server"
+  ports: "1433/tcp"
+  fr: ""
+  en: ""
+
+- id: oracle
+  nom: "Écouteur Oracle Database"
+  name: "Oracle Database listener"
+  ports: "1521/tcp"
+  fr: ""
+  en: ""
+
+- id: mongodb
+  nom: "MongoDB"
+  name: "MongoDB"
+  ports: "27017/tcp, 27018/tcp"
+  fr: ""
+  en: ""
+
+- id: redis
+  nom: "Redis"
+  name: "Redis"
+  ports: "6379/tcp"
+  fr: ""
+  en: ""
+
+- id: memcached
+  nom: "Memcached"
+  name: "Memcached"
+  ports: "11211/tcp"
+  fr: ""
+  en: ""
+
+- id: elasticsearch
+  nom: "Elasticsearch"
+  name: "Elasticsearch"
+  ports: "9200/tcp, 9300/tcp"
+  fr: ""
+  en: ""
+
+- id: couchdb
+  nom: "CouchDB"
+  name: "CouchDB"
+  ports: "5984/tcp"
+  fr: ""
+  en: ""
+
+- id: cassandra
+  nom: "Cassandra"
+  name: "Cassandra"
+  ports: "9042/tcp, 7000/tcp"
+  fr: ""
+  en: ""
+
+- id: influxdb
+  nom: "InfluxDB"
+  name: "InfluxDB"
+  ports: "8086/tcp"
+  fr: ""
+  en: ""
+
+- id: clickhouse
+  nom: "ClickHouse"
+  name: "ClickHouse"
+  ports: "8123/tcp, 9000/tcp"
+  fr: ""
+  en: ""
+
+- id: neo4j
+  nom: "Neo4j"
+  name: "Neo4j"
+  ports: "7474/tcp, 7687/tcp"
+  fr: ""
+  en: ""
+
+
+# --- file-transfer (11) -----------------------------------------------
+
+- id: ftp
+  nom: "FTP"
+  name: "FTP"
+  ports: "21/tcp"
+  fr: ""
+  en: ""
+
+- id: vsftpd
+  nom: "vsftpd"
+  name: "vsftpd"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: proftpd
+  nom: "ProFTPD"
+  name: "ProFTPD"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: pure-ftpd
+  nom: "Pure-FTPd"
+  name: "Pure-FTPd"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: filezilla-ftp
+  nom: "FileZilla Server"
+  name: "FileZilla Server"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: microsoft-ftpd
+  nom: "Microsoft FTP Service"
+  name: "Microsoft FTP Service"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: nfs
+  nom: "NFS"
+  name: "NFS"
+  ports: "2049/tcp"
+  fr: ""
+  en: ""
+
+- id: rpcbind
+  nom: "rpcbind / portmapper"
+  name: "rpcbind / portmapper"
+  ports: "111/tcp"
+  fr: ""
+  en: ""
+
+- id: rsync
+  nom: "Démon rsync"
+  name: "rsync daemon"
+  ports: "873/tcp"
+  fr: ""
+  en: ""
+
+- id: syncthing
+  nom: "Syncthing"
+  name: "Syncthing"
+  ports: "22000/tcp, 22000/udp"
+  fr: ""
+  en: ""
+
+- id: syncthing-gui
+  nom: "Syncthing (interface web)"
+  name: "Syncthing web interface"
+  ports: "8384/tcp"
+  fr: ""
+  en: ""
+
+
+# --- mail (11) --------------------------------------------------------
+
+- id: smtp
+  nom: "Serveur de mail (SMTP)"
+  name: "Mail server (SMTP)"
+  ports: "25/tcp"
+  fr: ""
+  en: ""
+
+- id: smtp-submission
+  nom: "Envoi de mail"
+  name: "Mail submission"
+  ports: "587/tcp, 465/tcp"
+  fr: ""
+  en: ""
+
+- id: postfix
+  nom: "Postfix"
+  name: "Postfix"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: exim
+  nom: "Exim"
+  name: "Exim"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: sendmail
+  nom: "Sendmail"
+  name: "Sendmail"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: microsoft-esmtp
+  nom: "Microsoft Exchange SMTP"
+  name: "Microsoft Exchange SMTP"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: pop3
+  nom: "POP3 (en clair)"
+  name: "POP3 (clear text)"
+  ports: "110/tcp"
+  fr: ""
+  en: ""
+
+- id: imap
+  nom: "IMAP (en clair)"
+  name: "IMAP (clear text)"
+  ports: "143/tcp"
+  fr: ""
+  en: ""
+
+- id: mail-tls
+  nom: "Accès aux boîtes mail en TLS"
+  name: "Mailbox access over TLS"
+  ports: "993/tcp, 995/tcp"
+  fr: ""
+  en: ""
+
+- id: dovecot
+  nom: "Dovecot"
+  name: "Dovecot"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: courier
+  nom: "Courier"
+  name: "Courier"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+
+# --- orchestration (11) -----------------------------------------------
+
+- id: docker-api
+  nom: "API du moteur Docker"
+  name: "Docker Engine API"
+  ports: "2375/tcp"
+  fr: ""
+  en: ""
+
+- id: docker-api-tls
+  nom: "API du moteur Docker (TLS)"
+  name: "Docker Engine API (TLS)"
+  ports: "2376/tcp"
+  fr: ""
+  en: ""
+
+- id: kube-apiserver
+  nom: "Serveur d'API Kubernetes"
+  name: "Kubernetes API server"
+  ports: "6443/tcp"
+  fr: ""
+  en: ""
+
+- id: kubelet
+  nom: "Kubelet API"
+  name: "Kubelet API"
+  ports: "10250/tcp"
+  fr: ""
+  en: ""
+
+- id: kubelet-readonly
+  nom: "API kubelet en lecture seule"
+  name: "Kubelet read-only API"
+  ports: "10255/tcp"
+  fr: ""
+  en: ""
+
+- id: etcd
+  nom: "etcd"
+  name: "etcd"
+  ports: "2379/tcp, 2380/tcp"
+  fr: ""
+  en: ""
+
+- id: kube-control-plane
+  nom: "Ordonnanceur / contrôleur Kubernetes"
+  name: "Kubernetes scheduler / controller manager"
+  ports: "10257/tcp, 10259/tcp"
+  fr: ""
+  en: ""
+
+- id: kube-proxy-health
+  nom: "kube-proxy health"
+  name: "kube-proxy health"
+  ports: "10256/tcp"
+  fr: ""
+  en: ""
+
+- id: spegel
+  nom: "Registre intégré de k3s (Spegel)"
+  name: "k3s embedded registry (Spegel)"
+  ports: "5001/tcp"
+  fr: ""
+  en: ""
+
+- id: consul
+  nom: "HashiCorp Consul"
+  name: "HashiCorp Consul"
+  ports: "8500/tcp, 8300/tcp, 8301/tcp"
+  fr: ""
+  en: ""
+
+- id: nomad
+  nom: "HashiCorp Nomad"
+  name: "HashiCorp Nomad"
+  ports: "4646/tcp"
+  fr: ""
+  en: ""
+
+
+# --- industrial (11) --------------------------------------------------
+
+- id: modbus
+  nom: "Modbus/TCP"
+  name: "Modbus/TCP"
+  ports: "502/tcp"
+  fr: ""
+  en: ""
+
+- id: s7comm
+  nom: "Siemens S7"
+  name: "Siemens S7"
+  ports: "102/tcp"
+  fr: ""
+  en: ""
+
+- id: bacnet
+  nom: "BACnet"
+  name: "BACnet"
+  ports: "47808/tcp, 47808/udp"
+  fr: ""
+  en: ""
+
+- id: dnp3
+  nom: "DNP3"
+  name: "DNP3"
+  ports: "20000/tcp"
+  fr: ""
+  en: ""
+
+- id: iec-104
+  nom: "IEC 60870-5-104"
+  name: "IEC 60870-5-104"
+  ports: "2404/tcp"
+  fr: ""
+  en: ""
+
+- id: ethernet-ip
+  nom: "EtherNet/IP"
+  name: "EtherNet/IP"
+  ports: "44818/tcp, 2222/tcp"
+  fr: ""
+  en: ""
+
+- id: opcua
+  nom: "OPC UA"
+  name: "OPC UA"
+  ports: "4840/tcp"
+  fr: ""
+  en: ""
+
+- id: niagara-fox
+  nom: "Niagara Fox"
+  name: "Niagara Fox"
+  ports: "1911/tcp, 4911/tcp"
+  fr: ""
+  en: ""
+
+- id: codesys
+  nom: "CODESYS"
+  name: "CODESYS"
+  ports: "2455/tcp"
+  fr: ""
+  en: ""
+
+- id: omron-fins
+  nom: "OMRON FINS"
+  name: "OMRON FINS"
+  ports: "9600/tcp"
+  fr: ""
+  en: ""
+
+- id: profinet
+  nom: "PROFINET"
+  name: "PROFINET"
+  ports: "34962/tcp, 34964/tcp"
+  fr: ""
+  en: ""
+
+
+# --- remote-access (10) -----------------------------------------------
+
+- id: ssh
+  nom: "SSH"
+  name: "SSH"
+  ports: "22/tcp"
+  fr: ""
+  en: ""
+
+- id: ssh-tarpit
+  nom: "Piège à SSH (tarpit)"
+  name: "SSH tarpit"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: openssh
+  nom: "OpenSSH"
+  name: "OpenSSH"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: dropbear
+  nom: "Dropbear SSH"
+  name: "Dropbear SSH"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: libssh
+  nom: "libssh"
+  name: "libssh"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: telnet
+  nom: "Telnet"
+  name: "Telnet"
+  ports: "23/tcp, 2323/tcp"
+  fr: ""
+  en: ""
+
+- id: rdp
+  nom: "Bureau à distance (RDP)"
+  name: "Remote Desktop (RDP)"
+  ports: "3389/tcp"
+  fr: ""
+  en: ""
+
+- id: vnc
+  nom: "VNC"
+  name: "VNC"
+  ports: "5900/tcp, 5901/tcp, 5800/tcp"
+  fr: ""
+  en: ""
+
+- id: x11
+  nom: "X11"
+  name: "X11"
+  ports: "6000/tcp, 6001/tcp"
+  fr: ""
+  en: ""
+
+- id: wings-sftp
+  nom: "Pterodactyl SFTP"
+  name: "Pterodactyl SFTP"
+  ports: "2022/tcp"
+  fr: ""
+  en: ""
+
+
+# --- ai (8) ----------------------------------------------------------
+
+- id: ollama
+  nom: "Ollama"
+  name: "Ollama"
+  ports: "11434/tcp"
+  fr: ""
+  en: ""
+
+- id: vllm
+  nom: "vLLM"
+  name: "vLLM"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: llama-cpp
+  nom: "Serveur llama.cpp"
+  name: "llama.cpp server"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: openai-api
+  nom: "API de modèles compatible OpenAI"
+  name: "OpenAI-compatible model API"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: open-webui
+  nom: "Open WebUI"
+  name: "Open WebUI"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: comfyui
+  nom: "ComfyUI"
+  name: "ComfyUI"
+  ports: "8188/tcp"
+  fr: ""
+  en: ""
+
+- id: mcp
+  nom: "Serveur MCP"
+  name: "MCP server"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: mcp-oauth
+  nom: "Serveur MCP (autorisation requise)"
+  name: "MCP server (authorization required)"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+
+# --- game (8) --------------------------------------------------------
+
+- id: minecraft
+  nom: "Serveur Minecraft"
+  name: "Minecraft server"
+  ports: "25565/tcp"
+  fr: ""
+  en: ""
+
+- id: minecraft-rcon
+  nom: "Minecraft RCON"
+  name: "Minecraft RCON"
+  ports: "25575/tcp"
+  fr: ""
+  en: ""
+
+- id: teamspeak
+  nom: "Serveur TeamSpeak 3"
+  name: "TeamSpeak 3 server"
+  ports: "30033/tcp, 9987/udp"
+  fr: ""
+  en: ""
+
+- id: teamspeak-query
+  nom: "ServerQuery de TeamSpeak"
+  name: "TeamSpeak ServerQuery"
+  ports: "10011/tcp, 10022/tcp"
+  fr: ""
+  en: ""
+
+- id: rust-game
+  nom: "Serveur Rust"
+  name: "Rust server"
+  ports: "28015/udp"
+  fr: ""
+  en: ""
+
+- id: rust-rcon
+  nom: "RCON Rust"
+  name: "Rust RCON"
+  ports: "28016/tcp"
+  fr: ""
+  en: ""
+
+- id: mumble
+  nom: "Mumble"
+  name: "Mumble"
+  ports: "64738/tcp, 64738/udp"
+  fr: ""
+  en: ""
+
+- id: pterodactyl-wings
+  nom: "Pterodactyl Wings"
+  name: "Pterodactyl Wings"
+  ports: "8080/tcp"
+  fr: ""
+  en: ""
+
+
+# --- administration (7) ----------------------------------------------
+
+- id: portainer
+  nom: "Portainer"
+  name: "Portainer"
+  ports: "9443/tcp"
+  fr: ""
+  en: ""
+
+- id: ipmi
+  nom: "IPMI / BMC"
+  name: "IPMI / BMC"
+  ports: "623/tcp, 623/udp"
+  fr: ""
+  en: ""
+
+- id: webmin
+  nom: "Webmin"
+  name: "Webmin"
+  ports: "10000/tcp"
+  fr: ""
+  en: ""
+
+- id: jenkins
+  nom: "Jenkins"
+  name: "Jenkins"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: gitea
+  nom: "Gitea / Forgejo"
+  name: "Gitea / Forgejo"
+  ports: "3000/tcp"
+  fr: ""
+  en: ""
+
+- id: jupyter
+  nom: "Jupyter"
+  name: "Jupyter"
+  ports: "aucun port fixe"
+  fr: ""
+  en: ""
+
+- id: minio
+  nom: "MinIO"
+  name: "MinIO"
+  ports: "9001/tcp"
+  fr: ""
+  en: ""
+
+
+# --- monitoring (7) --------------------------------------------------
+
+- id: prometheus
+  nom: "Prometheus"
+  name: "Prometheus"
+  ports: "9090/tcp"
+  fr: ""
+  en: ""
+
+- id: node-exporter
+  nom: "Exporteur de métriques Prometheus"
+  name: "Prometheus node exporter"
+  ports: "9100/tcp"
+  fr: ""
+  en: ""
+
+- id: alertmanager
+  nom: "Alertmanager"
+  name: "Alertmanager"
+  ports: "9093/tcp"
+  fr: ""
+  en: ""
+
+- id: grafana
+  nom: "Grafana"
+  name: "Grafana"
+  ports: "3000/tcp"
+  fr: ""
+  en: ""
+
+- id: uptime-kuma
+  nom: "Uptime Kuma"
+  name: "Uptime Kuma"
+  ports: "3001/tcp"
+  fr: ""
+  en: ""
+
+- id: kibana
+  nom: "Kibana"
+  name: "Kibana"
+  ports: "5601/tcp"
+  fr: ""
+  en: ""
+
+- id: snmp
+  nom: "SNMP"
+  name: "SNMP"
+  ports: "161/udp"
+  fr: ""
+  en: ""
+
+
+# --- messaging (6) ---------------------------------------------------
+
+- id: rabbitmq
+  nom: "RabbitMQ"
+  name: "RabbitMQ"
+  ports: "5672/tcp, 15672/tcp"
+  fr: ""
+  en: ""
+
+- id: kafka
+  nom: "Apache Kafka"
+  name: "Apache Kafka"
+  ports: "9092/tcp"
+  fr: ""
+  en: ""
+
+- id: zookeeper
+  nom: "ZooKeeper"
+  name: "ZooKeeper"
+  ports: "2181/tcp"
+  fr: ""
+  en: ""
+
+- id: mqtt
+  nom: "MQTT"
+  name: "MQTT"
+  ports: "1883/tcp"
+  fr: ""
+  en: ""
+
+- id: mqtt-tls
+  nom: "MQTT over TLS"
+  name: "MQTT over TLS"
+  ports: "8883/tcp"
+  fr: ""
+  en: ""
+
+- id: nats
+  nom: "NATS"
+  name: "NATS"
+  ports: "4222/tcp"
+  fr: ""
+  en: ""
+
+
+# --- windows (4) -----------------------------------------------------
+
+- id: winrm
+  nom: "WinRM"
+  name: "WinRM"
+  ports: "5985/tcp, 5986/tcp"
+  fr: ""
+  en: ""
+
+- id: smb
+  nom: "SMB (partage Windows)"
+  name: "SMB (Windows file sharing)"
+  ports: "445/tcp"
+  fr: ""
+  en: ""
+
+- id: netbios
+  nom: "Session NetBIOS"
+  name: "NetBIOS session"
+  ports: "139/tcp"
+  fr: ""
+  en: ""
+
+- id: msrpc
+  nom: "Microsoft RPC"
+  name: "Microsoft RPC"
+  ports: "135/tcp"
+  fr: ""
+  en: ""
+
+
+# --- vpn (2) ---------------------------------------------------------
+
+- id: openvpn
+  nom: "OpenVPN"
+  name: "OpenVPN"
+  ports: "1194/tcp, 1194/udp"
+  fr: ""
+  en: ""
+
+- id: wireguard
+  nom: "WireGuard"
+  name: "WireGuard"
+  ports: "51820/udp"
+  fr: ""
+  en: ""
+
+
+# --- printing (2) ----------------------------------------------------
+
+- id: ipp
+  nom: "IPP / CUPS"
+  name: "IPP / CUPS"
+  ports: "631/tcp, 631/udp"
+  fr: ""
+  en: ""
+
+- id: jetdirect
+  nom: "Port d'impression brut (JetDirect)"
+  name: "Printer raw port (JetDirect)"
+  ports: "9100/tcp"
+  fr: ""
+  en: ""
+
+
+# --- dns (1) ---------------------------------------------------------
+
+- id: dns
+  nom: "DNS"
+  name: "DNS"
+  ports: "53/tcp"
+  fr: ""
+  en: ""
+
+
+# --- secrets (1) -----------------------------------------------------
+
+- id: vault
+  nom: "HashiCorp Vault"
+  name: "HashiCorp Vault"
+  ports: "8200/tcp"
+  fr: ""
+  en: ""
+
+
+# --- voice (1) -------------------------------------------------------
+
+- id: sip
+  nom: "SIP (téléphonie IP)"
+  name: "SIP (VoIP)"
+  ports: "5060/tcp, 5061/tcp, 5060/udp"
+  fr: ""
+  en: ""
+
+
+# --- iot (1) ---------------------------------------------------------
+
+- id: rtsp
+  nom: "RTSP (flux vidéo)"
+  name: "RTSP (video streams)"
+  ports: "554/tcp, 8554/tcp"
+  fr: ""
+  en: ""
