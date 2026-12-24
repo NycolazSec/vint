@@ -49,6 +49,9 @@ JUDGE = re.compile(r"\b(?:grave|dangereux|risque|securise|vulnerable|faut-il|doi
                    r"is it safe|dangerous|safe|serieux|serious|inquiet\w*|worried|worry|concerned|how bad|"
                    r"a quel point|est[- ]ce (?:que c ?est )?(?:un )?(?:probleme|souci)|c ?est (?:un )?(?:probleme|souci) si|"
                    r"is (?:it|that|this) a problem)\b")
+# "quel problème ARP résout-il ?" asks what ARP is for, not for a repair
+SOLVES = re.compile(r"\bproblemes? (?:qu e |que |qu )?(?:\w+ ){0,4}(?:resout|resolvent|regle|reglent|corrige|corrigent|evite|evitent|"
+                    r"solves?|addresses|fixes)\b|\b(?:solves?|addresses|fixes) (?:\w+ ){0,2}problems?\b")
 # "est-ce un problème si 6443 est joignable ?" asks for a judgement, not a repair
 JUDGE_PROBLEM = re.compile(r"\b(?:est[- ]ce (?:que c ?est )?(?:un )?(?:probleme|souci)|"
                            r"c ?est (?:un )?(?:probleme|souci) si|is (?:it|that|this) a problem)\b")
@@ -104,6 +107,7 @@ class SubQuestion:
     text: str
     kind: str  # define, how, compare, why, howto, troubleshoot, judge, other
     focus: list  # entity texts
+    derived: bool = False  # added by Vint (each term of a phrase, how they go together), not asked as such
 
 
 @dataclass
@@ -293,6 +297,8 @@ def _sentence_starts(q):
         starts.add(m.end())
     for m in re.finditer(r"\s*\n\s*", q):
         starts.add(m.end())
+    for m in re.finditer(r"(?:^|\n)\s*(?:[-•*–]|\d{1,2}[.)])\s+", q):  # "- Masque : …": an item starts like a sentence
+        starts.add(m.end())
     return starts
 
 
@@ -370,7 +376,7 @@ def _kinds(text):
     f = norm(text)
     out = [k for k, rx in (("compare", COMPARE), ("troubleshoot", TROUBLE), ("why", WHY), ("howto", HOWTO),
                            ("how", HOW), ("define", DEFINE), ("judge", JUDGE))
-           if rx.search(JUDGE_PROBLEM.sub(" ", f) if k == "troubleshoot" else f)]
+           if rx.search(SOLVES.sub(" ", JUDGE_PROBLEM.sub(" ", f)) if k == "troubleshoot" else f)]
     return out or ["other"]
 
 
@@ -388,9 +394,32 @@ def _clauses(question):
     return out
 
 
+TELLS = re.compile(r"^(?:(?:mais|et|or|pourtant|cependant|alors|du coup|but|and|however|yet|so)\s+)?"
+                   r"(?:je|j|mon|ma|mes|nous|notre|nos|on|i|i m|i ve|my|we|our)\s")
+WANTS = re.compile(r"\b(?:veux|voudrais|aimerais|souhaite|cherche a|j ai besoin|besoin de savoir|want|would like|"
+                   r"need to know|wonder|like to know)\b")
+DATA_LINE = re.compile(r"^\s*(?:[-•*–]\s*)?[^:\n]{1,40}:\s*\S*\d")
+
+
+def _situation(clause):
+    """A clause that tells the situation instead of asking: "Mon ordinateur a cette configuration :
+    - Masque : 255.255.255.0", "mais je n'arrive pas à accéder à Internet". The values and the symptom
+    are what the question is about, not things to look up one by one."""
+    c = clause.strip()
+    if c.endswith("?") or _kinds(c) != ["other"]:
+        return False
+    lines = [x for x in c.split("\n") if x.strip()]
+    return all(DATA_LINE.match(x) or x.rstrip().endswith(":") or (TELLS.match(norm(x).strip(" -")) and not WANTS.search(norm(x)))
+               for x in lines)
+
+
 def subquestions(question, ents, main):
     out = []
-    for clause in _clauses(question):
+    clauses = _clauses(question)
+    asking = [c for c in clauses if not _situation(c)]
+    if asking and len(asking) < len(clauses) and any(c.strip().endswith("?") or _kinds(c) != ["other"] for c in asking):
+        clauses = asking  # what is asked is looked up; the situation it is asked about is not a question
+    for clause in clauses:
         kinds = _kinds(clause)
         kind = kinds[0]
         inside = [e for e in ents if re.search(rf"(?<![\w-]){re.escape(_shown_in(clause, e))}(?![\w-])", clause)]
@@ -523,14 +552,14 @@ def understand(question, history=(), tools=None, lang=None):
             acr = [x for x in p.split("-") if _acronymish(x) and len(x) >= 3]
             if len(acr) >= 2:
                 names += acr
-        extra = [SubQuestion(("C'est quoi " if lang == "fr" else "What is ") + p, "define", [p]) for p in names]
+        extra = [SubQuestion(("C'est quoi " if lang == "fr" else "What is ") + p, "define", [p], True) for p in names]
         # the term-by-term definitions replace the definition of the whole, which no text gives as such
         u.subquestions = [x for x in u.subquestions if not (x.kind == "define" and x.focus == [main.text])]
         u.subquestions += [x for x in extra if norm(x.text) not in {norm(y.text) for y in u.subquestions}]
         together = [p for p in names if p not in main.parts or "-" not in p or len(names) == len(main.parts)]
         u.subquestions.append(SubQuestion(
             (f"Comment {', '.join(together[:-1])} et {together[-1]} fonctionnent ensemble" if lang == "fr" else
-             f"How {', '.join(together[:-1])} and {together[-1]} work together"), "relation", together))
+             f"How {', '.join(together[:-1])} and {together[-1]} work together"), "relation", together, True))
     kinds = [s.kind for s in u.subquestions]
     u.intents = list(dict.fromkeys(kinds))
     order = ("troubleshoot", "howto", "judge", "compare", "define", "how", "why", "other")
