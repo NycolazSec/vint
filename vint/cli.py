@@ -100,8 +100,12 @@ class Brain:
 
     def next_token(self, logits, recent, out=()):
         logits = logits.copy()
-        if self.rep != 1.0 and recent:  # discourage loops
-            idx = np.array(sorted(set(recent[-64:])))
+        # discourage loops: only in what this answer writes, never a digit nor a separator. Penalizing the question's
+        # own tokens pushed the model away from the values it was given (audit of 2026-12-24: answers with numbers
+        # backed by nothing, 23 → 19 of 48 without tools, 15 → 13 with them). `recent` is kept for the callers.
+        seen = [t for t in list(out)[-64:] if not (self.is_num[t] or self.is_sep[t])]
+        if self.rep != 1.0 and seen:
+            idx = np.array(sorted(set(seen)))
             vals = logits[idx]
             logits[idx] = np.where(vals > 0, vals / self.rep, vals * self.rep)
         ban = self.banned(list(out)) + list(self.forbid)

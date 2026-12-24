@@ -245,7 +245,11 @@ def _respond(brain, tools, history, question, profile, level, max_time=None, har
     t = time.time()
     premises = check_premises(question, u, tools, lang, mode)
     timings["premises"] = time.time() - t
-    prefill = rfc_cards(brain, tools, history, question, mode, widest, understanding=u)
+    # No RFC card before the model's first words: in fine-tuning, an rfc(N) result is always followed by "La RFC N
+    # s'intitule…", so 6 of 16 explanations gave an RFC's title instead of explaining (audit of 2026-12-24,
+    # runs/audit/RAPPORT-AUDIT-NEURONAL.md). The model calls rfc() itself when it needs one; the checker still reads
+    # the documents. rfc_cards() is kept for a model that learns to use cards given in advance.
+    prefill = []
     retry = [tuple(x) for x in spec.get("retry", [])]
     from vint import cli
     tries, temp, skipped, early = [], brain.temp, 0, ""
@@ -383,13 +387,23 @@ def check_try(tr, u, ev, tools, question, research=None, premises=None):
                                set(known), question, premises)
 
 
+TOOL_FACTS = {"port", "service", "risk_ok"}  # what tcpcat's dictionary and the IANA registry return (vint/verify.py)
+
+
+def tool_backed(x):
+    """A try that states what the dictionary or the registry returned, and that nothing contradicts. Documents never
+    replace it: the extracts they give are about the subject, the card is about the port asked (on the 100 questions
+    about ports, extracts had replaced 8 right answers backed by their card)."""
+    return x.report.grounded and not x.report.hard and any(k in TOOL_FACTS for k, _ in x.report.verified)
+
+
 def usable(x, u, ev):
     """Whether a try can be the answer: nothing contradicts it, it passes the checks, and when the documents could answer
-    it leaves no term of the question aside. Asking also for claims backed by a passage was measured on the 300
-    questions and gives fewer right answers (149 against 157)."""
+    it leaves no term of the question aside, unless a tool card backs it. Asking also for claims backed by a passage
+    was measured on the 300 questions and gives fewer right answers (149 against 157)."""
     if x.check is None or x.report.hard or not x.check.passed(u.detail == "deep"):
         return False
-    return ev is None or not ev.found or not any(k == "off_topic" for k, _ in x.report.soft)
+    return ev is None or not ev.found or tool_backed(x) or not any(k == "off_topic" for k, _ in x.report.soft)
 
 
 def stop_early(tries, u, ev, left):
@@ -618,7 +632,8 @@ def _decide(tries, history, question, profile, level, lang, spec, seconds, resea
         segs.append({"text": DISAGREE[lang].format(n=n_agree, total=total)})
         status = "unsure"
     c = best.check if checked else None
-    unbacked = status == "ok" and c is not None and bool(c.claims) and c.support < 0.4  # its own words, from nowhere
+    # its own words, from nowhere (a tool card is somewhere: what it backs is not replaced by documents)
+    unbacked = status == "ok" and c is not None and bool(c.claims) and c.support < 0.4 and not tool_backed(best)
     if unbacked or status in ("cannot_confirm", "no_answer") and u is not None and "why" not in (u.intents or [u.intent]):
         # tries that pass and disagree, or none that can be shown: extracts are worth more than an abstention, except
         # for "why X does Y?", where extracts about X would seem to agree that it does
