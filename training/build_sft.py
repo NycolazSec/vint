@@ -104,7 +104,10 @@ def render_effort(rec, effort):
                 else:
                     segs.insert(last, {"think": t["check"]})
         turns.append({"assistant": segs})
-    return {"lang": rec.get("lang"), "effort": effort, "system": system_for(effort), "turns": turns}
+    out = {"lang": rec.get("lang"), "effort": effort, "system": system_for(effort, rec.get("mode")), "turns": turns}
+    if rec.get("mode"):
+        out["mode"] = rec["mode"]  # conversation, report (tcpcat --ai) or analysis (--ai-deep)
+    return out
 
 
 ACRONYM = re.compile(r"\b[A-Z][A-Za-z0-9]*[A-Z][A-Za-z0-9]*\b")

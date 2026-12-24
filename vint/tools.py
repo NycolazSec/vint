@@ -48,6 +48,27 @@ STATUS = {
            "INFORMATIONAL": "informatif", "EXPERIMENTAL": "expérimental", "HISTORIC": "historique",
            "UNKNOWN": "inconnu", "NOT ISSUED": "non publiée"},
 }
+# The kind of service, in the card of tool format 2, so the model can fit its
+# advice to how such a service is used (a database serves applications, etcd
+# serves the other nodes of its cluster, SNMP answers a monitoring server).
+CATEGORY = {
+    "web": ("web service", "service web"), "database": ("database", "base de données"),
+    "file-transfer": ("file transfer or sharing", "transfert ou partage de fichiers"),
+    "mail": ("mail", "messagerie"), "orchestration": ("container or cluster orchestration", "orchestration de conteneurs ou de cluster"),
+    "industrial": ("industrial control", "contrôle industriel"), "remote-access": ("remote access", "accès à distance"),
+    "ai": ("AI service", "service d'IA"), "game": ("game server", "serveur de jeu"),
+    "administration": ("administration interface", "interface d'administration"),
+    "monitoring": ("monitoring", "supervision"), "messaging": ("message broker", "file de messages"),
+    "windows": ("Windows network service", "service réseau Windows"), "vpn": ("VPN", "VPN"),
+    "printing": ("printing", "impression"), "dns": ("name service (DNS)", "service de noms (DNS)"),
+    "secrets": ("secrets management", "gestion des secrets"), "voice": ("voice over IP", "voix sur IP"),
+    "iot": ("connected device", "objet connecté"),
+}
+# Sentences that tool format 2 writes differently.
+MSG2 = {
+    "category": ("category: {x}", "catégorie : {x}"),
+    "range_reg": ("registered (1024-49151)", "enregistrée (1024-49151)"),
+}
 # (english, french) for every sentence a tool can return
 MSG = {
     "exposure": ("exposure: {x}", "exposition : {x}"),
@@ -170,22 +191,38 @@ GENERIC = {"", "unknown", "tcpwrapped", "http", "https", "ssl", "tls", "http-pro
 class Tools:
     NAMES = ("port", "port_udp", "service", "banner", "subnet", "rfc", "search_rfc", "hosts", "split", "mss", "scan")
 
-    def __init__(self, lang="en", allow=None):
+    def __init__(self, lang="en", allow=None, fmt=1):
         self.lang = lang
         # what scan() may touch, decided by the person who starts Vint, never by the model
         self.allow = [a.strip() for a in (allow or []) if a.strip()]
+        # fmt 2: the dictionary corrections of dictionary_fixes.json, and the
+        # service category in every card. Models trained before it read fmt 1,
+        # so it stays the default until a model trained on fmt 2 replaces them.
+        self.fmt = fmt
         self.dict = json.load(open(os.path.join(DATA, "dictionary.json"), encoding="utf-8"))
+        if fmt >= 2:
+            self._apply_fixes()
         self.by_key = {}
         for e in self.dict:
             for k in [e["ID"], e["Name"], e["NameFR"]] + (e["Aliases"] or []) + (e["Products"] or []):
                 if k:
                     self.by_key.setdefault(_norm(k), []).append(e)
-        self.etc = self._etc_services()
+        self.etc = self._iana_registry() if fmt >= 2 else self._etc_services()
         self.rfcs = self._rfc_index()
         self._ident = None
 
     def m(self, key, **kw):
-        return MSG[key][self.lang == "fr"].format(**kw)
+        table = MSG2 if self.fmt >= 2 and key in MSG2 else MSG
+        return table[key][self.lang == "fr"].format(**kw)
+
+    def _apply_fixes(self):
+        """Field corrections by service ID (each with its source), in dictionary_fixes.json."""
+        with open(os.path.join(DATA, "dictionary_fixes.json"), encoding="utf-8") as f:
+            fixes = json.load(f)
+        for e in self.dict:
+            for k, v in (fixes.get(e["ID"]) or {}).items():
+                if not k.startswith("_"):
+                    e[k] = v
 
     def name(self, e):
         return (e["NameFR"] or e["Name"]) if self.lang == "fr" else e["Name"]
@@ -208,6 +245,16 @@ class Tools:
             pass
         return out
 
+    def _iana_registry(self):
+        """fmt 2: IANA's official registry with its named ranges (training/build_iana_index.py),
+        the same on every machine; /etc/services if it is missing."""
+        path = os.path.join(DATA, "iana_ports.json.gz")
+        if not os.path.exists(path):
+            return self._etc_services()
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            data = json.load(f)
+        return {(int(p), proto): names for proto in ("tcp", "udp") for p, names in data[proto].items()}
+
     def _rfc_index(self):
         """The official RFC index, shipped compressed (built by training/build_rfc_index.py)."""
         with gzip.open(os.path.join(DATA, "rfc_index.json.gz"), "rt", encoding="utf-8") as f:
@@ -216,8 +263,10 @@ class Tools:
     # ------------------------------------------------------------ tools
     def _describe(self, e):
         ports = ", ".join([f"{p}/tcp" for p in e["Ports"] or []] + [f"{p}/udp" for p in e["UDP"] or []])
-        parts = [f"{self.name(e)} [{e['ID']}]" + (f" ports {ports}" if ports else ""),
-                 self.text(e["What"]),
+        parts = [f"{self.name(e)} [{e['ID']}]" + (f" ports {ports}" if ports else "")]
+        if self.fmt >= 2 and e.get("Category"):
+            parts.append(self.m("category", x=CATEGORY[e["Category"]][self.lang == "fr"]))
+        parts += [self.text(e["What"]),
                  self.m("exposure", x=EXPO[self.lang][e["Exposure"]])
                  + (self.m("risk_if", x=RISK[self.lang][e["Risk"]]) if e["Exposure"] != "public" else "")]
         if e["Insecure"]:

@@ -24,9 +24,17 @@ SYSTEM = ("You are Vint, the network and security assistant of tcpcat. You think
 EFFORTS = ("low", "medium", "high")
 
 
-def system_for(effort="medium"):
-    """The system prompt for an effort level; the model learned all three."""
-    return f"{SYSTEM} Effort: {effort}."
+# Who is asking, for models fine-tuned with it: a person in a conversation, or
+# tcpcat writing a short report (--ai) or a detailed analysis (--ai-deep).
+# No mode keeps the prompt the current models learned.
+MODES = {"conversation": "Mode: conversation.",
+         "report": "Mode: tcpcat report (--ai).",
+         "analysis": "Mode: tcpcat analysis (--ai-deep)."}
+
+
+def system_for(effort="medium", mode=None):
+    """The system prompt for an effort level (and a mode, for models that learned one)."""
+    return f"{SYSTEM} Effort: {effort}." + (f" {MODES[mode]}" if mode else "")
 
 _FR = re.compile(r"[éèêàùçôîâûœ]|\b(le|la|les|des|du|une|est|c'est|ce|ça|ca|quoi|koi|comment|pourquoi|quel|quelle|"
                  r"quels|quelles|combien|mon|ma|mes|sur|dans|pour|avec|je|j|qu|il|elle|sert|sont|faut|chez|"

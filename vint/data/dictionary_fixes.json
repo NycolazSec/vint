@@ -1,0 +1,11 @@
+{
+  "_about": "Corrections applied by Tools(fmt=2) on top of dictionary.json (exported from tcpcat's internal/ai/kb/services.yaml). The same fixes belong upstream in tcpcat.",
+  "dns": {
+    "UDP": [53],
+    "_source": "RFC 1035 section 4.2: DNS uses UDP port 53, and TCP port 53 for large answers and zone transfers."
+  },
+  "http": {
+    "Insecure": true,
+    "_source": "RFC 9110: http URIs are not protected by TLS; the content travels in clear text (https is HTTP over TLS)."
+  }
+}
