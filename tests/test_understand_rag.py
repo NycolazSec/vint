@@ -25,6 +25,7 @@ needs_index = pytest.mark.skipif(not rag.available(), reason="local index not bu
 
 
 # ------------------------------------------------------------------ reading
+@needs_index  # CSNP is kept as typed because the documents use it (rag.term_count); without them it reads as a slip
 def test_the_is_is_question_is_read_as_asked():
     u = understand(ISIS, tools=FR)
     assert u.main == "IS-IS" and u.secondary == ["OSPF"]

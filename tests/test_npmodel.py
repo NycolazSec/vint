@@ -3,12 +3,13 @@ import os
 import sys
 
 import numpy as np
+import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def test_numpy_matches_mlx(tmp_path=None):
-    import mlx.core as mx
+    mx = pytest.importorskip("mlx.core", reason="MLX runs only on Apple silicon (not on the Linux test runners)")
     from mlx.utils import tree_flatten
     from vint.model import Config, Transformer, init_weights
     from vint.npmodel import NumpyTransformer
