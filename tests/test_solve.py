@@ -1,0 +1,181 @@
+"""Exercises are computed (vint/solve), never written by the model, and a wrong answer is worse than none."""
+import json
+import os
+import random
+import time
+from fractions import Fraction
+
+import pytest
+
+from vint import family, reasoning, run_family
+from vint.solve import solve
+from vint.tools import Tools
+
+HERE = os.path.join(os.path.dirname(__file__), "..")
+
+
+def value(question, history=()):
+    r = solve(question, history)
+    assert r is not None, question
+    return r.value
+
+
+@pytest.mark.parametrize("question,expected", [
+    ("1 + 1", 2), ("Combien font 1 + 1 ?", 2), ("deux plus trois", 5), ("7 x 8", 56), ("2 + 3 × 4", 14), ("(2 + 3) × 4", 20),
+    ("0,1 + 0,2", Fraction(3, 10)), ("1/3 + 1/6", Fraction(1, 2)), ("2^10", 1024), ("√144", 12), ("-3 - -5", 2), ("10 / 4", Fraction(5, 2)),
+    ("What is 12 times 12?", 144), ("25 % de 80", 20), ("Résous 2x + 3 = 11", 4), ("Combien de minutes dans 3 heures ?", 180),
+])
+def test_elementary(question, expected):
+    assert value(question) == expected
+
+
+def test_random_operations_are_exact():
+    rng = random.Random(20261224)
+
+    def tree(depth):
+        if depth == 0 or rng.random() < .25:
+            n = rng.randint(0, 99)
+            return str(n), Fraction(n), 4
+        (a, va, pa), (b, vb, pb), op = tree(depth - 1), tree(depth - 1), rng.choice("+-×/")
+        if op == "/" and vb == 0:
+            op = "+"
+        level = 1 if op in "+-" else 2
+        left = f"({a})" if pa < level else a
+        right = f"({b})" if pb < level or pb == level and op in "-/" else b
+        return f"{left} {op} {right}", {"+": va + vb, "-": va - vb, "×": va * vb, "/": va / vb if vb else 0}[op], level
+
+    for _ in range(400):
+        text, expected, _ = tree(3)
+        if any(c in text for c in "+-×/"):
+            assert value(text) == expected, text
+
+
+@pytest.mark.parametrize("question", [
+    "__import__('os').system('true')", "eval('1+1')", "9**9**9**9", "(" * 5000 + "1" + ")" * 5000, "1" * 30000, "2^(2^(2^100))", "10^1000000000",
+    "().__class__.__bases__[0]", "exec(open('/etc/passwd').read()) + 1",
+])
+def test_no_code_runs_and_nothing_blocks(question):
+    t = time.time()
+    solve(question)
+    assert time.time() - t < 1
+
+
+def test_division_by_zero_is_said():
+    r = solve("5 / 0")
+    assert r is not None and r.value is None and "z" in r.text.lower()
+
+
+@pytest.mark.parametrize("question", [
+    "C'est quoi le port 443 ?", "443 ?", "bonjour", "kesako le 5601", "Pourquoi le port 22 est-il dangereux ?", "CVE-2024-6387, c'est grave ?",
+    "Quelle est la différence entre TCP et UDP ?", "OpenSSH 9.6 est-il vulnérable ?", "RFC 9110", "c'est quoi un /24", "Comment fonctionne IS-IS ?",
+])
+def test_what_is_not_an_exercise_goes_to_the_model(question):
+    assert solve(question) is None
+
+
+def test_a_number_left_aside_blocks_the_answer():
+    # one price is used, the other would be ignored: no answer rather than a wrong one
+    r = solve("J'achète 3 stylos à 2 € et un cahier dont j'ai oublié le prix, avec un bon de 7 points. Combien je paie ?")
+    assert r is None or r.missing
+
+
+def test_missing_data_is_asked_for():
+    r = solve("Combien de temps pour transférer 10 Go ?")
+    assert r.missing and r.statements[0].origin == "UNKNOWN"
+
+
+def test_every_statement_has_an_origin():
+    r = solve("Trois routeurs A, B et C en triangle : A-B coûte 10, B-C 10, A-C 50. Quel chemin de A vers C ? Et si B-C tombe ?")
+    assert {s.origin for s in r.statements} <= {"USER_INPUT", "CALCULATED", "INFERRED", "ASSUMPTION", "RETRIEVED_FACT", "UNKNOWN"}
+    assert r.simulation["before"]["paths"] == [["A", "B", "C"]] and r.simulation["best"]["cost"] == 50
+
+
+def test_the_thread_is_kept():
+    past = [{"user": "Combien de temps pour envoyer 10 Go à 1 Gb/s ?"}, {"assistant": [{"text": "80 s"}]}]
+    assert "800" in solve("Et à 100 Mb/s ?", past).text
+    past = [{"user": "12 × 4"}, {"assistant": [{"text": "48"}]}]
+    assert value("Divise ce résultat par 6", past) == 8
+
+
+@pytest.mark.parametrize("name", ["math500", "reasoning", "heldout", "heldout2"])
+def test_the_frozen_sets_stay_solved(name):
+    import sys
+    sys.path.insert(0, os.path.join(HERE, "training"))
+    import bench_math
+    items = [json.loads(x) for x in open(os.path.join(HERE, "eval", f"{name}.jsonl"), encoding="utf-8")]
+    wrong = []
+    for x in items:
+        history, r = [], None
+        for q in x["turns"]:
+            r = solve(q, history, x["lang"])
+            segs = [{"text": r.text}] if r else [{"text": ""}]
+            if r and r.topology:
+                segs.append({"topology": r.topology.to_dict()})
+            history += [{"user": q}, {"assistant": segs}]
+        if x["facts"][0].get("none"):  # not an exercise: nothing to compute
+            wrong += [x["id"]] if r else []
+        elif not bench_math.grade(x, r.text if r else ""):
+            wrong.append(x["id"])
+    assert not wrong, wrong
+
+
+# ------------------------------------------------------------------ in the answer path
+class NoBrain:
+    """Any use of the model fails the test."""
+
+    def __getattr__(self, name):
+        raise AssertionError(f"the model was used: {name}")
+
+
+@pytest.mark.parametrize("profile", list(family.profiles()))
+def test_an_exercise_uses_no_model_no_tool_no_lookup(profile, monkeypatch):
+    tools = Tools("fr")
+    monkeypatch.setattr(tools, "call", lambda c: pytest.fail(f"tool called: {c}"))
+    monkeypatch.setattr(run_family, "research_for", lambda *a, **kw: pytest.fail("looked up online"))
+    history = []
+    t = time.perf_counter()
+    choice, _, res = run_family.answer_question(NoBrain(), tools, history, "1 + 1", profile, None, online=True)
+    assert time.perf_counter() - t < .1
+    assert res.status == "calculated" and res.tries == [] and "**2**" in res.segs[0]["text"]
+    assert history[-1]["assistant"] is res.segs
+    plan = type("P", (), {"backend": "test", "quiet": False})
+    j = run_family.to_json("1 + 1", choice, _, res, plan, "fr")
+    assert j["status"] == "ok" and j["check"] == "calculated" and j["answer"] == "1 + 1 = **2**"
+    assert j["calculation"]["statements"][0]["origin"] == "CALCULATED"
+    json.dumps(j)
+
+
+def test_the_classic_path_computes_too():
+    from vint import cli
+    brain = NoBrain()
+    object.__setattr__(brain, "votes", None)
+    segs = cli.answer(brain, Tools("fr"), [], "15 + 51", effort="max", printer=lambda out: None, exact=True)
+    assert "66" in segs[0]["text"]
+
+
+def test_only_the_explanation_goes_to_the_documents(monkeypatch):
+    asked = []
+
+    def research(question, *a, **kw):
+        asked.append(question)
+
+    def inner(brain, tools, history, question, profile, level, *a, **kw):
+        asked.append(question)
+        return reasoning.Result([{"text": "IS-IS est un protocole."}], "sourced", profile.id, level)
+
+    monkeypatch.setattr(run_family, "research_for", research)
+    monkeypatch.setattr(reasoning, "_respond", inner)
+    q = ("Explique-moi avec tes propres mots comment fonctionne IS-IS. Imagine que je possède trois routeurs A, B et C reliés en triangle. "
+         "Le lien A-B coûte 10, B-C coûte 10 et A-C coûte 50. Quel chemin prendra le trafic de A vers C ? Que se passe-t-il si le lien B-C tombe ?")
+    history = []
+    _, _, res = run_family.answer_question(NoBrain(), Tools("fr"), history, q, "zenith", "ultra", online=True)
+    assert len(asked) == 2 and all("IS-IS" in a and not any(c.isdigit() for c in a) and "triangle" not in a for a in asked)
+    text = " ".join(s["text"] for s in res.segs if "text" in s)
+    assert res.status == "calculated" and res.knowledge == "sourced"
+    assert "A → B → C" in text and "**20**" in text and "A → C" in text and "**50**" in text
+    assert history[0]["user"] == q and any("topology" in s for s in history[1]["assistant"])
+
+
+def test_scan_reports_are_left_to_the_model(monkeypatch):
+    monkeypatch.setattr(reasoning, "_respond", lambda *a, **kw: "model")
+    assert reasoning.respond(NoBrain(), Tools("fr"), [], "1 + 1", family.get("spark"), "low", mode="report") == "model"

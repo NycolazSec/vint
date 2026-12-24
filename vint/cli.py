@@ -76,6 +76,8 @@ class Brain:
         self.temp, self.top_p, self.rep, self.no_repeat = temp, top_p, rep, no_repeat
         self.rng = np.random.default_rng()
         self.deadline = None  # time.time() past which generation stops (vint --max-time)
+        self.forbid = []  # tokens not to be written in this answer (the tool call, once calls were turned down)
+        self.refused = []  # calls turned down in the current answer (vint/gate.py)
         self.logps = []  # log-probability of each token of the current answer
         self.sp = {t: self.tok.token_to_id(t) for t in (
             "<|end|>", "<|think|>", "<|/think|>", "<|tool_call|>", "<|/tool_call|>",
@@ -102,7 +104,7 @@ class Brain:
             idx = np.array(sorted(set(recent[-64:])))
             vals = logits[idx]
             logits[idx] = np.where(vals > 0, vals / self.rep, vals * self.rep)
-        ban = self.banned(list(out))
+        ban = self.banned(list(out)) + list(self.forbid)
         if ban:
             logits[ban] = -np.inf
         if self.temp <= 0:
@@ -196,6 +198,7 @@ def parse(brain, out):
     return segs
 
 
+REDRAWS = 2  # how many times a step whose tool call was turned down (vint/gate.py) is written again
 BUDGET = {"low": 450, "medium": 500, "high": 550}  # new tokens per generation step
 UNSURE = {  # effort "max", when the attempts disagree
     "fr": "Attention : seuls {n} de mes {total} essais arrivent à cette réponse. Elle est peut-être fausse : vérifie-la.",
@@ -336,19 +339,44 @@ def show(segs):
     """Print a finished answer the way the streaming printer would have."""
     for s in segs:
         k, v = next(iter(s.items()))
+        if k not in ("think", "call", "result", "text"):
+            continue  # a drawing's data (vint/topology.py): for the web page
         print({"think": f"{GREY}thinking: {v}{RESET}", "call": f"{CYAN}tool → {v}{RESET}",
                "result": f"{DIM}{v}{RESET}"}.get(k, v))
 
 
 def answer(brain, tools, history, question, hide_think=False, max_tools=3, effort="medium",
-           printer=None, on_result=None, on_try=None, mode=None, prefill=None):
+           printer=None, on_result=None, on_try=None, mode=None, prefill=None, exact=False,
+           memory=None):
     """Run one user turn at an effort level; returns the assistant segments.
     `printer` receives the tokens as they come (default: the terminal) and
     `on_result(call, result)` each tool result (default: printed). Effort
     "max" deliberates (see deliberate); `on_try(n, total)` follows it.
     `prefill`: tool calls and their results the answer starts with, as if the
     model had made them (vint/reasoning.py gives it the RFC that defines a
-    protocol it is asked about)."""
+    protocol it is asked about).
+    `exact`: an exercise is computed (vint/solve), not written by the model
+    (`memory`: the whole conversation, when `history` was shortened for the model).
+    Each tool call goes through vint/gate.py first: one whose arguments come
+    from nowhere, or that does not fit the question, is not run. The call the
+    question itself asks for runs instead when there is one; else the model
+    writes that step again, twice at most, then does without tools."""
+    if exact:
+        r = exercise(tools, history if memory is None else memory, question, mode)
+        if r is not None:
+            segs = []
+            if r.knowledge:  # "explain IS-IS, then..." : the model writes that part, and only that part
+                past = list(history)
+                segs = answer(brain, tools, past, r.knowledge, hide_think, max_tools, effort, printer, on_result, on_try, mode)
+            else:
+                tools.lang = r.lang
+                brain.votes, brain.logps = [("calculated", 1)], []
+            segs = [dict(s) for s in segs] + segments(r)
+            history.append({"user": question})
+            history.append({"assistant": segs})
+            if printer is None:
+                show(segments(r))
+            return segs
     if effort == "max":
         segs, votes = deliberate(brain, tools, history, question, on_try, mode)
         brain.votes = votes
@@ -364,14 +392,52 @@ def answer(brain, tools, history, question, hide_think=False, max_tools=3, effor
     printer = printer or Printer(brain, hide_think)
     sp = brain.sp
     stop = {sp["<|end|>"], sp["<|/tool_call|>"], sp["<|endoftext|>"]}
-    for _ in range(max_tools + 1):
+    from vint.gate import Gate, why
+    gate, temp, turned_down, used = Gate(question, history[:-1], tools), brain.temp, 0, 0
+    brain.refused = []
+    for s in segs:
+        if "result" in s:
+            gate.saw(s["result"])
+    while used <= max_tools:
         ids, _ = render(brain.tok, {"system": system_for(effort, mode), "turns": history + [{"assistant": segs}]})
         ids = ids[:-2]  # render closed the turn with <|end|><|endoftext|>: reopen it
-        out = brain.generate(ids, stop=stop, budget=BUDGET[effort], on_token=printer)
+        brain.forbid = [sp["<|tool_call|>"]] if turned_down > REDRAWS else []
+        brain.temp = max(temp, 0.6) if turned_down else temp  # the same draw would give the same call
+        try:
+            out = brain.generate(ids, stop=stop, budget=BUDGET[effort], on_token=printer)
+        finally:
+            brain.forbid, brain.temp = [], temp
+        before = len(segs)
         brain.cut = not out or out[-1] not in stop  # ran out of budget mid-answer
         segs.extend(parse(brain, out))
         if out and out[-1] == sp["<|/tool_call|>"] and segs and "call" in segs[-1]:
+            verdict = gate.check(segs[-1]["call"])
+            if not verdict.allowed:
+                brain.refused.append(verdict.as_dict())
+                if on_result:
+                    on_result(segs[-1]["call"], why(verdict, tools.lang))
+                else:
+                    print(f"{DIM}{why(verdict, tools.lang)}{RESET}")
+                del segs[before:]
+                turned_down += 1
+                call = gate.suggest() if turned_down == 1 and not any("result" in s for s in segs) else None
+                if call:  # the question says what to look up: no need to draw again
+                    segs.append({"call": call})
+                    segs.append({"result": tools.call(call)})
+                    gate.saw(segs[-1]["result"])
+                    brain.refused[-1]["instead"] = call
+                    used += 1
+                    if on_result:
+                        on_result(call, segs[-1]["result"])
+                    else:
+                        print(f"{CYAN}tool → {call}{RESET}\n{DIM}{segs[-1]['result']}{RESET}")
+                if turned_down > REDRAWS and not any("result" in s for s in segs):
+                    break  # nothing verified to write from: no answer, rather than one from nowhere
+                continue
+            segs[-1]["call"] = verdict.run
+            used += 1
             result = tools.call(segs[-1]["call"])
+            gate.saw(result)
             if on_result:
                 on_result(segs[-1]["call"], result)
             else:
@@ -391,6 +457,23 @@ def answer(brain, tools, history, question, hide_think=False, max_tools=3, effor
     return segs
 
 
+def exercise(tools, history, question, mode=None):
+    """The Solution of an exercise (vint/solve), None when it is not one or in tcpcat's report modes."""
+    if mode in ("report", "analysis"):
+        return None
+    from vint.solve import solve
+    return solve(question, history, detect_lang(question, tools.lang))
+
+
+def segments(r):
+    """A Solution (vint/solve/base.py) as segments of an answer; the network goes with it, so that the
+    next messages and the page's drawing speak of the same one."""
+    segs = [{"text": r.text}]
+    if r.topology is not None:
+        segs.append({"topology": r.topology.to_dict(), "simulation": r.simulation or {}})
+    return segs
+
+
 def answer_json(brain, tools, question, effort, mode=None):
     """Answer one question with no history, for another program (tcpcat --ai):
     the answer's text, the tools it called and what they returned, and how
@@ -398,7 +481,7 @@ def answer_json(brain, tools, question, effort, mode=None):
     of the tries agree; the text then leaves out the warning, the caller
     shows its own) or "unknown" (no answer, or Vint says it does not know)."""
     segs = answer(brain, tools, [], question, hide_think=True, effort=effort, mode=mode,
-                  printer=lambda out: None, on_result=lambda call, result: None)
+                  printer=lambda out: None, on_result=lambda call, result: None, exact=True)
     lang = tools.lang if tools.lang in UNKNOWN else "en"
     out = {"question": question, "lang": lang, "effort": effort, "status": "ok", "answer": "", "calls": []}
     if effort == "max":
@@ -515,7 +598,7 @@ def main():
                 print(json.dumps(answer_json(brain, tools, q, effort, a.mode), ensure_ascii=False), flush=True)
         return
     if a.question:
-        answer(brain, tools, history, " ".join(a.question), a.hide_think, effort=effort, mode=a.mode)
+        answer(brain, tools, history, " ".join(a.question), a.hide_think, effort=effort, mode=a.mode, exact=True)
         return
     print(f"{BOLD}{NAME}{RESET} — the tcpcat AI ({brain.engine.backend}, effort {effort}). "
           "Ctrl-D quits, /reset clears the history, /effort low|medium|high|max changes how hard it thinks.")
@@ -539,7 +622,7 @@ def main():
             print(f"effort: {effort} (choices: {', '.join(LEVELS)})")
             continue
         print(f"{BOLD}vint>{RESET} ", end="")
-        answer(brain, tools, history, q, a.hide_think, effort=effort, mode=a.mode)
+        answer(brain, tools, history, q, a.hide_think, effort=effort, mode=a.mode, exact=True)
         while sum(len(brain.tok.encode(str(t)).ids) for t in history) > brain.c.context * 0.6 and len(history) > 2:
             history[:2] = []  # forget the oldest exchange
 

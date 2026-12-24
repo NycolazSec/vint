@@ -115,6 +115,13 @@ class PhasePrinter:
             self.emit({"t": "phase", "kind": "text"})
 
 
+def plain(turn):
+    """A turn as the model reads it: without the data of the drawings."""
+    if isinstance(turn.get("assistant"), list):
+        return {"assistant": [s for s in turn["assistant"] if not (isinstance(s, dict) and "topology" in s)]}
+    return turn
+
+
 class Worker(threading.Thread):
     """Loads the model and answers the queued requests, one at a time."""
 
@@ -160,17 +167,19 @@ class Worker(threading.Thread):
 
         try:
             history = list(req.get("history") or [])
+            memory = list(history)  # what the solver reads: the network drawn earlier must not be forgotten
+            history = [plain(t) for t in history]
             while len(history) > 2 and sum(len(self.brain.tok.encode(json.dumps(t, ensure_ascii=False)).ids)
                                            for t in history) > self.brain.c.context * 0.6:
                 history[:2] = []  # forget the oldest exchange
             self.tools.lang = req.get("lang") if req.get("lang") in ("fr", "en") else "en"
             if req.get("model") and req.get("model") != "classic":
-                return self.answer_family(req, history, emit, events)
+                return self.answer_family(req, history, memory, emit, events)
             effort = req.get("effort") if req.get("effort") in LEVELS else "medium"
             segs = answer(self.brain, self.tools, history, str(req["question"]), effort=effort,
                           printer=StreamPrinter(self.brain, emit),
                           on_result=lambda call, result: emit({"t": "result", "call": call, "text": result}),
-                          on_try=lambda n, total: emit({"t": "try", "n": n, "of": total}))
+                          on_try=lambda n, total: emit({"t": "try", "n": n, "of": total}), exact=True, memory=memory)
             done = {"t": "done", "segs": segs, "lang": self.tools.lang}
             if effort == "max":
                 done["votes"] = self.brain.votes
@@ -182,10 +191,10 @@ class Worker(threading.Thread):
         finally:
             events.put(None)
 
-    def answer_family(self, req, history, emit, events):
+    def answer_family(self, req, history, memory, emit, events):
         """One answer by a model profile: choice, online lookups, checked tries."""
-        from vint import family, reasoning, resources, trace
-        from vint.run_family import research_for, to_json
+        from vint import family, resources, trace
+        from vint.run_family import answer_question, to_json
         q = str(req["question"])
         model = req["model"] if req["model"] in family.profiles() or req["model"] == "auto" else "auto"
         level = req.get("reasoning") if req.get("reasoning") in list(family.LEVEL_ORDER) + ["auto"] else None
@@ -194,19 +203,17 @@ class Worker(threading.Thread):
             max_time = float(req["max_time"]) if req.get("max_time") else None
         except (TypeError, ValueError):
             max_time = None
-        choice, analysis = family.choose(model, level, q, history, self.tools, online, max_time,
-                                         resources.seconds_per_try(self.plan.backend))
-        emit({"t": "choice", "model": choice.profile.id, "title": choice.profile.title, "level": choice.level,
-              "tries": len(family.LEVELS[choice.level]["tries"]), "why": choice.why})
         steps = []
 
         def step(ev):
             steps.append(ev)
             emit({"t": "lookup", **ev})
 
-        research = research_for(q, analysis, choice, online, self.tools, None, on_step=step)
-        res = reasoning.respond(self.brain, self.tools, history, q, choice.profile, choice.level, max_time=max_time,
-                                hard_deadline=bool(max_time), research=research,
+        choice, analysis, res = answer_question(
+                                self.brain, self.tools, history, q, model, level, online, max_time,
+                                per_try=resources.seconds_per_try(self.plan.backend), memory=memory, on_step=step,
+                                on_choice=lambda c: emit({"t": "choice", "model": c.profile.id, "title": c.profile.title, "level": c.level,
+                                                          "tries": len(family.LEVELS[c.level]["tries"]), "why": c.why}),
                                 on_start=lambda n, total: emit({"t": "try_start", "n": n, "of": total}),
                                 on_prefill=lambda call: (emit({"t": "phase", "kind": "call", "call": call}),
                                                          emit({"t": "phase", "kind": "result", "call": call})),
@@ -214,6 +221,7 @@ class Worker(threading.Thread):
                                 on_result=lambda call, result: emit({"t": "phase", "kind": "result",
                                                                      "call": str(call)[:80]}),
                                 on_try=lambda n, total: emit({"t": "try", "n": n, "of": total}))
+        research = res.sources
         trace.save(res, q, "web", analysis=analysis, why=choice.why, steps=steps)
         j = to_json(q, choice, analysis, res, self.plan, self.tools.lang)
         lang = res.lang or self.tools.lang

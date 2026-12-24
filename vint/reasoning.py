@@ -104,12 +104,13 @@ class Try:
     temp: float
     content: dict = None  # what it states (vint/agree.py summary)
     check: object = None  # vint.claims.Check: its claims against the passages, coverage, terms, how it reads
+    refused: list = field(default_factory=list)  # tool calls turned down (vint/gate.py), with the reason
 
 
 @dataclass
 class Result:
     segs: list
-    status: str  # verified, ok, sourced, clarify, unconfirmed, unsure, cannot_confirm, no_answer
+    status: str  # calculated, verified, ok, sourced, clarify, unconfirmed, unsure, cannot_confirm, no_answer
     profile: str
     level: str
     tries: list = field(default_factory=list)
@@ -126,6 +127,8 @@ class Result:
     composed: object = None  # vint.compose.Composition, when the answer is made of extracts
     early_stop: str = ""  # why tries stopped before the schedule's end
     diagnostic: dict = field(default_factory=dict)
+    problem: object = None  # vint.solve.Solution: the exercise read in the question, solved by calculation
+    knowledge: str = ""  # with a problem that also asks for an explanation: the status of that part
     premises: object = None  # vint.premise.Premises: what the question wrongly takes for granted
 
     @property
@@ -142,8 +145,54 @@ def _first_card(segs):
     return ""
 
 
+UNREAD = object()  # respond() was not told whether the question is an exercise
+
+
+def exercise(question, history, tools, mode=None):
+    """The question as an exercise, solved by calculation (vint/solve), or None. No model, no tool,
+    nothing online; about a millisecond."""
+    from vint.cli import exercise as read
+    return read(tools, history, question, mode)
+
+
 def respond(brain, tools, history, question, profile, level, max_time=None, hard_deadline=False, mode=None,
-            research=None, on_try=None, on_start=None, printer_for=None, on_result=None, on_prefill=None):
+            research=None, on_try=None, on_start=None, printer_for=None, on_result=None, on_prefill=None,
+            problem=UNREAD):
+    """Answer one turn; appends it to history. An exercise (`problem`, read here when the caller did
+    not) is computed, exactly, without the model: nine tries at "1 + 1" are nine chances to be wrong.
+    When it also asks for an explanation ("explain IS-IS, then..."), only that part goes to the tries
+    (_respond) and to the documents, without the exercise's values."""
+    t0 = time.time()
+    if problem is UNREAD:
+        problem = exercise(question, history, tools, mode)
+    if problem is None:
+        return _respond(brain, tools, history, question, profile, level, max_time, hard_deadline, mode, research,
+                        on_try, on_start, printer_for, on_result, on_prefill)
+    from vint.cli import segments
+    if problem.knowledge:
+        res = _respond(brain, tools, list(history), problem.knowledge, profile, level, max_time, hard_deadline, mode,
+                       research, on_try, on_start, printer_for, on_result, on_prefill)
+        res.knowledge = res.status
+        segs = [dict(s) for s in res.segs]
+        # the explanation, the calculation, then the links found, which are not part of either
+        links = [segs.pop()] if len([s for s in segs if "text" in s]) > 1 and research is not None and research.shown else []
+        res.segs = segs + segments(problem) + links
+    else:
+        res = Result(segments(problem), "", profile.id, level, sources=research)
+        res.diagnostic = diagnostic(res, {})
+    tools.lang = res.lang = problem.lang
+    res.problem = problem
+    res.status = "clarify" if problem.missing else "calculated"
+    res.seconds = time.time() - t0
+    res.diagnostic["calculation"] = problem.as_dict()
+    res.diagnostic["status"] = res.status
+    history.append({"user": question})
+    history.append({"assistant": res.segs})
+    return res
+
+
+def _respond(brain, tools, history, question, profile, level, max_time=None, hard_deadline=False, mode=None,
+             research=None, on_try=None, on_start=None, printer_for=None, on_result=None, on_prefill=None):
     """Answer one turn; appends it to history like vint.cli.answer. Returns a Result.
     on_start(n, total) before each try; printer_for() gives the token printer of
     a try and on_result(call, result) its tool results (the web chat streams
@@ -220,7 +269,8 @@ def respond(brain, tools, history, question, profile, level, max_time=None, hard
             rep = verify.check(question, segs, tools, sources_text, strict_versions)
             sure = sum(brain.logps) / max(1, len(brain.logps)) - (100 if failed else 0)
             tr = Try(segs, conclusion(segs), sure, relevance(question, segs), rep, took,
-                     len(brain.logps), prompt_level, t, agree.summary(segs, question, tools))
+                     len(brain.logps), prompt_level, t, agree.summary(segs, question, tools),
+                     refused=list(getattr(brain, "refused", [])))
             tr.check = check_try(tr, u, ev, tools, question, research) if not failed else None
             tries.append(tr)
             if on_try:
@@ -344,7 +394,7 @@ def diagnostic(res, timings):
     d = {"understanding": u.as_dict() if u else None,
          "evidence": ev.as_dict() if ev else None,
          "tries": [{"n": i + 1, "seconds": round(x.seconds, 2), "check": x.check.as_dict() if x.check else None,
-                    "hard": x.report.labels("hard"), "soft": x.report.labels("soft")}
+                    "hard": x.report.labels("hard"), "soft": x.report.labels("soft"), "refused": x.refused}
                    for i, x in enumerate(res.tries)],
          "kept": res.kept + 1 if res.tries else 0, "status": res.status, "early_stop": res.early_stop,
          "composed": bool(res.composed), "timings": {k: round(v, 3) for k, v in timings.items()},

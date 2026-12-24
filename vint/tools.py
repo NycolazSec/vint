@@ -14,6 +14,7 @@ Results are written in the language of the conversation (`Tools.lang`,
 import ast
 import gzip
 import ipaddress
+import itertools
 import json
 import math
 import os
@@ -424,7 +425,7 @@ class Tools:
         fit = 2 ** (p - net.prefixlen)
         if fit < count:
             return self.m("split_no", k=count, h=hosts, p=p, net=net, m=fit)
-        subs = [str(s) for s in net.subnets(new_prefix=p)][:min(count, 4)]
+        subs = [str(s) for s in itertools.islice(net.subnets(new_prefix=p), min(count, 4))]  # never the whole list: 2^30 of them in a /0
         return self.m("split_ok", k=count, h=hosts, net=net, p=p, u=2 ** (32 - p) - 2, m=fit,
                       first=", ".join(subs) + ("…" if count > 4 else ""))
 

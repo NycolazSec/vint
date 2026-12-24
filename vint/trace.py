@@ -49,6 +49,8 @@ def record(res, question, where, analysis=None, why=None, steps=None, legacy=Non
         rec["sources"] = [s.name for s in getattr(res.sources, "sources", [])]
         rec["web_results"] = sum(len(s.facts[0]["results"]) for s in getattr(res.sources, "web", []) if s.facts)
         rec["contradictions"] = [c[0] if res.lang == "fr" else c[1] for c in getattr(res.sources, "contradictions", [])]
+    if getattr(res, "problem", None) is not None:
+        rec["calculation"] = res.problem.as_dict()
     if getattr(res, "diagnostic", None):
         rec["diagnostic"] = res.diagnostic
     rec["tries"] = [{
@@ -57,7 +59,7 @@ def record(res, question, where, analysis=None, why=None, steps=None, legacy=Non
         "states": agree.as_json(x.content) if x.content is not None else None,
         "hard": x.report.labels("hard", lang), "soft": x.report.labels("soft", lang),
         "verified": x.report.labels("verified", lang), "grounded": x.report.grounded,
-        "score": round(x.report.score, 2), "segs": x.segs} for i, x in enumerate(res.tries)]
+        "score": round(x.report.score, 2), "refused": x.refused, "segs": x.segs} for i, x in enumerate(res.tries)]
     if legacy is not None:
         rec["legacy"] = {"status": legacy.status, "kept": legacy.kept + 1 if legacy.tries else 0,
                          "agree": legacy.agree, "answer": answer_text(legacy.segs)}

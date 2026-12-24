@@ -7,7 +7,7 @@ import sys
 from vint import family, reasoning, resources, trace
 from vint.chat_format import detect_lang
 
-LEGACY_STATUS = {"verified": "ok", "ok": "ok", "unconfirmed": "unsure", "unsure": "unsure", "sourced": "ok", "clarify": "unsure",
+LEGACY_STATUS = {"calculated": "ok", "verified": "ok", "ok": "ok", "unconfirmed": "unsure", "unsure": "unsure", "sourced": "ok", "clarify": "unsure",
                  "cannot_confirm": "unknown", "no_answer": "unknown"}
 
 
@@ -29,6 +29,26 @@ def research_for(question, analysis, choice, network, tools=None, mode=None, on_
     pages = {"nova": 1, "astral": 2, "zenith": 3}.get(prof.id, 0) if level in ("medium", "high", "ultra") else 0
     return research(question, analysis, tools, max_sources=n, contradictions=bool(prof.online.get("contradictions")),
                     network=network, mode=mode, web_queries=web, on_step=on_step, open_pages=pages)
+
+
+def answer_question(brain, tools, history, q, model="auto", level=None, online=False, max_time=None, mode=None,
+                    per_try=None, memory=None, on_step=None, on_choice=None, **events):
+    """One question, the same way for the terminal, the JSON output, the web page and the benches:
+    an exercise is computed first (vint/solve); only what asks for knowledge goes to the model, the
+    documents and the online sources, never the exercise's own values. `memory`: the whole
+    conversation when `history` was shortened for the model. Returns (choice, analysis, Result)."""
+    model, level = getattr(model, "id", model), level
+    problem = reasoning.exercise(q, history if memory is None else memory, tools, mode)
+    about = q if problem is None else problem.knowledge
+    choice, analysis = family.choose(model, level, about or q, history, tools, online, max_time, per_try)
+    if problem is not None:
+        choice.why.append("exercise: computed, not written by the model" + (", except the explanation asked for" if about else ""))
+    if on_choice:
+        on_choice(choice)
+    research = research_for(about, analysis, choice, online, tools, mode, on_step=on_step) if about else None
+    res = reasoning.respond(brain, tools, history, q, choice.profile, choice.level, max_time=max_time,
+                            hard_deadline=bool(max_time), mode=mode, research=research, problem=problem, **events)
+    return choice, analysis, res
 
 
 def notes_of(res):
@@ -56,7 +76,16 @@ def to_json(question, choice, analysis, res, plan, lang):
         elif "text" in s:
             texts.append(s["text"])
     out["notes"] = notes_of(res)
-    if res.status in ("sourced", "clarify"):
+    if res.problem is not None:
+        # computed, with the origin of each statement; the explanation asked for with it comes first
+        topology = next((s["topology"] for s in res.segs if "topology" in s), None)
+        out["answer"], out["notes"] = "\n".join(s["text"] for s in res.segs if "text" in s).strip(), []
+        out["calculation"] = res.problem.as_dict()
+        if topology:
+            out["topology"] = topology
+        if res.knowledge:
+            out["knowledge"] = res.knowledge
+    elif res.status in ("sourced", "clarify"):
         # the answer is what Vint shows (quoted extracts, or a question back), never the try it
         # turned down; a wrong premise stays a note
         premise = res.premises.text(lang) if res.premises is not None and res.premises.corrections else None
@@ -86,12 +115,10 @@ def main(a, allow):
              "level": a.reasoning or (family.EFFORT_TO_LEVEL[a.effort] if a.effort else None)}
 
     def one(q, history):
-        choice, analysis = family.choose(state["model"], state["level"], q, history, tools, a.online, a.max_time,
-                                         resources.seconds_per_try(plan.backend))
         steps = []
-        research = research_for(q, analysis, choice, a.online, tools, a.mode, on_step=steps.append)
-        res = reasoning.respond(brain, tools, history, q, choice.profile, choice.level, max_time=a.max_time,
-                                hard_deadline=bool(a.max_time), mode=a.mode, research=research)
+        choice, analysis, res = answer_question(brain, tools, history, q, state["model"], state["level"], a.online,
+                                                a.max_time, a.mode, resources.seconds_per_try(plan.backend),
+                                                on_step=steps.append)
         trace.save(res, q, "cli", analysis=analysis, why=choice.why, steps=steps)
         return choice, analysis, res
 
@@ -106,6 +133,11 @@ def main(a, allow):
 
     def footer(res):
         n = len(res.tries)
+        if res.problem is not None:
+            origins = sorted({s.origin for s in res.problem.statements})
+            print(f"{DIM}({res.status}, {res.seconds * 1000:.0f} ms, no try of the model{' for the calculation' if n else ''})"
+                  + (f"\n  {res.problem.method}; checked: {res.problem.checked or 'no'}; origins: {', '.join(origins)}" if a.explain else "") + RESET)
+            return
         print(f"{DIM}({n} tr{'y' if n == 1 else 'ies'}, kept #{res.kept + 1}, {res.agree} agree, {res.status}, "
               f"{res.seconds:.1f} s" + (f", {res.skipped} skipped for time" if res.skipped else "") + f"){RESET}")
         if a.explain and res.tries:

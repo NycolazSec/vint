@@ -1,0 +1,500 @@
+{"id": "m001", "category": "primaire", "topic": "addition", "lang": "fr", "turns": ["15 + 51"], "facts": [{"num": 66.0, "tol": 1e-09}]}
+{"id": "m002", "category": "primaire", "topic": "addition", "lang": "fr", "turns": ["98+64=?"], "facts": [{"num": 162.0, "tol": 1e-09}]}
+{"id": "m003", "category": "primaire", "topic": "addition", "lang": "fr", "turns": ["Combien font 78 + 67 ?"], "facts": [{"num": 145.0, "tol": 1e-09}]}
+{"id": "m004", "category": "primaire", "topic": "addition", "lang": "fr", "turns": ["calcule 36 plus 4"], "facts": [{"num": 40.0, "tol": 1e-09}]}
+{"id": "m005", "category": "primaire", "topic": "addition", "lang": "en", "turns": ["What is 41 + 88?"], "facts": [{"num": 129.0, "tol": 1e-09}]}
+{"id": "m006", "category": "primaire", "topic": "soustraction", "lang": "fr", "turns": ["182 - 11"], "facts": [{"num": 171.0, "tol": 1e-09}]}
+{"id": "m007", "category": "primaire", "topic": "soustraction", "lang": "fr", "turns": ["50-36 ?"], "facts": [{"num": 14.0, "tol": 1e-09}]}
+{"id": "m008", "category": "primaire", "topic": "soustraction", "lang": "fr", "turns": ["Combien font 50 moins 14 ?"], "facts": [{"num": 36.0, "tol": 1e-09}]}
+{"id": "m009", "category": "primaire", "topic": "soustraction", "lang": "fr", "turns": ["Calcule 71 − 15."], "facts": [{"num": 56.0, "tol": 1e-09}]}
+{"id": "m010", "category": "primaire", "topic": "soustraction", "lang": "en", "turns": ["128 minus 20"], "facts": [{"num": 108.0, "tol": 1e-09}]}
+{"id": "m011", "category": "primaire", "topic": "multiplication", "lang": "fr", "turns": ["34 × 8"], "facts": [{"num": 272.0, "tol": 1e-09}]}
+{"id": "m012", "category": "primaire", "topic": "multiplication", "lang": "fr", "turns": ["53*22"], "facts": [{"num": 1166.0, "tol": 1e-09}]}
+{"id": "m013", "category": "primaire", "topic": "multiplication", "lang": "fr", "turns": ["40 x 19 = ?"], "facts": [{"num": 760.0, "tol": 1e-09}]}
+{"id": "m014", "category": "primaire", "topic": "multiplication", "lang": "fr", "turns": ["Combien font 16 fois 25 ?"], "facts": [{"num": 400.0, "tol": 1e-09}]}
+{"id": "m015", "category": "primaire", "topic": "multiplication", "lang": "fr", "turns": ["Quel est le produit de 10 par 15 ?"], "facts": [{"num": 150.0, "tol": 1e-09}]}
+{"id": "m016", "category": "primaire", "topic": "multiplication", "lang": "en", "turns": ["What is 22 times 6?"], "facts": [{"num": 132.0, "tol": 1e-09}]}
+{"id": "m017", "category": "primaire", "topic": "division", "lang": "fr", "turns": ["132 ÷ 12"], "facts": [{"num": 11.0, "tol": 1e-09}]}
+{"id": "m018", "category": "primaire", "topic": "division", "lang": "fr", "turns": ["324/9"], "facts": [{"num": 36.0, "tol": 1e-09}]}
+{"id": "m019", "category": "primaire", "topic": "division", "lang": "fr", "turns": ["55 : 11 = ?"], "facts": [{"num": 5.0, "tol": 1e-09}]}
+{"id": "m020", "category": "primaire", "topic": "division", "lang": "fr", "turns": ["Combien font 92 divisé par 4 ?"], "facts": [{"num": 23.0, "tol": 1e-09}]}
+{"id": "m021", "category": "primaire", "topic": "division", "lang": "en", "turns": ["50 divided by 10"], "facts": [{"num": 5.0, "tol": 1e-09}]}
+{"id": "m022", "category": "primaire", "topic": "calculs à la suite", "lang": "fr", "turns": ["51 + 40 + 12"], "facts": [{"num": 103.0, "tol": 1e-09}]}
+{"id": "m023", "category": "primaire", "topic": "calculs à la suite", "lang": "fr", "turns": ["69 + 29 - 8"], "facts": [{"num": 90.0, "tol": 1e-09}]}
+{"id": "m024", "category": "primaire", "topic": "calculs à la suite", "lang": "fr", "turns": ["Calcule : 34 + 45 + 4"], "facts": [{"num": 83.0, "tol": 1e-09}]}
+{"id": "m025", "category": "primaire", "topic": "calculs à la suite", "lang": "fr", "turns": ["74+24-7"], "facts": [{"num": 91.0, "tol": 1e-09}]}
+{"id": "m026", "category": "primaire", "topic": "calculs à la suite", "lang": "en", "turns": ["Compute 87 + 62 + 17."], "facts": [{"num": 166.0, "tol": 1e-09}]}
+{"id": "m027", "category": "primaire", "topic": "nombres à virgule", "lang": "fr", "turns": ["68,7 + 6,5"], "facts": [{"num": 75.2, "tol": 0.0051}]}
+{"id": "m028", "category": "primaire", "topic": "nombres à virgule", "lang": "fr", "turns": ["Calcule 75,7 - 2,1"], "facts": [{"num": 73.6, "tol": 0.0051}]}
+{"id": "m029", "category": "primaire", "topic": "nombres à virgule", "lang": "fr", "turns": ["29,9 × 10"], "facts": [{"num": 299.0, "tol": 1e-09}]}
+{"id": "m030", "category": "primaire", "topic": "nombres à virgule", "lang": "fr", "turns": ["Pose et effectue : 34,2 + 7,3"], "facts": [{"num": 41.5, "tol": 0.0051}]}
+{"id": "m031", "category": "primaire", "topic": "problème d'ajout", "lang": "fr", "turns": ["Léa a 39 billes. Elle en gagne 29. Combien en a-t-elle maintenant ?"], "facts": [{"num": 68.0, "tol": 1e-09}]}
+{"id": "m032", "category": "primaire", "topic": "problème d'ajout", "lang": "fr", "turns": ["Dans un bus il y a 58 passagers ; 12 passagers montent. Combien y a-t-il de passagers dans le bus ?"], "facts": [{"num": 70.0, "tol": 1e-09}]}
+{"id": "m033", "category": "primaire", "topic": "problème d'ajout", "lang": "fr", "turns": ["Karim possède 12 timbres et son oncle lui en offre 29. Combien de timbres a-t-il en tout ?"], "facts": [{"num": 41.0, "tol": 1e-09}]}
+{"id": "m034", "category": "primaire", "topic": "problème d'ajout", "lang": "en", "turns": ["Tom has 90 marbles and wins 36 more. How many marbles does he have now?"], "facts": [{"num": 126.0, "tol": 1e-09}]}
+{"id": "m035", "category": "primaire", "topic": "problème de retrait", "lang": "fr", "turns": ["Paul avait 73 bonbons. Il en mange 7. Combien lui en reste-t-il ?"], "facts": [{"num": 66.0, "tol": 1e-09}]}
+{"id": "m036", "category": "primaire", "topic": "problème de retrait", "lang": "fr", "turns": ["Une bibliothèque compte 81 livres. On en prête 33. Combien de livres reste-t-il ?"], "facts": [{"num": 48.0, "tol": 1e-09}]}
+{"id": "m037", "category": "primaire", "topic": "problème de retrait", "lang": "fr", "turns": ["Inès a 103 euros dans sa tirelire et dépense 24 euros. Quelle somme lui reste-t-il ?"], "facts": [{"num": 79.0, "tol": 1e-09}]}
+{"id": "m038", "category": "primaire", "topic": "problème de retrait", "lang": "fr", "turns": ["Un fermier a 80 œufs, il en casse 19. Combien d'œufs lui reste-t-il ?"], "facts": [{"num": 61.0, "tol": 1e-09}]}
+{"id": "m039", "category": "primaire", "topic": "problème de retrait", "lang": "en", "turns": ["Anna had 74 apples and gave 23 to her brother. How many apples does she have left?"], "facts": [{"num": 51.0, "tol": 1e-09}]}
+{"id": "m040", "category": "primaire", "topic": "ajout puis retrait", "lang": "fr", "turns": ["Un train part avec 77 voyageurs. Au premier arrêt, 11 montent et 26 descendent. Combien de voyageurs y a-t-il dans le train ?"], "facts": [{"num": 62.0, "tol": 1e-09}]}
+{"id": "m041", "category": "primaire", "topic": "ajout puis retrait", "lang": "fr", "turns": ["Hugo a 97 cartes. Il en gagne 43 le matin puis en perd 27 l'après-midi. Combien a-t-il de cartes le soir ?"], "facts": [{"num": 113.0, "tol": 1e-09}]}
+{"id": "m042", "category": "primaire", "topic": "ajout puis retrait", "lang": "fr", "turns": ["Une boulangerie a 69 croissants, en vend 44 et en refait 26. Combien de croissants a-t-elle ?"], "facts": [{"num": 51.0, "tol": 1e-09}]}
+{"id": "m043", "category": "primaire", "topic": "groupes égaux", "lang": "fr", "turns": ["Il y a 29 boîtes de 15 crayons. Combien y a-t-il de crayons en tout ?"], "facts": [{"num": 435.0, "tol": 1e-09}]}
+{"id": "m044", "category": "primaire", "topic": "groupes égaux", "lang": "fr", "turns": ["Un fleuriste prépare 9 bouquets de 10 roses. Combien de roses lui faut-il ?"], "facts": [{"num": 90.0, "tol": 1e-09}]}
+{"id": "m045", "category": "primaire", "topic": "groupes égaux", "lang": "fr", "turns": ["Une salle contient 12 rangées de 14 chaises. Combien de chaises contient-elle ?"], "facts": [{"num": 168.0, "tol": 1e-09}]}
+{"id": "m046", "category": "primaire", "topic": "groupes égaux", "lang": "fr", "turns": ["Chaque élève reçoit 6 cahiers. Il y a 6 élèves. Combien de cahiers faut-il ?"], "facts": [{"num": 36.0, "tol": 1e-09}]}
+{"id": "m047", "category": "primaire", "topic": "groupes égaux", "lang": "en", "turns": ["There are 8 boxes with 21 pencils in each. How many pencils are there in total?"], "facts": [{"num": 168.0, "tol": 1e-09}]}
+{"id": "m048", "category": "primaire", "topic": "partage", "lang": "fr", "turns": ["On partage 210 bonbons entre 10 enfants. Combien de bonbons reçoit chaque enfant ?"], "facts": [{"num": 21.0, "tol": 1e-09}]}
+{"id": "m049", "category": "primaire", "topic": "partage", "lang": "fr", "turns": ["30 élèves forment des équipes de 3. Combien d'équipes y a-t-il ?"], "facts": [{"num": 10.0, "tol": 1e-09}]}
+{"id": "m050", "category": "primaire", "topic": "partage", "lang": "fr", "turns": ["Un libraire range 92 livres sur 4 étagères, le même nombre sur chacune. Combien de livres y a-t-il par étagère ?"], "facts": [{"num": 23.0, "tol": 1e-09}]}
+{"id": "m051", "category": "primaire", "topic": "partage", "lang": "fr", "turns": ["On veut mettre 276 œufs dans des boîtes de 12. Combien de boîtes faut-il ?"], "facts": [{"num": 23.0, "tol": 1e-09}]}
+{"id": "m052", "category": "primaire", "topic": "partage", "lang": "en", "turns": ["120 sweets are shared equally between 10 children. How many sweets does each child get?"], "facts": [{"num": 12.0, "tol": 1e-09}]}
+{"id": "m053", "category": "primaire", "topic": "division avec reste", "lang": "fr", "turns": ["Quel est le reste de la division de 67 par 17 ?"], "facts": [{"num": 16.0, "tol": 1e-09}]}
+{"id": "m054", "category": "primaire", "topic": "division avec reste", "lang": "fr", "turns": ["Donne le quotient et le reste de la division euclidienne de 298 par 12."], "facts": [{"num": 10.0, "tol": 1e-09}]}
+{"id": "m055", "category": "primaire", "topic": "division avec reste", "lang": "fr", "turns": ["235 modulo 8"], "facts": [{"num": 3.0, "tol": 1e-09}]}
+{"id": "m056", "category": "primaire", "topic": "division avec reste", "lang": "fr", "turns": ["On range 295 œufs dans des boîtes de 10. Combien d'œufs restent en dehors des boîtes pleines ?"], "facts": [{"num": 5.0, "tol": 1e-09}]}
+{"id": "m057", "category": "primaire", "topic": "prix et monnaie", "lang": "fr", "turns": ["Un cahier coûte 4,2 €. Combien coûtent 5 cahiers ?"], "facts": [{"num": 21.0, "tol": 1e-09}]}
+{"id": "m058", "category": "primaire", "topic": "prix et monnaie", "lang": "fr", "turns": ["J'achète 7 baguettes à 5,8 € l'une. Combien vais-je payer ?"], "facts": [{"num": 40.6, "tol": 0.0051}]}
+{"id": "m059", "category": "primaire", "topic": "prix et monnaie", "lang": "fr", "turns": ["Un stylo coûte 4,5 euros. J'en achète 6 et je paie avec un billet de 50 €. Combien me rend-on ?"], "facts": [{"num": 23.0, "tol": 1e-09}]}
+{"id": "m060", "category": "primaire", "topic": "prix et monnaie", "lang": "fr", "turns": ["Zoé achète 5 places de cinéma à 4,6 € chacune. Quel est le prix total ?"], "facts": [{"num": 23.0, "tol": 1e-09}]}
+{"id": "m061", "category": "primaire", "topic": "prix et monnaie", "lang": "en", "turns": ["A ticket costs 5.6 euros. How much do 6 tickets cost?"], "facts": [{"num": 33.6, "tol": 0.0051}]}
+{"id": "m062", "category": "primaire", "topic": "double, moitié, tiers", "lang": "fr", "turns": ["Quel est le double de 54 ?"], "facts": [{"num": 108.0, "tol": 1e-09}]}
+{"id": "m063", "category": "primaire", "topic": "double, moitié, tiers", "lang": "fr", "turns": ["Quelle est la moitié de 120 ?"], "facts": [{"num": 60.0, "tol": 1e-09}]}
+{"id": "m064", "category": "primaire", "topic": "double, moitié, tiers", "lang": "fr", "turns": ["Combien fait le triple de 40 ?"], "facts": [{"num": 120.0, "tol": 1e-09}]}
+{"id": "m065", "category": "primaire", "topic": "double, moitié, tiers", "lang": "fr", "turns": ["Quel est le quart de 96 ?"], "facts": [{"num": 24.0, "tol": 1e-09}]}
+{"id": "m066", "category": "primaire", "topic": "périmètre et aire", "lang": "fr", "turns": ["Quel est le périmètre d'un carré de 38 cm de côté ?"], "facts": [{"num": 152.0, "tol": 1e-09}]}
+{"id": "m067", "category": "primaire", "topic": "périmètre et aire", "lang": "fr", "turns": ["Quel est le périmètre d'un rectangle de 40 m de long et 7 m de large ?"], "facts": [{"num": 94.0, "tol": 1e-09}]}
+{"id": "m068", "category": "primaire", "topic": "périmètre et aire", "lang": "fr", "turns": ["Calcule l'aire d'un rectangle de 35 cm sur 6 cm."], "facts": [{"num": 210.0, "tol": 1e-09}]}
+{"id": "m069", "category": "primaire", "topic": "périmètre et aire", "lang": "fr", "turns": ["Un carré a des côtés de 38 m. Quelle est son aire ?"], "facts": [{"num": 1444.0, "tol": 1e-09}]}
+{"id": "m070", "category": "primaire", "topic": "durées et mesures", "lang": "fr", "turns": ["Convertis 4 heures en minutes."], "facts": [{"num": 240.0, "tol": 1e-09}]}
+{"id": "m071", "category": "primaire", "topic": "durées et mesures", "lang": "fr", "turns": ["Combien de centimètres y a-t-il dans 2,2 mètres ?"], "facts": [{"num": 220.0, "tol": 1e-09}]}
+{"id": "m072", "category": "primaire", "topic": "durées et mesures", "lang": "fr", "turns": ["Convertis 6,4 kg en grammes."], "facts": [{"num": 6400.0, "tol": 1e-09}]}
+{"id": "m073", "category": "primaire", "topic": "durées et mesures", "lang": "fr", "turns": ["28 minutes, ça fait combien de secondes ?"], "facts": [{"num": 1680.0, "tol": 1e-09}]}
+{"id": "m074", "category": "primaire", "topic": "durées et mesures", "lang": "fr", "turns": ["Combien de jours y a-t-il dans 18 semaines ?"], "facts": [{"num": 126.0, "tol": 1e-09}]}
+{"id": "m075", "category": "primaire", "topic": "durées et mesures", "lang": "fr", "turns": ["Convertis 5,6 litres en centilitres."], "facts": [{"num": 560.0, "tol": 1e-09}]}
+{"id": "m076", "category": "primaire", "topic": "durées et mesures", "lang": "en", "turns": ["Convert 8.2 kilometres to metres."], "facts": [{"num": 8200.0, "tol": 1e-09}]}
+{"id": "m077", "category": "primaire", "topic": "nombres en lettres", "lang": "fr", "turns": ["Combien font sept fois huit ?"], "facts": [{"num": 56.0, "tol": 1e-09}]}
+{"id": "m078", "category": "primaire", "topic": "nombres en lettres", "lang": "fr", "turns": ["Combien font vingt-cinq plus quarante-deux ?"], "facts": [{"num": 67.0, "tol": 1e-09}]}
+{"id": "m079", "category": "primaire", "topic": "nombres en lettres", "lang": "fr", "turns": ["Combien font cent moins trente-sept ?"], "facts": [{"num": 63.0, "tol": 1e-09}]}
+{"id": "m080", "category": "primaire", "topic": "nombres en lettres", "lang": "fr", "turns": ["Trois fois douze ?"], "facts": [{"num": 36.0, "tol": 1e-09}]}
+{"id": "m081", "category": "collège", "topic": "priorités", "lang": "fr", "turns": ["56 + 15 × 7"], "facts": [{"num": 161.0, "tol": 1e-09}]}
+{"id": "m082", "category": "collège", "topic": "priorités", "lang": "fr", "turns": ["(52 + 16) × 9"], "facts": [{"num": 612.0, "tol": 1e-09}]}
+{"id": "m083", "category": "collège", "topic": "priorités", "lang": "fr", "turns": ["26 - 28 * 10 + 8"], "facts": [{"num": -246.0, "tol": 1e-09}]}
+{"id": "m084", "category": "collège", "topic": "priorités", "lang": "fr", "turns": ["74 × (16 - 8) + 4"], "facts": [{"num": 596.0, "tol": 1e-09}]}
+{"id": "m085", "category": "collège", "topic": "priorités", "lang": "fr", "turns": ["Calcule A = 66 + 17 × (8 + 6)"], "facts": [{"num": 304.0, "tol": 1e-09}]}
+{"id": "m086", "category": "collège", "topic": "priorités", "lang": "fr", "turns": ["[(20 + 24) × 2 - 4] × 3"], "facts": [{"num": 252.0, "tol": 1e-09}]}
+{"id": "m087", "category": "collège", "topic": "priorités", "lang": "fr", "turns": ["Combien font 20 * 5 - 42 / 2 ?"], "facts": [{"num": 79.0, "tol": 1e-09}]}
+{"id": "m088", "category": "collège", "topic": "priorités", "lang": "en", "turns": ["What is (20 - 22) * 5 - 8?"], "facts": [{"num": -18.0, "tol": 1e-09}]}
+{"id": "m089", "category": "collège", "topic": "nombres relatifs", "lang": "fr", "turns": ["(-22) + 7"], "facts": [{"num": -15.0, "tol": 1e-09}]}
+{"id": "m090", "category": "collège", "topic": "nombres relatifs", "lang": "fr", "turns": ["-33 - 3"], "facts": [{"num": -36.0, "tol": 1e-09}]}
+{"id": "m091", "category": "collège", "topic": "nombres relatifs", "lang": "fr", "turns": ["(-22) × (-7)"], "facts": [{"num": 154.0, "tol": 1e-09}]}
+{"id": "m092", "category": "collège", "topic": "nombres relatifs", "lang": "fr", "turns": ["Calcule 5 - (-33)"], "facts": [{"num": 38.0, "tol": 1e-09}]}
+{"id": "m093", "category": "collège", "topic": "nombres relatifs", "lang": "fr", "turns": ["(-37) × 6"], "facts": [{"num": -222.0, "tol": 1e-09}]}
+{"id": "m094", "category": "collège", "topic": "fractions", "lang": "fr", "turns": ["2/5 + 9/10"], "facts": [{"any": ["13/10", "1,3", "1.3"]}]}
+{"id": "m095", "category": "collège", "topic": "fractions", "lang": "fr", "turns": ["Calcule 2/5 - 4/7"], "facts": [{"any": ["-6/35", "−6/35", "- 6/35"]}]}
+{"id": "m096", "category": "collège", "topic": "fractions", "lang": "fr", "turns": ["3/4 × 9/8"], "facts": [{"any": ["27/32", "0,84375", "0.84375"]}]}
+{"id": "m097", "category": "collège", "topic": "fractions", "lang": "fr", "turns": ["Calcule (9/4) ÷ (3/5)"], "facts": [{"any": ["15/4", "3,75", "3.75"]}]}
+{"id": "m098", "category": "collège", "topic": "fractions", "lang": "fr", "turns": ["Combien font 9/3 + 5/10 ? Donne une fraction irréductible."], "facts": [{"any": ["7/2", "3,5", "3.5"]}]}
+{"id": "m099", "category": "collège", "topic": "fractions", "lang": "fr", "turns": ["Simplifie la fraction 14/77."], "facts": [{"any": ["2/11"]}]}
+{"id": "m100", "category": "collège", "topic": "fractions", "lang": "fr", "turns": ["Rends irréductible 20/95"], "facts": [{"any": ["4/19"]}]}
+{"id": "m101", "category": "collège", "topic": "fractions", "lang": "en", "turns": ["Simplify 30/72."], "facts": [{"any": ["5/12"]}]}
+{"id": "m102", "category": "collège", "topic": "fraction d'une quantité", "lang": "fr", "turns": ["Combien font 7/8 de 224 ?"], "facts": [{"num": 196.0, "tol": 1e-09}]}
+{"id": "m103", "category": "collège", "topic": "fraction d'une quantité", "lang": "fr", "turns": ["Calcule les 3/8 de 64."], "facts": [{"num": 24.0, "tol": 1e-09}]}
+{"id": "m104", "category": "collège", "topic": "fraction d'une quantité", "lang": "fr", "turns": ["Une classe compte 312 élèves, dont 3/8 sont des filles. Combien y a-t-il de filles ?"], "facts": [{"num": 117.0, "tol": 1e-09}]}
+{"id": "m105", "category": "collège", "topic": "fraction d'une quantité", "lang": "en", "turns": ["What is 2/5 of 80?"], "facts": [{"num": 32.0, "tol": 1e-09}]}
+{"id": "m106", "category": "collège", "topic": "pourcentages", "lang": "fr", "turns": ["Combien font 12 % de 720 ?"], "facts": [{"num": 86.4, "tol": 0.0051}]}
+{"id": "m107", "category": "collège", "topic": "pourcentages", "lang": "fr", "turns": ["Calcule 35% de 80"], "facts": [{"num": 28.0, "tol": 1e-09}]}
+{"id": "m108", "category": "collège", "topic": "pourcentages", "lang": "fr", "turns": ["25% de 680"], "facts": [{"num": 170.0, "tol": 1e-09}]}
+{"id": "m109", "category": "collège", "topic": "pourcentages", "lang": "fr", "turns": ["Dans un collège de 120 élèves, 5 % sont demi-pensionnaires. Combien d'élèves mangent à la cantine ?"], "facts": [{"num": 6.0, "tol": 1e-09}]}
+{"id": "m110", "category": "collège", "topic": "pourcentages", "lang": "en", "turns": ["What is 15% of 460?"], "facts": [{"num": 69.0, "tol": 1e-09}]}
+{"id": "m111", "category": "collège", "topic": "pourcentages", "lang": "fr", "turns": ["Combien représentent 35 pour cent de 720 ?"], "facts": [{"num": 252.0, "tol": 1e-09}]}
+{"id": "m112", "category": "collège", "topic": "réduction, augmentation", "lang": "fr", "turns": ["Un pull à 100 € est soldé à -40 %. Quel est son nouveau prix ?"], "facts": [{"num": 60.0, "tol": 1e-09}]}
+{"id": "m113", "category": "collège", "topic": "réduction, augmentation", "lang": "fr", "turns": ["Un article coûte 660 €. Son prix augmente de 30 %. Quel est le nouveau prix ?"], "facts": [{"num": 858.0, "tol": 1e-09}]}
+{"id": "m114", "category": "collège", "topic": "réduction, augmentation", "lang": "fr", "turns": ["Un vélo de 180 € bénéficie d'une remise de 5 %. Combien vais-je le payer ?"], "facts": [{"num": 171.0, "tol": 1e-09}]}
+{"id": "m115", "category": "collège", "topic": "réduction, augmentation", "lang": "fr", "turns": ["Le loyer de 820 € augmente de 25 %. Quel est le nouveau loyer ?"], "facts": [{"num": 1025.0, "tol": 1e-09}]}
+{"id": "m116", "category": "collège", "topic": "réduction, augmentation", "lang": "fr", "turns": ["Quel est le montant de la réduction de 15 % sur un article à 100 € ?"], "facts": [{"num": 15.0, "tol": 1e-09}]}
+{"id": "m117", "category": "collège", "topic": "réduction, augmentation", "lang": "en", "turns": ["A 340 euro jacket is reduced by 20%. What is the new price?"], "facts": [{"num": 272.0, "tol": 1e-09}]}
+{"id": "m118", "category": "collège", "topic": "puissances", "lang": "fr", "turns": ["7^4"], "facts": [{"num": 2401.0, "tol": 1e-09}]}
+{"id": "m119", "category": "collège", "topic": "puissances", "lang": "fr", "turns": ["Combien font 4 puissance 5 ?"], "facts": [{"num": 1024.0, "tol": 1e-09}]}
+{"id": "m120", "category": "collège", "topic": "puissances", "lang": "fr", "turns": ["4² + 11²"], "facts": [{"num": 137.0, "tol": 1e-09}]}
+{"id": "m121", "category": "collège", "topic": "puissances", "lang": "fr", "turns": ["Calcule 2^13"], "facts": [{"num": 8192.0, "tol": 1e-09}]}
+{"id": "m122", "category": "collège", "topic": "puissances", "lang": "fr", "turns": ["Quel est le carré de 16 ?"], "facts": [{"num": 256.0, "tol": 1e-09}]}
+{"id": "m123", "category": "collège", "topic": "puissances", "lang": "fr", "turns": ["Quel est le cube de 4 ?"], "facts": [{"num": 64.0, "tol": 1e-09}]}
+{"id": "m124", "category": "collège", "topic": "racines", "lang": "fr", "turns": ["√361"], "facts": [{"num": 19.0, "tol": 1e-09}]}
+{"id": "m125", "category": "collège", "topic": "racines", "lang": "fr", "turns": ["Quelle est la racine carrée de 529 ?"], "facts": [{"num": 23.0, "tol": 1e-09}]}
+{"id": "m126", "category": "collège", "topic": "racines", "lang": "fr", "turns": ["racine de 1521 + 3"], "facts": [{"num": 42.0, "tol": 1e-09}]}
+{"id": "m127", "category": "collège", "topic": "racines", "lang": "en", "turns": ["What is the square root of 729?"], "facts": [{"num": 27.0, "tol": 1e-09}]}
+{"id": "m128", "category": "collège", "topic": "équation du premier degré", "lang": "fr", "turns": ["9x + 27 = 261"], "facts": [{"num": 26.0, "tol": 1e-09}]}
+{"id": "m129", "category": "collège", "topic": "équation du premier degré", "lang": "fr", "turns": ["Résous l'équation 11x + 20 = 449."], "facts": [{"num": 39.0, "tol": 1e-09}]}
+{"id": "m130", "category": "collège", "topic": "équation du premier degré", "lang": "fr", "turns": ["Résoudre 5x - 18 = 32"], "facts": [{"num": 10.0, "tol": 1e-09}]}
+{"id": "m131", "category": "collège", "topic": "équation du premier degré", "lang": "fr", "turns": ["Quelle est la solution de 10x + 15 = 2x + 263 ?"], "facts": [{"num": 31.0, "tol": 1e-09}]}
+{"id": "m132", "category": "collège", "topic": "équation du premier degré", "lang": "fr", "turns": ["Trouve x tel que 11x = 143"], "facts": [{"num": 13.0, "tol": 1e-09}]}
+{"id": "m133", "category": "collège", "topic": "équation du premier degré", "lang": "fr", "turns": ["x/9 + 7 = 36"], "facts": [{"num": 261.0, "tol": 1e-09}]}
+{"id": "m134", "category": "collège", "topic": "équation du premier degré", "lang": "en", "turns": ["Solve 7x + 9 = 282."], "facts": [{"num": 39.0, "tol": 1e-09}]}
+{"id": "m135", "category": "collège", "topic": "équation du premier degré", "lang": "fr", "turns": ["7(x + 20) = 357"], "facts": [{"num": 31.0, "tol": 1e-09}]}
+{"id": "m136", "category": "collège", "topic": "problème à une inconnue", "lang": "fr", "turns": ["Le double d'un nombre augmenté de 6 vaut 126. Quel est ce nombre ?"], "facts": [{"num": 60.0, "tol": 1e-09}]}
+{"id": "m137", "category": "collège", "topic": "problème à une inconnue", "lang": "fr", "turns": ["Je pense à un nombre, je le multiplie par 8 puis j'ajoute 3 : j'obtiens 299. Quel est ce nombre ?"], "facts": [{"num": 37.0, "tol": 1e-09}]}
+{"id": "m138", "category": "collège", "topic": "problème à une inconnue", "lang": "fr", "turns": ["Le triple d'un nombre diminué de 21 est égal à 66. Quel est ce nombre ?"], "facts": [{"num": 29.0, "tol": 1e-09}]}
+{"id": "m139", "category": "collège", "topic": "problème à une inconnue", "lang": "en", "turns": ["I think of a number, multiply it by 4 and add 6. I get 134. What is the number?"], "facts": [{"num": 32.0, "tol": 1e-09}]}
+{"id": "m140", "category": "collège", "topic": "proportionnalité", "lang": "fr", "turns": ["7 kg de pommes coûtent 70 €. Combien coûtent 11 kg ?"], "facts": [{"num": 110.0, "tol": 1e-09}]}
+{"id": "m141", "category": "collège", "topic": "proportionnalité", "lang": "fr", "turns": ["Avec 6 litres d'essence une voiture parcourt 174 km. Quelle distance parcourt-elle avec 15 litres ?"], "facts": [{"num": 435.0, "tol": 1e-09}]}
+{"id": "m142", "category": "collège", "topic": "proportionnalité", "lang": "fr", "turns": ["Une recette pour 7 personnes demande 147 g de farine. Quelle quantité de farine faut-il pour 19 personnes ?"], "facts": [{"num": 399.0, "tol": 1e-09}]}
+{"id": "m143", "category": "collège", "topic": "proportionnalité", "lang": "fr", "turns": ["2 stylos coûtent 12 €. Quel est le prix de 11 stylos ?"], "facts": [{"num": 66.0, "tol": 1e-09}]}
+{"id": "m144", "category": "collège", "topic": "proportionnalité", "lang": "fr", "turns": ["Une machine fabrique 50 pièces en 2 heures. Combien de pièces fabrique-t-elle en 12 heures ?"], "facts": [{"num": 300.0, "tol": 1e-09}]}
+{"id": "m145", "category": "collège", "topic": "proportionnalité", "lang": "en", "turns": ["5 notebooks cost 45 euros. How much do 19 notebooks cost?"], "facts": [{"num": 171.0, "tol": 1e-09}]}
+{"id": "m146", "category": "collège", "topic": "vitesse, distance, durée", "lang": "fr", "turns": ["Une voiture parcourt 492 km en 6 h. Quelle est sa vitesse moyenne ?"], "facts": [{"num": 82.0, "tol": 1e-09}]}
+{"id": "m147", "category": "collège", "topic": "vitesse, distance, durée", "lang": "fr", "turns": ["Un cycliste roule à 90 km/h pendant 4 heures. Quelle distance parcourt-il ?"], "facts": [{"num": 360.0, "tol": 1e-09}]}
+{"id": "m148", "category": "collège", "topic": "vitesse, distance, durée", "lang": "fr", "turns": ["Combien de temps faut-il pour parcourir 348 km à 116 km/h ?"], "facts": [{"num": 3.0, "tol": 1e-09}]}
+{"id": "m149", "category": "collège", "topic": "vitesse, distance, durée", "lang": "fr", "turns": ["Un train roule à 68 km/h. Quelle distance parcourt-il en 1 h 30 ?"], "facts": [{"num": 102.0, "tol": 1e-09}]}
+{"id": "m150", "category": "collège", "topic": "vitesse, distance, durée", "lang": "fr", "turns": ["Convertis 144 km/h en m/s."], "facts": [{"num": 40.0, "tol": 1e-09}]}
+{"id": "m151", "category": "collège", "topic": "vitesse, distance, durée", "lang": "en", "turns": ["A car travels 380 km in 5 hours. What is its average speed?"], "facts": [{"num": 76.0, "tol": 1e-09}]}
+{"id": "m152", "category": "collège", "topic": "géométrie", "lang": "fr", "turns": ["Un triangle rectangle a des côtés de l'angle droit de 10 cm et 24 cm. Quelle est la longueur de l'hypoténuse ?"], "facts": [{"num": 26.0, "tol": 1e-09}]}
+{"id": "m153", "category": "collège", "topic": "géométrie", "lang": "fr", "turns": ["Calcule l'aire d'un disque de rayon 8 cm."], "facts": [{"num": 201.06192982974676, "tol": 0.0051}]}
+{"id": "m154", "category": "collège", "topic": "géométrie", "lang": "fr", "turns": ["Quel est le périmètre d'un cercle de rayon 6 cm ?"], "facts": [{"num": 37.69911184307752, "tol": 0.0051}]}
+{"id": "m155", "category": "collège", "topic": "géométrie", "lang": "fr", "turns": ["Quelle est l'aire d'un triangle de base 18 cm et de hauteur 16 cm ?"], "facts": [{"num": 144.0, "tol": 1e-09}]}
+{"id": "m156", "category": "collège", "topic": "géométrie", "lang": "fr", "turns": ["Quel est le volume d'un cube de 6 cm d'arête ?"], "facts": [{"num": 216.0, "tol": 1e-09}]}
+{"id": "m157", "category": "collège", "topic": "géométrie", "lang": "fr", "turns": ["Calcule le volume d'un pavé droit de 16 cm sur 17 cm sur 3 cm."], "facts": [{"num": 816.0, "tol": 1e-09}]}
+{"id": "m158", "category": "collège", "topic": "géométrie", "lang": "fr", "turns": ["Quel est le volume d'un cylindre de rayon 11 cm et de hauteur 19 cm ?"], "facts": [{"num": 7222.521510602934, "tol": 0.0051}]}
+{"id": "m159", "category": "collège", "topic": "géométrie", "lang": "fr", "turns": ["L'hypoténuse d'un triangle rectangle mesure 34 cm et un autre côté 16 cm. Combien mesure le troisième côté ?"], "facts": [{"num": 30.0, "tol": 1e-09}]}
+{"id": "m160", "category": "collège", "topic": "statistiques", "lang": "fr", "turns": ["Quelle est la moyenne de 4, 6, 15, 15, 12 ?"], "facts": [{"num": 10.4, "tol": 0.0051}]}
+{"id": "m161", "category": "collège", "topic": "statistiques", "lang": "fr", "turns": ["Un élève a obtenu les notes 5, 10, 19, 7, 14. Quelle est sa moyenne ?"], "facts": [{"num": 11.0, "tol": 1e-09}]}
+{"id": "m162", "category": "collège", "topic": "statistiques", "lang": "fr", "turns": ["Quelle est la médiane de la série 16, 19, 13, 14, 19 ?"], "facts": [{"num": 16.0, "tol": 1e-09}]}
+{"id": "m163", "category": "collège", "topic": "statistiques", "lang": "fr", "turns": ["Quelle est l'étendue de la série 13, 9, 17, 20, 12 ?"], "facts": [{"num": 11.0, "tol": 1e-09}]}
+{"id": "m164", "category": "collège", "topic": "statistiques", "lang": "en", "turns": ["What is the mean of 16, 18, 17, 15, 14?"], "facts": [{"num": 16.0, "tol": 1e-09}]}
+{"id": "m165", "category": "collège", "topic": "arithmétique", "lang": "fr", "turns": ["Quel est le PGCD de 98 et 154 ?"], "facts": [{"num": 14.0, "tol": 1e-09}]}
+{"id": "m166", "category": "collège", "topic": "arithmétique", "lang": "fr", "turns": ["Quel est le PPCM de 6 et 21 ?"], "facts": [{"num": 42.0, "tol": 1e-09}]}
+{"id": "m167", "category": "collège", "topic": "arithmétique", "lang": "fr", "turns": ["113 est-il un nombre premier ?"], "facts": [{"any": ["Oui", "yes", "est premier", "est un nombre premier"]}]}
+{"id": "m168", "category": "collège", "topic": "arithmétique", "lang": "fr", "turns": ["Décompose 360 en produit de facteurs premiers."], "facts": [{"any": ["2 × 2 × 2 × 3 × 3 × 5", "2 * 2 * 2 * 3 * 3 * 5", "2 x 2 x 2 x 3 x 3 x 5", "2^3 × 3^2 × 5", "2³ × 3² × 5", "2^3 * 3^2 * 5", "2³ * 3² * 5", "2^3 x 3^2 x 5", "2³ x 3² x 5"]}]}
+{"id": "m169", "category": "collège", "topic": "arithmétique", "lang": "fr", "turns": ["Le nombre 91 est-il premier ?"], "facts": [{"any": ["Non", "no", "n'est pas premier", "n'est pas un nombre premier"]}]}
+{"id": "m170", "category": "collège", "topic": "arithmétique", "lang": "en", "turns": ["What is the greatest common divisor of 112 and 176?"], "facts": [{"num": 16.0, "tol": 1e-09}]}
+{"id": "m171", "category": "collège", "topic": "calcul littéral", "lang": "fr", "turns": ["Développe (9x + 8)(x + 7)"], "facts": [{"any": ["9x^2 + 71x + 56", "9x^2+71x+56", "9x² + 71x + 56", "9x²+71x+56"]}]}
+{"id": "m172", "category": "collège", "topic": "calcul littéral", "lang": "fr", "turns": ["Développe et réduis 9(x + 7) + 3x"], "facts": [{"any": ["12x + 63", "12x+63"]}]}
+{"id": "m173", "category": "collège", "topic": "calcul littéral", "lang": "fr", "turns": ["Réduis 7x + 2 + 4x + 17"], "facts": [{"any": ["11x + 19", "11x+19"]}]}
+{"id": "m174", "category": "collège", "topic": "calcul littéral", "lang": "fr", "turns": ["Factorise x² - 16"], "facts": [{"any": ["(x - 4)(x + 4)", "(x + 4)(x - 4)", "(x − 4)(x + 4)", "(x + 4)(x − 4)", "(x - 4) × (x + 4)", "(x + 4) × (x - 4)", "(x − 4) × (x + 4)", "(x + 4) × (x − 4)"]}]}
+{"id": "m175", "category": "collège", "topic": "calcul littéral", "lang": "fr", "turns": ["Calcule 5x + 9 pour x = 14"], "facts": [{"num": 79.0, "tol": 1e-09}]}
+{"id": "m176", "category": "collège", "topic": "plusieurs étapes", "lang": "fr", "turns": ["Un livre coûte 24 € et un stylo 9 €. J'achète 2 livres et 5 stylos. Combien vais-je payer ?"], "facts": [{"num": 93.0, "tol": 1e-09}]}
+{"id": "m177", "category": "collège", "topic": "plusieurs étapes", "lang": "fr", "turns": ["Un cinéma vend 4 places à 11 € et 6 places à 6 €. Quelle est la recette totale ?"], "facts": [{"num": 80.0, "tol": 1e-09}]}
+{"id": "m178", "category": "collège", "topic": "plusieurs étapes", "lang": "fr", "turns": ["Un maçon achète 3 sacs de ciment à 23 € et 6 pelles à 8 €. Quel est le montant de la dépense ?"], "facts": [{"num": 117.0, "tol": 1e-09}]}
+{"id": "m179", "category": "collège", "topic": "plusieurs étapes", "lang": "fr", "turns": ["Julie a 88 €. Elle achète 5 BD à 8 € chacune. Combien lui reste-t-il ?"], "facts": [{"num": 48.0, "tol": 1e-09}]}
+{"id": "m180", "category": "collège", "topic": "plusieurs étapes", "lang": "fr", "turns": ["Un livre coûte 22 € et un stylo 8 €. J'achète 5 livres et 3 stylos. Combien vais-je payer ?"], "facts": [{"num": 134.0, "tol": 1e-09}]}
+{"id": "m181", "category": "collège", "topic": "plusieurs étapes", "lang": "fr", "turns": ["Un cinéma vend 2 places à 25 € et 2 places à 6 €. Quelle est la recette totale ?"], "facts": [{"num": 62.0, "tol": 1e-09}]}
+{"id": "m182", "category": "collège", "topic": "plusieurs étapes", "lang": "fr", "turns": ["Un maçon achète 4 sacs de ciment à 16 € et 5 pelles à 9 €. Quel est le montant de la dépense ?"], "facts": [{"num": 109.0, "tol": 1e-09}]}
+{"id": "m183", "category": "collège", "topic": "plusieurs étapes", "lang": "fr", "turns": ["Julie a 92 €. Elle achète 2 BD à 8 € chacune. Combien lui reste-t-il ?"], "facts": [{"num": 76.0, "tol": 1e-09}]}
+{"id": "m184", "category": "collège", "topic": "donnée manquante", "lang": "fr", "turns": ["Un cahier coûte 3 €. Combien vais-je payer ?"], "facts": [{"any": ["combien de cahiers", "nombre de cahiers", "quantité", "how many"]}]}
+{"id": "m185", "category": "collège", "topic": "donnée manquante", "lang": "fr", "turns": ["Une voiture roule pendant 3 heures. Quelle distance parcourt-elle ?"], "facts": [{"any": ["vitesse"]}]}
+{"id": "m186", "category": "collège", "topic": "donnée manquante", "lang": "fr", "turns": ["Quelle est l'aire d'un rectangle de 12 cm de long ?"], "facts": [{"any": ["largeur"]}]}
+{"id": "m187", "category": "collège", "topic": "donnée manquante", "lang": "fr", "turns": ["Un article est soldé à -20 %. Quel est son nouveau prix ?"], "facts": [{"any": ["prix initial", "prix de départ", "prix d'origine", "prix avant", "ancien prix"]}]}
+{"id": "m188", "category": "collège", "topic": "donnée manquante", "lang": "fr", "turns": ["Combien de temps pour télécharger un fichier à 100 Mb/s ?"], "facts": [{"any": ["taille", "volume", "poids"]}]}
+{"id": "m189", "category": "collège", "topic": "donnée manquante", "lang": "fr", "turns": ["Quelle intensité traverse une résistance de 47 Ω ?"], "facts": [{"any": ["tension"]}]}
+{"id": "m190", "category": "collège", "topic": "suite de conversation", "lang": "fr", "turns": ["Combien font 12 × 7 ?", "Et si on ajoute 16 ?"], "facts": [{"num": 100.0, "tol": 1e-09}]}
+{"id": "m191", "category": "collège", "topic": "suite de conversation", "lang": "fr", "turns": ["Calcule 250 - 75", "Divise ce résultat par 5"], "facts": [{"num": 35.0, "tol": 1e-09}]}
+{"id": "m192", "category": "collège", "topic": "suite de conversation", "lang": "fr", "turns": ["20 % de 350", "Et 30 % ?"], "facts": [{"num": 105.0, "tol": 1e-09}]}
+{"id": "m193", "category": "collège", "topic": "suite de conversation", "lang": "fr", "turns": ["Quelle est l'aire d'un rectangle de 9 m sur 6 m ?", "Et si la largeur passe à 8 m ?"], "facts": [{"num": 72.0, "tol": 1e-09}]}
+{"id": "m194", "category": "collège", "topic": "suite de conversation", "lang": "fr", "turns": ["Combien font 15 + 27 ?", "Multiplie le résultat par 3"], "facts": [{"num": 126.0, "tol": 1e-09}]}
+{"id": "m195", "category": "collège", "topic": "suite de conversation", "lang": "fr", "turns": ["Un cycliste roule à 24 km/h pendant 2 heures. Quelle distance parcourt-il ?", "Et pendant 5 heures ?"], "facts": [{"num": 120.0, "tol": 1e-09}]}
+{"id": "m196", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["2 - (45 - 3,6) = ?"], "facts": [{"any": ["-197/5", "−197/5", "- 197/5", "-39,4", "-39.4"], "or": {"num": -39.4, "tol": 0.0051}}]}
+{"id": "m197", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 55 + 4,3 - 43"], "facts": [{"any": ["163/10", "16,3", "16.3"], "or": {"num": 16.3, "tol": 0.0051}}]}
+{"id": "m198", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["30 - 32 × 9,8"], "facts": [{"any": ["-1418/5", "−1418/5", "- 1418/5", "-283,6", "-283.6"], "or": {"num": -283.6, "tol": 0.0051}}]}
+{"id": "m199", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 48 × 23 + 31 × 59"], "facts": [{"num": 2933.0, "tol": 1e-09}]}
+{"id": "m200", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["5 + 42 + 58 + 40 = ?"], "facts": [{"num": 145.0, "tol": 1e-09}]}
+{"id": "m201", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 35 + 46 + 18"], "facts": [{"num": 99.0, "tol": 1e-09}]}
+{"id": "m202", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 6 / (35 / 50)"], "facts": [{"any": ["60/7"], "or": {"num": 8.571428571428571, "tol": 0.0051}}]}
+{"id": "m203", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["1 / 5 + 41 / 6 + 56 = ?"], "facts": [{"any": ["1891/30"], "or": {"num": 63.03333333333333, "tol": 0.0051}}]}
+{"id": "m204", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["44 - 12 / 1,6 + (5,8 + 40 + 59) / 6"], "facts": [{"any": ["1619/30"], "or": {"num": 53.96666666666667, "tol": 0.0051}}]}
+{"id": "m205", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 1 + 9 × (59 - 44)"], "facts": [{"num": 136.0, "tol": 1e-09}]}
+{"id": "m206", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["36 - 34 - 41 + 9,4 = ?"], "facts": [{"any": ["-148/5", "−148/5", "- 148/5", "-29,6", "-29.6"], "or": {"num": -29.6, "tol": 0.0051}}]}
+{"id": "m207", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["11 / 3,9 - (9 - 3)"], "facts": [{"any": ["-124/39", "−124/39", "- 124/39"], "or": {"num": -3.1794871794871793, "tol": 0.0051}}]}
+{"id": "m208", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule (55 - 1) × 32"], "facts": [{"num": 1728.0, "tol": 1e-09}]}
+{"id": "m209", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["41 + 5 × 60 - 19 / 4,2 = ?"], "facts": [{"any": ["7066/21"], "or": {"num": 336.4761904761905, "tol": 0.0051}}]}
+{"id": "m210", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["41 + 20 = ?"], "facts": [{"num": 61.0, "tol": 1e-09}]}
+{"id": "m211", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["46 + 12 × 43 + 8,3 = ?"], "facts": [{"any": ["5703/10", "570,3", "570.3"], "or": {"num": 570.3, "tol": 0.0051}}]}
+{"id": "m212", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 8,4 + 5 / 2 / 35"], "facts": [{"any": ["593/70"], "or": {"num": 8.471428571428572, "tol": 0.0051}}]}
+{"id": "m213", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 16 × 48 - 3,7"], "facts": [{"any": ["7643/10", "764,3", "764.3"], "or": {"num": 764.3, "tol": 0.0051}}]}
+{"id": "m214", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["33 / 4 × (57 + 31)"], "facts": [{"num": 726.0, "tol": 1e-09}]}
+{"id": "m215", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["52 - 30 + 26 - 24 × 41 / 39 = ?"], "facts": [{"any": ["296/13"], "or": {"num": 22.76923076923077, "tol": 0.0051}}]}
+{"id": "m216", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 3,1 + 37 - (5,9 + 33) + 34 × 9"], "facts": [{"any": ["1536/5", "307,2", "307.2"], "or": {"num": 307.2, "tol": 0.0051}}]}
+{"id": "m217", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 4,2 + 20 + 15"], "facts": [{"any": ["196/5", "39,2", "39.2"], "or": {"num": 39.2, "tol": 0.0051}}]}
+{"id": "m218", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["47 - 38 + 32"], "facts": [{"num": 41.0, "tol": 1e-09}]}
+{"id": "m219", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["37 × 24 = ?"], "facts": [{"num": 888.0, "tol": 1e-09}]}
+{"id": "m220", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["19 - 11 + 5,3 × 12 = ?"], "facts": [{"any": ["358/5", "71,6", "71.6"], "or": {"num": 71.6, "tol": 0.0051}}]}
+{"id": "m221", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["56 - 50 / 13 - 26"], "facts": [{"any": ["340/13"], "or": {"num": 26.153846153846153, "tol": 0.0051}}]}
+{"id": "m222", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["41 / 9 = ?"], "facts": [{"any": ["41/9"], "or": {"num": 4.555555555555555, "tol": 0.0051}}]}
+{"id": "m223", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["(7 - 3 / 28) × (25 - 2,1 + 37) × 49 = ?"], "facts": [{"any": ["809249/40", "20231,225", "20231.225"], "or": {"num": 20231.225, "tol": 0.0051}}]}
+{"id": "m224", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 44 - 13 + 14 + 2 + 44 + 37"], "facts": [{"num": 128.0, "tol": 1e-09}]}
+{"id": "m225", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 50 + 43"], "facts": [{"num": 93.0, "tol": 1e-09}]}
+{"id": "m226", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["6 + 50 + 41"], "facts": [{"num": 97.0, "tol": 1e-09}]}
+{"id": "m227", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["42 - (4,2 - 51 + 48)"], "facts": [{"any": ["204/5", "40,8", "40.8"], "or": {"num": 40.8, "tol": 0.0051}}]}
+{"id": "m228", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 26 + 43 + (50 + 16) × 25 / 13 × 8,5"], "facts": [{"any": ["14922/13"], "or": {"num": 1147.8461538461538, "tol": 0.0051}}]}
+{"id": "m229", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["(40 - 16) × 38"], "facts": [{"num": 912.0, "tol": 1e-09}]}
+{"id": "m230", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["24 - 49 + 37 + 5,4"], "facts": [{"any": ["87/5", "17,4", "17.4"], "or": {"num": 17.4, "tol": 0.0051}}]}
+{"id": "m231", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["49 - 45 + 23 - 53 + 5,7 - 43"], "facts": [{"any": ["-633/10", "−633/10", "- 633/10", "-63,3", "-63.3"], "or": {"num": -63.3, "tol": 0.0051}}]}
+{"id": "m232", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["(12 - 23) × 7 × 58"], "facts": [{"num": -4466.0, "tol": 1e-09}]}
+{"id": "m233", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 58 + 13 + 32 + 39 + 57"], "facts": [{"num": 199.0, "tol": 1e-09}]}
+{"id": "m234", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["38 + 38 × 27 = ?"], "facts": [{"num": 1064.0, "tol": 1e-09}]}
+{"id": "m235", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 5,6 × (50 + 24)"], "facts": [{"any": ["2072/5", "414,4", "414.4"], "or": {"num": 414.4, "tol": 0.0051}}]}
+{"id": "m236", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["25 + 16 + 31"], "facts": [{"num": 72.0, "tol": 1e-09}]}
+{"id": "m237", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["24 - 36 / 3 = ?"], "facts": [{"num": 12.0, "tol": 1e-09}]}
+{"id": "m238", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["57 × (7,3 + 40) = ?"], "facts": [{"any": ["26961/10", "2696,1", "2696.1"], "or": {"num": 2696.1, "tol": 0.0051}}]}
+{"id": "m239", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 42 / (30 / 45 - 2)"], "facts": [{"any": ["-63/2", "−63/2", "- 63/2", "-31,5", "-31.5"], "or": {"num": -31.5, "tol": 0.0051}}]}
+{"id": "m240", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["(34 + 35) × 7 = ?"], "facts": [{"num": 483.0, "tol": 1e-09}]}
+{"id": "m241", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["4 × 26 × (27 - 45)"], "facts": [{"num": -1872.0, "tol": 1e-09}]}
+{"id": "m242", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["23 - (1,7 - 19 + 43 - 11)"], "facts": [{"any": ["83/10", "8,3", "8.3"], "or": {"num": 8.3, "tol": 0.0051}}]}
+{"id": "m243", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 44 / 15 + 28"], "facts": [{"any": ["464/15"], "or": {"num": 30.933333333333334, "tol": 0.0051}}]}
+{"id": "m244", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule (9,7 + 4,7) × (19 + 41)"], "facts": [{"num": 864.0, "tol": 1e-09}]}
+{"id": "m245", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["4 + 21 - 48 = ?"], "facts": [{"num": -23.0, "tol": 1e-09}]}
+{"id": "m246", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 5,4 × 7,6"], "facts": [{"any": ["1026/25", "41,04", "41.04"], "or": {"num": 41.04, "tol": 0.0051}}]}
+{"id": "m247", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 40 / (30 × 8)"], "facts": [{"any": ["1/6"], "or": {"num": 0.16666666666666666, "tol": 0.0016666666666666666}}]}
+{"id": "m248", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule (14 - 6) × (21 + 49) × 46 / 58"], "facts": [{"any": ["12880/29"], "or": {"num": 444.13793103448273, "tol": 0.0051}}]}
+{"id": "m249", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["59 + 54"], "facts": [{"num": 113.0, "tol": 1e-09}]}
+{"id": "m250", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["(17 - 30) / 22 = ?"], "facts": [{"any": ["-13/22", "−13/22", "- 13/22"], "or": {"num": -0.5909090909090909, "tol": 0.0051}}]}
+{"id": "m251", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["1 × (12 + 38) - (1 - 42 - 57 × 49 + 30 - 23)"], "facts": [{"num": 2877.0, "tol": 1e-09}]}
+{"id": "m252", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["13 + 31 + 54"], "facts": [{"num": 98.0, "tol": 1e-09}]}
+{"id": "m253", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 17 / 37 + 36 + 6"], "facts": [{"any": ["1571/37"], "or": {"num": 42.45945945945946, "tol": 0.0051}}]}
+{"id": "m254", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["49 × 53 = ?"], "facts": [{"num": 2597.0, "tol": 1e-09}]}
+{"id": "m255", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["32 - 39 + 54"], "facts": [{"num": 47.0, "tol": 1e-09}]}
+{"id": "m256", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["16 × 24 × (10 + 1)"], "facts": [{"num": 4224.0, "tol": 1e-09}]}
+{"id": "m257", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 50 + 9 × 8,9"], "facts": [{"any": ["1301/10", "130,1", "130.1"], "or": {"num": 130.1, "tol": 0.0051}}]}
+{"id": "m258", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["12 - (20 × 59 + 2) = ?"], "facts": [{"num": -1170.0, "tol": 1e-09}]}
+{"id": "m259", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["42 × 22 / 23 × (31 × (15 + 59) + 4)"], "facts": [{"any": ["2123352/23"], "or": {"num": 92319.65217391304, "tol": 0.0051}}]}
+{"id": "m260", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["53 - 36 = ?"], "facts": [{"num": 17.0, "tol": 1e-09}]}
+{"id": "m261", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 59 + 58"], "facts": [{"num": 117.0, "tol": 1e-09}]}
+{"id": "m262", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["49 + 4,1 - 24 = ?"], "facts": [{"any": ["291/10", "29,1", "29.1"], "or": {"num": 29.1, "tol": 0.0051}}]}
+{"id": "m263", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["56 - (1,6 - 5,9) = ?"], "facts": [{"any": ["603/10", "60,3", "60.3"], "or": {"num": 60.3, "tol": 0.0051}}]}
+{"id": "m264", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["53 / 12 + 4 - 14 = ?"], "facts": [{"any": ["-67/12", "−67/12", "- 67/12"], "or": {"num": -5.583333333333333, "tol": 0.0051}}]}
+{"id": "m265", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["36 + 41 + 35 + 1 = ?"], "facts": [{"num": 113.0, "tol": 1e-09}]}
+{"id": "m266", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["34 - (14 + 41) = ?"], "facts": [{"num": -21.0, "tol": 1e-09}]}
+{"id": "m267", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["52 / 56 + 39 = ?"], "facts": [{"any": ["559/14"], "or": {"num": 39.92857142857143, "tol": 0.0051}}]}
+{"id": "m268", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["31 × (20 + 22) = ?"], "facts": [{"num": 1302.0, "tol": 1e-09}]}
+{"id": "m269", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["7 + 19"], "facts": [{"num": 26.0, "tol": 1e-09}]}
+{"id": "m270", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["33 / 29 = ?"], "facts": [{"any": ["33/29"], "or": {"num": 1.1379310344827587, "tol": 0.0051}}]}
+{"id": "m271", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["46 × 34 - 48 / 36"], "facts": [{"any": ["4688/3"], "or": {"num": 1562.6666666666667, "tol": 0.0051}}]}
+{"id": "m272", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["7,3 + 7 + 4,3 + 7,1"], "facts": [{"any": ["257/10", "25,7", "25.7"], "or": {"num": 25.7, "tol": 0.0051}}]}
+{"id": "m273", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["60 / 2,8 + 13 - 15 = ?"], "facts": [{"any": ["136/7"], "or": {"num": 19.428571428571427, "tol": 0.0051}}]}
+{"id": "m274", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["45 - 16 + 18 + 18 = ?"], "facts": [{"num": 65.0, "tol": 1e-09}]}
+{"id": "m275", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["19 × 1,5 + 3,6"], "facts": [{"any": ["321/10", "32,1", "32.1"], "or": {"num": 32.1, "tol": 0.0051}}]}
+{"id": "m276", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["4 + 59 × (48 - 11)"], "facts": [{"num": 2187.0, "tol": 1e-09}]}
+{"id": "m277", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["(15 - 35) × (32 / 8 - (9 + 58) - 52 / 7,4)"], "facts": [{"any": ["51820/37"], "or": {"num": 1400.5405405405406, "tol": 0.0051}}]}
+{"id": "m278", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["15 + 18 - 57"], "facts": [{"num": -24.0, "tol": 1e-09}]}
+{"id": "m279", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["26 - 52 + 30"], "facts": [{"num": 4.0, "tol": 1e-09}]}
+{"id": "m280", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["9,8 + 52 = ?"], "facts": [{"any": ["309/5", "61,8", "61.8"], "or": {"num": 61.8, "tol": 0.0051}}]}
+{"id": "m281", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 9,6 - (25 - 28)"], "facts": [{"any": ["63/5", "12,6", "12.6"], "or": {"num": 12.6, "tol": 0.0051}}]}
+{"id": "m282", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["13 - 56 - (3 - 40) = ?"], "facts": [{"num": -6.0, "tol": 1e-09}]}
+{"id": "m283", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["2 × 18 + 9 + 9 × 3,9 = ?"], "facts": [{"any": ["801/10", "80,1", "80.1"], "or": {"num": 80.1, "tol": 0.0051}}]}
+{"id": "m284", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule (10 - 46) × 27 / 13"], "facts": [{"any": ["-972/13", "−972/13", "- 972/13"], "or": {"num": -74.76923076923077, "tol": 0.0051}}]}
+{"id": "m285", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 43 - (56 - 8,8) - 52"], "facts": [{"any": ["-281/5", "−281/5", "- 281/5", "-56,2", "-56.2"], "or": {"num": -56.2, "tol": 0.0051}}]}
+{"id": "m286", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 30 / 51 + 13 + 49 - 1,6"], "facts": [{"any": ["5184/85"], "or": {"num": 60.98823529411764, "tol": 0.0051}}]}
+{"id": "m287", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["16 / 26 × (33 - 21) + 44 / 9,2"], "facts": [{"any": ["3638/299"], "or": {"num": 12.167224080267559, "tol": 0.0051}}]}
+{"id": "m288", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 36 / 14 × 6"], "facts": [{"any": ["108/7"], "or": {"num": 15.428571428571429, "tol": 0.0051}}]}
+{"id": "m289", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["11 - (16 / 19 + 1 + 44) = ?"], "facts": [{"any": ["-662/19", "−662/19", "- 662/19"], "or": {"num": -34.8421052631579, "tol": 0.0051}}]}
+{"id": "m290", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["13 - 31 + 43 / 18 = ?"], "facts": [{"any": ["-281/18", "−281/18", "- 281/18"], "or": {"num": -15.61111111111111, "tol": 0.0051}}]}
+{"id": "m291", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["1,7 × 5 + 57 - (52 + 3,8) = ?"], "facts": [{"any": ["97/10", "9,7", "9.7"], "or": {"num": 9.7, "tol": 0.0051}}]}
+{"id": "m292", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["8,6 × 29 + 49 / 5,5 + 2 × 57 = ?"], "facts": [{"any": ["20477/55"], "or": {"num": 372.3090909090909, "tol": 0.0051}}]}
+{"id": "m293", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["2,2 - 54 × 6"], "facts": [{"any": ["-1609/5", "−1609/5", "- 1609/5", "-321,8", "-321.8"], "or": {"num": -321.8, "tol": 0.0051}}]}
+{"id": "m294", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["26 × 55 + 35 = ?"], "facts": [{"num": 1465.0, "tol": 1e-09}]}
+{"id": "m295", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["(9,5 - 5) × 59 = ?"], "facts": [{"any": ["531/2", "265,5", "265.5"], "or": {"num": 265.5, "tol": 0.0051}}]}
+{"id": "m296", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["50 × 5 - 32 × 55 = ?"], "facts": [{"num": -1510.0, "tol": 1e-09}]}
+{"id": "m297", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["9,2 - (1 - 4) × 15 + 30 = ?"], "facts": [{"any": ["421/5", "84,2", "84.2"], "or": {"num": 84.2, "tol": 0.0051}}]}
+{"id": "m298", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["42 / 23 - 50"], "facts": [{"any": ["-1108/23", "−1108/23", "- 1108/23"], "or": {"num": -48.17391304347826, "tol": 0.0051}}]}
+{"id": "m299", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["57 × 17 = ?"], "facts": [{"num": 969.0, "tol": 1e-09}]}
+{"id": "m300", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["37 - (50 - 9,8) + 52 / 24 = ?"], "facts": [{"any": ["-31/30", "−31/30", "- 31/30"], "or": {"num": -1.0333333333333334, "tol": 0.0051}}]}
+{"id": "m301", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["14 × 46 - (12 + 8) + 19 = ?"], "facts": [{"num": 643.0, "tol": 1e-09}]}
+{"id": "m302", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 16 + 56 / 13"], "facts": [{"any": ["264/13"], "or": {"num": 20.307692307692307, "tol": 0.0051}}]}
+{"id": "m303", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["39 × (7,3 - 37 + 1,5 + 47)"], "facts": [{"any": ["3666/5", "733,2", "733.2"], "or": {"num": 733.2, "tol": 0.0051}}]}
+{"id": "m304", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["(6 × 32 - 26) / 8,8 = ?"], "facts": [{"any": ["415/22"], "or": {"num": 18.863636363636363, "tol": 0.0051}}]}
+{"id": "m305", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule (1 - 4,5) / (7,8 / 18)"], "facts": [{"any": ["-105/13", "−105/13", "- 105/13"], "or": {"num": -8.076923076923077, "tol": 0.0051}}]}
+{"id": "m306", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["27 - 6,7 - 59"], "facts": [{"any": ["-387/10", "−387/10", "- 387/10", "-38,7", "-38.7"], "or": {"num": -38.7, "tol": 0.0051}}]}
+{"id": "m307", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["13 × 27 + 50 = ?"], "facts": [{"num": 401.0, "tol": 1e-09}]}
+{"id": "m308", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["38 × 4,2 - (8,4 - 7,7)"], "facts": [{"any": ["1589/10", "158,9", "158.9"], "or": {"num": 158.9, "tol": 0.0051}}]}
+{"id": "m309", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 31 × 53 + 56 + 4,7 + 46 / 30"], "facts": [{"any": ["51157/30"], "or": {"num": 1705.2333333333333, "tol": 0.0051}}]}
+{"id": "m310", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule (53 - 32 - 18 × 20) × (6,7 + 60 × 38)"], "facts": [{"any": ["-7751913/10", "−7751913/10", "- 7751913/10", "-775191,3", "-775191.3"], "or": {"num": -775191.3, "tol": 0.0051}}]}
+{"id": "m311", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["(41 - 4) × 35"], "facts": [{"num": 1295.0, "tol": 1e-09}]}
+{"id": "m312", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule (31 - 2) × (2,1 + 14) × 9"], "facts": [{"any": ["42021/10", "4202,1", "4202.1"], "or": {"num": 4202.1, "tol": 0.0051}}]}
+{"id": "m313", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 59 × 37"], "facts": [{"num": 2183.0, "tol": 1e-09}]}
+{"id": "m314", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["38 / 27 + 3 - 14 = ?"], "facts": [{"any": ["-259/27", "−259/27", "- 259/27"], "or": {"num": -9.592592592592593, "tol": 0.0051}}]}
+{"id": "m315", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["1,6 / 5"], "facts": [{"any": ["8/25", "0,32", "0.32"], "or": {"num": 0.32, "tol": 0.0032}}]}
+{"id": "m316", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["56 × 5,8 + 3 × 39 = ?"], "facts": [{"any": ["2209/5", "441,8", "441.8"], "or": {"num": 441.8, "tol": 0.0051}}]}
+{"id": "m317", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["39 + 37 - (35 - 33) = ?"], "facts": [{"num": 74.0, "tol": 1e-09}]}
+{"id": "m318", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["47 × 38 + 13 / (48 / 27) = ?"], "facts": [{"any": ["28693/16", "1793,3125", "1793.3125"], "or": {"num": 1793.3125, "tol": 0.0051}}]}
+{"id": "m319", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["54 / 39 - 2"], "facts": [{"any": ["-8/13", "−8/13", "- 8/13"], "or": {"num": -0.6153846153846154, "tol": 0.0051}}]}
+{"id": "m320", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 3 - 25 + 16 + 48 - (28 + 36 - 15)"], "facts": [{"num": -7.0, "tol": 1e-09}]}
+{"id": "m321", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["59 + 6,3 + 16 - 32"], "facts": [{"any": ["493/10", "49,3", "49.3"], "or": {"num": 49.3, "tol": 0.0051}}]}
+{"id": "m322", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 7,7 - (58 - 5,2)"], "facts": [{"any": ["-451/10", "−451/10", "- 451/10", "-45,1", "-45.1"], "or": {"num": -45.1, "tol": 0.0051}}]}
+{"id": "m323", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 44 × 14"], "facts": [{"num": 616.0, "tol": 1e-09}]}
+{"id": "m324", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 56 + 55"], "facts": [{"num": 111.0, "tol": 1e-09}]}
+{"id": "m325", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["32 × (8 × 2,4 - 6,8)"], "facts": [{"any": ["1984/5", "396,8", "396.8"], "or": {"num": 396.8, "tol": 0.0051}}]}
+{"id": "m326", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["18 × 1,1 × 36 × 26 = ?"], "facts": [{"any": ["92664/5", "18532,8", "18532.8"], "or": {"num": 18532.8, "tol": 0.0051}}]}
+{"id": "m327", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["60 / 7 × 60 / (51 - 31) = ?"], "facts": [{"any": ["180/7"], "or": {"num": 25.714285714285715, "tol": 0.0051}}]}
+{"id": "m328", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["3 × 41 × 45 × 49 = ?"], "facts": [{"num": 271215.0, "tol": 1e-09}]}
+{"id": "m329", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["36 + 59 / 36"], "facts": [{"any": ["1355/36"], "or": {"num": 37.638888888888886, "tol": 0.0051}}]}
+{"id": "m330", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["41 + 47 - 1,2 × 20 = ?"], "facts": [{"num": 64.0, "tol": 1e-09}]}
+{"id": "m331", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["23 + 37 + 3,7 + 2,4 × 46 × 8,8"], "facts": [{"any": ["51761/50", "1035,22", "1035.22"], "or": {"num": 1035.22, "tol": 0.0051}}]}
+{"id": "m332", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["Calcule 32 × (38 + 8,3)"], "facts": [{"any": ["7408/5", "1481,6", "1481.6"], "or": {"num": 1481.6, "tol": 0.0051}}]}
+{"id": "m333", "category": "collège", "topic": "expression au hasard", "lang": "fr", "turns": ["3,8 - (5,1 + 45 - 34)"], "facts": [{"any": ["-123/10", "−123/10", "- 123/10", "-12,3", "-12.3"], "or": {"num": -12.3, "tol": 0.0051}}]}
+{"id": "m334", "category": "lycée", "topic": "second degré", "lang": "fr", "turns": ["Résous 2x² + 8x - 42 = 0"], "facts": [{"num": 3.0, "tol": 1e-09}, {"num": -7.0, "tol": 1e-09}]}
+{"id": "m335", "category": "lycée", "topic": "second degré", "lang": "fr", "turns": ["3x² - 3x - 168 = 0"], "facts": [{"num": -7.0, "tol": 1e-09}, {"num": 8.0, "tol": 1e-09}]}
+{"id": "m336", "category": "lycée", "topic": "second degré", "lang": "fr", "turns": ["Résoudre dans R l'équation 2x² + 10x - 72 = 0."], "facts": [{"num": -9.0, "tol": 1e-09}, {"num": 4.0, "tol": 1e-09}]}
+{"id": "m337", "category": "lycée", "topic": "second degré", "lang": "fr", "turns": ["Quelles sont les racines de 2x² + 24x + 70 ?"], "facts": [{"num": -5.0, "tol": 1e-09}, {"num": -7.0, "tol": 1e-09}]}
+{"id": "m338", "category": "lycée", "topic": "second degré", "lang": "en", "turns": ["Solve 2x² + 12x - 14 = 0."], "facts": [{"num": -7.0, "tol": 1e-09}, {"num": 1.0, "tol": 1e-09}]}
+{"id": "m339", "category": "lycée", "topic": "second degré", "lang": "fr", "turns": ["Trouve les solutions de x² + 4x - 45 = 0"], "facts": [{"num": 5.0, "tol": 1e-09}, {"num": -9.0, "tol": 1e-09}]}
+{"id": "m340", "category": "lycée", "topic": "second degré", "lang": "fr", "turns": ["Résous l'équation du second degré x² - 15x + 56 = 0"], "facts": [{"num": 7.0, "tol": 1e-09}, {"num": 8.0, "tol": 1e-09}]}
+{"id": "m341", "category": "lycée", "topic": "second degré", "lang": "fr", "turns": ["Quelles sont les solutions de l'équation x² + 10x + 16 = 0 ?"], "facts": [{"num": -8.0, "tol": 1e-09}, {"num": -2.0, "tol": 1e-09}]}
+{"id": "m342", "category": "lycée", "topic": "discriminant", "lang": "fr", "turns": ["Calcule le discriminant de x² + 2x + 9."], "facts": [{"num": -32.0, "tol": 1e-09}]}
+{"id": "m343", "category": "lycée", "topic": "discriminant", "lang": "fr", "turns": ["Combien de solutions réelles a l'équation 3x² + 5x + 10 = 0 ?"], "facts": [{"any": ["aucune", "0 solution", "n'a pas de solution", "pas de solution", "zéro", "non", "aucune solution réelle"]}]}
+{"id": "m344", "category": "lycée", "topic": "discriminant", "lang": "fr", "turns": ["L'équation x² + 2x + 10 = 0 a-t-elle des solutions réelles ?"], "facts": [{"any": ["aucune", "0 solution", "n'a pas de solution", "pas de solution", "zéro", "non", "aucune solution réelle"]}]}
+{"id": "m345", "category": "lycée", "topic": "discriminant", "lang": "fr", "turns": ["Quel est le discriminant de 3x² + 6x + 13 ?"], "facts": [{"num": -120.0, "tol": 1e-09}]}
+{"id": "m346", "category": "lycée", "topic": "système", "lang": "fr", "turns": ["Résous le système : 6x + 3y = 141 ; 9x + 2y = 149"], "facts": [{"num": 11.0, "tol": 1e-09}, {"num": 25.0, "tol": 1e-09}]}
+{"id": "m347", "category": "lycée", "topic": "système", "lang": "fr", "turns": ["Résoudre 9x + 4y = 219 et 7x + 2y = 147"], "facts": [{"num": 15.0, "tol": 1e-09}, {"num": 21.0, "tol": 1e-09}]}
+{"id": "m348", "category": "lycée", "topic": "système", "lang": "fr", "turns": ["Trouve x et y : 2x + 8y = 266, 6x - 3y = 15"], "facts": [{"num": 17.0, "tol": 1e-09}, {"num": 29.0, "tol": 1e-09}]}
+{"id": "m349", "category": "lycée", "topic": "système", "lang": "fr", "turns": ["Deux cafés et trois thés coûtent 10,5 €. Quatre cafés et un thé coûtent 9,5 €. Quel est le prix d'un café et celui d'un thé ?"], "facts": [{"num": 1.8, "tol": 0.0051}, {"num": 2.3, "tol": 0.0051}]}
+{"id": "m350", "category": "lycée", "topic": "système", "lang": "en", "turns": ["Solve the system 2x + 6y = 188 and 9x + 3y = 198."], "facts": [{"num": 13.0, "tol": 1e-09}, {"num": 27.0, "tol": 1e-09}]}
+{"id": "m351", "category": "lycée", "topic": "logarithme, exponentielle", "lang": "fr", "turns": ["log(1000000000)"], "facts": [{"num": 9.0, "tol": 1e-09}]}
+{"id": "m352", "category": "lycée", "topic": "logarithme, exponentielle", "lang": "fr", "turns": ["Calcule ln(88)"], "facts": [{"num": 4.477336814478207, "tol": 0.0051}]}
+{"id": "m353", "category": "lycée", "topic": "logarithme, exponentielle", "lang": "fr", "turns": ["Quelle est la valeur de log2(16384) ?"], "facts": [{"num": 14.0, "tol": 1e-09}]}
+{"id": "m354", "category": "lycée", "topic": "logarithme, exponentielle", "lang": "fr", "turns": ["exp(3)"], "facts": [{"num": 20.085536923187668, "tol": 0.0051}]}
+{"id": "m355", "category": "lycée", "topic": "logarithme, exponentielle", "lang": "fr", "turns": ["Résous 2^x = 64"], "facts": [{"num": 6.0, "tol": 1e-09}]}
+{"id": "m356", "category": "lycée", "topic": "logarithme, exponentielle", "lang": "fr", "turns": ["Résous e^x = 7"], "facts": [{"num": 1.9459101490553132, "tol": 0.0051}]}
+{"id": "m357", "category": "lycée", "topic": "logarithme, exponentielle", "lang": "fr", "turns": ["Résous ln(x) = 4"], "facts": [{"num": 54.598150033144236, "tol": 0.0051}]}
+{"id": "m358", "category": "lycée", "topic": "logarithme, exponentielle", "lang": "fr", "turns": ["Quel est le logarithme décimal de 137 ?"], "facts": [{"num": 2.1367205671564067, "tol": 0.0051}]}
+{"id": "m359", "category": "lycée", "topic": "trigonométrie", "lang": "fr", "turns": ["Calcule sin(35°)"], "facts": [{"num": 0.573576436351046, "tol": 0.0051}]}
+{"id": "m360", "category": "lycée", "topic": "trigonométrie", "lang": "fr", "turns": ["cos(15°)"], "facts": [{"num": 0.9659258262890683, "tol": 0.0051}]}
+{"id": "m361", "category": "lycée", "topic": "trigonométrie", "lang": "fr", "turns": ["Quel est le cosinus de 65 degrés ?"], "facts": [{"num": 0.42261826174069944, "tol": 0.004226182617406995}]}
+{"id": "m362", "category": "lycée", "topic": "trigonométrie", "lang": "fr", "turns": ["Dans un triangle rectangle, l'hypoténuse mesure 23 cm et un angle aigu 35°. Quelle est la longueur du côté opposé à cet angle ?"], "facts": [{"num": 13.192258036074058, "tol": 0.0051}]}
+{"id": "m363", "category": "lycée", "topic": "trigonométrie", "lang": "fr", "turns": ["Convertis 40 degrés en radians."], "facts": [{"num": 0.6981317007977318, "tol": 0.0051}]}
+{"id": "m364", "category": "lycée", "topic": "trigonométrie", "lang": "fr", "turns": ["tan(25°)"], "facts": [{"num": 0.46630765815499864, "tol": 0.0046630765815499865}]}
+{"id": "m365", "category": "lycée", "topic": "dérivée", "lang": "fr", "turns": ["Dérive f(x) = 4x³ + 9x² - 4x + 2"], "facts": [{"any": ["12x^2 + 18x - 4", "12x^2 + 18x − 4", "12x^2+18x-4", "12x^2+18x−4", "12x² + 18x - 4", "12x² + 18x − 4", "12x²+18x-4", "12x²+18x−4"]}]}
+{"id": "m366", "category": "lycée", "topic": "dérivée", "lang": "fr", "turns": ["Quelle est la dérivée de 3x² + 5x + 8 ?"], "facts": [{"any": ["6x + 5", "6x+5"]}]}
+{"id": "m367", "category": "lycée", "topic": "dérivée", "lang": "fr", "turns": ["Calcule la dérivée de f(x) = x^4 + 8x"], "facts": [{"any": ["4x^3 + 8", "4x³ + 8"]}]}
+{"id": "m368", "category": "lycée", "topic": "dérivée", "lang": "fr", "turns": ["f(x) = 2x² - 5x + 4. Calcule f'(5)."], "facts": [{"num": 15.0, "tol": 1e-09}]}
+{"id": "m369", "category": "lycée", "topic": "dérivée", "lang": "fr", "turns": ["Quelle est la pente de la tangente à la courbe de f(x) = 4x² + 7x au point d'abscisse 8 ?"], "facts": [{"num": 71.0, "tol": 1e-09}]}
+{"id": "m370", "category": "lycée", "topic": "dérivée", "lang": "en", "turns": ["What is the derivative of 4x³ - 4x?"], "facts": [{"any": ["12x^2 - 4", "12x^2 − 4", "12x^2-4", "12x^2−4", "12x² - 4", "12x² − 4", "12x²-4", "12x²−4"]}]}
+{"id": "m371", "category": "lycée", "topic": "dérivée", "lang": "fr", "turns": ["Dérive 7x⁴ - 7x²"], "facts": [{"any": ["28x^3 - 14x", "28x^3 − 14x", "28x^3-14x", "28x^3−14x", "28x³ - 14x", "28x³ − 14x", "28x³-14x", "28x³−14x"]}]}
+{"id": "m372", "category": "lycée", "topic": "intégrale", "lang": "fr", "turns": ["Calcule l'intégrale de 9x² + 8 entre 0 et 4."], "facts": [{"num": 224.0, "tol": 1e-09}]}
+{"id": "m373", "category": "lycée", "topic": "intégrale", "lang": "fr", "turns": ["Calcule l'intégrale de 0 à 3 de 9x dx"], "facts": [{"num": 40.5, "tol": 0.0051}]}
+{"id": "m374", "category": "lycée", "topic": "intégrale", "lang": "fr", "turns": ["Quelle est l'aire sous la courbe de f(x) = x² entre 1 et 3 ?"], "facts": [{"num": 8.666666666666666, "tol": 0.0051}]}
+{"id": "m375", "category": "lycée", "topic": "intégrale", "lang": "fr", "turns": ["Donne une primitive de 9x² + 12x"], "facts": [{"any": ["3x^3 + 6x^2", "3x^3+6x^2", "3x³ + 6x²", "3x³+6x²"]}]}
+{"id": "m376", "category": "lycée", "topic": "suites", "lang": "fr", "turns": ["Une suite arithmétique a pour premier terme u0 = 7 et pour raison 8. Calcule u12."], "facts": [{"num": 103.0, "tol": 1e-09}]}
+{"id": "m377", "category": "lycée", "topic": "suites", "lang": "fr", "turns": ["Suite géométrique : u0 = 2, raison 4. Que vaut u7 ?"], "facts": [{"num": 32768.0, "tol": 1e-09}]}
+{"id": "m378", "category": "lycée", "topic": "suites", "lang": "fr", "turns": ["Calcule la somme des entiers de 1 à 30."], "facts": [{"num": 465.0, "tol": 1e-09}]}
+{"id": "m379", "category": "lycée", "topic": "suites", "lang": "fr", "turns": ["Une suite arithmétique vérifie u1 = 3 et a pour raison 8. Que vaut u19 ?"], "facts": [{"num": 147.0, "tol": 1e-09}]}
+{"id": "m380", "category": "lycée", "topic": "suites", "lang": "fr", "turns": ["Quelle est la somme des 14 premiers termes de la suite arithmétique de premier terme 15 et de raison 5 ?"], "facts": [{"num": 665.0, "tol": 1e-09}]}
+{"id": "m381", "category": "lycée", "topic": "suites", "lang": "fr", "turns": ["1 + 2 + 3 + ... + 30"], "facts": [{"num": 465.0, "tol": 1e-09}]}
+{"id": "m382", "category": "lycée", "topic": "évolutions", "lang": "fr", "turns": ["Un prix passe de 340 € à 493 €. Quel est le pourcentage d'évolution ?"], "facts": [{"num": 45.0, "tol": 1e-09}]}
+{"id": "m383", "category": "lycée", "topic": "évolutions", "lang": "fr", "turns": ["Après une remise de 30 %, un article coûte 119 €. Quel était son prix initial ?"], "facts": [{"num": 170.0, "tol": 1e-09}]}
+{"id": "m384", "category": "lycée", "topic": "évolutions", "lang": "fr", "turns": ["Une ville de 44000 habitants gagne 2 % d'habitants par an. Combien en aura-t-elle dans 5 ans ?"], "facts": [{"num": 48579.5553408, "tol": 1.0}]}
+{"id": "m385", "category": "lycée", "topic": "évolutions", "lang": "fr", "turns": ["Un prix augmente de 10 % puis baisse de 10 %. Quelle est l'évolution globale en pourcentage ?"], "facts": [{"num": -1.0, "tol": 1e-09}]}
+{"id": "m386", "category": "lycée", "topic": "évolutions", "lang": "fr", "turns": ["Je place 42000 € à 3 % par an, intérêts composés. Quel capital aurai-je au bout de 5 ans ?"], "facts": [{"num": 48689.5111206, "tol": 0.0051}]}
+{"id": "m387", "category": "lycée", "topic": "évolutions", "lang": "en", "turns": ["A price goes from 220 to 253 euros. What is the percentage change?"], "facts": [{"num": 15.0, "tol": 1e-09}]}
+{"id": "m388", "category": "lycée", "topic": "dénombrement et probabilités", "lang": "fr", "turns": ["Combien de façons de choisir 4 élèves parmi 7 ?"], "facts": [{"num": 35.0, "tol": 1e-09}]}
+{"id": "m389", "category": "lycée", "topic": "dénombrement et probabilités", "lang": "fr", "turns": ["Calcule 5!"], "facts": [{"num": 120.0, "tol": 1e-09}]}
+{"id": "m390", "category": "lycée", "topic": "dénombrement et probabilités", "lang": "fr", "turns": ["De combien de façons peut-on ranger 8 livres sur une étagère ?"], "facts": [{"num": 40320.0, "tol": 1e-09}]}
+{"id": "m391", "category": "lycée", "topic": "dénombrement et probabilités", "lang": "fr", "turns": ["Une urne contient 9 boules rouges et 11 boules noires. On tire une boule au hasard. Quelle est la probabilité qu'elle soit rouge ?"], "facts": [{"any": ["9/20", "0.45", "0,45", "0.450", "0,450", "0.4500", "0,4500", "45 %", "45 %", "45%", "45.0 %", "45,0 %", "45.0%", "45.00 %", "45,00 %", "45.00%"]}]}
+{"id": "m392", "category": "lycée", "topic": "dénombrement et probabilités", "lang": "fr", "turns": ["On lance deux dés à six faces. Quelle est la probabilité d'obtenir une somme de 5 ?"], "facts": [{"any": ["1/9", "0.11", "0,11", "0.111", "0,111", "0.1111", "0,1111", "11 %", "11 %", "11%", "11.1 %", "11,1 %", "11.1%", "11.11 %", "11,11 %", "11.11%"]}]}
+{"id": "m393", "category": "lycée", "topic": "dénombrement et probabilités", "lang": "fr", "turns": ["Quelle est la probabilité d'obtenir 3 fois pile en 9 lancers d'une pièce équilibrée ?"], "facts": [{"any": ["21/128", "0.16", "0,16", "0.164", "0,164", "0.1641", "0,1641", "16 %", "16 %", "16%", "16.4 %", "16,4 %", "16.4%", "16.41 %", "16,41 %", "16.41%"]}]}
+{"id": "m394", "category": "lycée", "topic": "inéquation et fonctions", "lang": "fr", "turns": ["Résous 7x + 2 > 240"], "facts": [{"num": 34.0, "tol": 1e-09}]}
+{"id": "m395", "category": "lycée", "topic": "inéquation et fonctions", "lang": "fr", "turns": ["Résous l'inéquation 9x - 5 ≤ 328"], "facts": [{"num": 37.0, "tol": 1e-09}]}
+{"id": "m396", "category": "lycée", "topic": "inéquation et fonctions", "lang": "fr", "turns": ["f(x) = 8x² + 7. Calcule f(9)."], "facts": [{"num": 655.0, "tol": 1e-09}]}
+{"id": "m397", "category": "lycée", "topic": "inéquation et fonctions", "lang": "fr", "turns": ["f(x) = 4x + 18. Quel est l'antécédent de 126 ?"], "facts": [{"num": 27.0, "tol": 1e-09}]}
+{"id": "m398", "category": "lycée", "topic": "inéquation et fonctions", "lang": "fr", "turns": ["Quel est le coefficient directeur de la droite passant par A(1 ; 3) et B(4 ; 18) ?"], "facts": [{"num": 5.0, "tol": 1e-09}]}
+{"id": "m399", "category": "lycée", "topic": "vecteurs et statistiques", "lang": "fr", "turns": ["Quelle est la distance entre A(2 ; 2) et B(10 ; 11) ?"], "facts": [{"num": 12.041594578792296, "tol": 0.0051}]}
+{"id": "m400", "category": "lycée", "topic": "vecteurs et statistiques", "lang": "fr", "turns": ["Calcule la norme du vecteur (3 ; 5)."], "facts": [{"num": 5.830951894845301, "tol": 0.0051}]}
+{"id": "m401", "category": "lycée", "topic": "vecteurs et statistiques", "lang": "fr", "turns": ["Calcule l'écart-type de la série 17, 20, 18, 6, 20."], "facts": [{"num": 5.230678732248808, "tol": 0.0051}]}
+{"id": "m402", "category": "lycée", "topic": "vecteurs et statistiques", "lang": "fr", "turns": ["Calcule le produit scalaire des vecteurs (8 ; 7) et (12 ; 10)."], "facts": [{"num": 166.0, "tol": 1e-09}]}
+{"id": "m403", "category": "lycée", "topic": "vecteurs et statistiques", "lang": "fr", "turns": ["Quelle est la variance de 7, 7, 12, 16, 6 ?"], "facts": [{"num": 14.64, "tol": 0.0051}]}
+{"id": "m404", "category": "lycée", "topic": "nombres complexes", "lang": "fr", "turns": ["Calcule le module de 8 + 15i."], "facts": [{"num": 17.0, "tol": 1e-09}]}
+{"id": "m405", "category": "lycée", "topic": "nombres complexes", "lang": "fr", "turns": ["Calcule (6 + 8i) × (3 + 4i)"], "facts": [{"any": ["-14 + 48i", "−14 + 48i"]}]}
+{"id": "m406", "category": "lycée", "topic": "nombres complexes", "lang": "fr", "turns": ["Résous dans C : x² + 64 = 0"], "facts": [{"any": ["8i"]}]}
+{"id": "m407", "category": "bts", "topic": "numération", "lang": "fr", "turns": ["Convertis 78 en binaire."], "facts": [{"any": ["1001110", "0b1001110"]}]}
+{"id": "m408", "category": "bts", "topic": "numération", "lang": "fr", "turns": ["Convertis 0b10011101 en décimal."], "facts": [{"num": 157.0, "tol": 1e-09}]}
+{"id": "m409", "category": "bts", "topic": "numération", "lang": "fr", "turns": ["Convertis 192 en hexadécimal."], "facts": [{"any": ["C0", "0xC0", "0xc0"]}]}
+{"id": "m410", "category": "bts", "topic": "numération", "lang": "fr", "turns": ["Que vaut 0xB4 en décimal ?"], "facts": [{"num": 180.0, "tol": 1e-09}]}
+{"id": "m411", "category": "bts", "topic": "numération", "lang": "fr", "turns": ["Écris le nombre binaire 10100101 en décimal."], "facts": [{"num": 165.0, "tol": 1e-09}]}
+{"id": "m412", "category": "bts", "topic": "numération", "lang": "fr", "turns": ["Convertis 227 en base 16."], "facts": [{"any": ["E3", "0xE3", "0xe3"]}]}
+{"id": "m413", "category": "bts", "topic": "numération", "lang": "fr", "turns": ["Convertis l'hexadécimal F8 en binaire."], "facts": [{"any": ["11111000", "0b11111000"]}]}
+{"id": "m414", "category": "bts", "topic": "numération", "lang": "en", "turns": ["Convert 32 to binary."], "facts": [{"any": ["100000", "0b100000"]}]}
+{"id": "m415", "category": "bts", "topic": "numération", "lang": "fr", "turns": ["Combien de valeurs peut-on coder sur 14 bits ?"], "facts": [{"num": 16384.0, "tol": 1e-09}]}
+{"id": "m416", "category": "bts", "topic": "numération", "lang": "fr", "turns": ["Quelle est la plus grande valeur non signée sur 6 bits ?"], "facts": [{"num": 63.0, "tol": 1e-09}]}
+{"id": "m417", "category": "bts", "topic": "opérations logiques", "lang": "fr", "turns": ["Que vaut 11101110 ET 11101010 ?"], "facts": [{"any": ["11101010", "11101010"]}]}
+{"id": "m418", "category": "bts", "topic": "opérations logiques", "lang": "fr", "turns": ["Calcule 150 XOR 139"], "facts": [{"any": ["29"]}]}
+{"id": "m419", "category": "bts", "topic": "opérations logiques", "lang": "fr", "turns": ["Calcule 11010011 OU 11010100 en binaire."], "facts": [{"any": ["11010111", "11010111"]}]}
+{"id": "m420", "category": "bts", "topic": "opérations logiques", "lang": "fr", "turns": ["183 AND 194"], "facts": [{"any": ["130"]}]}
+{"id": "m421", "category": "bts", "topic": "opérations logiques", "lang": "en", "turns": ["What is 174 OR 156?"], "facts": [{"any": ["190"]}]}
+{"id": "m422", "category": "bts", "topic": "électricité", "lang": "fr", "turns": ["Quelle est l'intensité dans une résistance de 68 Ω alimentée en 5 V ?"], "facts": [{"nums": [0.07352941176470588, 73.52941176470588], "tol": 0.0007352941176470588}]}
+{"id": "m423", "category": "bts", "topic": "électricité", "lang": "fr", "turns": ["Quelle tension aux bornes d'une résistance de 100 ohms traversée par 2,5 A ?"], "facts": [{"num": 250.0, "tol": 1e-09}]}
+{"id": "m424", "category": "bts", "topic": "électricité", "lang": "fr", "turns": ["Quelle est la puissance d'un appareil de 9 V qui consomme 1 A ?"], "facts": [{"num": 9.0, "tol": 1e-09}]}
+{"id": "m425", "category": "bts", "topic": "électricité", "lang": "fr", "turns": ["Deux résistances de 33 Ω et 150 Ω sont en série. Quelle est la résistance équivalente ?"], "facts": [{"num": 183.0, "tol": 1e-09}]}
+{"id": "m426", "category": "bts", "topic": "électricité", "lang": "fr", "turns": ["Deux résistances de 22 Ω et 220 Ω sont en parallèle. Quelle est la résistance équivalente ?"], "facts": [{"num": 20.0, "tol": 1e-09}]}
+{"id": "m427", "category": "bts", "topic": "électricité", "lang": "fr", "turns": ["Un serveur de 650 W fonctionne 24 h par jour. Combien de kWh consomme-t-il en 30 jours ?"], "facts": [{"num": 468.0, "tol": 1e-09}]}
+{"id": "m428", "category": "bts", "topic": "électricité", "lang": "fr", "turns": ["Un onduleur a une batterie de 1600 Wh. Combien de temps tient-il avec une charge de 200 W ?"], "facts": [{"nums": [8.0, 480.0, 8], "tol": 0.0051}]}
+{"id": "m429", "category": "bts", "topic": "électricité", "lang": "fr", "turns": ["Un serveur consomme 600 W en continu. Combien coûte son électricité par an à 0,20 € le kWh ?"], "facts": [{"num": 1051.2, "tol": 0.0051}]}
+{"id": "m430", "category": "bts", "topic": "électricité", "lang": "fr", "turns": ["Quelle est l'intensité absorbée par un appareil de 200 W sous 230 V ?"], "facts": [{"nums": [0.8695652173913043, 869.5652173913044], "tol": 0.0051}]}
+{"id": "m431", "category": "bts", "topic": "électricité", "lang": "fr", "turns": ["Une résistance laisse passer 0,7 A sous 48 V. Quelle est sa valeur ?"], "facts": [{"num": 68.57142857142857, "tol": 0.0051}]}
+{"id": "m432", "category": "bts", "topic": "électricité", "lang": "fr", "turns": ["Quelle puissance dissipe une résistance de 68 Ω parcourue par 2,1 A ?"], "facts": [{"num": 299.88, "tol": 0.0051}]}
+{"id": "m433", "category": "bts", "topic": "électricité", "lang": "en", "turns": ["What current flows through a 33 ohm resistor at 48 volts?"], "facts": [{"num": 1.4545454545454546, "tol": 0.0051}]}
+{"id": "m434", "category": "bts", "topic": "décibels", "lang": "fr", "turns": ["Convertis un rapport de puissance de 2 en dB."], "facts": [{"num": 3.010299956639812, "tol": 0.0051}]}
+{"id": "m435", "category": "bts", "topic": "décibels", "lang": "fr", "turns": ["Un amplificateur a un gain de 13 dB. Quel est le rapport de puissance ?"], "facts": [{"num": 19.952623149688797, "tol": 0.0051}]}
+{"id": "m436", "category": "bts", "topic": "décibels", "lang": "fr", "turns": ["Convertis 23 dBm en mW."], "facts": [{"num": 199.52623149688787, "tol": 0.0051}]}
+{"id": "m437", "category": "bts", "topic": "décibels", "lang": "fr", "turns": ["Convertis 2 mW en dBm."], "facts": [{"num": 3.010299956639812, "tol": 0.0051}]}
+{"id": "m438", "category": "bts", "topic": "décibels", "lang": "fr", "turns": ["Un signal de 23 dBm traverse un câble qui l'atténue de 9 dB. Quelle est la puissance en sortie en dBm ?"], "facts": [{"num": 14.0, "tol": 1e-09}]}
+{"id": "m439", "category": "bts", "topic": "décibels", "lang": "fr", "turns": ["Une fibre de 80 km atténue 0,2 dB/km. Quelle est l'atténuation totale ?"], "facts": [{"num": 16.0, "tol": 1e-09}]}
+{"id": "m440", "category": "bts", "topic": "gestion", "lang": "fr", "turns": ["Un article coûte 780 € HT. Quel est son prix TTC avec une TVA de 20 % ?"], "facts": [{"num": 936.0, "tol": 1e-09}]}
+{"id": "m441", "category": "bts", "topic": "gestion", "lang": "fr", "turns": ["Un produit est vendu 96 € TTC, TVA à 20 %. Quel est son prix HT ?"], "facts": [{"num": 80.0, "tol": 1e-09}]}
+{"id": "m442", "category": "bts", "topic": "gestion", "lang": "fr", "turns": ["J'achète un article 130 € et je le revends 170 €. Quel est mon taux de marque ?"], "facts": [{"num": 23.529411764705884, "tol": 0.0051}]}
+{"id": "m443", "category": "bts", "topic": "gestion", "lang": "fr", "turns": ["J'achète un article 140 € et je le revends 165 €. Quel est le taux de marge ?"], "facts": [{"num": 17.857142857142858, "tol": 0.0051}]}
+{"id": "m444", "category": "bts", "topic": "gestion", "lang": "fr", "turns": ["Une entreprise a 11180 € de charges fixes et une marge de 13 € par unité vendue. Quel est son seuil de rentabilité en unités ?"], "facts": [{"num": 860.0, "tol": 1e-09}]}
+{"id": "m445", "category": "bts", "topic": "gestion", "lang": "fr", "turns": ["Un matériel de 39000 € est amorti linéairement sur 5 ans. Quelle est l'annuité d'amortissement ?"], "facts": [{"num": 7800.0, "tol": 1e-09}]}
+{"id": "m446", "category": "bts", "topic": "gestion", "lang": "fr", "turns": ["Un emprunt de 10000 € à 4 % par an : quels sont les intérêts de la première année ?"], "facts": [{"num": 400.0, "tol": 1e-09}]}
+{"id": "m447", "category": "bts", "topic": "gestion", "lang": "fr", "turns": ["Une facture de 160 € HT avec une TVA de 5,5 % : quel est le montant TTC ?"], "facts": [{"num": 168.8, "tol": 0.0051}]}
+{"id": "m448", "category": "bts", "topic": "gestion", "lang": "en", "turns": ["An item costs 830 euros before tax. What is the price including 20% VAT?"], "facts": [{"num": 996.0, "tol": 1e-09}]}
+{"id": "m449", "category": "bts", "topic": "fiabilité", "lang": "fr", "turns": ["Un système est disponible 99,6 % du temps. Combien d'heures d'arrêt cela représente-t-il par an ?"], "facts": [{"nums": [35.04], "tol": 0.0051}]}
+{"id": "m450", "category": "bts", "topic": "fiabilité", "lang": "fr", "turns": ["MTBF de 5500 heures et MTTR de 3 heures : quelle est la disponibilité ?"], "facts": [{"nums": [99.9454842813011, 0.9994548428130111], "tol": 0.0051}]}
+{"id": "m451", "category": "bts", "topic": "fiabilité", "lang": "fr", "turns": ["Deux serveurs redondants ont chacun une disponibilité de 90 %. Quelle est la disponibilité de l'ensemble ?"], "facts": [{"nums": [99.0, 0.99], "tol": 0.0051}]}
+{"id": "m452", "category": "bts", "topic": "fiabilité", "lang": "fr", "turns": ["Trois composants en série ont chacun une fiabilité de 0,90. Quelle est la fiabilité du système ?"], "facts": [{"nums": [0.729, 72.9], "tol": 0.0006}]}
+{"id": "m453", "category": "bts", "topic": "fiabilité", "lang": "fr", "turns": ["Un disque tombe en panne avec une probabilité de 2 % par an. Quelle est la probabilité qu'aucun de mes 5 disques ne tombe en panne cette année ?"], "facts": [{"nums": [90.39207968, 0.9039207968], "tol": 0.0051}]}
+{"id": "m454", "category": "bts", "topic": "fiabilité", "lang": "en", "turns": ["What yearly downtime in hours does 99.5% availability allow?"], "facts": [{"nums": [43.8], "tol": 0.0051}]}
+{"id": "m455", "category": "bts", "topic": "matrices", "lang": "fr", "turns": ["Calcule le déterminant de la matrice [[3, 5], [6, 9]]."], "facts": [{"num": -3.0, "tol": 1e-09}]}
+{"id": "m456", "category": "bts", "topic": "matrices", "lang": "fr", "turns": ["Calcule [[6, 9], [8, 9]] × [[1, 2], [3, 4]]"], "facts": [{"num": 33.0, "tol": 1e-09}, {"num": 48.0, "tol": 1e-09}, {"num": 35.0, "tol": 1e-09}, {"num": 52.0, "tol": 1e-09}]}
+{"id": "m457", "category": "bts", "topic": "matrices", "lang": "fr", "turns": ["Quel est le déterminant de [[9, 3], [3, 8]] ?"], "facts": [{"num": 63.0, "tol": 1e-09}]}
+{"id": "m458", "category": "bts", "topic": "matrices", "lang": "fr", "turns": ["Calcule le déterminant de [[7, 0, 1], [2, 8, 0], [0, 1, 4]]"], "facts": [{"num": 226.0, "tol": 1e-09}]}
+{"id": "m459", "category": "bts", "topic": "loi binomiale et normale", "lang": "fr", "turns": ["X suit une loi binomiale B(19 ; 0,3). Calcule P(X = 3)."], "facts": [{"nums": [0.08694731624924709, 8.69473162492471], "tol": 0.0006}]}
+{"id": "m460", "category": "bts", "topic": "loi binomiale et normale", "lang": "fr", "turns": ["X suit la loi binomiale de paramètres n = 16 et p = 0,4. Quelle est son espérance ?"], "facts": [{"num": 6.4, "tol": 0.0051}]}
+{"id": "m461", "category": "bts", "topic": "loi binomiale et normale", "lang": "fr", "turns": ["On teste 15 pièces, chacune défectueuse avec une probabilité de 0,1. Quelle est la probabilité d'en trouver exactement 4 défectueuses ?"], "facts": [{"nums": [0.042835146366285, 4.2835146366285], "tol": 0.0006}]}
+{"id": "m462", "category": "bts", "topic": "loi binomiale et normale", "lang": "fr", "turns": ["Variance d'une loi binomiale B(17 ; 0,6) ?"], "facts": [{"num": 4.08, "tol": 0.0051}]}
+{"id": "m463", "category": "réseau", "topic": "débits et durées", "lang": "fr", "turns": ["Combien de temps faut-il pour télécharger 15 Go à 200 Mb/s ?"], "facts": [{"nums": [600.0, 10.0, 0.16666666666666666], "tol": 0.0051}]}
+{"id": "m464", "category": "réseau", "topic": "débits et durées", "lang": "fr", "turns": ["Quel débit faut-il pour transférer 36 Go en 10 minutes ?"], "facts": [{"num": 480.0, "tol": 1e-09}]}
+{"id": "m465", "category": "réseau", "topic": "débits et durées", "lang": "fr", "turns": ["Convertis 200 Mb/s en Mo/s."], "facts": [{"num": 25.0, "tol": 1e-09}]}
+{"id": "m466", "category": "réseau", "topic": "débits et durées", "lang": "fr", "turns": ["Quel volume de données transfère-t-on en 17 minutes à 80 Mb/s ?"], "facts": [{"nums": [10200.0, 10.2], "tol": 0.0051}]}
+{"id": "m467", "category": "réseau", "topic": "débits et durées", "lang": "fr", "turns": ["Une sauvegarde de 6 To passe sur un lien de 10 Gb/s. Combien de temps dure-t-elle ?"], "facts": [{"nums": [4800.0, 80.0, 1.3333333333333333], "tol": 0.0051}]}
+{"id": "m468", "category": "réseau", "topic": "débits et durées", "lang": "fr", "turns": ["Convertis 6 Go en Mo."], "facts": [{"num": 6000.0, "tol": 1e-09}]}
+{"id": "m469", "category": "réseau", "topic": "débits et durées", "lang": "fr", "turns": ["Combien y a-t-il de Mio dans 38 Gio ?"], "facts": [{"num": 38912.0, "tol": 1e-09}]}
+{"id": "m470", "category": "réseau", "topic": "débits et durées", "lang": "fr", "turns": ["Combien de bits y a-t-il dans 454 octets ?"], "facts": [{"num": 3632.0, "tol": 1e-09}]}
+{"id": "m471", "category": "réseau", "topic": "débits et durées", "lang": "fr", "turns": ["Convertis 2 Tio en Gio."], "facts": [{"num": 2048.0, "tol": 1e-09}]}
+{"id": "m472", "category": "réseau", "topic": "débits et durées", "lang": "fr", "turns": ["Une caméra envoie un flux de 7 Mb/s. Quel espace disque faut-il pour 24 heures d'enregistrement ?"], "facts": [{"nums": [75.6, 75600.0], "tol": 0.0051}]}
+{"id": "m473", "category": "réseau", "topic": "débits et durées", "lang": "fr", "turns": ["31 caméras émettent chacune 7 Mb/s. Quel débit total arrive sur l'enregistreur ?"], "facts": [{"num": 217.0, "tol": 1e-09}]}
+{"id": "m474", "category": "réseau", "topic": "débits et durées", "lang": "en", "turns": ["How long does it take to download 54 GB at 200 Mbps?"], "facts": [{"nums": [2160.0, 36.0, 0.6], "tol": 0.0051}]}
+{"id": "m475", "category": "réseau", "topic": "débits et durées", "lang": "en", "turns": ["Convert 80 Mbps to MB/s."], "facts": [{"num": 10.0, "tol": 1e-09}]}
+{"id": "m476", "category": "réseau", "topic": "débits et durées", "lang": "fr", "turns": ["Combien de temps met un paquet de 1500 octets à être émis sur un lien à 200 Mb/s ?"], "facts": [{"nums": [60.0, 0.06], "tol": 0.00051}]}
+{"id": "m477", "category": "réseau", "topic": "adressage", "lang": "fr", "turns": ["Combien d'adresses contient un /29 ?"], "facts": [{"num": 8.0, "tol": 1e-09}]}
+{"id": "m478", "category": "réseau", "topic": "adressage", "lang": "fr", "turns": ["Combien d'hôtes utilisables dans un /19 ?"], "facts": [{"num": 8190.0, "tol": 1e-09}]}
+{"id": "m479", "category": "réseau", "topic": "adressage", "lang": "fr", "turns": ["Quel est le masque d'un /19 ?"], "facts": [{"any": ["255.255.224.0"]}]}
+{"id": "m480", "category": "réseau", "topic": "adressage", "lang": "fr", "turns": ["Quelle est l'adresse de broadcast de 10.102.6.137/29 ?"], "facts": [{"any": ["10.102.6.143"]}]}
+{"id": "m481", "category": "réseau", "topic": "adressage", "lang": "fr", "turns": ["Quelle est l'adresse réseau de 10.14.138.163/18 ?"], "facts": [{"any": ["10.14.128.0"]}]}
+{"id": "m482", "category": "réseau", "topic": "adressage", "lang": "fr", "turns": ["Quel est le préfixe CIDR du masque 255.255.240.0 ?"], "facts": [{"any": ["/20"]}]}
+{"id": "m483", "category": "réseau", "topic": "adressage", "lang": "fr", "turns": ["Quel est le plus petit sous-réseau pour 869 machines ?"], "facts": [{"any": ["/22"]}]}
+{"id": "m484", "category": "réseau", "topic": "adressage", "lang": "fr", "turns": ["Combien de /25 peut-on faire dans un /21 ?"], "facts": [{"num": 16.0, "tol": 1e-09}]}
+{"id": "m485", "category": "réseau", "topic": "adressage", "lang": "fr", "turns": ["Quelle est la première adresse utilisable de 10.153.160.137/27 ?"], "facts": [{"any": ["10.153.160.129"]}]}
+{"id": "m486", "category": "réseau", "topic": "adressage", "lang": "fr", "turns": ["10.118.115.115 et 10.118.118.47 sont-elles dans le même réseau avec un masque /23 ?"], "facts": [{"any": ["Non", "no"]}]}
+{"id": "m487", "category": "réseau", "topic": "adressage", "lang": "fr", "turns": ["Quel est le masque inverse (wildcard) d'un /24 ?"], "facts": [{"any": ["0.0.0.255"]}]}
+{"id": "m488", "category": "réseau", "topic": "adressage", "lang": "fr", "turns": ["Combien de bits faut-il emprunter pour créer 19 sous-réseaux ?"], "facts": [{"num": 5.0, "tol": 1e-09}]}
+{"id": "m489", "category": "réseau", "topic": "adressage", "lang": "en", "turns": ["How many usable hosts are there in a /20?"], "facts": [{"num": 4094.0, "tol": 1e-09}]}
+{"id": "m490", "category": "réseau", "topic": "adressage", "lang": "fr", "turns": ["Écris 10.32.164.199 en binaire."], "facts": [{"any": ["00001010.00100000.10100100.11000111"]}]}
+{"id": "m491", "category": "réseau", "topic": "paquets, latence, MTU", "lang": "fr", "turns": ["Quel est le MSS pour un MTU de 1335 en IPv4 ?"], "facts": [{"num": 1295.0, "tol": 1e-09}]}
+{"id": "m492", "category": "réseau", "topic": "paquets, latence, MTU", "lang": "fr", "turns": ["Combien de paquets de 1250 octets faut-il pour envoyer 29 Mo ?"], "facts": [{"num": 23200.0, "tol": 1e-09}]}
+{"id": "m493", "category": "réseau", "topic": "paquets, latence, MTU", "lang": "fr", "turns": ["Un signal parcourt 4700 km de fibre à 200 000 km/s. Quelle est la latence aller ?"], "facts": [{"num": 23.5, "tol": 0.0051}]}
+{"id": "m494", "category": "réseau", "topic": "paquets, latence, MTU", "lang": "fr", "turns": ["La latence aller est de 13 ms. Quel est le RTT ?"], "facts": [{"num": 26.0, "tol": 1e-09}]}
+{"id": "m495", "category": "réseau", "topic": "paquets, latence, MTU", "lang": "fr", "turns": ["Un saut ajoute 30 ms. Quelle latence pour 10 sauts ?"], "facts": [{"num": 300.0, "tol": 1e-09}]}
+{"id": "m496", "category": "réseau", "topic": "paquets, latence, MTU", "lang": "fr", "turns": ["Quel est le produit délai-bande passante d'un lien de 500 Mb/s avec un RTT de 37 ms ?"], "facts": [{"nums": [2312500.0, 2312.5, 2.3125, 18500000, 18500, 18.5], "tol": 0.0051}]}
+{"id": "m497", "category": "réseau", "topic": "paquets, latence, MTU", "lang": "fr", "turns": ["Sur 1500 paquets envoyés, 30 sont perdus. Quel est le taux de perte ?"], "facts": [{"num": 2.0, "tol": 1e-09}]}
+{"id": "m498", "category": "réseau", "topic": "paquets, latence, MTU", "lang": "en", "turns": ["What is the TCP MSS over IPv6 for an MTU of 1495?"], "facts": [{"num": 1435.0, "tol": 1e-09}]}
+{"id": "m499", "category": "réseau", "topic": "paquets, latence, MTU", "lang": "fr", "turns": ["Quelle taille de fenêtre TCP faut-il pour remplir un lien de 200 Mb/s avec 28 ms de RTT ?"], "facts": [{"nums": [700000.0, 700.0, 0.7, 5600000, 5600, 5.6], "tol": 0.0051}]}
+{"id": "m500", "category": "réseau", "topic": "paquets, latence, MTU", "lang": "fr", "turns": ["Combien de liens faut-il pour relier 9 routeurs en maillage complet ?"], "facts": [{"num": 36.0, "tol": 1e-09}]}
