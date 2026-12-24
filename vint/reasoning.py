@@ -79,6 +79,10 @@ MAJORITY_UNVERIFIED = {
     "en": "Most of my tries ({n} of {total}) say the same thing, but I could not check it ({items}): "
           "I would rather not state it.",
 }
+NO_EXPLANATION = {"fr": "Pour le reste de l'explication demandée, je n'ai rien écrit que je puisse vérifier.",
+                  "en": "For the rest of the explanation, I wrote nothing that I can check."}
+UNCHECKED = {"fr": "(Cette explication n'est pas vérifiée ; les calculs qui suivent le sont.)",
+             "en": "(This explanation is not checked; the calculations below are.)"}
 DISAGREE_ABSTAIN = {
     "fr": "Mes essais ne s'accordent pas (seulement {n} sur {total} disent la même chose) : je préfère ne pas "
           "répondre plutôt que de risquer de me tromper.",
@@ -176,7 +180,14 @@ def respond(brain, tools, history, question, profile, level, max_time=None, hard
         segs = [dict(s) for s in res.segs]
         # the explanation, the calculation, then the links found, which are not part of either
         links = [segs.pop()] if len([s for s in segs if "text" in s]) > 1 and research is not None and research.shown else []
-        res.segs = segs + segments(problem) + links
+        if res.status in ("cannot_confirm", "no_answer"):
+            # the calculation stands on its own: it does not start with "I would rather not answer"
+            res.segs = segments(problem) + [{"text": NO_EXPLANATION[problem.lang]}] + links
+        elif res.status in ("ok", "unconfirmed", "unsure"):
+            res.segs = segs[:-1] + [{"text": segs[-1].get("text", "") + "\n" + UNCHECKED[problem.lang]}] + segments(
+                problem) + links if segs and "text" in segs[-1] else segs + segments(problem) + links
+        else:
+            res.segs = segs + segments(problem) + links
     else:
         res = Result(segments(problem), "", profile.id, level, sources=research)
         res.diagnostic = diagnostic(res, {})
@@ -476,20 +487,27 @@ def _decide(tries, history, question, profile, level, lang, spec, seconds, resea
     checked = not legacy and u is not None and bool(u.main or u.secondary or u.aspects)
     best = max(pool, key=lambda x: (_quality(x) if checked else 0, x.report.score, support[tries.index(x)],
                                     x.relevance, x.sure))
+
+    def from_documents():
+        """The answer made of cited extracts, or None when the documents have nothing to say."""
+        from vint import compose
+        comp = compose.compose(ev_docs, lang) if ev_docs is not None and u is not None and not legacy else None
+        if comp is None:
+            return None
+        said = [{"text": comp.text}]
+        if research and research.shown:
+            said.append({"text": research.digest(lang, snippets=False)})
+        history.append({"user": question})
+        history.append({"assistant": said})
+        kept = tries.index(best)
+        return Result(said, "sourced", profile.id, level, tries, kept, support[kept], seconds,
+                      sum(x.tokens for x in tries), research, skipped, [], lang, u, ev_docs, comp)
+
     if not legacy and u is not None and whole:
         passing = [x for x in whole if usable(x, u, ev_docs)]
         if not passing:
-            from vint import compose
-            comp = compose.compose(ev_docs, lang) if ev_docs is not None else None
-            if comp is not None:
-                segs = [{"text": comp.text}]
-                if research and research.shown:
-                    segs.append({"text": research.digest(lang, snippets=False)})
-                history.append({"user": question})
-                history.append({"assistant": segs})
-                kept = tries.index(best)
-                res = Result(segs, "sourced", profile.id, level, tries, kept, support[kept], seconds,
-                             sum(x.tokens for x in tries), research, skipped, [], lang, u, ev_docs, comp)
+            res = from_documents()
+            if res is not None:
                 return res
         else:
             best = max(passing, key=lambda x: (_quality(x), x.report.score, support[tries.index(x)], x.sure))
@@ -599,6 +617,14 @@ def _decide(tries, history, question, profile, level, lang, spec, seconds, resea
     elif disagree:
         segs.append({"text": DISAGREE[lang].format(n=n_agree, total=total)})
         status = "unsure"
+    c = best.check if checked else None
+    unbacked = status == "ok" and c is not None and bool(c.claims) and c.support < 0.4  # its own words, from nowhere
+    if unbacked or status in ("cannot_confirm", "no_answer") and u is not None and "why" not in (u.intents or [u.intent]):
+        # tries that pass and disagree, or none that can be shown: extracts are worth more than an abstention, except
+        # for "why X does Y?", where extracts about X would seem to agree that it does
+        res = from_documents()
+        if res is not None:
+            return res
     if research and research.shown and status != "cannot_confirm":
         segs.append({"text": research.digest(lang, snippets=status in ("unsure", "unconfirmed"))})
     elif research and status == "cannot_confirm" and (research.web or research.web_note):

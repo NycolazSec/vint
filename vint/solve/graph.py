@@ -343,6 +343,9 @@ def read(text, top=None, lang="fr"):
     told = not links and not edits and wiring.told(t, f, src)
     if old is not None and not fresh and not links and not edits and re.search(MAKE + "|" + DRAW, f) and not any(find(top, x) for x in re.findall(NAME, t) if is_name(x)) and wiring.whole(t, f, src):
         fresh = True  # "dessine une architecture spine-leaf...": another network, not a change to this one
+    ends = {n for p, _, _ in links for n in (p.a, p.b)}
+    if old is not None and not fresh and len(links) >= 2 and not re.search(ADD, f) and not any(find(top, n) for n in ends):
+        fresh = True  # "R1-R2 coûte 5, R2-R3 coûte 5...": links between devices this network does not have
     if told:
         fresh, top, old = True, Topology(), None
         turn.asks.add("draw")

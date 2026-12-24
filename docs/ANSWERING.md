@@ -111,8 +111,9 @@ against the evidence:
 - the wrong idea of a question (`vint/premise.py`) repeated by the answer is
   contradicted, and security advice nobody asked for is off the subject.
 
-When the documents can answer, a try that leaves a term of the question aside
-gives way to them.
+When the documents can answer, they replace a try that leaves a term of the
+question aside, one whose claims nothing backs, and an abstention (except for
+"why" questions, where extracts would seem to agree with what is asked).
 
 **What the checker cannot do.** It compares words. On `eval/checker*.jsonl` it
 lets correct explanations through and never calls a wrong one verified, but

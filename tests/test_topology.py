@@ -302,3 +302,14 @@ def test_rip_says_too_far_not_that_no_path_is_left():
     assert "injoignable depuis" not in said("R15") and "injoignable depuis" in said("R16")
     order = said("R19").split("Points uniques", 1)[1]
     assert order.index("**R2**") < order.index("**R10**")
+
+
+def test_links_between_other_devices_are_another_network():
+    from vint.solve import solve
+    first = solve("A-B coûte 10, B-C coûte 10, A-C coûte 50. Chemin de A vers C si B-C tombe ?", [], "fr")
+    turn = [{"user": "..."}, {"assistant": [{"text": "x"}, {"topology": first.topology.to_dict()}]}]
+    second = solve("R1-R2 coûte 5, R2-R3 coûte 5, R1-R3 coûte 20. Chemin de R1 vers R3 ?", turn, "fr")
+    assert set(second.topology.nodes) == {"R1", "R2", "R3"}
+    assert "B-C" not in " ".join(x.text for x in second.statements)
+    more = solve("Ajoute les liens C-D et D-E, coût 5 chacun.", turn, "fr")
+    assert {"A", "B", "C", "D", "E"} <= set(more.topology.nodes)
