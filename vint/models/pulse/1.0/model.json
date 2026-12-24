@@ -1,0 +1,24 @@
+{
+  "id": "pulse",
+  "title": "Vint Pulse",
+  "version": "1.0",
+  "summary": "Fast: one try, checked and retried once if it contradicts the tools. Meant for tcpcat --ai.",
+  "weights": null,
+  "shared_weights": true,
+  "weights_note": "Phase 1: the same weights as every other profile (the ones Vint loads today). A profile changes how Vint works, not what it knows.",
+  "tool_format": 1,
+  "reasoning": {
+    "default": "low",
+    "max": "medium"
+  },
+  "tools": {
+    "max_calls": 2
+  },
+  "online": {
+    "allowed": false,
+    "max_sources": 0,
+    "contradictions": false
+  },
+  "max_time": 10,
+  "rank": 2
+}

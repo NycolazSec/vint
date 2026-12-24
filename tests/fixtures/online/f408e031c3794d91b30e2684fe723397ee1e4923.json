@@ -1,0 +1,1 @@
+{"url": "https://api.first.org/data/v1/epss?cve=CVE-2021-44228", "fetched": 1798028023.425836, "body": "{\"status\":\"OK\",\"status-code\":200,\"version\":\"1.0\",\"access\":\"public\",\"total\":1,\"offset\":0,\"limit\":100,\"data\":[{\"cve\":\"CVE-2021-44228\",\"epss\":\"0.999990000\",\"percentile\":\"1.000000000\",\"date\":\"2026-12-22\"}]}\n"}

@@ -1,0 +1,25 @@
+{
+  "id": "nova",
+  "title": "Vint Nova",
+  "version": "1.0",
+  "summary": "Balanced: several tries kept or rejected by checks. Default for the chat; with --online, one official source and one web search.",
+  "weights": null,
+  "shared_weights": true,
+  "weights_note": "Phase 1: the same weights as every other profile (the ones Vint loads today). A profile changes how Vint works, not what it knows.",
+  "tool_format": 1,
+  "reasoning": {
+    "default": "medium",
+    "max": "high"
+  },
+  "tools": {
+    "max_calls": 3
+  },
+  "online": {
+    "allowed": true,
+    "max_sources": 1,
+    "contradictions": false,
+    "web_queries": 1
+  },
+  "max_time": 30,
+  "rank": 3
+}

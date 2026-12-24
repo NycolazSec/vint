@@ -15,6 +15,7 @@ import os
 import platform
 import re
 import sys
+import time
 from collections import Counter
 
 import numpy as np
@@ -74,6 +75,7 @@ class Brain:
         self.c = self.engine.c
         self.temp, self.top_p, self.rep, self.no_repeat = temp, top_p, rep, no_repeat
         self.rng = np.random.default_rng()
+        self.deadline = None  # time.time() past which generation stops (vint --max-time)
         self.logps = []  # log-probability of each token of the current answer
         self.sp = {t: self.tok.token_to_id(t) for t in (
             "<|end|>", "<|think|>", "<|/think|>", "<|tool_call|>", "<|/tool_call|>",
@@ -127,6 +129,8 @@ class Brain:
                 on_token(out)
             if t in stop:
                 break
+            if self.deadline is not None and time.time() > self.deadline:
+                break  # out of time: the caller sees an answer cut short
             logits, cache = self.engine.forward([t], cache)
         return out
 
@@ -269,7 +273,7 @@ def relevance(question, segs):
     return len(want & got) / len(want)
 
 
-def deliberate(brain, tools, history, question, on_try=None):
+def deliberate(brain, tools, history, question, on_try=None, mode=None):
     """Answer several times and keep the conclusion most attempts reach.
 
     A small model's mistakes scatter while the right answer keeps coming
@@ -288,7 +292,7 @@ def deliberate(brain, tools, history, question, on_try=None):
     try:
         for i, (level, t) in enumerate(TRIES):
             brain.temp = t
-            segs = answer(brain, tools, list(history), question, effort=level,
+            segs = answer(brain, tools, list(history), question, effort=level, mode=mode,
                           printer=lambda out: None, on_result=lambda call, result: None)
             failed = segs[-1].get("text") in NO_ANSWER.values()
             sure = sum(brain.logps) / max(1, len(brain.logps))
@@ -337,13 +341,16 @@ def show(segs):
 
 
 def answer(brain, tools, history, question, hide_think=False, max_tools=3, effort="medium",
-           printer=None, on_result=None, on_try=None):
+           printer=None, on_result=None, on_try=None, mode=None, prefill=None):
     """Run one user turn at an effort level; returns the assistant segments.
     `printer` receives the tokens as they come (default: the terminal) and
     `on_result(call, result)` each tool result (default: printed). Effort
-    "max" deliberates (see deliberate); `on_try(n, total)` follows it."""
+    "max" deliberates (see deliberate); `on_try(n, total)` follows it.
+    `prefill`: tool calls and their results the answer starts with, as if the
+    model had made them (vint/reasoning.py gives it the RFC that defines a
+    protocol it is asked about)."""
     if effort == "max":
-        segs, votes = deliberate(brain, tools, history, question, on_try)
+        segs, votes = deliberate(brain, tools, history, question, on_try, mode)
         brain.votes = votes
         if printer is None:
             show([s for s in segs if not (hide_think and "think" in s)])
@@ -352,13 +359,13 @@ def answer(brain, tools, history, question, hide_think=False, max_tools=3, effor
     brain.logps = []
     history.append({"user": question})
     tools.lang = detect_lang(question, tools.lang)
-    segs = []
+    segs = [dict(s) for s in prefill] if prefill else []
     terminal = printer is None
     printer = printer or Printer(brain, hide_think)
     sp = brain.sp
     stop = {sp["<|end|>"], sp["<|/tool_call|>"], sp["<|endoftext|>"]}
     for _ in range(max_tools + 1):
-        ids, _ = render(brain.tok, {"system": system_for(effort), "turns": history + [{"assistant": segs}]})
+        ids, _ = render(brain.tok, {"system": system_for(effort, mode), "turns": history + [{"assistant": segs}]})
         ids = ids[:-2]  # render closed the turn with <|end|><|endoftext|>: reopen it
         out = brain.generate(ids, stop=stop, budget=BUDGET[effort], on_token=printer)
         brain.cut = not out or out[-1] not in stop  # ran out of budget mid-answer
@@ -384,13 +391,13 @@ def answer(brain, tools, history, question, hide_think=False, max_tools=3, effor
     return segs
 
 
-def answer_json(brain, tools, question, effort):
+def answer_json(brain, tools, question, effort, mode=None):
     """Answer one question with no history, for another program (tcpcat --ai):
     the answer's text, the tools it called and what they returned, and how
     sure it is. status is "ok", "unsure" (at max effort, fewer than a third
     of the tries agree; the text then leaves out the warning, the caller
     shows its own) or "unknown" (no answer, or Vint says it does not know)."""
-    segs = answer(brain, tools, [], question, hide_think=True, effort=effort,
+    segs = answer(brain, tools, [], question, hide_think=True, effort=effort, mode=mode,
                   printer=lambda out: None, on_result=lambda call, result: None)
     lang = tools.lang if tools.lang in UNKNOWN else "en"
     out = {"question": question, "lang": lang, "effort": effort, "status": "ok", "answer": "", "calls": []}
@@ -429,9 +436,30 @@ def main():
     ap.add_argument("--backend", choices=["auto", "mlx", "numpy"], default="auto")
     ap.add_argument("--temp", type=float, default=0.5, help="sampling temperature (0 = always the most likely token)")
     ap.add_argument("--hide-think", action="store_true", help="do not show the reasoning")
-    ap.add_argument("--effort", choices=LEVELS, default="medium",
-                    help="how hard Vint thinks: low (answers at once), medium, high (restates, plans, checks), "
-                         "max (answers 9 times and keeps the answer most tries agree on; slower)")
+    ap.add_argument("--effort", choices=LEVELS, default=None,
+                    help="how hard Vint thinks: low (answers at once), medium (default), high (restates, plans, "
+                         "checks), max (answers 9 times and keeps the answer most tries agree on; slower). "
+                         "With --model: low, medium, high, max = reasoning low, medium, high, ultra")
+    fam = ap.add_argument_group("Vint models (phase 1: five profiles on the same weights)")
+    fam.add_argument("--model", choices=["spark", "pulse", "nova", "astral", "zenith", "auto"],
+                     help="the profile: how many tries, checks, tools, online sources and how much time "
+                          "(auto: chosen from the question); without it, Vint answers as before")
+    fam.add_argument("--reasoning", choices=["minimal", "low", "medium", "high", "ultra", "auto"],
+                     help="the reasoning level, capped by the profile (default: the profile's own; "
+                          "alone, it implies --model auto)")
+    fam.add_argument("--list-models", action="store_true", help="list the profiles and exit")
+    fam.add_argument("--model-info", metavar="MODEL", help="show a profile's card and exit")
+    fam.add_argument("--list-reasoning", action="store_true", help="list the reasoning levels and exit")
+    fam.add_argument("--max-time", type=float, metavar="SECONDS",
+                     help="hard time limit per answer: later tries are skipped and generation stops at it "
+                          "(e.g. 40, the time tcpcat --ai-deep allows)")
+    fam.add_argument("--online", action="store_true",
+                     help="let Nova, Astral and Zenith consult official online sources (NVD, CISA KEV, FIRST EPSS, "
+                          "OSV, CERT-FR, GitHub advisories, RFC Editor), and Astral and Zenith search the web "
+                          "through the local SearXNG (bin/vint-searxng start; unverified results); never anything "
+                          "from your scans or addresses. Off by default: without it, only what is already in the "
+                          "local cache")
+    fam.add_argument("--explain", action="store_true", help="show why this profile and level, and the checks")
     ap.add_argument("--complete", action="store_true", help="complete the start of a text (pretrained model)")
     ap.add_argument("--web", action="store_true", help="chat in the browser instead of the terminal")
     ap.add_argument("--port", type=int, default=8766, help="port of the web chat (with --web)")
@@ -440,14 +468,29 @@ def main():
     ap.add_argument("--json", action="store_true",
                     help="answer as JSON, for other programs (tcpcat --ai): the question in the arguments, "
                          "or one question per line on standard input and one JSON answer per line")
+    ap.add_argument("--mode", choices=["conversation", "report", "analysis"],
+                    help="who is asking, for models fine-tuned with modes: a person (conversation), "
+                         "tcpcat --ai (report) or tcpcat --ai-deep (analysis); default: none, as the current models learned")
+    ap.add_argument("--tool-format", type=int, choices=[1, 2], default=1,
+                    help="tool card format the model learned: 1 (current models) or 2 (category, dictionary fixes)")
     ap.add_argument("--tokenizer", help=argparse.SUPPRESS)
     ap.add_argument("--version", action="version", version=f"vint {__version__}")
     a = ap.parse_args()
     allow = [x for x in a.allow.split(",") if x.strip()]
-    if a.web:
-        from vint.web import serve
-        serve(resolve(a.weights), port=a.port, backend=a.backend, temp=a.temp, effort=a.effort, allow=allow)
+    if a.list_models or a.model_info or a.list_reasoning:
+        from vint import family
+        print(family.list_models() if a.list_models else family.list_reasoning() if a.list_reasoning
+              else family.model_info(a.model_info))
         return
+    if a.web:  # the page offers the effort levels and the model profiles
+        from vint.web import serve
+        serve(resolve(a.weights), port=a.port, backend=a.backend, temp=a.temp, effort=a.effort or "medium",
+              allow=allow)
+        return
+    if a.model or a.reasoning:
+        from vint.run_family import main as family_main
+        return family_main(a, allow)
+    a.effort = a.effort or "medium"
     brain = Brain(resolve(a.weights), temp=a.temp, backend=a.backend, tokenizer=a.tokenizer)
 
     if a.complete:
@@ -462,17 +505,17 @@ def main():
                 return
 
     from vint.tools import Tools
-    tools = Tools(allow=allow)
+    tools = Tools(allow=allow, fmt=a.tool_format)
     history = []
     effort = a.effort
     if a.json:
         questions = [" ".join(a.question)] if a.question else (line.strip() for line in sys.stdin)
         for q in questions:
             if q:
-                print(json.dumps(answer_json(brain, tools, q, effort), ensure_ascii=False), flush=True)
+                print(json.dumps(answer_json(brain, tools, q, effort, a.mode), ensure_ascii=False), flush=True)
         return
     if a.question:
-        answer(brain, tools, history, " ".join(a.question), a.hide_think, effort=effort)
+        answer(brain, tools, history, " ".join(a.question), a.hide_think, effort=effort, mode=a.mode)
         return
     print(f"{BOLD}{NAME}{RESET} — the tcpcat AI ({brain.engine.backend}, effort {effort}). "
           "Ctrl-D quits, /reset clears the history, /effort low|medium|high|max changes how hard it thinks.")
@@ -496,7 +539,7 @@ def main():
             print(f"effort: {effort} (choices: {', '.join(LEVELS)})")
             continue
         print(f"{BOLD}vint>{RESET} ", end="")
-        answer(brain, tools, history, q, a.hide_think, effort=effort)
+        answer(brain, tools, history, q, a.hide_think, effort=effort, mode=a.mode)
         while sum(len(brain.tok.encode(str(t)).ids) for t in history) > brain.c.context * 0.6 and len(history) > 2:
             history[:2] = []  # forget the oldest exchange
 

@@ -1,0 +1,25 @@
+{
+  "id": "astral",
+  "title": "Vint Astral",
+  "version": "1.0",
+  "summary": "Advanced: more tries and tools, several online sources and one web search (local SearXNG) with --online. Meant for tcpcat --ai-deep.",
+  "weights": null,
+  "shared_weights": true,
+  "weights_note": "Phase 1: the same weights as every other profile (the ones Vint loads today). A profile changes how Vint works, not what it knows.",
+  "tool_format": 1,
+  "reasoning": {
+    "default": "high",
+    "max": "ultra"
+  },
+  "tools": {
+    "max_calls": 4
+  },
+  "online": {
+    "allowed": true,
+    "max_sources": 3,
+    "contradictions": false,
+    "web_queries": 1
+  },
+  "max_time": 60,
+  "rank": 4
+}

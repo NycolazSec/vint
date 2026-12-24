@@ -1,0 +1,196 @@
+"""Opening the pages a web search found, on recognised technical sites only.
+
+A search result is a title and a link; what answers is in the page. Vint
+opens at most a few results per question, only on the sites below (the
+standards bodies, registries, vendors' documentation, encyclopedias), over
+HTTPS, through the same cache, log and URL checks as every other lookup
+(vint/online/fetch.py, privacy.assert_clean). Nothing from the question is
+sent: the URL is the one the search engine returned.
+
+What comes back is untrusted data. The HTML is parsed as text (stdlib
+HTMLParser: no script runs, nothing is rendered); menus, headers, footers,
+forms and scripts are dropped; blocks that look like instructions to an
+assistant are dropped too, and the text never goes into the model's prompt:
+it is only quoted, with its link, and compared with what an answer states.
+"""
+import re
+import urllib.request
+from dataclasses import dataclass, field
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
+
+from vint.online.privacy import PrivacyError, assert_clean
+
+# recognised technical sites (exact host or a subdomain of it), and what kind of source each is
+SITES = {
+    "rfc-editor.org": "standard", "ietf.org": "standard", "iana.org": "standard", "ieee.org": "standard",
+    "iso.org": "standard", "itu.int": "standard", "etsi.org": "standard", "w3.org": "standard",
+    "ripe.net": "registry", "apnic.net": "registry", "arin.net": "registry", "afrinic.net": "registry",
+    "lacnic.net": "registry",
+    "cisco.com": "vendor", "juniper.net": "vendor", "hpe.com": "vendor", "arista.com": "vendor", "nokia.com": "vendor",
+    "huawei.com": "vendor", "paloaltonetworks.com": "vendor", "fortinet.com": "vendor",
+    "learn.microsoft.com": "vendor", "docs.redhat.com": "vendor", "access.redhat.com": "vendor",
+    "kernel.org": "software", "man7.org": "software", "frrouting.org": "software", "docs.frrouting.org": "software",
+    "nginx.org": "software", "apache.org": "software", "isc.org": "software", "openssh.com": "software",
+    "wireguard.com": "software", "strongswan.org": "software", "debian.org": "software", "ubuntu.com": "software",
+    "archlinux.org": "software", "freebsd.org": "software", "openbsd.org": "software", "nlnetlabs.nl": "software",
+    "developer.mozilla.org": "software", "kubernetes.io": "software", "docker.com": "software",
+    "wikipedia.org": "encyclopedia", "wikibooks.org": "encyclopedia",
+}
+KIND_LABEL = {"standard": ("organisme de normalisation", "standards body"),
+              "registry": ("registre Internet", "Internet registry"),
+              "vendor": ("documentation d'un constructeur", "vendor documentation"),
+              "software": ("documentation officielle d'un logiciel", "official software documentation"),
+              "encyclopedia": ("encyclopédie", "encyclopedia")}
+DROP_TAGS = {"script", "style", "nav", "header", "footer", "aside", "form", "noscript", "svg", "button", "menu",
+             "select", "iframe", "template", "dialog"}
+BLOCK_TAGS = {"p", "li", "h1", "h2", "h3", "h4", "dd", "dt", "td", "th", "pre", "blockquote", "figcaption"}
+INJECTION = re.compile(r"(?i)ignore (?:all |the )?(?:previous|above|prior) (?:instructions|prompts?)|system prompt|"
+                       r"you are (?:an? )?(?:ai|assistant|language model)|\bassistant\s*:|\{\s*\"call\"\s*:|"
+                       r"disregard (?:the|all|previous)|new instructions|jailbreak")
+BOILER = re.compile(r"(?i)cookie|skip to (?:main )?content|sign in|log in|subscribe|newsletter|all rights reserved|"
+                    r"privacy policy|terms of use|javascript is disabled|accept all|se connecter|mentions légales")
+MAX_PAGE = 2 * 2 ** 20
+
+
+# what users write on a vendor's site (forums, community blogs) is not the vendor's documentation
+USER_CONTENT = re.compile(r"^(?:community|forums?|discussions?|answers|learningnetwork|support-forums?)\.")
+
+
+def site_kind(url):
+    host = (urlsplit(url).hostname or "").lower()
+    if USER_CONTENT.match(host):
+        return None
+    for dom, kind in SITES.items():
+        if host == dom or host.endswith("." + dom):
+            return kind
+    return None
+
+
+def allowed_hosts_for(url):
+    host = (urlsplit(url).hostname or "").lower()
+    return {host} if site_kind(url) else set()
+
+
+class _Text(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.skip = 0
+        self.blocks, self.cur, self.tag = [], [], None
+        self.title, self.in_title = "", False
+
+    def handle_starttag(self, tag, attrs):
+        if tag in DROP_TAGS:
+            self.skip += 1
+        elif tag in BLOCK_TAGS and not self.skip:
+            self._flush()
+            self.tag = tag
+        elif tag == "title":
+            self.in_title = True
+        elif tag == "br":
+            self.cur.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag in DROP_TAGS and self.skip:
+            self.skip -= 1
+        elif tag in BLOCK_TAGS and not self.skip:
+            self._flush()
+        elif tag == "title":
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+        elif not self.skip and self.tag:
+            self.cur.append(data)
+
+    def _flush(self):
+        text = re.sub(r"\s+", " ", "".join(self.cur)).strip()
+        if text:
+            self.blocks.append((self.tag, text))
+        self.cur, self.tag = [], None
+
+
+@dataclass
+class Page:
+    url: str
+    title: str
+    domain: str
+    kind: str
+    lang: str = ""
+    passages: list = field(default_factory=list)  # (heading, text)
+    how: str = ""
+    dropped: int = 0  # blocks dropped as boilerplate or instructions
+
+
+def extract(html, url=""):
+    """(title, [(heading, text)], dropped): the readable blocks of a page, cut into passages."""
+    p = _Text()
+    try:
+        p.feed(html)
+        p.close()
+    except Exception:
+        return "", [], 0
+    passages, head, buf, n, dropped = [], "", [], 0, 0
+    for tag, text in p.blocks:
+        if tag in ("h1", "h2", "h3", "h4"):
+            if buf:
+                passages.append((head, " ".join(buf)))
+                buf, n = [], 0
+            head = text[:120]
+            continue
+        if INJECTION.search(text) or (BOILER.search(text) and len(text.split()) < 40):
+            dropped += 1
+            continue
+        if len(text.split()) < 6 and tag not in ("li", "dt", "td"):
+            continue
+        buf.append(text)
+        n += len(text.split())
+        if n >= 150:
+            passages.append((head, " ".join(buf)))
+            buf, n = [], 0
+    if buf:
+        passages.append((head, " ".join(buf)))
+    passages = [(h, t[:1500]) for h, t in passages if len(t.split()) >= 12]
+    return re.sub(r"\s+", " ", p.title).strip(), passages, dropped
+
+
+def open_page(fetch, url, title=""):
+    """One page through the fetcher's cache and log; None if not allowed or unreadable."""
+    kind = site_kind(url)
+    if not kind:
+        return None
+    from vint.online import fetch as F
+    hosts = F.ALLOWED | allowed_hosts_for(url)
+    try:
+        assert_clean(url, hosts)
+    except PrivacyError as e:
+        fetch._log(url, "refused", str(e))
+        return None
+    body, when, how = fetch.get_page(url, hosts) if hasattr(fetch, "get_page") else (None, None, "none")
+    if not body:
+        return Page(url, title, urlsplit(url).hostname, kind, how=how or "none")
+    html = body[:MAX_PAGE].decode("utf-8", "replace")
+    t, passages, dropped = extract(html, url)
+    lang = "fr" if re.search(r"<html[^>]+lang=[\"']?fr", html[:3000], re.I) or "fr.wikipedia" in url else "en"
+    return Page(url, t or title, urlsplit(url).hostname, kind, lang, passages, how, dropped)
+
+
+def open_pages(fetch, results, limit=2, on_step=None):
+    """The first `limit` results on recognised sites, opened one after the other (the
+    fetcher's cache is a SQLite connection of the calling thread; 1 to 3 pages)."""
+    picked = [r for r in results if site_kind(r["url"])][:limit]
+    step = on_step or (lambda ev: None)
+    out = []
+    for r in picked:
+        step({"kind": "page", "what": urlsplit(r["url"]).hostname, "state": "start"})
+        try:
+            pg = open_page(fetch, r["url"], r.get("title", ""))
+        except Exception:
+            pg = None
+        ok = bool(pg and pg.passages)
+        step({"kind": "page", "what": urlsplit(r["url"]).hostname, "state": "done", "found": ok,
+              "how": pg.how if pg else "error", "n": len(pg.passages) if pg else 0})
+        if ok:
+            out.append(pg)
+    return out

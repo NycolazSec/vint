@@ -1,0 +1,41 @@
+{
+  "family": "Vint",
+  "order": [
+    "spark",
+    "pulse",
+    "nova",
+    "astral",
+    "zenith"
+  ],
+  "current": {
+    "spark": "1.0",
+    "pulse": "1.0",
+    "nova": "1.0",
+    "astral": "1.0",
+    "zenith": "1.0"
+  },
+  "auto": {
+    "thresholds": [
+      [
+        1,
+        "spark"
+      ],
+      [
+        3,
+        "pulse"
+      ],
+      [
+        5,
+        "nova"
+      ],
+      [
+        7,
+        "astral"
+      ],
+      [
+        99,
+        "zenith"
+      ]
+    ]
+  }
+}

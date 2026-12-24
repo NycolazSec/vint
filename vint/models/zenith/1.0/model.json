@@ -1,0 +1,25 @@
+{
+  "id": "zenith",
+  "title": "Vint Zenith",
+  "version": "1.0",
+  "summary": "Most careful: every try, sources cross-checked and contradictions reported; abstains when nothing is verified; two web searches (local SearXNG), a web score that disagrees with the NVD is reported.",
+  "weights": null,
+  "shared_weights": true,
+  "weights_note": "Phase 1: the same weights as every other profile (the ones Vint loads today). A profile changes how Vint works, not what it knows.",
+  "tool_format": 1,
+  "reasoning": {
+    "default": "ultra",
+    "max": "ultra"
+  },
+  "tools": {
+    "max_calls": 5
+  },
+  "online": {
+    "allowed": true,
+    "max_sources": 5,
+    "contradictions": true,
+    "web_queries": 2
+  },
+  "max_time": 120,
+  "rank": 5
+}

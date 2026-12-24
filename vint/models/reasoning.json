@@ -1,0 +1,136 @@
+{
+  "minimal": {
+    "summary": "One try at once, no reasoning written. Its answer is checked against the tools and flagged when something cannot be confirmed, never retried.",
+    "tries": [
+      [
+        "low",
+        0.0
+      ]
+    ],
+    "retry": [],
+    "max_tools": 1,
+    "sources": 0,
+    "abstain": false,
+    "budget": 350
+  },
+  "low": {
+    "summary": "One try; if it contradicts the tools or cites something they never returned, one more try with written reasoning, and the better checked one is kept.",
+    "tries": [
+      [
+        "low",
+        0.0
+      ]
+    ],
+    "retry": [
+      [
+        "medium",
+        0.0
+      ]
+    ],
+    "max_tools": 2,
+    "sources": 0,
+    "abstain": false,
+    "budget": 450
+  },
+  "medium": {
+    "summary": "Three tries at three prompt levels; tries that fail the checks are set aside, the best verified one is kept (agreement only breaks ties).",
+    "tries": [
+      [
+        "medium",
+        0.0
+      ],
+      [
+        "high",
+        0.0
+      ],
+      [
+        "low",
+        0.0
+      ]
+    ],
+    "retry": [],
+    "max_tools": 3,
+    "sources": 1,
+    "abstain": false,
+    "budget": 500
+  },
+  "high": {
+    "summary": "Five tries, goal and check written in the reasoning; verified tries first, then agreement. Up to two online sources.",
+    "tries": [
+      [
+        "high",
+        0.0
+      ],
+      [
+        "medium",
+        0.0
+      ],
+      [
+        "low",
+        0.0
+      ],
+      [
+        "high",
+        0.6
+      ],
+      [
+        "medium",
+        0.6
+      ]
+    ],
+    "retry": [],
+    "max_tools": 4,
+    "sources": 2,
+    "abstain": false,
+    "budget": 550
+  },
+  "ultra": {
+    "summary": "Nine tries; every cited port, CVE, version and link must be found in the tool results or sources; when no try passes, Vint says it cannot confirm and shows only verified data. Up to five sources (the profile's own limit applies: Astral 3, Zenith 5), cross-checked by Zenith.",
+    "tries": [
+      [
+        "low",
+        0.0
+      ],
+      [
+        "medium",
+        0.0
+      ],
+      [
+        "high",
+        0.0
+      ],
+      [
+        "low",
+        0.6
+      ],
+      [
+        "medium",
+        0.6
+      ],
+      [
+        "high",
+        0.6
+      ],
+      [
+        "low",
+        0.6
+      ],
+      [
+        "medium",
+        0.6
+      ],
+      [
+        "high",
+        0.6
+      ]
+    ],
+    "retry": [],
+    "max_tools": 5,
+    "sources": 5,
+    "abstain": true,
+    "budget": 550
+  },
+  "auto": {
+    "summary": "Picks one of the five levels from the question: a lookup gets low, a judgement or a closing question medium, a CVE, a version or an unknown port high, an explicit request to verify or compare sources ultra; then capped by the profile and the time allowed."
+  }
+}

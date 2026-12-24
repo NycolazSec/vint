@@ -1,0 +1,24 @@
+{
+  "id": "spark",
+  "title": "Vint Spark",
+  "version": "1.0",
+  "summary": "Ultralight: one quick try, one tool, for instant lookups.",
+  "weights": null,
+  "shared_weights": true,
+  "weights_note": "Phase 1: the same weights as every other profile (the ones Vint loads today). A profile changes how Vint works, not what it knows.",
+  "tool_format": 1,
+  "reasoning": {
+    "default": "minimal",
+    "max": "low"
+  },
+  "tools": {
+    "max_calls": 1
+  },
+  "online": {
+    "allowed": false,
+    "max_sources": 0,
+    "contradictions": false
+  },
+  "max_time": 3,
+  "rank": 1
+}
