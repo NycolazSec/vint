@@ -56,7 +56,15 @@ def to_json(question, choice, analysis, res, plan, lang):
         elif "text" in s:
             texts.append(s["text"])
     out["notes"] = notes_of(res)
-    if res.status in ("cannot_confirm", "no_answer"):
+    if res.status in ("sourced", "clarify"):
+        # the answer is what Vint shows (quoted extracts, or a question back), never the try it
+        # turned down; a wrong premise stays a note
+        premise = res.premises.text(lang) if res.premises is not None and res.premises.corrections else None
+        shown = [s["text"] for s in res.segs if "text" in s]
+        out["notes"] = [t for t in shown if t == premise]
+        out["answer"] = "\n".join(t for t in shown if t != premise).strip()
+        out["calls"] = []
+    elif res.status in ("cannot_confirm", "no_answer"):
         out["answer"] = ""
     else:
         out["answer"] = " ".join(texts).strip()

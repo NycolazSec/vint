@@ -184,3 +184,45 @@ def test_an_rfc_number_must_come_from_somewhere():
     assert ("rfc", "9050") in verify.check("OpenSSH 9.6 et CVE-2024-6387 ?", segs, FR).soft
     assert ("rfc", "9050") in verify.check("OpenSSH 9.6 et CVE-2024-6387 ?", segs, FR, strict_versions=True).hard
     assert ("rfc", "793") in verify.check("Que dit la RFC 793 ?", [{"text": "La RFC 793 définit TCP."}], FR).verified
+
+
+def test_a_port_iana_assigns_is_never_called_unassigned():
+    # neither is in every system's /etc/services
+    for fmt in (1, 2):
+        t = Tools("en", fmt=fmt)
+        assert "coap" in t.call("port(5683)") and "otv" in t.call("port(8472)")
+        assert "no known service" in t.call("port(48123)")
+
+
+def test_json_gives_the_extracts_never_the_try_turned_down():
+    from types import SimpleNamespace as NS
+
+    from vint.premise import Correction, Premises
+    from vint.run_family import to_json
+    bad = NS(segs=[{"call": "port(1)", "result": ""}, {"text": "A wrong answer."}],
+             report=verify.check("q", [{"text": "A wrong answer."}], Tools("en")))
+    premises = Premises([Correction("rfc", "RFC 1 is about something else.", "RFC index")])
+    choice = NS(profile=family.get("astral"), level="high", why=[])
+    plan = NS(backend="mlx", quiet=False)
+    res = reasoning.Result(segs=[{"text": premises.text("en")}, {"text": "“A quoted extract.” [1]"}], status="sourced",
+                           profile="astral", level="high", tries=[bad], lang="en", premises=premises)
+    j = to_json("q", choice, None, res, plan, "en")
+    assert j["answer"] == "“A quoted extract.” [1]" and j["notes"] == [premises.text("en")] and j["calls"] == []
+    back = reasoning.Result(segs=[{"text": "Which one do you mean?"}], status="clarify", profile="astral", level="high",
+                            lang="en")
+    j = to_json("q", choice, None, back, plan, "en")
+    assert j["status"] == "unsure" and j["answer"] == "Which one do you mean?" and j["notes"] == []
+
+
+def test_a_name_iana_never_gave_is_a_contradiction():
+    def hard(lang, text):
+        t = Tools(lang)
+        found = verify.check("port 2066 ?", [{"call": "port(2066)", "result": t.call("port(2066)")}, {"text": text}], t).hard
+        return [x for x in found if x[0] in ("iana", "assigned")]
+    assert ("iana", "engine") in hard("en", 'The IANA registry assigns port 2066/tcp to "engine". Check it.')
+    assert ("iana", "engine") in hard("fr", "Le registre IANA attribue le port 2066/tcp à « engine ». À vérifier.")
+    assert not hard("en", 'The IANA registry assigns port 2066/tcp to "aura". Check it.')
+    assert not hard("fr", "Le registre IANA attribue le port 2066/tcp à « aura ». À vérifier.")
+    assert ("assigned", "5683/tcp") in hard("en", "No known service uses port 5683/tcp: close it.")
+    assert ("assigned", "22/tcp") in hard("fr", "Aucun service connu n'utilise le port 22/tcp.")
+    assert not hard("en", "No known service uses port 48123/tcp: close it.")

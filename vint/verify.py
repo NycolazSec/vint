@@ -8,7 +8,8 @@ answer states can be found in verified data:
   hard  a port, CVE or link that appears nowhere in the question, the tool
         results or the sources; a service named for a port the tools know
         nothing about; a risk level or an exposure that contradicts the
-        tool's card; a version, when the question is about versions.
+        tool's card; a version, when the question is about versions; a name
+        IANA never gave the port, or "no known service" on a port that has one.
   soft  a service name or a version the tools never returned (maybe right,
         not confirmed); an answer about a port given without asking the tools.
 
@@ -39,6 +40,9 @@ SAYS_PUBLIC_OK = re.compile(r"peut (?:rester|etre) (?:expose|public|ouvert)[^.]{
 SAYS_NEVER = re.compile(r"ne doit (?:jamais |pas )etre expose|jamais depuis internet|must not be exposed"
                         r"|never (?:be )?(?:exposed|reachable) from the internet|should never be exposed")
 NO_SERVICE = ("aucun service connu", "no known service")
+# "The IANA registry assigns port 7000/tcp to "afs3-fileserver"", « ... attribue le port 7000/tcp à « ... » »
+IANA_NAME = re.compile(r"(?i)\biana\b[^.«\"“]{0,60}?\b(\d{1,5})\s*/\s*(tcp|udp)\s+(?:to|à)\s+[«\"“]\s*([^»\"”]{1,60}?)\s*[»\"”]")
+NOBODY = re.compile(r"(?i)\b(?:no known service|aucun service connu)\b[^.:]{0,40}?\b(\d{1,5})\s*/\s*(tcp|udp)\b")
 GENERIC = {"web", "http", "https", "mail", "proxy", "api", "ssl", "tls", "tcp", "udp", "port", "ports", "server",
            "serveur", "service", "client", "admin", "agent", "base", "cache", "data", "file", "files", "remote",
            "console", "panel", "dashboard", "manager", "registry", "monitor", "monitoring", "metrics"}
@@ -47,6 +51,8 @@ GENERIC = {"web", "http", "https", "mail", "proxy", "api", "ssl", "tls", "tcp", 
 LABEL = {  # (kind) -> how a finding reads, by language
     "fr": {"link": "lien {v}", "cve": "{v}", "port": "port {v}", "version": "version {v}", "service": "service {v}",
            "service_unknown": "service {v} (aucun service connu sur ce port)",
+           "iana": "nom « {v} » (ce n'est pas celui que l'IANA attribue à ce port)",
+           "assigned": "port {v} dit sans service (il en a un)",
            "risk": "niveau de risque (la fiche indique {v})", "exposure": "exposition (la fiche indique {v})",
            "risk_ok": "niveau de risque", "no_tool": "réponse donnée sans consulter les outils",
            "off_topic": "la réponse ne traite pas {v}", "rfc": "RFC {v}",
@@ -54,6 +60,8 @@ LABEL = {  # (kind) -> how a finding reads, by language
            "cve_as_service": "{v} traitée comme un service ou une machine (c'est une faille)"},
     "en": {"link": "link {v}", "cve": "{v}", "port": "port {v}", "version": "version {v}", "service": "service {v}",
            "service_unknown": "service {v} (no known service on this port)",
+           "iana": "name \"{v}\" (not the one IANA gives this port)",
+           "assigned": "port {v} said to have no service (it has one)",
            "risk": "risk level (the card says {v})", "exposure": "exposure (the card says {v})",
            "risk_ok": "risk level", "no_tool": "answer given without asking the tools",
            "off_topic": "the answer does not address {v}", "rfc": "RFC {v}",
@@ -143,6 +151,20 @@ def _card_backs(tools, n, folded_text):
                for name, s in service_names(tools))
 
 
+def registry_errors(text, tools):
+    """What the answer says of a port's assignment and the registry contradicts."""
+    out = []
+    for n, proto, name in IANA_NAME.findall(text):
+        given = {re.sub(r"[^a-z0-9]", "", fold(x)) for x in tools.etc.get((int(n), proto.lower())) or []}
+        if not {re.sub(r"[^a-z0-9]", "", fold(x)) for x in name.split(",")} <= given:
+            out.append(("iana", name))
+    for n, proto in NOBODY.findall(text):
+        if tools.etc.get((int(n), proto.lower())) or any(
+                int(n) in (e["UDP" if proto.lower() == "udp" else "Ports"] or []) for e in tools.dict):
+            out.append(("assigned", f"{n}/{proto.lower()}"))
+    return out
+
+
 def answer_text(segs):
     return " ".join(s["text"] for s in segs if "text" in s).strip()
 
@@ -167,6 +189,8 @@ def check(question, segs, tools, sources_text="", strict_versions=False, extra_t
             continue
         backed = re.search(rf"(?<!\d){n}(?!\d)", evidence) or _card_backs(tools, n, ft)
         (r.verified if backed else r.hard).append(item)
+    if tools is not None:
+        r.hard += registry_errors(text, tools)
     plain = URL_RE.sub(" ", text)
     for v in sorted(set(VERSION_IN_TEXT.findall(plain))):
         if IPLIKE.match(v) or re.search(rf"(?<![\d.]){re.escape(v)}(?![\d])", evidence):

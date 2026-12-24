@@ -207,7 +207,9 @@ class Tools:
             for k in [e["ID"], e["Name"], e["NameFR"]] + (e["Aliases"] or []) + (e["Products"] or []):
                 if k:
                     self.by_key.setdefault(_norm(k), []).append(e)
-        self.etc = self._iana_registry() if fmt >= 2 else self._etc_services()
+        # The system's list comes first in fmt 1 (the names the models learned), but it misses many
+        # assigned ports: the registry fills them in, or Vint would call them unassigned.
+        self.etc = self._iana_registry() if fmt >= 2 else {**self._iana_registry(), **self._etc_services()}
         self.rfcs = self._rfc_index()
         self._ident = None
 
@@ -246,7 +248,7 @@ class Tools:
         return out
 
     def _iana_registry(self):
-        """fmt 2: IANA's official registry with its named ranges (training/build_iana_index.py),
+        """IANA's official registry with its named ranges (training/build_iana_index.py),
         the same on every machine; /etc/services if it is missing."""
         path = os.path.join(DATA, "iana_ports.json.gz")
         if not os.path.exists(path):
