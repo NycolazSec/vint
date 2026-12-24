@@ -25,11 +25,12 @@ vint = "vint.cli:main"
 Homepage = "https://github.com/NycolazSec/vint"
 tcpcat = "https://github.com/NycolazSec/tcpcat"
 
-[tool.setuptools]
-packages = ["vint"]
+[tool.setuptools.packages.find]
+include = ["vint", "vint.*"]
+namespaces = false
 
 [tool.setuptools.package-data]
-vint = ["data/*"]
+vint = ["data/*", "models/*.json", "models/*/*/model.json", "models/*/*/card.md"]
 
 [tool.setuptools.dynamic]
 version = { attr = "vint.__version__" }

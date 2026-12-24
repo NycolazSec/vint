@@ -18,3 +18,8 @@ jobs:
       - run: pip install . pytest
       - run: pytest -q tests/test_tools.py
       - run: vint --version
+      - name: Check the installed package outside the checkout
+        run: |
+          cd "$RUNNER_TEMP"
+          vint --list-models
+          python -I -c "from vint import online, solve"
