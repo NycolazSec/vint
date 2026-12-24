@@ -22,4 +22,4 @@ jobs:
         run: |
           cd "$RUNNER_TEMP"
           vint --list-models
-          python -I -c "from vint import online, solve"
+          python -I -c "from vint import diag, online, solve"
