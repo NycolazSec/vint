@@ -17,9 +17,10 @@ A small language model trained from scratch, that checks what it says<br>against
 ---
 
 > **Status: not released yet.** This repository holds Vint's code, its
-> training scripts and its evaluations. No weights are published: Vint will
-> be released once it has been retrained on text written by people
-> ([REBUILD.md](REBUILD.md)). You can help by answering a networking question
+> training scripts and its evaluations. No version of Vint is released: it
+> will be once it has been retrained on text written by people
+> ([REBUILD.md](REBUILD.md)); the `backup` pre-release is a training backup,
+> not a release. You can help by answering a networking question
 > in your own words in [vint-data](https://github.com/NycolazSec/vint-data).
 
 ## What it is
@@ -124,7 +125,7 @@ values):
 
 ## Run it from source
 
-Vint needs weights to answer, and none are published yet: train your own
+Vint needs weights to answer, and no version is released yet: train your own
 with the scripts in [`training/`](training/) (the base model alone is
 [`training/clean_run.sh`](training/clean_run.sh)), then point Vint at the run.
 
