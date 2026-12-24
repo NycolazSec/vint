@@ -291,6 +291,10 @@ def run(a):
             sent.clear()
             for q in x["turns"]:
                 t0 = time.time()
+                if hasattr(run_family, "answer_question"):  # the one way in of the terminal, the page and the JSON
+                    choice, analysis, res = run_family.answer_question(brain, tools, history, q, a.profile, a.level, online=True)
+                    took = time.time() - t0
+                    continue
                 choice, analysis = family.choose(a.profile, a.level, q, history, tools, True)
                 research = run_family.research_for(q, analysis, choice, True, tools, history=history) if a.history_aware \
                     else run_family.research_for(q, analysis, choice, True, tools)
@@ -317,12 +321,12 @@ def score(a):
             r["ok"], r["hits"] = grade(r, r)
             cats.setdefault(r["category"], []).append(r["ok"])
         ts = sorted(r["seconds"] for r in rows)
-        read = [r for r in rows if r["problem"]]
+        read = [r for r in rows if r.get("problem")]
         g = [r for r in rows if r["data"]]
         tables.append({"n": len(rows), "right": sum(r["ok"] for r in rows), "cats": cats,
                        "read": sum(1 for r in read if r["problem"]["kind"] == r["kind"]),
-                       "data": (sum(1 for r in g if r["problem"] and same_data(r)), len(g)),
-                       "lookups": sum(len(r["lookups"]) for r in rows), "with": sum(1 for r in rows if r["lookups"]),
+                       "data": (sum(1 for r in g if r.get("problem") and same_data(r)), len(g)),
+                       "lookups": sum(len(r.get("lookups") or []) for r in rows), "with": sum(1 for r in rows if r.get("lookups")),
                        "median": statistics.median(ts), "p95": ts[int(.95 * (len(ts) - 1))]})
     lines = ["| Mesure | " + " | ".join(names) + " |", "|---" * (len(names) + 1) + "|"]
 

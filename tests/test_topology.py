@@ -290,3 +290,15 @@ def test_a_new_network_in_a_conversation_that_has_one():
                      ("Ajoute un serveur derrière le routeur C.", 4), ("Ajoute deux serveurs derrière chaque routeur.", 9), ("Crée un quatrième routeur D.", None), ("Montre-moi le schéma.", None), ("Coupe la liaison entre B et C.", 3)):
         top2, r2 = drawn(q, h)
         assert nodes is None and (top2 is None or set("ABC") <= set(top2.nodes)) or top2 is not None and len(top2.nodes) == nodes, (q, top2 and list(top2.nodes))
+
+
+def test_rip_says_too_far_not_that_no_path_is_left():
+    from vint import atlas
+    n = 20
+    d = {"schema": 1, "protocol": "RIP", "nodes": [{"id": f"R{i}", "type": "router"} for i in range(n)],
+         "links": [{"source": f"R{i}", "target": f"R{i + 1}"} for i in range(n - 1)]}
+    said = lambda t: " ".join(x["text"] for x in atlas.evaluate(dict(d, path={"source": "R0", "target": t}))["statements"])
+    assert "traverse 19 liens" in said("R19") and "aucun chemin" not in said("R19")
+    assert "injoignable depuis" not in said("R15") and "injoignable depuis" in said("R16")
+    order = said("R19").split("Points uniques", 1)[1]
+    assert order.index("**R2**") < order.index("**R10**")

@@ -13,7 +13,7 @@ from vint.family import fold
 from vint.solve.base import Q, S, Solution, Statement, need
 from vint.solve import wiring
 from vint.solve.num import fmt
-from vint.topology import PROTOCOLS, Topology, TopologyError
+from vint.topology import PROTOCOLS, Topology, TopologyError, natural
 
 # device words → type of the drawing
 DEVICES = [
@@ -818,8 +818,13 @@ def path_lines(top, best, lang, before=None):
     out = []
     s, d = best.source, best.target
     if not best.reachable:
+        far = top.too_far(s, d)
+        if far:
+            out.append((f"**{d} est injoignable depuis {s}** avec {top.protocol} : le chemin le plus court traverse {far} liens, au-delà de la limite de 15 sauts." if fr else
+                        f"**{d} is unreachable from {s}** with {top.protocol}: the shortest path crosses {far} links, over the limit of 15 hops.", "CALCULATED"))
+            return out
         parts = [p for p in top.parts() if s in p]
-        with_s = [n for n in (parts[0] if parts else []) if n != s]
+        with_s = sorted((n for n in (parts[0] if parts else []) if n != s), key=natural)
         out.append((f"**{d} est injoignable depuis {s}** : il ne reste aucun chemin." if fr else f"**{d} is unreachable from {s}**: no path is left.", "CALCULATED"))
         if s in top.node_down or d in top.node_down:
             x = s if s in top.node_down else d

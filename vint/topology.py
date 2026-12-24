@@ -350,6 +350,16 @@ class Topology:
         self._check(adj, out)
         return out
 
+    def too_far(self, source=None, target=None):
+        """The number of hops when a path exists but is longer than the protocol allows (RIP: 15), else None."""
+        s, t = source or self.source, target or self.target
+        top = (PROTOCOLS.get(self.protocol or "") or {}).get("max")
+        adj = self.edges("hops")
+        if self.metric != "hops" or not top or s not in adj or t not in adj:
+            return None
+        n = _dijkstra(adj, s)[0].get(t)
+        return n if n is not None and n > top else None
+
     def _check(self, adj, best):
         """The same result found another way: Bellman-Ford's distances, and each path added up."""
         dist = {best.source: 0}
@@ -420,9 +430,15 @@ class Topology:
             if works(x):
                 double[x.ends] = double.get(x.ends, 0) + 1
         links = [(a, b) for a, b in links if double.get(frozenset((a, b)), 1) < 2]
-        return {"parts": [sorted(p) for p in parts], "isolated": [n for n in adj if not adj[n] and len(self.nodes) > 1],
-                "weak_nodes": sorted(nodes), "weak_links": [list(x) for x in links],
+        return {"parts": [sorted(p, key=natural) for p in parts], "isolated": [n for n in adj if not adj[n] and len(self.nodes) > 1],
+                "weak_nodes": sorted(nodes, key=natural),
+                "weak_links": [list(x) for x in links],
                 "redundant": len(parts) == 1 and not nodes and not links and len(adj) > 2}
+
+
+def natural(name):
+    """R2 before R10."""
+    return [(0, int(x), "") if x.isdigit() else (1, 0, x) for x in re.split(r"(\d+)", str(name)) if x]
 
 
 def _coord(v):
