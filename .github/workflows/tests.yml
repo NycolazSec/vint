@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install . pytest
-      - run: pytest -q tests/test_tools.py
+      - run: pytest -q tests/test_tools.py tests/test_vint_diagnostic.py
       - run: vint --version
       - name: Check the installed package outside the checkout
         run: |

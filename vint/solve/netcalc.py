@@ -640,6 +640,12 @@ def roles(q):
             clause = q.fold[last:m.start()]
         found = [(x.end(), role) for role, p in SPECIFIC for x in re.finditer(p, clause)]
         role = max(found)[1] if found else "host" if re.search(HOST, clause) else None
+        # Carry the DNS label only across an explicit list separator: "DNS 8.8.8.8, 1.1.1.1", "… / 1.1.1.1",
+        # "… ; 1.1.1.1", "… ou 1.1.1.1"; a name before the next address ("et IP 10.0.0.8") stops it.
+        gap = q.fold[last:m.start()].strip()
+        if (role is None and m.group(2) is None and out and out[-1][0] == "dns"
+                and re.fullmatch(r"(?:[,;/|]|[,;]?\s*(?:et|and|ou|or))", gap)):
+            role = "dns"
         if role is None and m.group(2) is None and is_mask(m.group(1)) is not None and m.group(1).startswith("255."):
             role = "mask"
         out.append((role, m.group(1), int(m.group(2)) if m.group(2) else None))
@@ -730,6 +736,14 @@ def configuration(q):
         what = q.t("l'adresse du réseau", "the network address") if ipaddress.ip_address(host) == net.network_address else q.t("l'adresse de diffusion (broadcast)", "the broadcast address")
         problems.append(("host_end", q.t(f"**Problème : {host} est {what} de {net}**, pas une adresse de machine.", f"**Problem: {host} is {what} of {net}**, not a machine's address."),
                          q.t(f"**Solution** : choisir une adresse libre entre {lo} et {hi}.", f"**Fix**: pick a free address between {lo} and {hi}.")))
+    if p == 32 and gw and not problems and gw != host:
+        # A host route gives us no separate on-link address to suggest.
+        missing = q.t("la route vers la passerelle", "the route to the gateway")
+        return S("subnet", lang,
+                 q.t(f"Le préfixe /32 désigne uniquement {host}.", f"The /32 prefix covers only {host}."),
+                 (q.t(f"Quelle route est configurée pour joindre la passerelle {gw} sur cette interface ?",
+                      f"Which route is configured to reach gateway {gw} on this interface?"), "UNKNOWN"),
+                 missing=[missing], method="ipaddress", data={"network": str(net), "prefix": p})
     gw_ok = None
     if gw:
         inside = ipaddress.ip_address(gw) in net
@@ -741,7 +755,6 @@ def configuration(q):
                              q.t(f"**Solution** : mettre l'adresse du routeur, entre {lo} et {hi}.", f"**Fix**: set the router's address, between {lo} and {hi}.")))
         elif not inside:
             fix = [q.t(f"**Solution** : mettre comme passerelle l'adresse du routeur **dans {net}**, donc entre {lo} et {hi}.", f"**Fix**: set as gateway the router's address **in {net}**, so between {lo} and {hi}.")]
-            fix.append((q.t(f"Souvent c'est la première, {lo}, mais vérifie l'adresse réelle du routeur ou de la box.", f"It is often the first one, {lo}, but check the router's real address."), "ASSUMPTION"))
             k = net
             while ipaddress.ip_address(gw) not in k:
                 k = k.supernet()
@@ -757,8 +770,10 @@ def configuration(q):
                              q.t(f"**Solution** : mettre l'adresse du routeur, entre {lo} et {hi}.", f"**Fix**: set the router's address, between {lo} and {hi}.")))
         elif special(gw, fr):
             problems.append(("gateway_special", q.t(f"**Problème : la passerelle {gw} n'est pas utilisable** — {special(gw, fr)}.", f"**Problem: the gateway {gw} is not usable** — {special(gw, fr)}.")))
+    invalid_dns = set()
     for d in dnss:
         if ipaddress.ip_address(d) in ends or ipaddress.ip_address(d).is_unspecified or ipaddress.ip_address(d).is_multicast:
+            invalid_dns.add(d)
             problems.append(("dns_invalid", q.t(f"**Problème : le serveur DNS {d} ne peut pas être une machine** — {special(d, fr) or 'c’est une adresse de bout du réseau ' + str(net)}.".replace("’", "'"), f"**Problem: the DNS server {d} cannot be a machine** — {special(d, fr) or 'it is an end address of ' + str(net)}.")))
     ok, bad = "✅", "❌"
     items.append((q.t(f"- Adresse {host} : {bad if any(c[0] in ('host_special', 'host_end') for c in problems) else ok} ", f"- Address {host}: {bad if any(c[0] in ('host_special', 'host_end') for c in problems) else ok} ")
@@ -769,7 +784,7 @@ def configuration(q):
         items.append(q.t(f"- Passerelle {gw} : {ok + ' dans ' + str(net) if gw_ok else bad + (' hors de ' + str(net) if not ipaddress.ip_address(gw) in net else ' voir plus haut')}",
                          f"- Gateway {gw}: {ok + ' in ' + str(net) if gw_ok else bad + (' outside ' + str(net) if not ipaddress.ip_address(gw) in net else ' see above')}"))
     for d in dnss:
-        if any(c[0] == "dns_invalid" and d in c[1] for c in problems):
+        if d in invalid_dns:
             items.append(q.t(f"- DNS {d} : {bad} voir plus haut", f"- DNS {d}: {bad} see above"))
         elif ipaddress.ip_address(d) in net:
             items.append(q.t(f"- DNS {d} : {ok} dans le réseau local", f"- DNS {d}: {ok} on the local network"))
@@ -780,15 +795,17 @@ def configuration(q):
             return None
         head = [q.t(f"**Ces réglages sont cohérents entre eux** : la passerelle {gw} est bien dans {net}." if gw else f"**Ces réglages sont cohérents entre eux** : {host} est une adresse de machine de {net}.",
                     f"**These settings agree with each other**: the gateway {gw} is in {net}." if gw else f"**These settings agree with each other**: {host} is a machine address of {net}."),
-                (q.t("La cause n'est donc pas dans ces valeurs ; les tests ci-dessous disent jusqu'où les paquets vont.", "So the cause is not in these values; the tests below tell how far packets get."), "INFERRED")]
+                (q.t("Ces valeurs seules ne confirment ni l'adresse réelle du routeur ni sa disponibilité.", "These values alone cannot confirm the router's actual address or availability."), "INFERRED")]
     else:
         head = [x for pr in problems for x in pr[1:]]
-    target = str(lo) if gw and not gw_ok else gw
-    public = next((d for d in dnss if ipaddress.ip_address(d).is_global), None)
+    # Do not turn a guessed gateway or a rejected resolver into a check.
+    target = gw if gw_ok else None
+    valid_dns = [d for d in dnss if d not in invalid_dns]
+    public = next((d for d in valid_dns if ipaddress.ip_address(d).is_global and d != host), None)
     tests = [f"ping {target}"] if target else []
     tests += [f"ping {public}"] if public else []
-    tests += [f"nslookup example.com {dnss[0]}"] if dnss else []
-    check = (q.t("Pour vérifier, une fois corrigé :" if problems else "Pour vérifier :", "To check, once fixed:" if problems else "To check:") + "\n```\n" + "\n".join(tests) + "\n```", "ASSUMPTION" if target == str(lo) and gw != str(lo) else "INFERRED") if tests else ""
+    tests += [f"nslookup example.com {valid_dns[0]}"] if valid_dns else []
+    check = (q.t("Pour vérifier, une fois corrigé :" if problems else "Pour vérifier :", "To check, once fixed:" if problems else "To check:") + "\n```\n" + "\n".join(tests) + "\n```", "INFERRED") if tests else ""
     return S("subnet", lang, *head, q.t("**Les réglages un par un :**", "**The settings one by one:**"), *items, check,
              method="ipaddress", checked="recomputed on the bits", value=problems[0][0] if problems else "consistent",
              data={"network": str(net), "prefix": p, "problems": [x[0] for x in problems], "used": [F(p)]})
