@@ -24,7 +24,8 @@ KIND = {"rfc": "standard", "wiki_fr": "reference", "wiki_en": "reference", "frr"
         "netbooks": "reference", "wikibooks_fr": "reference", "freebsd": "documentation", "man_en": "documentation",
         "man_fr": "documentation", "mdn_en": "documentation", "mdn_fr": "documentation"}
 DAMAGED = re.compile(r"\b(?:la|le|les|l'|de|du|des|une?|the|a|an|in|of|dans|par|en)\s*[.;,:]\s*$|\+-{3,}|"
-                     r"(?:\|[^|]*){4,}|^\W*o\s|MUST|SHOULD NOT|SHALL")  # cut, ASCII art, a list item, normative text
+                     r"(?:\|[^|]*){4,}|^\W*o\s|MUST|SHOULD NOT|SHALL|(?:^|\s)(?:''|\"\"|«\s*»)(?=\s|$)|^Précision\b")
+# cut, ASCII art, a list item, normative text, a term lost from the source ("L'ARP '' est"), a wiki banner
 NOT_EXPLAINING = re.compile(r"(?i)security considerations|iana considerations|acknowledg|terminology|"
                             r"requirements? (?:notation|language)|conventions|normative|appendix|abbreviations")
 CUES = {  # what sentences that answer this kind of sub-question tend to contain
@@ -364,6 +365,11 @@ def compose(ev, lang="fr"):
             else:
                 missing.append(s.text)
             continue
+        if s.kind == "troubleshoot":
+            # a failure the user describes is not diagnosed by quoting standards or encyclopedias: what a
+            # document says about the subject is no cause and no fix ("pose un problème" is not a diagnosis)
+            missing.append(s.text)
+            continue
         words = _words(s.text)
         define = focus[0] if s.kind == "define" and len(focus) == 1 else None
         pool = list(ev.general) + [d for d in docs if d not in ev.general]
@@ -381,7 +387,11 @@ def compose(ev, lang="fr"):
             body = f"« {body} »{T['en']}"
         blocks.append((s, f"{body} [{n}]"))
         covered.append(s.text)
-    if not blocks:
+    # extracts must answer what is asked: those for what Vint added itself (what each term is) or for the
+    # situation told around the question are no answer when the question itself found nothing
+    asked = [s for s in u.subquestions if s.kind != "other" and not s.derived] or \
+        [s for s in u.subquestions if not s.derived] or list(u.subquestions)
+    if not any(any(s is a for a in asked) for s, _ in blocks):
         return None
     lines = []
     for i, (s, body) in enumerate(blocks):

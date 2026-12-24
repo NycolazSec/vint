@@ -25,6 +25,7 @@ needs_index = pytest.mark.skipif(not rag.available(), reason="local index not bu
 
 
 # ------------------------------------------------------------------ reading
+@needs_index  # CSNP is kept as typed because the documents use it (rag.term_count); without them it reads as a slip
 def test_the_is_is_question_is_read_as_asked():
     u = understand(ISIS, tools=FR)
     assert u.main == "IS-IS" and u.secondary == ["OSPF"]
@@ -423,3 +424,30 @@ def test_deciding_again_without_tries_keeps_the_question_back():
     from vint import family, reasoning
     res = reasoning.Result(segs=[{"text": "?"}], status="clarify", profile="zenith", level="ultra", lang="fr")
     assert reasoning.decide_again(res, "Explique le protocole.", family.get("zenith"), legacy=True) is res
+
+
+# ------------------------------------------------------------------ a situation told, then a question
+SETTINGS = ("Mon poste a cette configuration :\n- Adresse IP : 10.4.7.20\n- Masque : 255.255.255.0\n- Passerelle : 10.4.8.1\n"
+            "- DNS : 9.9.9.9\nJe joins les machines de mon réseau, mais je n'arrive pas à aller sur Internet. Quel est le problème ?")
+
+
+def test_the_situation_told_is_not_a_sub_question():
+    u = understand(SETTINGS, tools=FR)
+    assert u.intent == "troubleshoot" and [s.kind for s in u.subquestions] == ["troubleshoot"]
+    assert not any(s.text.startswith("C'est quoi") for s in u.subquestions)  # "- Adresse IP" is an item, not a name
+    assert "Adresse" not in [e.text for e in u.entities] and "Masque" not in [e.text for e in u.entities]
+
+
+def test_what_a_protocol_solves_is_not_a_repair():
+    assert understand("Quel problème le protocole ARP résout-il sur un réseau Ethernet ?", tools=FR).intent != "troubleshoot"
+    assert understand("What problem does ARP solve?", tools=Tools("en")).intent != "troubleshoot"
+    assert understand("Mon SSH ne marche plus, quel est le problème ?", tools=FR).intent == "troubleshoot"
+
+
+@needs_index
+def test_a_failure_is_not_answered_with_extracts():
+    from vint import compose
+    for q in (SETTINGS, "Je n'arrive pas à me connecter en SSH à mon serveur, la connexion expire. Quel est le problème ?",
+              "Mon DNS ne répond plus, que faire ?"):
+        u = understand(q, tools=FR)
+        assert compose.compose(compose.gather(u, FR, None, "fr"), "fr") is None, q

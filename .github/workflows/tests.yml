@@ -16,5 +16,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install . pytest
-      - run: pytest -q tests/test_tools.py
+      - run: pytest -q tests/  # what needs MLX, the weights or the documents' index is skipped, and says so
       - run: vint --version
+      - name: Check the installed package outside the checkout
+        run: |
+          cd "$RUNNER_TEMP"
+          vint --list-models
+          python -I -c "from vint import diag, online, solve"
