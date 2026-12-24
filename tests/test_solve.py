@@ -224,3 +224,51 @@ def test_geometry_in_many_wordings():
             if r is None or want not in r.text:
                 bad.append((q, want, r and r.text))
     assert not bad, (len(bad), bad[:6])
+
+
+
+def test_the_values_a_question_gives_are_not_what_it_asks():
+    """"- Masque : 255.255.255.0 … Quel est le problème ?" asks for a diagnosis, not for the mask it gives."""
+    data = "Mon poste a cette configuration :\n- Adresse IP : 10.4.7.20\n- Masque : 255.255.255.0\n- Passerelle : 10.4.8.1\n- DNS : 9.9.9.9\n"
+    r = solve(data + "Je joins les machines de mon réseau, mais pas Internet. Quel est le problème et comment le résoudre ?")
+    assert r.reader == "configuration" and "Masque d'un" not in r.text
+    r = solve("- Adresse IP : 10.4.7.20\n- Préfixe : /20\nQuelle est l'adresse de broadcast ?")
+    assert r is not None and "10.4.15.255" in r.text and "Masque" not in r.text
+
+
+@pytest.mark.parametrize("question,problem,shown", [
+    ("Mon poste a cette configuration :\n- Adresse IP : 10.4.7.20\n- Masque : 255.255.255.0\n- Passerelle : 10.4.8.1\n- DNS : 9.9.9.9\nJe joins les machines de mon réseau, mais pas Internet. Quel est le problème ?", "gateway_outside", "entre 10.4.7.1 et 10.4.7.254"),
+    ("PC config:\n- IP address: 10.4.7.20\n- Subnet mask: 255.255.255.0\n- Default gateway: 10.4.8.1\nI can reach my LAN but not the Internet. What is wrong?", "gateway_outside", "outside 10.4.7.0/24"),
+    ("Mon PC a l'adresse 172.16.5.20/24 et la passerelle 172.16.6.1, pourquoi je n'ai pas Internet ?", "gateway_outside", "/22"),
+    ("La passerelle a l'adresse 10.9.0.1 et mon ordinateur 10.9.1.30 avec un masque 255.255.255.0. Est-ce correct ?", "gateway_outside", "10.9.1.0/24"),
+    ("Mon PC a l'adresse 169.254.12.7 et je n'ai pas Internet, pourquoi ?", "host_special", "DHCP"),
+    ("IP 10.0.0.5, masque 255.255.0.255, passerelle 10.0.0.1 : ça ne marche pas.", "mask_invalid", "11111111.11111111.00000000.11111111"),
+    ("IP 10.0.0.5/24 avec le masque 255.255.0.0, passerelle 10.0.0.1. Ça ne marche pas.", "mask_mismatch", "/16"),
+    ("IP 192.168.10.0/24, passerelle 192.168.10.1. Pourquoi ça ne marche pas ?", "host_end", "adresse du réseau"),
+    ("Mon poste : adresse 10.1.1.10/24, passerelle 10.1.1.255. Pas d'Internet, que faire ?", "gateway_end", "broadcast"),
+    ("Adresse IP 10.2.0.7, masque 255.255.255.0, passerelle 10.2.0.7. Je n'arrive pas à sortir du réseau.", "gateway_is_host", "elle-même"),
+    ("IP 192.168.20.50/24, passerelle 192.168.20.1, DNS 1.1.1.1. Pas d'Internet, pourquoi ?", "consistent", "ping 192.168.20.1"),
+])
+def test_a_machine_s_settings_are_checked_against_each_other(question, problem, shown):
+    r = solve(question)
+    assert r is not None and r.reader == "configuration" and r.value == problem and shown in r.text, (r and r.text)
+
+
+def test_a_conflict_and_a_missing_mask_are_said():
+    r = solve("PC1 : 192.168.30.20/24, PC2 : 192.168.30.20/24. Ils se déconnectent sans arrêt, pourquoi ?")
+    assert r.reader == "configuration" and "Conflit" in r.text
+    r = solve("IP 192.168.40.50, passerelle 192.168.41.1, pas d'Internet, pourquoi ?")
+    assert r.missing and "masque" in r.text
+
+
+@pytest.mark.parametrize("question,reader", [
+    ("IP 10.0.0.5/24, passerelle 10.0.0.1. Quelle est l'adresse de broadcast ?", "addressing"),
+    ("Combien d'hôtes dans 10.0.0.0/22 ? La passerelle est 10.0.0.1.", "addressing"),
+    ("Is 255.255.0.255 a valid subnet mask?", "addressing"),
+    ("192.168.1.10 et 192.168.2.10 sont-ils dans le même réseau avec un /24 ?", "addressing"),
+    ("Pourquoi l'adresse 127.0.0.1 est-elle spéciale ?", None),
+    ("Explique le rôle de la passerelle. IP 10.0.0.5/24, passerelle 10.0.0.1.", None),
+])
+def test_settings_given_with_another_question_are_not_a_diagnosis(question, reader):
+    r = solve(question)
+    assert (r.reader if r else None) == reader, (r and r.text)

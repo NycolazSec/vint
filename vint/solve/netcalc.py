@@ -64,6 +64,20 @@ ASK = {"broadcast": r"broadcast|diffusion", "network": r"adresse (?:de |du )?res
        "addresses": r"combien d'adresses|how many (?:ip )?addresses|nombre d'adresses|adresses (?:au total|en tout)|total (?:number of )?addresses", "prefix": r"\bprefixe?\b|notation cidr|\bcidr\b|longueur de prefixe|prefix length|\bslash\b"}
 
 
+ASKING = r"\?|\b(?:quel(?:le)?s?|combien|calcul\w*|donne\w*|trouve\w*|indique\w*|determine\w*|convert\w*|liste\w*|montre\w*|what|which|how|give|find|compute|calculate|list|show|tell)\b"
+
+
+def asked(t):
+    """The part of the question that asks: its questions and requests, not the values it gives.
+
+    In "- Masque : 255.255.255.0 … Quel est le problème ?" the mask is data, not what is asked;
+    "les ordinateurs de mon réseau" in a statement asks for no count of hosts either. A question
+    without any such sentence ("broadcast de 10.0.0.0/8") is read whole."""
+    parts = [fold(x) for x in re.split(r"(?<=[.?!:;])\s+|\n+", t) if x.strip()]
+    ask = [x for x in parts if re.search(ASKING, x)]
+    return " ".join(ask) if ask else fold(t)
+
+
 def addressing(q):
     f, lang, t = q.fold, q.lang, q.text
     ips = [(m.group(1), int(m.group(2)) if m.group(2) else None) for m in CIDR.finditer(t)]
@@ -77,7 +91,7 @@ def addressing(q):
     bare = [int(x) for x in PREFIX.findall(re.sub(IP + r"\s?/\s?\d{1,2}", " ", t))]
     if any(x > 32 for x in bare) or IP6.search(t) or bare and re.search(r"\bipv6\b", f) and not hosts_ip:
         return ipv6(q)
-    want = [k for k, p in ASK.items() if re.search(p, f)]
+    want = [k for k, p in ASK.items() if re.search(p, asked(t))]
     if len(ips) == 1 and ips[0][1] is None and re.search(r"\bvalid|\bcorrect|\bpossible\b|\bexist", f) and re.search(r"\bmasque|\bmask", f):
         ip, bits = ips[0][0], f"{int(ipaddress.IPv4Address(ips[0][0])):032b}"
         pre = is_mask(ip)
@@ -599,3 +613,182 @@ def loss_rate(q):
     v = lost * 100 / b
     r = written(v, lang)
     return S("latency", lang, f"{left}{w(lost, q)} / {w(b, q)} × 100 {'' if r.startswith('≈') else '= '}**{r} %**", value=v, method="ratio")
+
+
+# ------------------------------------------------------------------ a machine's settings, checked against each other
+SPECIFIC = [("gateway", r"passerelle|gateway|\bgw\b|route par defaut|default route|routeur|router|\bbox\b"),
+            ("dns", r"\bdns\b|serveur de noms|resolveur|resolver|name ?server"),
+            ("mask", r"masque|\bmask\b|netmask")]
+HOST = r"adresse|address|\bip\b|ipv4|\bpc\b|poste|ordinateur|computer|machine|laptop|portable|serveur|server|station"
+CLAUSE = r"[,;!?()]|\.\s|\s-\s|\bet\b|\band\b|\bmais\b|\bbut\b"
+SYMPTOM = (r"\bprobleme|\bsouci|\bpanne|\berreur|\bn'arrive(?:nt)? pas|\bne (?:marche|fonctionne|passe|repond) (?:pas|plus)|\bpas (?:d'|acces a |a )?internet"
+           r"|\bimpossible d|\bdepann|\bconflit|\bse deconnect|\bcoupe|\bwrong\b|\bproblem|\bissues?\b|\bcan(?:'t|not)\b|\bunable\b|\bdoes ?n[o']t work"
+           r"|\bnot working|\btroubleshoot|\bconflict|\bdisconnect|\bno internet|\bwon'?t\b")  # something does not work
+DIAG = SYMPTOM + (r"|\bpourquoi\b|\bque faire|\bcomment (?:le |la |l'|les )?(?:resoudre|corriger|reparer|regler)|\bdiagnos|\bcorrecte?s?\b|\bbonne config"
+                  r"|\bvalides?\b|\bincoheren|\bwhy\b|\bfix\b|\bcorrect\b|\bvalid\b")  # or the settings are to be judged
+
+
+def roles(q):
+    """Each IPv4 address with what the question calls it: ("gateway"|"dns"|"mask"|"host"|None, ip, prefix).
+
+    The name is read in the clause just before the address ("Passerelle : 192.168.2.1", "la passerelle
+    a l'adresse 10.0.0.1"); a gateway, a DNS server or a mask named there wins over a mere "adresse"."""
+    out, last = [], 0
+    for m in CIDR.finditer(q.text):
+        clause = re.split(CLAUSE, q.fold[last:m.start()])[-1]
+        if not clause.strip(" :=") and last:  # "Passerelle :" then the value
+            clause = q.fold[last:m.start()]
+        found = [(x.end(), role) for role, p in SPECIFIC for x in re.finditer(p, clause)]
+        role = max(found)[1] if found else "host" if re.search(HOST, clause) else None
+        if role is None and m.group(2) is None and is_mask(m.group(1)) is not None and m.group(1).startswith("255."):
+            role = "mask"
+        out.append((role, m.group(1), int(m.group(2)) if m.group(2) else None))
+        last = m.end()
+    return out
+
+
+def special(ip, fr):
+    """Why an address cannot be a machine's own, or None."""
+    a = ipaddress.ip_address(ip)
+    if a.is_link_local:
+        return ("adresse automatique (APIPA, RFC 3927) : la machine n'a pas reçu d'adresse du serveur DHCP" if fr else
+                "automatic address (APIPA, RFC 3927): the machine got no address from the DHCP server")
+    if a.is_loopback:
+        return "adresse de bouclage : elle ne sort jamais de la machine" if fr else "loopback address: it never leaves the machine"
+    if a.is_unspecified:
+        return "0.0.0.0 veut dire « pas d'adresse »" if fr else "0.0.0.0 means “no address”"
+    if a.is_multicast:
+        return "adresse de multidiffusion (224.0.0.0/4) : elle désigne un groupe, pas une machine" if fr else "multicast address (224.0.0.0/4): it names a group, not a machine"
+    if int(a) >= int(ipaddress.ip_address("240.0.0.0")):
+        return "adresse réservée (240.0.0.0/4 et 255.255.255.255) : aucune machine ne la porte" if fr else "reserved address (240.0.0.0/4 and 255.255.255.255): no machine has it"
+    return None
+
+
+def configuration(q):
+    """"IP 192.168.1.50, masque 255.255.255.0, passerelle 192.168.2.1: pas d'Internet, pourquoi ?"
+
+    Checks a machine's settings against each other, on the bits: a gateway outside the network, a mask
+    that is not one, an address that is the network's or the broadcast, a conflict, an automatic address.
+    Only what follows from the values; whatever cannot be decided from them is said as such."""
+    f, fr, lang = q.fold, q.fr, q.lang
+    rs = roles(q)
+    hosts = [(ip, p) for role, ip, p in rs if role in ("host", None)]
+    gws = [(ip, p) for role, ip, p in rs if role == "gateway"]
+    dnss = [ip for role, ip, _ in rs if role == "dns"]
+    masks = [ip for role, ip, _ in rs if role == "mask"]
+    diag = re.search(DIAG, f)
+    calc = any(re.search(p, asked(q.text)) for k, p in ASK.items() if k != "mask") or re.search(r"\bcombien|how many|how much", asked(q.text))
+    if not hosts or len(gws) > 1 or len(masks) > 1 or len(dnss) > 2 or any(int(x) > 255 for _, ip, _ in rs for x in ip.split(".")):
+        return None
+    if len(hosts) > 1:  # several machines: only a conflict between them is read here
+        seen = [ip for ip, _ in hosts]
+        twice = sorted({ip for ip in seen if seen.count(ip) > 1})
+        if not (diag and twice):
+            return None
+        return S("subnet", lang, q.t(f"**Conflit d'adresses : {twice[0]} est donnée à plusieurs machines.**", f"**Address conflict: {twice[0]} is given to several machines.**"),
+                 (q.t("Sur un même réseau, deux machines ne peuvent pas avoir la même adresse : les réponses vont tantôt à l'une, tantôt à l'autre, et les deux perdent des connexions.",
+                      "On one network two machines cannot share an address: replies go now to one, now to the other, and both lose connections."), "INFERRED"),
+                 (q.t("**Solution** : donner à chacune une adresse libre du réseau, ou laisser le DHCP les attribuer.", "**Fix**: give each one a free address of the network, or let DHCP assign them."), "INFERRED"),
+                 method="ipaddress", data={"conflict": twice})
+    host, hp = hosts[0]
+    gw = gws[0][0] if gws else None
+    if not (gws or masks or dnss or hp is not None) and not re.search(SYMPTOM, f):
+        return None  # one address alone ("pourquoi 127.0.0.1 est spéciale ?") is a question about it, not settings to check
+    if not (diag or not calc):
+        return None
+    problems, items = [], []
+    why = special(host, fr)
+    if why:
+        problems.append(("host_special", q.t(f"**Problème : {host} n'est pas une adresse utilisable** — {why}.", f"**Problem: {host} is not a usable address** — {why}.")))
+        if ipaddress.ip_address(host).is_link_local:
+            problems[-1] = problems[-1] + (q.t("**Solution** : vérifier le câble ou le Wi-Fi et le serveur DHCP (souvent le routeur ou la box), puis redemander une adresse : `ipconfig /renew` sous Windows, `sudo dhclient` sous Linux.",
+                                               "**Fix**: check the cable or Wi-Fi and the DHCP server (often the router), then ask for an address again: `ipconfig /renew` on Windows, `sudo dhclient` on Linux."),)
+    mp = None
+    if masks:
+        mp = is_mask(masks[0])
+        if mp is None:
+            bits = ".".join(f"{int(x):08b}" for x in masks[0].split("."))
+            problems.append(("mask_invalid", q.t(f"**Problème : {masks[0]} n'est pas un masque valide.** En binaire, {bits} : un masque est une suite de 1 puis une suite de 0.",
+                                                f"**Problem: {masks[0]} is not a valid mask.** In binary, {bits}: a mask is a run of 1s then a run of 0s.")))
+        elif hp is not None and hp != mp:
+            problems.append(("mask_mismatch", q.t(f"**Problème : le préfixe /{hp} et le masque {masks[0]} (/{mp}) ne disent pas la même chose.**", f"**Problem: the prefix /{hp} and the mask {masks[0]} (/{mp}) disagree.**")))
+    p = hp if hp is not None else mp
+    if p is None:
+        if problems:
+            return S("subnet", lang, *[x for pr in problems for x in pr[1:]], method="ipaddress", value=problems[0][0], data={"problems": [x[0] for x in problems]})
+        if diag and (gw or masks):
+            return need("subnet", lang, "le masque ou le préfixe de l'adresse (par exemple 255.255.255.0 ou /24)", "the address's mask or prefix (for example 255.255.255.0 or /24)", "ipaddress", {"address": host})
+        return None
+    if not gw and not problems and not (diag and p < 31 and host in (str(net_of(host, p).network_address), str(net_of(host, p).broadcast_address))):
+        return None  # nothing to hold the address against
+    net = net_of(host, p)
+    mask = net.netmask
+    lo, hi = (net[0], net[-1]) if p >= 31 else (net[1], net[-2])
+    ends = (net.network_address, net.broadcast_address) if p < 31 else ()
+    on_link = lambda ip: (int(ipaddress.ip_address(ip)) & int(mask)) == int(net.network_address)  # noqa: E731  the bits, besides ipaddress
+    if ipaddress.ip_address(host) in ends:
+        what = q.t("l'adresse du réseau", "the network address") if ipaddress.ip_address(host) == net.network_address else q.t("l'adresse de diffusion (broadcast)", "the broadcast address")
+        problems.append(("host_end", q.t(f"**Problème : {host} est {what} de {net}**, pas une adresse de machine.", f"**Problem: {host} is {what} of {net}**, not a machine's address."),
+                         q.t(f"**Solution** : choisir une adresse libre entre {lo} et {hi}.", f"**Fix**: pick a free address between {lo} and {hi}.")))
+    gw_ok = None
+    if gw:
+        inside = ipaddress.ip_address(gw) in net
+        assert inside == on_link(gw)
+        gw_ok = inside and gw != host and ipaddress.ip_address(gw) not in ends and special(gw, fr) is None
+        if gw == host:
+            problems.append(("gateway_is_host", q.t(f"**Problème : la passerelle {gw} est l'adresse de la machine elle-même.**", f"**Problem: the gateway {gw} is the machine's own address.**"),
+                             (q.t("Les paquets pour Internet lui reviennent au lieu d'aller au routeur.", "Packets for the Internet come back to it instead of going to the router."), "INFERRED"),
+                             q.t(f"**Solution** : mettre l'adresse du routeur, entre {lo} et {hi}.", f"**Fix**: set the router's address, between {lo} and {hi}.")))
+        elif not inside:
+            fix = [q.t(f"**Solution** : mettre comme passerelle l'adresse du routeur **dans {net}**, donc entre {lo} et {hi}.", f"**Fix**: set as gateway the router's address **in {net}**, so between {lo} and {hi}.")]
+            fix.append((q.t(f"Souvent c'est la première, {lo}, mais vérifie l'adresse réelle du routeur ou de la box.", f"It is often the first one, {lo}, but check the router's real address."), "ASSUMPTION"))
+            k = net
+            while ipaddress.ip_address(gw) not in k:
+                k = k.supernet()
+            if k.prefixlen >= 16 and ipaddress.ip_address(host) not in (k.network_address, k.broadcast_address):
+                fix.append(q.t(f"Autre cas : si tout ton réseau utilise vraiment un masque plus large, le plus petit qui contient les deux adresses est /{k.prefixlen} ({k.netmask}, réseau {k}). À ne changer que si le routeur et les autres machines l'utilisent aussi.",
+                               f"Other case: if your whole network really uses a wider mask, the smallest one holding both addresses is /{k.prefixlen} ({k.netmask}, network {k}). Change it only if the router and the other machines use it too."))
+            problems.append(("gateway_outside", q.t(f"**Problème : la passerelle {gw} est en dehors du réseau de la machine.**", f"**Problem: the gateway {gw} is outside the machine's network.**"),
+                             (q.t(f"La machine parle directement aux adresses de {net}, mais elle ne peut pas joindre sa passerelle : rien ne sort donc vers les autres réseaux ni vers Internet.",
+                                  f"The machine talks directly to the addresses of {net}, but it cannot reach its gateway: so nothing goes out to other networks or to the Internet."), "INFERRED"), *fix))
+        elif ipaddress.ip_address(gw) in ends:
+            problems.append(("gateway_end", q.t(f"**Problème : la passerelle {gw} est l'adresse {'du réseau' if ipaddress.ip_address(gw) == net.network_address else 'de diffusion (broadcast)'} de {net}**, aucun routeur ne peut la porter.",
+                                                f"**Problem: the gateway {gw} is the {'network' if ipaddress.ip_address(gw) == net.network_address else 'broadcast'} address of {net}**: no router can have it."),
+                             q.t(f"**Solution** : mettre l'adresse du routeur, entre {lo} et {hi}.", f"**Fix**: set the router's address, between {lo} and {hi}.")))
+        elif special(gw, fr):
+            problems.append(("gateway_special", q.t(f"**Problème : la passerelle {gw} n'est pas utilisable** — {special(gw, fr)}.", f"**Problem: the gateway {gw} is not usable** — {special(gw, fr)}.")))
+    for d in dnss:
+        if ipaddress.ip_address(d) in ends or ipaddress.ip_address(d).is_unspecified or ipaddress.ip_address(d).is_multicast:
+            problems.append(("dns_invalid", q.t(f"**Problème : le serveur DNS {d} ne peut pas être une machine** — {special(d, fr) or 'c’est une adresse de bout du réseau ' + str(net)}.".replace("’", "'"), f"**Problem: the DNS server {d} cannot be a machine** — {special(d, fr) or 'it is an end address of ' + str(net)}.")))
+    ok, bad = "✅", "❌"
+    items.append((q.t(f"- Adresse {host} : {bad if any(c[0] in ('host_special', 'host_end') for c in problems) else ok} ", f"- Address {host}: {bad if any(c[0] in ('host_special', 'host_end') for c in problems) else ok} ")
+                  + (q.t(f"dans {net}, ni adresse du réseau ni broadcast", f"in {net}, neither network nor broadcast address") if not any(c[0] in ("host_special", "host_end") for c in problems) else q.t("voir plus haut", "see above")), "USER_INPUT"))
+    items.append(q.t(f"- Masque {mask} (/{p}) : {bad if any(c[0].startswith('mask') for c in problems) else ok} réseau {net}, adresses utilisables de {lo} à {hi}",
+                     f"- Mask {mask} (/{p}): {bad if any(c[0].startswith('mask') for c in problems) else ok} network {net}, usable addresses {lo} to {hi}"))
+    if gw:
+        items.append(q.t(f"- Passerelle {gw} : {ok + ' dans ' + str(net) if gw_ok else bad + (' hors de ' + str(net) if not ipaddress.ip_address(gw) in net else ' voir plus haut')}",
+                         f"- Gateway {gw}: {ok + ' in ' + str(net) if gw_ok else bad + (' outside ' + str(net) if not ipaddress.ip_address(gw) in net else ' see above')}"))
+    for d in dnss:
+        if any(c[0] == "dns_invalid" and d in c[1] for c in problems):
+            items.append(q.t(f"- DNS {d} : {bad} voir plus haut", f"- DNS {d}: {bad} see above"))
+        elif ipaddress.ip_address(d) in net:
+            items.append(q.t(f"- DNS {d} : {ok} dans le réseau local", f"- DNS {d}: {ok} on the local network"))
+        else:
+            items.append((q.t(f"- DNS {d} : {ok} valeur possible, hors du réseau local : joignable seulement par la passerelle", f"- DNS {d}: {ok} possible value, off the local network: reachable only through the gateway"), "INFERRED"))
+    if not problems:
+        if not diag:
+            return None
+        head = [q.t(f"**Ces réglages sont cohérents entre eux** : la passerelle {gw} est bien dans {net}." if gw else f"**Ces réglages sont cohérents entre eux** : {host} est une adresse de machine de {net}.",
+                    f"**These settings agree with each other**: the gateway {gw} is in {net}." if gw else f"**These settings agree with each other**: {host} is a machine address of {net}."),
+                (q.t("La cause n'est donc pas dans ces valeurs ; les tests ci-dessous disent jusqu'où les paquets vont.", "So the cause is not in these values; the tests below tell how far packets get."), "INFERRED")]
+    else:
+        head = [x for pr in problems for x in pr[1:]]
+    target = str(lo) if gw and not gw_ok else gw
+    public = next((d for d in dnss if ipaddress.ip_address(d).is_global), None)
+    tests = [f"ping {target}"] if target else []
+    tests += [f"ping {public}"] if public else []
+    tests += [f"nslookup example.com {dnss[0]}"] if dnss else []
+    check = (q.t("Pour vérifier, une fois corrigé :" if problems else "Pour vérifier :", "To check, once fixed:" if problems else "To check:") + "\n```\n" + "\n".join(tests) + "\n```", "ASSUMPTION" if target == str(lo) and gw != str(lo) else "INFERRED") if tests else ""
+    return S("subnet", lang, *head, q.t("**Les réglages un par un :**", "**The settings one by one:**"), *items, check,
+             method="ipaddress", checked="recomputed on the bits", value=problems[0][0] if problems else "consistent",
+             data={"network": str(net), "prefix": p, "problems": [x[0] for x in problems], "used": [F(p)]})

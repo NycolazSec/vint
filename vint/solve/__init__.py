@@ -93,9 +93,9 @@ def _solve(question, history, lang):
         r = follow_up(question, history, lang)
     if r is None:
         return None
-    r.knowledge = know
     if not hasattr(r, "reader"):
         r.reader = ""
+    r.knowledge = "" if r.reader == "configuration" and re.search(netcalc.DIAG, fold(know)) else know  # "c'est quoi le problème ?" asks for the check, not for documents
     if not r.data.get("question") and skipped(rest or question, r):
         return None  # a wrong answer is worse than none
     r.ignored = unused(rest or question, r)
@@ -132,6 +132,10 @@ ADVICE = r"\bpourquoi\b|\bwhy\b|\bque faire\b|\bdois-je\b|\bfaut-il\b|\bshould i
 
 def one(question, lang):
     q = Q(question, lang)
+    r = netcalc.configuration(q)  # before the advice rule: "pourquoi je n'ai pas Internet ?" with the settings is a check
+    if r is not None:
+        r.reader = "configuration"
+        return r
     if q.has(ADVICE) and not q.has(r"\bcombien|\bhow (?:many|much|long)|\bquel|\bwhat (?:mss|mtu|mask|prefix|size)|\bwhich (?:prefix|mask)"):
         return None
     if not re.search(r"\d|\bs'il|\bderive|\bderivative|\bprimitive|\bintegrale?|\blimite?\b|\bsi\b|\bif\b|\btous\b|\ball\b|\bplus\b|\bthan\b|\baucun|\bquand\b|[=√π]", q.fold) and not re.search(r"combien|how (?:many|long|much)|quel|what", q.fold):
@@ -379,7 +383,7 @@ def skipped(question, r):
 
 NAMED_NUMBER = re.compile(r"(?i)\b(?:vlans?|n°|numéro|numero|number|id|salle|room|étage|etage|floor|rack|baie|area|aire|zone|ipv|wi-?fi|cat|ospfv|ripv|layer|couche|niveau|en|in|depuis|since|debian|ubuntu|windows|version) ?\d+(?:\.\d+)*\b|\d+\.\d+\.\d+\.\d+(?:/\d+)?|/\d+")
 BYSTANDERS = r"chemins?|routes?|itineraires?|itinéraires?|paths?|ways?|technicien\w*|technicians?|employ\w+|personnes?|people|salari\w+|collegues?|collègues?|colleagues?|racks?|baies?|etages?|étages?|floors?|bureaux?|offices?|ans|years?|euros?|kg|cm|metres?|mètres?|meters?|degres|degrés|degrees|fois|times"
-WHOLE = {"addressing", "clock", "expression", "equations", "functions", "sequences", "equality", "bases", "limits", "sizes", "stats", "matrices", "probability"}  # readers that check it themselves, or show another form of the number
+WHOLE = {"addressing", "configuration", "clock", "expression", "equations", "functions", "sequences", "equality", "bases", "limits", "sizes", "stats", "matrices", "probability"}  # readers that check it themselves, or show another form of the number
 
 
 def unused(question, r):
