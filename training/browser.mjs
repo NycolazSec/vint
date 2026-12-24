@@ -23,7 +23,7 @@ export async function open(url, {width = 1280, height = 900, scale = 1, lang = "
   await send("Page.enable"); await send("Runtime.enable");
   await send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: scale, mobile: touch});
   await send("Emulation.setLocaleOverride", {locale: lang}).catch(() => {});
-  if (dark) await send("Emulation.setEmulatedMedia", {features: [{name: "prefers-color-scheme", value: "dark"}]});
+  await send("Emulation.setEmulatedMedia", {features: [{name: "prefers-color-scheme", value: dark ? "dark" : "light"}]});
   await send("Page.addScriptToEvaluateOnNewDocument", {source: `if (!localStorage.getItem("vint.ui")) localStorage.setItem("vint.ui", "${lang}")`});
   await send("Page.navigate", {url}); await sleep(700);
   const page = {

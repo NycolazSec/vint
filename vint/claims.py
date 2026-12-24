@@ -45,6 +45,14 @@ CARD = re.compile(r"s.intitule|is titled|son statut est|its status is|r[ée]sum[
                   r"d.apr[eè]s l.index des rfc|according to the rfc index", re.I)
 DEFINES = re.compile(r"^\s*(?:\([^)]{0,60}\)\s*)?(?:,[^,]{0,60},\s*)?(?::|est|sont|désigne|designe|signifie|is|are|refers to|"
                      r"stands for|means|permet|sert à|sert a|allows|lets|provides)\b", re.I)
+# a sentence that goes on about what the previous one said: "Chacun reconstruit...", "It then...", "Si un câble lâche..."
+GOES_ON = re.compile(r"^(?:il|elle|ils|elles|on|chacune?|tous|toutes|ce|c|cela|ceci|cet|cette|ces|celui|celle|ceux|son|sa|ses|"
+                     r"leurs?|ainsi|donc|ensuite|puis|si|quand|lorsque|en cas|it|its|they|their|this|these|that|each|both|"
+                     r"then|so|if|when|thus)\b")
+# the advice of a scan report ("ne doit pas être exposé : risque moyen. À faire : ..."): the model adds it to anything
+ADVICE = re.compile(r"\b(?:expos\w*|joignables? depuis|reachable from|risques?|risks?|risky|a faire|what to do|pare-feu|firewall|"
+                    r"en clair|cleartext|clear text|plain ?text|authentification|authentication|rebond|bastion|isol\w+)\b")
+NEGATED = re.compile(r"\b(?:ne|n|sans|aucune?|jamais|rien|not|no|never|without|cannot|nothing|none|non)\b")
 META = re.compile(r"^(?:sources?(?: officielles)?(?: consultées)?|recherche web|ce qui est vérifié|what is verified|"
                   r"official sources|web search|\[\w?\d+\])", re.I)
 
@@ -78,6 +86,7 @@ class Check:
     off_topic: float = 0.0
     fragments: float = 0.0
     contradictions: list = field(default_factory=list)
+    describes: tuple = None  # (another subject, its score, the subject's own): the explanation is of something else
     reasons: list = field(default_factory=list)
 
     @property
@@ -107,13 +116,13 @@ class Check:
         return (2.0 * self.support + 1.5 * self.coverage + (1.0 if self.subject_named else -2.0)
                 + (0.5 if self.first_answers else 0.0) + (0.5 if self.verdict_first else 0.0)
                 + (0.75 if self.answers else 0.0)
-                + self.language - 1.5 * self.off_topic
+                + self.language - 1.5 * self.off_topic - (2.0 if self.describes else 0.0)
                 - 2.0 * n["contradicted"] - 1.0 * len(self.unknown_terms))
 
     def passed(self, deep=False):
         n = self.counts
         ok = (self.subject_named and not n["contradicted"] and not self.unknown_terms and self.off_topic <= 0.34
-              and self.repetition < 0.35 and self.coverage >= (0.6 if deep else 0.5))
+              and not self.describes and self.repetition < 0.35 and self.coverage >= (0.6 if deep else 0.5))
         return ok
 
     def as_dict(self):
@@ -124,7 +133,7 @@ class Check:
                 "subject_named": self.subject_named, "coverage": round(self.coverage, 2), "covered": self.covered,
                 "missing": self.missing, "unknown_terms": self.unknown_terms,
                 "repetition": round(self.repetition, 2), "off_topic": round(self.off_topic, 2),
-                "fragments": round(self.fragments, 2), "contradictions": self.contradictions,
+                "fragments": round(self.fragments, 2), "describes": self.describes, "contradictions": self.contradictions,
                 "reasons": self.reasons, "quality": round(self.quality(), 2)}
 
 
@@ -211,8 +220,10 @@ def split_claims(text):
     return out
 
 
-def _support(claim, passage_text, passage_title=""):
-    t_claim, w_claim = techs(claim), words(claim)
+def _support(claim, passage_text, passage_title="", given=frozenset()):
+    """How much of a claim a passage says. `given`: the subject's own names, which any passage about it holds and
+    which prove nothing ("SNMP sert à envoyer du courrier" is not backed by a text because it names SNMP)."""
+    t_claim, w_claim = techs(claim) - given, words(claim) - given
     if not w_claim and not t_claim:
         return 0.0
     full = f"{passage_title} {passage_text}"
@@ -220,6 +231,58 @@ def _support(claim, passage_text, passage_title=""):
     tech = len(t_claim & t_pass) / len(t_claim) if t_claim else None
     word = len(w_claim & w_pass) / len(w_claim) if w_claim else 0.0
     return word if tech is None else 0.55 * tech + 0.45 * word
+
+
+def _negates(claim, passage_text):
+    """Whether a claim denies something the passage does not: "sans chiffrer" where the passage only says it encrypts.
+    The words match, the meaning may not: such a passage does not confirm it. (Not a contradiction either: one true
+    negative sentence in four would be called wrong.)"""
+    f = re.sub(r"['’]", " ", fold(claim))
+    if not NEGATED.search(f):
+        return False
+    said = words(claim)
+    near = [s for s in sentences(passage_text) if len(said & words(s)) >= 2]
+    return not any(NEGATED.search(re.sub(r"['’]", " ", fold(s))) for s in near)
+
+
+def _swapped(claim, passage_text, compared):
+    """Asked to compare TCP and UDP, whether no sentence of the passage that starts from the same one says what the
+    claim does: "UDP renvoie ce qui manque" has all the words of a passage about both."""
+    from vint import rag
+    named = [t for t in compared if rag.mentions(claim, t)]
+    if not named:
+        return False
+    first = min(named, key=lambda t: fold(claim).find(fold(t)))
+    others = [t for t in compared if t != first]
+    whole = _support(claim, passage_text)
+    alone = " ".join(s for s in sentences(passage_text) if rag.mentions(s, first) and not any(
+        rag.mentions(s, t) for t in others))
+    return _support(claim, alone) < 0.62 <= whole
+
+
+def on_subject(sents, u, question, passages, about=frozenset()):
+    """For each sentence, whether it deals with the subject: it names it, a passage about it says as much, or it goes
+    on from a sentence that did ("Chacun reconstruit le plan complet..."). A sentence that brings a subject of its own,
+    found neither in the question, nor in the passages, nor in the subject's own article (`about`), does not go on
+    from anything; nor does the security advice nobody asked for."""
+    from vint import rag
+    terms = [t for t in u.terms() if t]
+    qwords = words(question)
+    around = techs(question).union(*[techs(f"{p[1]} {p[2]}") for p in passages]) if passages else techs(question)
+    around = around | about
+    unasked = not ADVICE.search(fold(question)) and "judge" not in set(u.intents or [u.intent])
+    out, since = [], 99
+    for s in sents:
+        named = any(rag.mentions(s, t) for t in terms)
+        direct = named or bool(words(s) & qwords) or any(_support(s, p[2], p[1]) >= 0.38 for p in passages)
+        if unasked and not named and ADVICE.search(fold(s)) and not any(_support(s, p[2], p[1]) >= 0.62 for p in passages):
+            out.append(False)  # asked how it works, told to close it
+            continue
+        own = any(t not in around for t in techs(s) if not t[0].isdigit())
+        since = 0 if direct else since + 1
+        out.append(direct or (since <= 2 and (not own or (since == 1 and bool(GOES_ON.match(
+            re.sub(r"['’]", " ", fold(s))))))))
+    return out
 
 
 def rfc_reference(claim, rfcs):
@@ -238,28 +301,41 @@ def rfc_reference(claim, rfcs):
     return None
 
 
-def check_answer(text, understanding, passages=(), rfcs=None, known=None, question=""):
+def check_answer(text, understanding, passages=(), rfcs=None, known=None, question="", premises=None):
     """The claims of an answer and what a reader checks (see the module doc).
-    passages: [(label, title, text)] it may lean on (documents, tool cards, sources)."""
-    from vint import rag
+    passages: [(label, title, text)] it may lean on (documents, tool cards, sources).
+    premises: what the question wrongly takes for granted (vint/premise.py), not to be repeated."""
+    from vint import describes, rag
     ch = Check()
     claims = split_claims(text)
     u = understanding
     main = u.main if u else None
+    given = frozenset().union(*[techs(n) | words(n) for n in [main] + list(getattr(u, "aliases", None) or []) if n]
+                              ) if u and main else frozenset()
+    compared = [main] + list(u.secondary or []) if u and main and "compare" in (u.intents or [u.intent]) else []
     for c in claims:
         wrong = rfc_reference(c, rfcs) if rfcs else None
         if wrong:
             ch.claims.append(Claim(c, "contradicted", f"RFC {wrong[0]}", 0.0, wrong[1]))
             ch.contradictions.append(wrong[1])
             continue
+        again = premises.repeated_in(c) if premises is not None else None
+        if again:
+            ch.claims.append(Claim(c, "contradicted", again.source, 0.0, again.text))
+            ch.contradictions.append(again.text)
+            continue
         best, label = 0.0, None
         for lab, title, ptext in passages:
-            s = _support(c, ptext, title)
+            s = _support(c, ptext, title, given)
+            if s >= 0.62 and s > best and (_negates(c, ptext) or (compared and _swapped(c, ptext, compared))):
+                s = 0.5  # the words are there, not what the claim says with them
             if s > best:
                 best, label = s, lab
         state = "confirmed" if best >= 0.62 else "partial" if best >= 0.38 else "unconfirmed"
         ch.claims.append(Claim(c, state, label if state != "unconfirmed" else None, best))
     ft = fold(text or "")
+    lang = getattr(u, "lang", "fr")
+    own = describes.own_words(main, rfcs, lang) if main else frozenset()
     # the subject and the sub-questions
     if main:
         names = [main] + list(getattr(u, "aliases", None) or [])
@@ -313,11 +389,10 @@ def check_answer(text, understanding, passages=(), rfcs=None, known=None, questi
         empty = len(re.findall(r"\(\s*\)", text or ""))
         ch.fragments = min(1.0, (short + cut + empty) / len(sents))
         if u:
-            terms = [t for t in u.terms() if t]
-            qwords = words(question)
-            off = [s for s in sents if not any(rag.mentions(s, t) for t in terms) and not (words(s) & qwords)
-                   and not any(_support(s, p[2], p[1]) >= 0.38 for p in passages)]
-            ch.off_topic = len(off) / len(sents)
+            ch.off_topic = on_subject(sents, u, question, passages, own).count(False) / len(sents)
+    if main and rfcs and claims and not compared and ch.subject_named and {"define", "how", "why", "other"} & set(u.intents or [u.intent]):
+        ch.describes = describes.other_subject(" ".join(c for c in claims if not CARD.search(c)), main, question, rfcs,
+                                               lang)
     n = ch.counts
     if main and not ch.subject_named:
         ch.reasons.append(f"the answer never names {main}")
@@ -329,6 +404,8 @@ def check_answer(text, understanding, passages=(), rfcs=None, known=None, questi
         ch.reasons.append(f"{n['contradicted']} claim(s) contradicted: " + "; ".join(ch.contradictions[:3]))
     if ch.unknown_terms:
         ch.reasons.append("terms found in no reference: " + ", ".join(ch.unknown_terms[:5]))
+    if ch.describes:
+        ch.reasons.append(f"this describes {ch.describes[0]} rather than {main}")
     if ch.repetition >= 0.35:
         ch.reasons.append("repetitive text")
     if ch.off_topic > 0.34:

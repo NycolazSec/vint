@@ -10,6 +10,17 @@ seen the questions would be measured on recall, not understanding.
   `training/bench_network.py`).
 - `regressions.jsonl`: the questions that failed in production (2026-12-23),
   kept apart from the benchmark.
+- `math500.jsonl`: 500 maths exercises, primary school to BTS; the references are
+  computed by `build_math.py` with its own code, not with Vint's solver.
+- `reasoning.jsonl`: 164 network, maths and logic problems with the data to
+  extract (`build_reasoning.py`).
+- `heldout.jsonl`, `heldout2.jsonl`, `heldout3.jsonl`: exercises written after
+  the solver was frozen, to measure how it does on wordings it has not seen.
+  **Only the first pass counts**: 117/142, 97/122 and 112/138. The solver was
+  then corrected with them, so a later 100 % says nothing about new questions.
+- `checker.jsonl`, `checker2.jsonl`: correct explanations and the same with an
+  error, for the checker. The second was written after the checker was frozen:
+  first pass 17/20 correct ones let through, 5/20 wrong ones stopped.
 
 The questions and expected facts were written with an AI assistant for
 testing only (the user's rule: AI-written files are kept for tests only).

@@ -271,7 +271,7 @@ def _respond(brain, tools, history, question, profile, level, max_time=None, har
             tr = Try(segs, conclusion(segs), sure, relevance(question, segs), rep, took,
                      len(brain.logps), prompt_level, t, agree.summary(segs, question, tools),
                      refused=list(getattr(brain, "refused", [])))
-            tr.check = check_try(tr, u, ev, tools, question, research) if not failed else None
+            tr.check = check_try(tr, u, ev, tools, question, research, premises) if not failed else None
             tries.append(tr)
             if on_try:
                 on_try(len(tries), len(schedule))
@@ -361,7 +361,7 @@ def _try_passages(tr, ev, research):
     return out
 
 
-def check_try(tr, u, ev, tools, question, research=None):
+def check_try(tr, u, ev, tools, question, research=None, premises=None):
     if u is None:
         return None
     from vint import claims
@@ -369,7 +369,16 @@ def check_try(tr, u, ev, tools, question, research=None):
     text = " ".join(x["text"] for x in tr.segs if "text" in x)
     known, _ = known_terms(tools)
     return claims.check_answer(text, u, _try_passages(tr, ev, research), getattr(tools, "rfcs", None),
-                               set(known), question)
+                               set(known), question, premises)
+
+
+def usable(x, u, ev):
+    """Whether a try can be the answer: nothing contradicts it, it passes the checks, and when the documents could answer
+    it leaves no term of the question aside. Asking also for claims backed by a passage was measured on the 300
+    questions and gives fewer right answers (149 against 157)."""
+    if x.check is None or x.report.hard or not x.check.passed(u.detail == "deep"):
+        return False
+    return ev is None or not ev.found or not any(k == "off_topic" for k, _ in x.report.soft)
 
 
 def stop_early(tries, u, ev, left):
@@ -377,9 +386,8 @@ def stop_early(tries, u, ev, left):
     fail them while the documents can answer instead."""
     if left <= 0 or u is None:
         return ""
-    deep = u.detail == "deep"
     checked = [x for x in tries if x.check is not None]
-    good = [x for x in checked if x.check.passed(deep) and not x.report.hard]
+    good = [x for x in checked if usable(x, u, ev)]
     if len(good) >= 2 and not agree.conflict(good[0].content or {}, good[1].content or {}):
         return "two tries pass the checks and agree"
     if len(tries) >= 3 and not good and ev is not None and ev.found:
@@ -469,8 +477,7 @@ def _decide(tries, history, question, profile, level, lang, spec, seconds, resea
     best = max(pool, key=lambda x: (_quality(x) if checked else 0, x.report.score, support[tries.index(x)],
                                     x.relevance, x.sure))
     if not legacy and u is not None and whole:
-        deep = u.detail == "deep"
-        passing = [x for x in whole if x.check is not None and x.check.passed(deep) and not x.report.hard]
+        passing = [x for x in whole if usable(x, u, ev_docs)]
         if not passing:
             from vint import compose
             comp = compose.compose(ev_docs, lang) if ev_docs is not None else None

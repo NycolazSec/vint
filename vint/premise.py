@@ -30,6 +30,7 @@ class Correction:
     text: str  # what to tell the reader, in the question's language
     source: str = ""
     quote: str = ""
+    wrong: tuple = ()  # (what it is said of, the figure, words of the right owner): OSPF, 179, (bgp,)
 
     def as_dict(self):
         return {"kind": self.kind, "text": self.text, "source": self.source, "quote": self.quote}
@@ -45,6 +46,21 @@ class Premises:
         head = ("Attention, la question part d'une idée qui ne correspond pas à mes sources : " if lang == "fr" else
                 "Note: the question assumes something my sources do not support: ")
         return head + " ".join(c.text for c in self.corrections)
+
+    def repeated_in(self, sentence):
+        """The correction a sentence of an answer goes against: it says of the same subject the same wrong figure,
+        without denying it and without naming the right owner."""
+        f = fold(sentence)
+        for c in self.corrections:
+            if not c.wrong:
+                continue
+            who, n, owners = c.wrong
+            says = rf"(?<![\w.]){re.escape(str(n))}(?![\w.]\d)"
+            if (re.search(rf"(?<![\w-]){re.escape(fold(who))}(?![\w-])", f) and re.search(says, f)
+                    and not any(o and o in f for o in owners)
+                    and not re.search(rf"(?:\bpas\b|\bnot\b|\bjamais\b|\bnever\b)[^.,;:]{{0,30}}{says}", f)):
+                return c
+        return None
 
     def as_dict(self):
         return [c.as_dict() for c in self.corrections]
@@ -131,7 +147,8 @@ def _ports(question, u, tools, lang):
         if fold(term) in names_other and not (on_port or iana):
             # "VXLAN ... port TCP 4789": the registry assigns it in UDP only
             out.append(Correction("port", say["port_proto"].format(svc=term, n=n, right=other_proto.upper(),
-                                                                    wrong=proto.upper()), "IANA registry"))
+                                                                    wrong=proto.upper()), "IANA registry",
+                                  wrong=(term, f"{n}/{proto}", ())))
             break
         if hit is not None and hit in on_port:
             continue
@@ -147,7 +164,7 @@ def _ports(question, u, tools, lang):
             ports = sorted(set(hit.get("Ports") or []) | set(hit.get("UDP") or []))[:3]
             also = say["port_also"].format(svc=term, ports=", ".join(map(str, ports)))
         out.append(Correction("port", say["port"].format(n=n, proto=proto, names=names, also=also),
-                              "tcpcat dictionary, IANA registry"))
+                              "tcpcat dictionary, IANA registry", wrong=(term, n, tuple(x for x in names_on if x))))
         break
     return out
 
@@ -238,7 +255,8 @@ def _figures(question, u, tools, lang):
             if owners[top] >= 2:
                 phrase = f"{n} {UNIT_FR['hops'] if lang == 'fr' else 'hops'}"
                 return [Correction("figure", say["owner"].format(phrase=phrase, owner=top, subject=u.main,
-                                                                 src=where[top]), where[top])]
+                                                                 src=where[top]), where[top],
+                                   wrong=(u.main, n, (fold(top),)))]
     return []
 
 

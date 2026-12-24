@@ -1,15 +1,38 @@
 # How Vint answers a question
 
 This page describes the answer pipeline of the model profiles (Spark, Pulse,
-Nova, Astral, Zenith) as of 2026-12-23. The legacy path used by tcpcat
+Nova, Astral, Zenith) as of 2026-12-24. The legacy path used by tcpcat
 (`vint --json --effort max`, `cli.answer` → `deliberate`) is unchanged.
 
 ```
+question ─► exercise? ─► solved by calculation (no model, no tool, nothing online)
+   │  the part that asks for knowledge, without the exercise's values
+   ▼
 question ─► understand ─► ambiguity? ─► evidence ─► premises ─► tries (model) ─► checks ─► decision ─► answer + diagnostic
              (local)       │ (asked back,   (local index,  (wrong    │ early stop    (claims)     │
                            │  no tries)      pages online)  ideas)   └───────────────────────────┘
                            └─► clarify                                no try passes: cited extracts
 ```
+
+## 0. Exercises (`vint/solve/`) and tool calls (`vint/gate.py`)
+
+- `run_family.answer_question()` is the one entry for the terminal, the JSON
+  output, the web page and the benches. It first asks `solve()` whether the
+  question is an exercise: an operation, an equation, a transfer, a subnet, a
+  network with costs... The answer is computed with exact numbers by a small
+  parser (`vint/solve/expr.py`; never `eval`), checked a second way, and has
+  the status `calculated`. There is no try to agree with.
+- A question that also asks for knowledge is cut in two: the pipeline below
+  answers that part and never sees the exercise's values, so they cannot end
+  up in a web search. Each statement keeps its origin (`USER_INPUT`,
+  `CALCULATED`, `INFERRED`, `ASSUMPTION`, `RETRIEVED_FACT`, `UNKNOWN`).
+- A number of the question that no reader used blocks the answer: better none
+  than one that leaves out what was given.
+- When the model calls a tool, `vint/gate.py` asks where each argument comes
+  from (the question, the conversation, a tool, a declared default, a
+  calculation). A call with an argument from nowhere is not run: asked "1 + 1",
+  the model used to write `hosts(128)`.
+- Networks are drawn: see [ATLAS.md](ATLAS.md).
 
 ## 1. Understanding (`vint/understand.py`)
 
@@ -76,7 +99,25 @@ against the evidence:
   confirmed by the passages; an RFC number with a wrong year or title is
   contradicted (RFC 4750 is not « OSPF Version 2 »);
 - coverage of the sub-questions, share of off-topic sentences, repetition,
-  technical terms that no document uses.
+  technical terms that no document uses. A sentence that goes on from the
+  previous one ("Chacun reconstruit...") is not off the subject;
+- the subject's own name backs nothing, a denial is not backed by the
+  statement it denies, and swapped roles (UDP told as TCP) are not backed by a
+  passage about both;
+- `vint/describes.py`: an explanation that another subject's article accounts
+  for clearly better than the subject's own (DNS told as DHCP) does not pass.
+  Calibrated on articles written by people: 2 to 3 % of true passages flagged,
+  42 to 43 % of the swapped ones caught;
+- the wrong idea of a question (`vint/premise.py`) repeated by the answer is
+  contradicted, and security advice nobody asked for is off the subject.
+
+When the documents can answer, a try that leaves a term of the question aside
+gives way to them.
+
+**What the checker cannot do.** It compares words. On `eval/checker*.jsonl` it
+lets correct explanations through and never calls a wrong one verified, but
+most wrong explanations also pass as *not verified*: they are shown with that
+status, not as facts.
 
 **Early stop**: two passing tries that agree, or three failing tries when
 evidence exists, end the tries (Zenith Ultra no longer always writes nine).
@@ -131,4 +172,7 @@ question are never in it.
   test), `compose` (extracts only), `understand` (subjects), `score`.
 - `eval/regressions.jsonl`: the two answers that failed in production, replayed
   with their real tries in `tests/test_understand_rag.py`.
+- `training/bench_math.py` (`math500.jsonl`; `raw` measures the model alone),
+  `training/bench_reasoning.py` (`reasoning.jsonl`, random variants),
+  `training/bench_checker.py` (the checker alone).
 - Nothing in `eval/` may be used for training (`tests/test_eval_isolation.py`).
