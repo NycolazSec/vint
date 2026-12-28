@@ -6,14 +6,14 @@
   const FR = (localStorage.getItem("vint.ui") || navigator.language || "en").toLowerCase().startsWith("fr");
   const W = FR ? {
     loading: "Chargement de Vint, environ 11 Mo la première fois…", ready: "Vint tourne dans cette page : rien de ce que tu écris ne quitte ton navigateur.",
-    failed: "Vint n'a pas pu démarrer dans ce navigateur", install: "L'installer", star: "★ GitHub", lead: "Vint tourne dans cette page. Rien n'est envoyé.",
+    failed: "Vint n'a pas pu démarrer dans ce navigateur", install: "L'installer", list: ["Questions", "fr/questions/"], star: "★ GitHub", lead: "Vint tourne dans cette page. Rien n'est envoyé.",
     priv: [["Programme", "Ses calculs exacts tournent dans cet onglet : aucun serveur, aucune API externe, aucun modèle de langue."], ["Internet", "Cette version ne consulte aucune source en ligne et ne contacte que son propre site."]],
     sub: "Sous-réseaux, règles de pare-feu, ports Docker, scans : calculé ici, avec la source, ou Vint dit qu'il ne sait pas.",
     cards: [["layers", "Découper un réseau", "Découpe 10.20.0.0/22 en 4 sous-réseaux égaux"], ["lock", "Écrire une règle de pare-feu", "Avec ufw, autorise SSH seulement depuis 192.0.2.10"],
             ["radar", "Lire un scan", "Que corriger en premier ?\n\nPORT     STATE SERVICE VERSION\n22/tcp   open  ssh     OpenSSH 9.6\n80/tcp   open  http    nginx 1.24.0\n3306/tcp open  mysql   MySQL 8.0.36\n6379/tcp open  redis   Redis key-value store 7.0.5"], ["network", "Dessiner un réseau", "Dessine : internet - pare-feu - switch - serveur web et base de données"]],
   } : {
     loading: "Loading Vint, about 11 MB the first time…", ready: "Vint runs in this page: nothing you type leaves your browser.",
-    failed: "Vint could not start in this browser", install: "Install it", star: "★ GitHub", lead: "Vint runs in this page. Nothing is sent.",
+    failed: "Vint could not start in this browser", install: "Install it", list: ["Questions", "questions/"], star: "★ GitHub", lead: "Vint runs in this page. Nothing is sent.",
     priv: [["Program", "Its exact engines run in this tab: no server, no external API, no language model."], ["Internet", "This version looks nothing up online, and contacts its own site only."]],
     sub: "Subnets, firewall rules, Docker ports, scans: computed here, with the source, or Vint says it cannot.",
     cards: [["layers", "Split a network", "Split 10.20.0.0/22 into 4 equal subnets"], ["lock", "Write a firewall rule", "With ufw, allow SSH only from 192.0.2.10"],
@@ -63,7 +63,7 @@
       #here { width: 100%; }
       @media (max-width: 480px) { .out:not(.gh) { display: none; } }`;
     document.head.append(style);
-    for (const [text, url, cls] of [[W.install, "https://github.com/NycolazSec/vint#try-it-in-one-command", "out"], [W.star, "https://github.com/NycolazSec/vint", "out gh"]]) {
+    for (const [text, url, cls] of [[...W.list, "out"], [W.install, "https://github.com/NycolazSec/vint#try-it-in-one-command", "out"], [W.star, "https://github.com/NycolazSec/vint", "out gh"]]) {
       const a = Object.assign(document.createElement("a"), {className: cls, href: url, target: "_blank", rel: "noopener", textContent: text});
       document.getElementById("convMore").before(a);
     }
