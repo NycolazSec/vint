@@ -6,7 +6,7 @@
     "network|reseau|traefik|proxy",
     "see|find|reach*|name|connect*|talk|voit|voir|joindre|nom|communiquer|share*|partager|meme reseau|same network"
   ],
-  "unless": "overlap*|subnet|172*|database|localhost|same compose|meme compose|address changed|ip changed",
+  "unless": "overlap*|subnet|172*|database|localhost|same compose|meme compose|address changed|ip changed|same external|external network|reseau externe|external proxy",
   "examples": {
     "EN": [
       "two folders with a docker-compose.yml each, both have a network called proxy, but traefik does not see my app by its name, why?"

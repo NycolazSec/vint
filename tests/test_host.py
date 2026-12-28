@@ -618,3 +618,13 @@ def test_a_firewall_to_leave_alone_is_left_alone(q):
     text = ask(q, lang="fr" if fr else "en").text
     assert "ufw allow" not in text and ("n'est pas touché" if fr else "left alone, as asked") in text
     assert "ufw allow 2222/tcp" in ask("Move SSH from 22 to 2222", lang="en").text
+
+
+def test_the_address_a_container_is_published_on_is_kept():
+    """`127.0.0.1:8000:80` opens the port for that machine alone, `192.168.1.5:8000:80` on that address only."""
+    def said(q):
+        return "\n".join(s.text for s in host.answer(q, lang="en").statements)
+    alone = said("docker run -p 127.0.0.1:8000:80 image, which url?")
+    assert "http://localhost:8000" in alone and "on the machine itself only" in alone and "another device" not in alone
+    one = said("docker run -p 192.168.1.5:8000:80 image, which url do I open?")
+    assert "http://192.168.1.5:8000" in one and "not `localhost`" in one

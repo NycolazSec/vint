@@ -16,12 +16,12 @@
   },
   "answer": {
     "EN": [
-      "**The reservation is fine: the phone shows another MAC address on purpose.** iPhone, Android and Windows use a made-up address on each Wi-Fi network, so that they cannot be followed from place to place. The reservation waits for the old one.",
+      "**The phone shows another MAC address on purpose.** iPhone, Android and Windows use a made-up address on each Wi-Fi network, so that they cannot be followed from place to place. The reservation waits for the old one.",
       "For your home network only, ask it to keep one:\n- **iPhone, iPad**: Settings → Wi-Fi → (i) next to the network → Private Wi-Fi Address → *Fixed* (or *Off*).\n- **Android**: Wi-Fi → the network → Privacy → *Use device MAC*.\n- **Windows**: Wi-Fi → the network → Random hardware addresses → *Off*.",
-      "Then reserve the address it shows now. \"Forget this network\" can give it a new one. A made-up address is easy to spot: its second character is `2`, `6`, `A` or `E`."
+      "Then reserve the address it shows now. \"Forget this network\" can give it a new one. A made-up address can be recognised: its second character is `2`, `6`, `A` or `E`."
     ],
     "FR": [
-      "**La réservation est bonne : c'est le téléphone qui montre exprès une autre adresse MAC.** iPhone, Android et Windows utilisent une adresse inventée sur chaque réseau Wi-Fi, pour ne pas être suivis d'un lieu à l'autre. La réservation attend l'ancienne.",
+      "**Le téléphone montre exprès une autre adresse MAC.** iPhone, Android et Windows utilisent une adresse inventée sur chaque réseau Wi-Fi, pour ne pas être suivis d'un lieu à l'autre. La réservation attend l'ancienne.",
       "Pour ton réseau seulement, demande-lui d'en garder une :\n- **iPhone, iPad** : Réglages → Wi-Fi → (i) à côté du réseau → Adresse Wi-Fi privée → *Fixe* (ou *Désactivée*).\n- **Android** : Wi-Fi → le réseau → Confidentialité → *Utiliser l'adresse MAC de l'appareil*.\n- **Windows** : Wi-Fi → le réseau → Adresses matérielles aléatoires → *Désactivé*.",
       "Réserve ensuite l'adresse qu'il montre maintenant. « Oublier ce réseau » peut lui en donner une nouvelle. Une adresse inventée se reconnaît : son deuxième caractère est `2`, `6`, `A` ou `E`."
     ]

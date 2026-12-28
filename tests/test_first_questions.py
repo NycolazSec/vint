@@ -286,3 +286,24 @@ def test_a_long_run_of_spaces_is_read_at_once():
 def test_the_port_says_which_service_of_the_product_is_meant(brain, q, words):
     got, text = said(brain, q)
     assert got == "judged" and all(w in text for w in words), text
+
+
+@pytest.mark.parametrize("q, words", [
+    ("jellyfin port 8096 open to the internet, is that ok?", ["**Yes, provided you limit who can reach it**"]),
+    ("docker registry port 5000 open to the internet, ok?", ["**No**", "Docker registry"]),
+    ("port 8096 open, is that bad?", ["**It depends on where it can be reached from.**"]),
+])
+def test_one_port_in_a_sentence_is_no_scan(brain, q, words):
+    got, text = said(brain, q)
+    assert got == "judged" and all(w in text for w in words), text
+
+
+def test_three_ports_in_a_sentence_are_a_scan(brain):
+    assert said(brain, "port 22 open port 80 open port 3306 open, what should I fix first?")[0] == "calculated"
+
+
+def test_a_ping_too_long_in_ipv6_counts_its_own_header():
+    from vint import solve
+    r = solve.solve("ping -M do -s 1400 2001:db8::1 local error: message too long, mtu=1420", lang="en")
+    assert "1372 bytes at most" in r.statements[0].text if hasattr(r, "statements") else "1372" in str(r)
+    assert solve.solve("udp sendmsg: message too long, mtu=1400", lang="en") is None  # another program: no ping to resize

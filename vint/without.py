@@ -94,6 +94,10 @@ DEFINES = (r"(?:what(?:'s| is| are|s)(?: exactly)?|what exactly is|tell me (?:ab
 LINK = r"[\s:]+(?:(?:a|an|the|is|un|une|le|la|les|l'|d'un|d'une|du|de|des|en fait|simply|exactement) ?)*"
 SO_ENDS = (r"(?=\s*(?:$|[?.!,;:()/=]|(?:and|et|or|ou|vs\.?|versus|like|comme|in|en|for|pour|to|exactly|exactement|simply|simplement|concretement|please|stp|svp|means?|do(?:es)?|used|sert|servent|address\w*|adresses?|work\w*|quand|when|if|si|with|avec|on|sur|actually|really|vraiment|stand)\b))")
 MEANS = r"\s+(?:means?(?=\s*(?:$|[?.!,]|(?:in|for|here|exactly|please)\b))|(?:ca )?(?:signifie|veut dire)|c'est quoi|(?:ca )?(?:sert a|fait) quoi|stands? for|kesako)"
+# "how does NAT work?", "comment marche un VPN ?": the notion alone, with nothing of the person's own network behind it
+HOW = (r"^(?:(?:so|ok|okay|and|but|hi|hello|alors|et|bonjour|salut),? )*(?:how (?:exactly )?do(?:es)?{link}(?<![\w-])({one})s? (?:actually |really |exactly |even )?works?|(?:explain )?how{link}({one})s? works?"
+       r"|comment (?:ca )?(?:marche|marchent|fonctionne|fonctionnent){link}({one})s?|comment{link}({one})s? (?:ca )?(?:marche|marchent|fonctionne|fonctionnent)(?:-t-(?:il|elle)|-(?:ils|elles))?)"
+       r"(?: (?:exactly|exactement|actually|please|stp|svp|in (?:simple|plain) (?:words|terms|english)|simplement|concretement|en gros))?\s*[?!.]*$")
 AGAINST = r"(?:\s+(?:vs\.?|versus|ou|or)\s+|\s*/\s*)"
 
 
@@ -117,7 +121,8 @@ def terms_of(question, lang):
         if apart:
             return []  # one side at least is not known: half an answer to "what is the difference"
     m = re.search(rf"\b{DEFINES}{LINK}(?<![\w-])({one})(?![\w-]){SO_ENDS}", f) or re.search(rf"\b{DEFINES}{LINK}[a-z-]+ ({one})(?![\w-]){SO_ENDS}", f) or re.search(rf"(?<![\w-])({one}){MEANS}", f) or re.fullmatch(rf"(?:(?:a|an|the|un|une|le|la|les|l')\s*)?({one})\s*[?!.]*", f)
-    return [card(m.group(1))] if m else []
+    m = m or re.search(HOW.replace("{link}", LINK).replace("{one}", one), f)
+    return [card(next(x for x in m.groups() if x))] if m else []
 
 
 def _term(c, fr):

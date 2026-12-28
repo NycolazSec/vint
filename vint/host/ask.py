@@ -59,6 +59,7 @@ HOWTO = r"\b(?:comment|commandes?|regles?|how (?:do|to|can|would)|commands?|rule
 
 # what a request may hold beside its verbs, services, ports and addresses, and that changes nothing to it
 FILLER = set("""
+permanently permanent permanente definitivement definitively
 a ai aide aidez aimerais as au aussi autre autres aux avec avoir besoin bien bon bonjour bonsoir c ca cas ce cela ces cet cette ceux chez choses comme comment commande commandes connexion connexions
 contre cote d dans de debian depuis des deux dis dit dois doit doivent donc donne donner donnes donnez du elle elles en encore ensuite entrant entrante entrantes entrants entrer es est et etait etre eux exemple exact exacte exacts faire
 fait fasse faut fedora fois hello help hey il ils ip je juste l la laisse le les lignes ligne linux machine machines maison me merci mes mets mettre mint moi mon monde ne ni nom nos notre nous on ou ouvert ouverte ouverts ouvertes

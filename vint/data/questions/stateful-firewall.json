@@ -17,12 +17,12 @@
   },
   "answer": {
     "EN": [
-      "**It remembers the connections that are open, so the answers come back in without a rule.** When your machine opens a connection, the firewall notes both addresses and both ports; a packet that matches is let in, and a new connection from outside is not.",
-      "- That is how \"block everything incoming\" still lets you browse. It works the same for IPv6, without NAT.\n- It does not keep the sites you visit: a line lives as long as the connection, from a few seconds to a few days, then goes.\n- It does not read the contents: a connection you opened to a bad site is let through."
+      "**It remembers the connections that are open, and lets their answers back in.** When your machine opens a connection, the firewall notes both addresses and both ports; a packet that matches is let in, and a new connection from outside is not.",
+      "- That is how \"block everything incoming\" still lets you browse. It works the same for IPv6, without NAT. Home routers, Windows and ufw do it by themselves; with bare iptables or nftables, one line says so (`ct state established,related accept`).\n- It does not keep the sites you visit: a line lives as long as the connection, from a few seconds to a few days, then goes.\n- It does not read the contents: a connection you opened to a bad site is let through."
     ],
     "FR": [
-      "**Il retient les connexions ouvertes, et les réponses reviennent sans règle.** Quand ta machine ouvre une connexion, le pare-feu note les deux adresses et les deux ports ; un paquet qui y correspond entre, une nouvelle connexion venue de l'extérieur n'entre pas.",
-      "- C'est pourquoi « tout bloquer en entrée » te laisse quand même naviguer. C'est pareil en IPv6, sans NAT.\n- Il ne garde pas les sites que tu visites : une ligne vit aussi longtemps que la connexion, de quelques secondes à quelques jours, puis disparaît.\n- Il ne lit pas le contenu : une connexion que tu as ouverte vers un mauvais site passe."
+      "**Il retient les connexions ouvertes, et laisse revenir leurs réponses.** Quand ta machine ouvre une connexion, le pare-feu note les deux adresses et les deux ports ; un paquet qui y correspond entre, une nouvelle connexion venue de l'extérieur n'entre pas.",
+      "- C'est pourquoi « tout bloquer en entrée » te laisse quand même naviguer. C'est pareil en IPv6, sans NAT. Les box, Windows et ufw le font seuls ; avec iptables ou nftables sans rien d'autre, une ligne le dit (`ct state established,related accept`).\n- Il ne garde pas les sites que tu visites : une ligne vit aussi longtemps que la connexion, de quelques secondes à quelques jours, puis disparaît.\n- Il ne lit pas le contenu : une connexion que tu as ouverte vers un mauvais site passe."
     ]
   },
   "source": [

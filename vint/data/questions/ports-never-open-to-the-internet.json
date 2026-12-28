@@ -1,0 +1,34 @@
+{
+  "id": "ports-never-open-to-the-internet",
+  "asks": [
+    "which|what|quels|quel|list*|liste",
+    "ports",
+    "never|jamais|should not|shouldn't|dangerous|dangereux|risky|risques|worst|avoid|eviter|not be open|pas ouvrir|pas etre"
+  ],
+  "unless": "docker compose|compose|scan|nmap|found|trouve|result*",
+  "examples": {
+    "EN": [
+      "which ports should never be open to the internet?"
+    ],
+    "FR": [
+      "quels ports ne faut-il jamais ouvrir sur Internet ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Everything that gives access to a machine or to its data, and was not made for strangers.**",
+      "| What | Ports |\n|---|---|\n| File sharing | 445 and 139 (Windows, Samba), 2049 (NFS), 873 (rsync) |\n| Remote screens | 3389 (RDP), 5900 (VNC) |\n| Databases and caches | 3306, 5432, 1433, 27017, 6379, 9200, 11211 |\n| Remote control | 23 (Telnet), 2375 (Docker), 10250 (Kubernetes), 5985 (WinRM) |\n| Admin pages | 8006 (Proxmox), 9443 (Portainer), 10000 (Webmin), the router's own page |\n| Home devices | 554 (cameras), 9100 (printers), 1900 (UPnP) |",
+      "What may be open: 80 and 443 for a website, 25 for a mail server, 51820/udp for WireGuard, the port of a game server. SSH (22) with keys only, better still from your own addresses only.",
+      "For all the rest, a VPN: one port open instead of ten. To see what is open now, look from another network: `sudo tcpcat -sV --ai YOUR-ADDRESS`, on your own machines only. Each port has [its page](https://nycolazsec.github.io/vint/ports/)."
+    ],
+    "FR": [
+      "**Tout ce qui donne accès à une machine ou à ses données, et n'a pas été fait pour des inconnus.**",
+      "| Quoi | Ports |\n|---|---|\n| Partage de fichiers | 445 et 139 (Windows, Samba), 2049 (NFS), 873 (rsync) |\n| Écrans à distance | 3389 (RDP), 5900 (VNC) |\n| Bases de données et caches | 3306, 5432, 1433, 27017, 6379, 9200, 11211 |\n| Prise en main | 23 (Telnet), 2375 (Docker), 10250 (Kubernetes), 5985 (WinRM) |\n| Pages d'administration | 8006 (Proxmox), 9443 (Portainer), 10000 (Webmin), la page de la box |\n| Appareils de la maison | 554 (caméras), 9100 (imprimantes), 1900 (UPnP) |",
+      "Ce qui peut être ouvert : 80 et 443 pour un site, 25 pour un serveur de courrier, 51820/udp pour WireGuard, le port d'un serveur de jeu. SSH (22) avec des clés seulement, et mieux encore depuis tes seules adresses.",
+      "Pour tout le reste, un VPN : un port ouvert au lieu de dix. Pour voir ce qui est ouvert maintenant, regarde depuis un autre réseau : `sudo tcpcat -sV --ai TON-ADRESSE`, sur tes propres machines seulement. Chaque port a [sa page](https://nycolazsec.github.io/vint/fr/ports/)."
+    ]
+  },
+  "source": [
+    "https://github.com/NycolazSec/tcpcat/blob/main/internal/ai/kb/services.yaml"
+  ]
+}

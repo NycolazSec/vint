@@ -15,7 +15,7 @@ The service of a short follow-up ("c'est risqué ?", "comment je le protège ?")
 import re
 
 from vint.family import fold
-from vint.host import ask, blocked, conf, docker, knowable, listening, look, manage, names, overlap, sockets, subject, tunnel, unread, verdict, wall, wan
+from vint.host import ask, blocked, conf, docker, forward, knowable, listening, look, manage, names, overlap, sockets, subject, tunnel, unread, verdict, wall, wan
 from vint.solve.base import Solution, Statement
 from vint.without import error_of
 
@@ -64,12 +64,17 @@ def pasted(question, lang="fr"):
     return r
 
 
+ONE_PORT = re.compile(r"\bport \d{2,5} (?:is |est )?(?:open|ouvert)\b")
+
+
 def comes_first(question):
     """Whether a reader of this package has to see the question before the calculations and the troubleshooting do: the
     ranges of two networks, a port mapping and a listening address are written like the settings of one machine."""
     f = fold(question.strip())
     if not f or len(f) > 260 or "\n" in f or re.search(SETTINGS_GIVEN, f):
         return False
+    if ONE_PORT.search(f) and len(re.findall(r"\d{2,}", f)) == 1:
+        return verdict.asks(question, subject.read(question, inherit=False))  # "jellyfin port 8096 open to the internet, is that ok?" is no scan of one line
     return overlap.read(f) is not None or overlap.two(f, True) is not None or listening.read(f) is not None or tunnel.lines(f, True) is not None or (docker.read(f) or ("",))[0] in ("sides", "expose", "inside", "outside", "address", "udp")
 
 
@@ -82,8 +87,10 @@ def answer(question, history=(), lang="fr"):
         return None  # an address with its gateway or its mask: a configuration to check (vint/diag)
     alone = subject.read(q, history, inherit=False)
     subj = subject.read(q, history) if len(f.split()) <= 14 else alone
-    for reader in (_nobody, _proved, _ports_of, _look, _rules, _setting, _unknowable, _verdict, _protect, _told):
+    for reader in (_nobody, _proved, _ports_of, _forward, _look, _rules, _setting, _unknowable, _verdict, _protect, _told):
         r = reader(q, f, subj, history, fr)
+        if r is not None and reader is _rules and r.status == "clarify" and verdict.asks(q, subj) and verdict.turned(f) == "bad":
+            continue  # "ouvrir le port 32400 de plex, c'est risqué ?": an opinion is asked, not a rule
         if r is not None:
             r.lang, r.reader, r.kind = lang, "host", "host"
             r.data = {"services": [s.id for s in subj.services], "place": subj.place, "inherited": subj.earlier, **r.data, "used": []}
@@ -105,7 +112,8 @@ def _solution(status, statements, **kw):
 
 # ------------------------------------------------------------------ the ports of a service
 WHICH_PORTS = (r"\b(?:what|which|whats|quels?|quelles?)\b[^.?!]{0,12}\bports?\b[^?!]{0,60}\b(?:forward\w*|open\w*|need\w*|require\w*|ouvr\w*|redirig\w*|faut|besoin)\b"
-               r"|\b(?:forward\w*|open\w*|ouvr\w*|redirig\w*)\b[^.?!]{0,30}\b(?:what|which|quels?)\b[^.?!]{0,10}\bports?\b|\bports?\b[^.?!]{0,20}\b(?:to forward|to open|a ouvrir|a rediriger)\b")
+               r"|\b(?:forward\w*|open\w*|ouvr\w*|redirig\w*)\b[^.?!]{0,30}\b(?:what|which|quels?)\b[^.?!]{0,10}\bports?\b|\bports?\b[^.?!]{0,20}\b(?:to forward|to open|a ouvrir|a rediriger)\b"
+               r"|\b(?:what|which|quels?)\b ports? (?:for|pour|does|do|is|are|utilise)\b[^?!]{0,50}\b(?:servers?|serveurs?|hosting|host|heberg\w+)\b")
 
 
 def _ports_of(q, f, subj, history, fr):
@@ -115,14 +123,19 @@ def _ports_of(q, f, subj, history, fr):
         return None
     e, lang, k = s.entry, "fr" if fr else "en", "FR" if fr else "EN"
     ports = [(p, "tcp") for p in e["Ports"] or []] + [(p, "udp") for p in e["UDP"] or []]
+    if e["ID"] in ("http", "https"):
+        ports = [(80, "tcp"), (443, "tcp")]  # a website is both: 80 sends visitors to 443, and proves the name to Let's Encrypt
     if not ports or len(ports) > 8:
         return None
     name, listed = s.name(lang), ", ".join(f"{p}/{x}" for p, x in ports)
     away = e["Exposure"] == "private"
+    opening = re.search(r"\b(?:forward|open|ouvr|redirig)\w*", f)  # "which port is the SSH server on?" does not ask to open it
     hint = (e.get("Hint") or {}).get(k) or ""
     out = [(f"**{name}** : **{listed}**." if fr else f"**{name}**: **{listed}**.", "RETRIEVED_FACT", e["ID"])]
     if away:
         out.append(((f"**Mais n'en redirige aucun depuis Internet** : {e['Why'][k]} " if fr else f"**But forward none of them from the internet**: {e['Why'][k]} ") + hint, "RETRIEVED_FACT", e["ID"]))
+    elif not opening and e["Exposure"] != "public":
+        out.append(((f"Sur ton réseau, c'est l'usage normal. Depuis Internet, seulement pour des adresses connues : {e['Why'][k]} " if fr else f"On your own network, that is its normal use. From the internet, only for known addresses: {e['Why'][k]} ") + hint, "RETRIEVED_FACT", e["ID"]))
     else:
         rules = "\n".join(f"sudo ufw allow {p}/{x}" for p, x in ports)
         out.append(((f"1. Sur la box, redirige ces ports, avec ce protocole, vers l'adresse privée de la machine (réserve-la pour qu'elle ne change pas).\n2. Dans le pare-feu de la machine, par exemple avec ufw :\n" if fr else
@@ -137,6 +150,13 @@ def _ports_of(q, f, subj, history, fr):
 # where "everything but" adds to what is there: how to see it, how to remove it. A chain of its own (nftables) needs none
 STILL_THERE = {"ufw": ("sudo ufw status numbered", ("sudo ufw delete NUMÉRO", "sudo ufw delete NUMBER")), "firewalld": ("sudo firewall-cmd --list-all", ("sudo firewall-cmd --permanent --remove-service=NOM", "sudo firewall-cmd --permanent --remove-service=NAME")),
                "iptables": ("sudo iptables -L INPUT -n --line-numbers", ("sudo iptables -D INPUT NUMÉRO", "sudo iptables -D INPUT NUMBER")), "windows": ("Get-NetFirewallRule -Direction Inbound -Action Allow -Enabled True", ("Disable-NetFirewallRule -DisplayName \"NOM\"", "Disable-NetFirewallRule -DisplayName \"NAME\""))}
+
+
+def _forward(q, f, subj, history, fr):
+    if subj.earlier or ask.tool(f)[1]:
+        return None
+    got = forward.lines(q, f, subj, fr)
+    return _solution("guided", got, method="port forwarding") if got else None
 
 
 def _rules(q, f, subj, history, fr):
@@ -490,6 +510,8 @@ def _verdict(q, f, subj, history, fr):
         said = subject.read(q, inherit=False)
         subj.place, subj.guards = said.place or subj.place, said.guards
         q = earlier
+    if not subj.place and not any(subj.places.values()) and verdict.OUTSIDE.search(fold(q)):
+        subj.place, subj.places = "internet", {}
     got = verdict.lines(subj, q, "fr" if fr else "en")
     if got is None:
         s = subj.one

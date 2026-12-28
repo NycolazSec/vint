@@ -4,7 +4,7 @@
     "wake on lan|wake-on-lan|wol|magic packet|paquet magique",
     "works|work|marche*|stops|only|plus|later|lendemain|next day|other network|autre reseau|internet|subnet|outside|exterieur|distance|remotely|vlan"
   ],
-  "unless": "what is|c'est quoi|wifi|wi-fi",
+  "unless": "what is|c'est quoi|wifi|wi-fi|how does|comment marche|comment fonctionne",
   "examples": {
     "EN": [
       "wake on LAN works just after I shut the PC down but not the next morning, when I send the packet to its IP from another network, why?"
@@ -15,7 +15,7 @@
   },
   "answer": {
     "EN": [
-      "**A sleeping PC no longer says which network card has its address, and the router forgets it after a few minutes.** Just after the shutdown, the router still remembers the MAC address; the next morning it does not know where to deliver the packet, and drops it.",
+      "**A PC that is off no longer says which network card has its address, and the router forgets it after a few minutes.** Just after the shutdown, the router still remembers the MAC address; the next morning it does not know where to deliver the packet, and drops it.",
       "Send the packet from inside the PC's own network, to everybody:\n1. **From a machine that is always on there** (router, NAS, Raspberry Pi): `wakeonlan 00:00:5E:00:53:01`. From outside, reach that machine by VPN or SSH first. The most reliable.\n2. Many routers have a \"Wake on LAN\" button of their own.\n3. Or a fixed ARP entry in the router, tying the PC's address to its MAC.",
       "Do not forward the packet from the internet to the broadcast address: routers refuse it by default, with good reason. If it never works, even from inside: turn on Wake on LAN in the BIOS, and in Windows turn off fast startup."
     ],

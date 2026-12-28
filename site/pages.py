@@ -40,7 +40,7 @@ COMMANDS = ("ss", "nc", "docker ps")  # left in small letters at the start too
 
 def heading(q):
     """A question as people type it, with its first letter and the names of things as they are written."""
-    q = re.sub(r"(?<![\w./:-])[\w'-]+(?![\w/:]|[.-]\w)", lambda m: NAMES.get(m[0].lower(), m[0]), q)
+    q = re.sub(r"(?<![\w./:-])[\w'-]+(?![\w/:]|[.-]\w)", lambda m: m[0] if m[0] == "MAC" else NAMES.get(m[0].lower(), m[0]), q)
     for old, new in PHRASES:
         q = re.sub(old, new, q)
     return q if "." in q.split(" ")[0] or q.startswith(tuple(c + " " for c in COMMANDS)) else q[0].upper() + q[1:]

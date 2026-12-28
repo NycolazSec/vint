@@ -15,12 +15,12 @@
   },
   "answer": {
     "EN": [
-      "**Yes, that is the cause to look at first: IPv6 needs ICMPv6 to work.** It is not only ping:",
+      "**Never block all of it: IPv6 needs ICMPv6 to work.** It is not only ping:",
       "- **Packet Too Big**: routers do not cut packets in IPv6, they say so with this message. Blocked, small pages load and big transfers freeze.\n- **Neighbour discovery and router announcements**: they replace ARP and tell the machine its route. Blocked, the connection comes and goes.",
       "Let it in, in a rule placed before the ones that refuse:\n```bash\nsudo ip6tables -I INPUT 1 -p ipv6-icmp -j ACCEPT\n```\nwith nftables: `meta l4proto ipv6-icmp accept`. ufw already allows what is needed. On a router, let types 1 to 4 through towards the inside as well (RFC 4890 has the list)."
     ],
     "FR": [
-      "**Oui, c'est la première cause à regarder : l'IPv6 a besoin de l'ICMPv6.** Ce n'est pas que le ping :",
+      "**Ne le bloque jamais en entier : l'IPv6 a besoin de l'ICMPv6.** Ce n'est pas que le ping :",
       "- **Packet Too Big** : en IPv6, les routeurs ne découpent pas les paquets, ils le disent par ce message. Bloqué, les petites pages passent et les gros transferts se figent.\n- **Découverte des voisins et annonces du routeur** : elles remplacent ARP et donnent sa route à la machine. Bloquées, la connexion va et vient.",
       "Laisse-le entrer, par une règle placée avant celles qui refusent :\n```bash\nsudo ip6tables -I INPUT 1 -p ipv6-icmp -j ACCEPT\n```\navec nftables : `meta l4proto ipv6-icmp accept`. ufw autorise déjà le nécessaire. Sur un routeur, laisse aussi passer les types 1 à 4 vers l'intérieur (la RFC 4890 donne la liste)."
     ]

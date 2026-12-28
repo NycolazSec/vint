@@ -6,7 +6,7 @@
     "offer*|offre*",
     "why|pourquoi|again|encore|need|besoin"
   ],
-  "unless": "never|jamais|no offer|pas d'offre|timeout",
+  "unless": "never|jamais|no offer|pas d'offre|timeout|without an offer|sans offre|sans offer",
   "examples": {
     "EN": [
       "why does a DHCP client send a Request after the server already offered it an address?"
