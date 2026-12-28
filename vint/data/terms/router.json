@@ -1,0 +1,20 @@
+{
+  "id": "router",
+  "says": [
+    "router",
+    "routeur"
+  ],
+  "name": {
+    "EN": "Router"
+  },
+  "what": {
+    "EN": "A router passes data between different networks and picks where to send it next so it reaches its destination. A switch connects devices within one network and uses their MAC addresses to send data to the right one. A hub is an older device that sends data to every device connected to it."
+  },
+  "example": {
+    "EN": "A home Wi-Fi router connects devices by cable or Wi-Fi, gives them IP addresses (using DHCP) and passes their data on to the internet."
+  },
+  "confused": {
+    "EN": "A wireless access point. It only lets devices join a network over Wi-Fi and usually does not give out IP addresses, so large organisations connect it to a wired network with a router. A provider's box is usually a router, switch and access point, plus a modem."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc1812"
+}
