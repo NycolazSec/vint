@@ -1,6 +1,7 @@
 """Vint inside a web page (vint/browser.py, site/): the same answers as the local page, with nothing a browser lacks."""
 import json
 import os
+import re
 import subprocess
 import sys
 import zipfile
@@ -81,3 +82,42 @@ def test_the_build_never_empties_someone_elses_folder(tmp_path):
     with pytest.raises(SystemExit):
         build.build(str(tmp_path), with_runtime=False)
     assert (tmp_path / "mine.txt").read_text() == "keep"
+
+
+def test_a_page_for_each_card_in_both_languages(tmp_path):
+    import pages
+    made = pages.write(str(tmp_path))
+    here = [os.path.relpath(os.path.join(d, f), tmp_path) for d, _, fs in os.walk(tmp_path) for f in fs if f == "index.html"]
+    assert len(here) == made == 2 + sum(pages.written(c, lang) for lang in pages.WORDS for k in pages.KINDS for c in pages.cards(k))
+    listed = re.findall(r"<loc>(.+?)</loc>", (tmp_path / "sitemap.xml").read_text(encoding="utf-8"))
+    assert sorted(listed) == sorted([pages.SITE] + [pages.SITE + p[:-len("index.html")] for p in here])
+    titles = set()
+    for p in here:
+        text = (tmp_path / p).read_text(encoding="utf-8")
+        assert "<script" not in text and "**" not in text and "```" not in text, p
+        for link in re.findall(r'<a [^>]*?href="([^"]+)"', text):
+            if not link.startswith("https://"):
+                to = os.path.normpath(os.path.join(os.path.dirname(p), link.split("#")[0]))
+                assert to == "." or (tmp_path / to / "index.html").exists(), (p, link)
+        titles.add((p.startswith("fr/"), re.search(r"<title>(.+?)</title>", text)[1]))
+    assert len(titles) == made  # no two pages with the same title
+
+
+def test_a_card_in_english_only_has_one_page(tmp_path, monkeypatch):
+    import pages
+    card = {"id": "new", "asks": ["a", "b"], "examples": {"EN": ["is it?"]}, "answer": {"EN": ["**Yes.**"]}, "source": "https://www.rfc-editor.org/rfc/rfc791"}
+    monkeypatch.setattr(pages, "cards", lambda kind: [card] if kind == "questions" else [])
+    assert pages.write(str(tmp_path)) == 3  # the two lists and this page
+    text = (tmp_path / "questions" / "new" / "index.html").read_text(encoding="utf-8")
+    assert "hreflang=\"fr\" href=\"https" not in text and 'href="../../fr/questions/"' in text
+    assert "new/" not in (tmp_path / "fr" / "questions" / "index.html").read_text(encoding="utf-8")
+
+
+def test_the_text_of_a_card_stays_text():
+    import pages
+    assert pages.blocks("a `<b>` & **c** <script>") == "<p>a <code>&lt;b&gt;</code> &amp; <strong>c</strong> &lt;script&gt;</p>"
+    assert pages.inline("**No, drop `ports:`.** `a**b`") == "<strong>No, drop <code>ports:</code>.</strong> <code>a**b</code>"
+    assert pages.heading("aws wants a cidr for my ip, is ssh on 10.0.0.1/ip or dns.example ok?") == "AWS wants a CIDR for my IP, is SSH on 10.0.0.1/ip or dns.example ok?"
+    assert pages.heading("auth.log shows my ip") == "auth.log shows my IP"
+    assert pages.heading("ss on my mac shows its mac addresses") == "ss on my Mac shows its MAC addresses"
+    assert pages.blocks("Two:\n- a\n- b\n```bash\nx <y>\n  z\n```\nend") == '<p>Two:</p>\n<ul><li>a</li><li>b</li></ul>\n<pre tabindex="0"><code>x &lt;y&gt;\n  z</code></pre>\n<p>end</p>'

@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    paths: ["site/**", "vint/data/web.html", "vint/data/*.js", "vint/web.py", "vint/browser.py", ".github/workflows/site.yml"]
+    paths: ["site/**", "vint/data/web.html", "vint/data/*.js", "vint/data/questions/**", "vint/data/terms/**", "vint/data/errors/**", "vint/web.py", "vint/browser.py", ".github/workflows/site.yml"]
   workflow_dispatch:
 
 permissions:

@@ -20,7 +20,9 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DATA = os.path.join(ROOT, "vint", "data")
-sys.path.insert(0, ROOT)
+sys.path[:0] = [HERE, ROOT]
+
+import pages  # noqa: E402 (this folder's)
 
 PYODIDE = "314.0.8"
 PYTHON = (3, 14)  # what Pyodide runs
@@ -104,7 +106,8 @@ def fill(out, with_runtime):
     with open(os.path.join(out, NOTICE), "w", encoding="utf-8") as f:
         f.write(f"{MARK}\n\nVint: AGPL-3.0, https://github.com/NycolazSec/vint\nPyodide {PYODIDE} (pyodide/): MPL-2.0, https://github.com/pyodide/pyodide\n"
                 "CPython (in Pyodide): PSF License, https://docs.python.org/3/license.html\n")
-    for name in ("boot.js", "worker.js"):
+    pages.write(out)
+    for name in ("boot.js", "worker.js", "pages.css"):
         shutil.copy(os.path.join(HERE, name), out)
     for name in sorted(os.listdir(DATA)):
         if name.endswith(".webp") or name in ("atlas.js", "character.js"):

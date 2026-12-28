@@ -44,6 +44,9 @@ quotes the ones in [`vint/data/questions/`](vint/data/questions), one file each.
    file, and that your examples find your card and no other. No test to write.
 4. Try it, in other words than your examples: `.venv/bin/vint "the question"`.
 
+Once merged, your card also gets [its own page](https://nycolazsec.github.io/vint/questions/)
+on the site, made from the file.
+
 Questions still without an answer are in the
 [open issues](https://github.com/NycolazSec/vint/labels/question%20card).
 

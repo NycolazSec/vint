@@ -16,6 +16,9 @@ Vint's language model is not released: these are the states of the code.
   still looks closed, ping that works when SSH does not, port 25 blocked by the
   provider, speakers that vanish behind a VLAN. When none answers, the closest
   ones are offered. See CONTRIBUTING to add yours.
+- A plain page for each question, word and error message, in English and in French,
+  with its sources and a link to correct it (`site/pages.py`):
+  https://nycolazsec.github.io/vint/questions/. No script needed to read them.
 - Small sums with every value in the question (`vint/solve/figures.py`): an
   address inside or outside a DHCP range, equal subnets, two networks in one
   block, path MTU from a ping, UDP datagrams, PoE budget, SNR, lost dBm, the
