@@ -30,6 +30,8 @@ ME = (r"\b(?:for|from|to|pour|depuis|que|qu'a|a|only|seulement|allow|let|autoris
       r"|\b(?:from|depuis|only|by|par) (?:my|mon|ma|mes|our|notre) (?:own |propre |other |autre |home |main )?(?:pc|computer|laptop|phone|telephone|ordinateur|portable|desktop|tablet\w*|mac|macbook|iphone|server|serveur|nas|vps|raspberry(?: pi)?|vm|machine|device|appareil|workstation|poste)\b"
       r"|\b(?:pour|for|de) (?:my|mon|ma|mes|our|notre) (?:own |propre |other |autre |home |main )?(?:pc|computer|laptop|phone|telephone|ordinateur|portable|desktop|tablet\w*|mac|macbook|iphone|workstation|poste)\b")
 SPAN = r"(?:\d{1,3}\.){3}\d{1,3}\s*(?:-|–|\.{2,}|\ba\b|\bto\b|\bthrough\b|\bau\b|\bjusqu'a\b)\s*(?:\d{1,3}\.){0,3}\d{1,3}\b"  # from one address to another
+# "from my laptop at 10.0.0.5": the address is what counts
+AT_THIS_ADDRESS = re.compile(r"\b(?:my|the|our|mon|ma|le|la|notre) (?:own |work |home )?(?:pc|computer|laptop|phone|desktop|workstation|machine|ordinateur|portable|telephone|poste)(?: (?:at|a|with (?:the )?(?:ip|address)|which is|qui est|avec l'(?:ip|adresse)))? ?\(?(?=\d{1,3}(?:\.\d{1,3}){3}(?![\w.]))")
 AGAIN = r"\b(?:that|this|the same|same|ce|le meme|ledit|this same|ce meme) (?:port|service)s?\b|\bon it\b|\b(?:celui-ci|celui-la|dessus)\b"  # the port of the clause before
 GREETING = re.compile(r"^((?:(?:avec|sous|with|on|for)? ?(?:ufw|iptables|nftables|nft|firewalld)[ ,:]+)?)(?:bonjour|bonsoir|salut|hello|hi|hey)\b[ ,!]*(?!(?:est|is|ecoute|service|port|sur le port|discovery)\b)")
 VERBS = (OPEN.split("|\\b(?:seule")[0], SHUT, LIMIT)
@@ -88,7 +90,7 @@ va vers_ veut veux via vint voila voudrais vous vps y acces adresse adresses adm
 able access add address addresses all allowed also am an and another any anybody anyone are at available be block box_ by can change chain cloud coming command commands connection connections could default_ do does
 dont each every everyone everything exact exactly except follow following for from get give go good have hello hey hi home host how i id if in inbound incoming input is it its just keep like line lines machine make
 me my need new no now of ok okay old on one only open or our out_ please port ports protocol remote remotely rest rule rules running s server servers service services set setup shell should show so
-some still such syntax sysadmin thanks thank that the them then there these they thing things this through_ to too traffic up us use using via want wanted through d'avance way we web what will with would write you your yours
+some still such syntax sysadmin thanks thank that the them then there these they thing things this through_ to too traffic up us use using via want wanted through d'avance both way we web what will with would write you your yours
 may might exact precis precise clean simple simplement simply vite quickly quick rapidement maintenant toujours always rien nothing d'abord first firewall ufw firewalld nftables nft iptables windows defender netsh powershell pare-feu tcp udp
 publique public internet acceder accede accedent joindre atteindre puisse puissent reach access connect who whom else others anyone j m n t d l c qu ne mais ping_ monde_ world exterieur outside dehors autoriser bloquer whats wanna gonna accessible accessibles joignable reachable externe externes external configure configurer configuration config regler regle ecris ecrire montre montrer montres montrez cherche
 """.split()) - {"vers_", "ssh_", "box_", "default_", "out_", "through_", "monde_", "ping_", "make", "change", "personne", "rien", "nothing", "else"}
@@ -118,6 +120,7 @@ class Unclear:
     here: bool = False  # "sur localhost": this machine, no doubt about it
     no_port: list = field(default_factory=list)  # numbers no port has: 0, 65536
     several: str = ""  # a service with several ports, and which they are
+    apart: str = ""  # two machines, or two firewalls, in one sentence
     outside: list = field(default_factory=list)  # services to refuse "from outside": the local network, which is to stay in, is not said
 
 
@@ -315,20 +318,30 @@ def _protocols(text, found):
         group = [s for s in found if a <= at_(s) < b and s.port not in said]
         for s in group:
             has = {"tcp": s.entry["Ports"] or [], "udp": s.entry["UDP"] or []} if s.entry and not s.said_port else {}
-            known = [k for k in kinds if not has or s.port in has[k]]
+            known = [k for k in kinds if not has or has[k]]
             if known or len(found) == 1:
                 said[s.port] = known or kinds
     return said
 
 
-def _ports(text):
-    """The services and ports of one clause, bare numbers included ("sauf 80 et 443"), one for each protocol."""
+# what the usual client of these needs: the rest of the card is discovery (CUPS over UDP) or another protocol (CLDAP)
+OPENED = {"ipp": "tcp", "ldap": "tcp", "ipmi": "udp"}
+# products closed on all their ports at once: with one left open, they still answer
+WHOLE = {"minecraft-bedrock", "vnc", "elasticsearch", "mongodb", "rabbitmq", "jellyfin", "emby", "qdrant", "cassandra", "influxdb", "etcd", "irc", "xmpp", "sip", "stun-turn", "winbox", "unifi", "mssql", "valheim", "teamspeak"}
+TOGETHER = {"valheim", "teamspeak"}  # opened on all of them too: the game, or the voice, needs each
+
+
+def _ports(text, closing=None):
+    """The services and ports of one clause, bare numbers included ("sauf 80 et 443"), one for each protocol. A service
+    is opened on what it needs, and closed on all it has."""
+    closing = bool(re.search(f"{SHUT}|{NEGATED}|{NO_LONGER}", text)) if closing is None else closing
+    numbered = [(a, b) for a, b in sub.named(text) if re.search(r"\d", text[a:b])]  # "teamspeak 3 server" is not port 3
     text = ADDRESS.sub(lambda m: " " * len(m.group(0)), text)  # "au LAN 10.1.2.0/24" is not port 10
     found = [s for s in sub.services(text) if s.port]
     known = {s.port for s in found}
     for m in re.finditer(r"(?<![\w./:-])(\d{1,5})(?:\s*/\s*(tcp|udp)\b)?(?![\w:/-]|\.\d)", text):
         n = int(m.group(1))
-        if 0 < n < 65536 and n not in known:
+        if 0 < n < 65536 and n not in known and not any(a <= m.start() < b for a, b in numbered):
             e = sub.by_port(n, m.group(2) or "tcp")
             own = "udp" if e and n not in (e["Ports"] or []) else "tcp"
             found.append(sub.Service(e["ID"] if e else f"port-{n}", n, m.group(2) or own, e, True, m.start()))
@@ -337,8 +350,13 @@ def _ports(text):
     for s in found:
         both = s.entry and not s.own_proto and s.port in (s.entry["Ports"] or []) and s.port in (s.entry["UDP"] or [])
         # nothing said of it: a service that answers on both (DNS) is let in, or refused, on both
-        kinds = said.get(s.port) or ([s.proto, "udp" if s.proto == "tcp" else "tcp"] if both else [s.proto])
-        out += [sub.Service(s.id, s.port, k, s.entry, s.said_port, s.pos) for k in dict.fromkeys(kinds)]
+        kinds = said.get(s.port) or ([OPENED[s.id]] if both and s.id in OPENED and not closing else [s.proto, "udp" if s.proto == "tcp" else "tcp"] if both else [s.proto])
+        has = {"tcp": s.entry["Ports"] or [], "udp": s.entry["UDP"] or []} if s.entry and not s.said_port and not s.own_proto else {"tcp": [], "udp": []}
+        if (closing and s.id in WHOLE or s.id in TOGETHER) and any(has.values()):
+            each = [(p, k) for k in has for p in has[k] if k in kinds or s.port not in said]
+        else:  # "teamspeak udp": its UDP port, not the TCP one in UDP
+            each = [(has[k][0] if has[k] and s.port not in has[k] else s.port, k) for k in kinds]
+        out += [sub.Service(s.id, p, k, s.entry, s.said_port, s.pos) for p, k in dict.fromkeys(each)]
     return sorted(out, key=lambda s: s.pos)
 
 
@@ -372,6 +390,7 @@ def read(question, subject, lang="en"):
         f = PURPOSE.sub(" ", f).strip()
     if _ports(elsewhere := ON_THE_WEB_SERVER.sub(" ", f)):
         f = elsewhere  # "allow ssh on my web server": where, not what
+    f = AT_THIS_ADDRESS.sub(" ", f)
     t, said = tool(f, subject.system)
     named = said or bool(re.search(WALL, f))
     if re.search(LOOKS, f) or re.search(OPINION, f) or re.search(LOGIN, f) or not named and (re.search(BROKEN, f) or re.search(ROUTER, f)):
@@ -573,7 +592,8 @@ def read(question, subject, lang="en"):
         return None
     p.untouched = [s for s in p.untouched if s.port not in {r.port for r in p.rules}]
     if words := strict.doubt(question, p):
-        return Unclear([] if isinstance(words, strict.Several) else [words], tool=t, several=words if isinstance(words, strict.Several) else "")  # a second reader, which passes over nothing, does not find these very rules
+        several, apart = isinstance(words, strict.Several), isinstance(words, strict.Apart)
+        return Unclear([] if several or apart else [words], tool=t, several=words if several else "", apart=words if apart else "")  # a second reader, which passes over nothing, does not find these very rules
     p.ssh = next((r.port for r in p.rules if r.name in ("SSH", "OpenSSH")), 0)
     p.lockout = locks_out(p)
     return p

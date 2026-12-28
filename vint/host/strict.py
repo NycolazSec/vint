@@ -107,6 +107,7 @@ WORDS = [(sign, re.compile(rx)) for sign, rx in [
     ("IF_NOT", r"unless it (?:comes|is) from\b"),
     ("IN", r"in\b"),
     ("ALL", r"(?:all|tous)\b"),
+    ("", r"both(?= )"),
     ("FROM", r"(?:coming from|comes from|from|(?:venant|en provenance) (?:de |d')|depuis|for|pour)(?:\b|(?<= )|(?<='))"),
     ("OF", r"(?:de |d'|of )"),
     ("AT", r"(?:a|au|aux)(?= )"),
@@ -117,50 +118,69 @@ WORDS = [(sign, re.compile(rx)) for sign, rx in [
 PROTO = r"(?:tcp|udp)"
 LIST = r"(?:\s*(?:,|&|\+)\s*|\s+(?:and|et)\s+)(?:le )?"
 PORTS = [re.compile(x) for x in (  # each one read alone, so that a protocol never goes to the port next to it
+    rf"(?:both )?{PROTO} (?:and|et) {PROTO} (?:on |sur )?(?:the |le |les )?(?:ports? )?{N}(?! ?(?:/|in |en |over |for |pour )?{PROTO}\b)",
     rf"(?:the |le |les )?(?:ports? )?{PROTO}(?: ports?| (?:on|sur) (?:the |le )?port)? {N}(?:{LIST}{N}(?! ?(?:/|in |en |over )?{PROTO}\b))*(?! ?{PROTO}\b)",
     rf"(?:the |le |les )?ports? {PROTO} {N}(?:{LIST}{N}(?! ?(?:/|in |en |over )?{PROTO}\b))*(?! ?{PROTO}\b)",
     rf"(?:the |le |les )?(?:ports? )?\d{{1,5}}\s*/\s*{PROTO}\b(?:\s*/\s*{PROTO}\b)?",
-    rf"(?:the |le |les )?(?:ports? )?\d{{1,5}}(?:{LIST}\d{{1,5}})* (?:in|en|over|for|pour) {PROTO}(?: (?:and|et) {PROTO})?\b(?! ?(?:port |le port )?\d)",
+    rf"(?:the |le |les )?(?:ports? )?\d{{1,5}}(?:{LIST}\d{{1,5}})* (?:in|en|over|for|pour) (?:both )?{PROTO}(?: (?:and|et) {PROTO})?\b(?! ?(?:port |le port )?\d)",
     rf"(?:the |le |les )?(?:ports? )?\d{{1,5}} (?:both )?{PROTO}(?: (?:and|et) {PROTO})?\b(?! ?(?:port |le port )?\d)",
     rf"(?:the |le |les )?ports? {N}",
     rf"(?:le )?{N}")]
-SOURCE = re.compile(rf"(?:(?:the |my |mon |le |la |l')?(?:ip address|address|adresse ip|adresse|ip|network|subnet|reseau|sous-reseau|lan) )?({A})")
-FAMILY = r"(?:the |le |la |my |mon )?(?:(?:inbound|incoming) )?(?:port )?"
+SOURCE = re.compile(rf"(?:(?:my|the|our|mon|ma|le|la|notre) (?:own |work |home )?(?:pc|computer|laptop|phone|desktop|workstation|machine|ordinateur|portable|telephone|poste)(?: (?:at|a|with (?:the )?(?:ip|address)|which is|qui est|avec l'(?:ip|adresse)))? ?\(?|"
+                    rf"(?:the |my |mon |le |la |l')?(?:ip address|address|adresse ip|adresse|ip|network|subnet|reseau|sous-reseau|lan) )?({A})")
+FAMILY = r"(?:the |le |la |les |my |mon )?(?:(?:inbound|incoming) )?(?:ports? (?:(?:of|de) (?:the |my |mon )?)?)?(?:server |serveur )?"
 # the first port of their card is what people mean by these; any other service with several ports is asked about
-FIRST = {"http-alt", "smtp-submission", "mssql", "mongodb", "elasticsearch", "rabbitmq", "sip", "global-catalog", "minecraft-bedrock", "radius", "stun-turn", "xmpp", "irc", "jellyfin", "docker-swarm", "winbox", "unifi", "dhcp",
+FIRST = {"http-alt", "smtp-submission", "mssql", "mongodb", "elasticsearch", "rabbitmq", "sip", "global-catalog", "minecraft-bedrock", "radius", "stun-turn", "xmpp", "irc", "jellyfin", "winbox", "unifi", "dhcp",
          "telnet", "vnc", "snmp", "rtsp", "etcd", "cassandra", "influxdb", "emby", "qdrant", "coap", "x11"}
+
+
+# products whose card holds one port, and that need others
+MORE = {"minio": "9000/tcp, 9001/tcp", "adguard-home": "53/tcp, 53/udp, 3000/tcp", "docker-swarm": "2377/tcp, 7946/tcp, 7946/udp, 4789/udp", "mail server": "25/tcp, 465/tcp, 587/tcp, 993/tcp", "serveur de mail": "25/tcp, 465/tcp, 587/tcp, 993/tcp"}
 
 
 class Several(str):
     """What stopped the reading: a name that stands for several ports."""
 
 
-def _several(name, sid, number):
+class Apart(str):
+    """What stopped the reading: two machines, or two firewalls, that one list of commands cannot serve."""
+
+
+def _several(name, sid, number, proto, closing):
     """The ports a name stands for, when no one of them can be chosen: "valheim (2456/udp, 2457/udp)"."""
     e = sub.dictionary().get(sid) or {}
     tcp, udp = e.get("Ports") or [], e.get("UDP") or []
     if name in sub.OF_ITS_OWN:
         return ""
+    from vint.host import ask
     if number:  # on another port than its own, in which protocol?
-        return f"{name} ({number}/tcp, {number}/udp)" if int(number) not in tcp + udp and tcp and udp and tcp[0] in udp else ""
-    if sid in FIRST or name == "quic" or len(set(tcp + udp)) < 2:
-        return f"{name} (443/udp, 853/udp)" if name == "quic" else ""
+        return f"{name} ({number}/tcp, {number}/udp)" if not proto and int(number) not in tcp + udp and tcp and udp and tcp[0] in udp else ""
+    if name == "quic" or name in MORE or sid in MORE:
+        return f"{name} ({'443/udp, 853/udp' if name == 'quic' else MORE.get(name) or MORE[sid]})"
+    tcp, udp = tcp if proto != "udp" or not udp else [], udp if proto != "tcp" or not tcp else []
+    if len(set(tcp + udp)) < 2 or closing and sid in ask.WHOLE or sid in ask.TOGETHER or sid in FIRST and not re.search(r" (?:and|et) ", name):
+        return ""
     return f"{name} (" + ", ".join([f"{p}/tcp" for p in tcp] + [f"{p}/udp" for p in udp]) + ")"
 
 
-def _service(text, at):
-    """(end, piece, its ports when they are several to choose from) of what is named at this place, or None."""
+def _service(text, at, closing=False):
+    """(end, piece, its ports when they are several to choose from, its card) of what is named at this place, or None."""
     for rx in PORTS:
         if m := rx.match(text, at):
-            return m.end(), m.group(0), ""
+            return m.end(), m.group(0), "", ""
     lead = re.compile(FAMILY).match(text, at).end()
     for start in dict.fromkeys((at, lead)):
         for name, sid, rx in sub._patterns():
             if text.startswith(name, start) and (m := rx.match(text, start)):
                 more = re.compile(r"(?: (?:server|service|port|serveur))?(?: (?:is |est )?(?:on|sur) (?:port |le port )?(\d{2,5})(?!\s*/|[\w.:-]))?(?P<proto> (?:tcp|udp)\b)?").match(text, m.end())
                 end = re.compile(r"(?: (?:traffic|connections|access|trafic))?").match(text, more.end()).end()
-                return end, text[start:more.end()], "" if more["proto"] else _several(name, sid, more.group(1))
+                return end, text[start:more.end()], _several(name, sid, more.group(1), (more["proto"] or "").strip(), closing), sid
     return None
+
+
+def _belong(ports, sid):
+    e = sub.dictionary().get(sid) or {}
+    return all(p in ((e.get("Ports") if k == "tcp" else e.get("UDP")) or []) for p, k in ports)
 
 
 def _signs(f, lan):
@@ -182,11 +202,17 @@ def _signs(f, lan):
             at = m.end()
             continue
         hit = next(((sign, m) for sign, rx in WORDS if (m := rx.match(f, at)) and m.end() > at), None)
-        named = _service(f, at)
+        verbs = [s for s, _ in out if s in ("OPEN", "SHUT", "NOT", "STOP", "NOBODY", "LIMIT", "RESERVE")]
+        closing = verbs[-1] in ("SHUT", "NOBODY") or verbs[-2:] in (["NOT", "OPEN"], ["STOP", "OPEN"]) if verbs else bool(re.search(ask.SHUT, f))
+        named = _service(f, at, closing)
+        if named and len(out) > 1 and out[-1][0] == "FROM" and out[-2][0] == "S" and named[3] and _belong(out[-2][1], named[3]):
+            out.pop()  # "ports udp 2456 et 2457 pour valheim": the ports, then what they are for
+            at = named[0]
+            continue
         if named and (hit is None or hit[0] in ("", "ALL", "FROM", "TO", "AT") and named[0] > hit[1].end()):
             if named[2]:
                 return [], Several(named[2])
-            found = ask._ports(named[1])
+            found = ask._ports(named[1], closing)
             if not found:
                 return [], named[1]
             out.append(("S", tuple((s.port, s.proto) for s in found)))
@@ -211,7 +237,7 @@ def _tidy(row):
         after = row[i + 1][0] if i + 1 < len(row) else ""
         if sign == "ALL":
             sign = "ANYONE" if out and out[-1][0] == "FROM" else "?"
-        if sign == "YET" and out and out[-1][0] in ("ANYONE", "NOBODY"):
+        if sign == "YET" and out and out[-1][0] in ("ANYONE", "NOBODY") and after in ("A", "FROM"):
             sign = "BUT"  # "everyone but 10.0.0.5"; anywhere else, "but" only joins
         if sign in ("SHUT", "OPEN") and out and (out[-1][0] == "BE" or out[-1][0] == "S" and len(out) > 1 and out[-2][0] in ("OPEN", "KEEP") and after not in ("S", "A", "FROM", "ANYONE", "REST", "ONLY")):
             sign += "_NOW"  # "laisse le 3306 ferme": a state, once the accent is gone
@@ -348,10 +374,15 @@ def _targets(f):
     linux, windows = r"\b(ufw|iptables|nft|firewalld|firewall-cmd)", r"\bwindows\b|\bnetsh\b|\bpowershell\b"
     walls = sorted({"firewalld" if m == "firewall-cmd" else m for m in re.findall(linux, f)} | ({"windows"} if re.search(windows, f) else set()))
     systems = sorted(set(re.findall(r"\b(debian|ubuntu|centos|rhel|fedora|raspbian|proxmox|rocky|alma|arch|macos)", f)))
+    versions = sorted(set(re.findall(r"\b((?:debian|ubuntu|centos|rhel|fedora|proxmox|windows(?: server)?) \d+(?:\.\d+)?)\b", f)))  # two versions, two machines
     if "windows" in walls and (systems or re.search(r"\blinux\b", f)):
         walls.append(systems[0] if systems else "linux")
-    machines = sorted(set(re.findall(r"\b(?:on|sur|into) (?:my|the|this|mon|ma|le|la|ce|un|a) (?:\w+ )?(server|serveur|vps|nas|box|pi|laptop|desktop|pc|homelab|machine)\b", f)))
-    return next((", ".join(x) for x in (walls, systems, machines) if len(x) > 1), "")
+    machines, end = [], -9
+    for m in re.finditer(rf"\b(?:on|sur|sous|under|into) ((?:(?:my|the|this|mon|ma|le|la|ce|cette|un|une|an|a) )?(?:(?:{SYSTEM}|\w+) )?(?:server|serveur|vps|nas|box|pi|laptop|desktop|pc|homelab|machine|host|hote|poste)\b|{SYSTEM}\b)", f):
+        if m.start() - 1 > end:  # "sur mon serveur sous debian" is one machine, said twice
+            machines.append(m[1])
+        end = m.end()
+    return next((", ".join(x) for x in (walls, systems, versions, sorted(set(machines))) if len(x) > 1), "")
 
 
 def _net(a):
@@ -398,7 +429,7 @@ def meanings(question):
 def doubt(question, policy):
     """"" when this reader finds the rules of the policy and no others; what to ask about otherwise."""
     if more := _targets(fold(question)):
-        return more
+        return Apart(more)
     found, words = meanings(question)
     if len(found) != 1:
         return words

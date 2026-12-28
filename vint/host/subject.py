@@ -38,7 +38,7 @@ WEAK = (r"\b(?:sans|aucune?|pas de|no|without|with no|without any) (?:\w+ )?(?:m
         r"|\b(?:mots? de passe|mdp|passwords?|identifiants?|login|credentials)\b[^.?!,;]{0,25}\b(?:partage\w*|shared|faibles?|weak|par defaut|default|habituels?|usual|reutilis\w+|reused|connu\w*)\b"
         r"|\b(?:default|shared|weak|usual|reused|old|vieux|vieil|ancien) (?:\w+ )?(?:mots? de passe|mdp|passwords?|credentials|login)\b|\blets? (?:anyone|everyone|anybody)\b|\blaisse (?:n'importe qui|tout le monde)\b")
 # words of the dictionary's names that name something else in a sentence
-NOT_NAMES = {"ethernet", "clear text", "en clair", "federation", "interface web", "video streams", "flux video", "turn", "web", "server", "serveur", "api", "game", "source", "mail", "http server", "secure", "files", "remote", "consul", "vault", "nomad", "rust", "spegel", "agent", "proxy", "socks", "monitoring", "service", "database", "base de donnees",
+NOT_NAMES = {"web interface", "bittorrent client", "client bittorrent", "ethernet", "clear text", "en clair", "federation", "interface web", "video streams", "flux video", "turn", "web", "server", "serveur", "api", "game", "source", "mail", "http server", "secure", "files", "remote", "consul", "vault", "nomad", "rust", "spegel", "agent", "proxy", "socks", "monitoring", "service", "database", "base de donnees",
              "tcp", "udp", "tls", "ssl", "domain", "www", "submission", "submissions", "ordonnanceur", "oracle",
              "windows", "tunnel", "vpn", "ai", "ia", "node", "queue", "cluster", "printer", "imprimante", "camera", "routeur", "router", "smart home", "caddy", "courier"}
 KNOWN_AS = {"turn server": "stun-turn", "serveur turn": "stun-turn", "docker": "docker-api", "postgres": "postgresql", "mongo": "mongodb", "mosquitto": "mqtt", "samba": "smb", "bureau a distance": "rdp", "remote desktop": "rdp", "sql server": "mssql", "k8s": "kube-apiserver", "kubernetes": "kube-apiserver",
@@ -159,7 +159,7 @@ def _patterns():
 
 # names that share a card with others, each with a port, or a protocol, of its own
 OF_ITS_OWN = {"imaps": (993, "tcp"), "pop3s": (995, "tcp"), "smtps": (465, "tcp"), "rexec": (512, "tcp"), "rlogin": (513, "tcp"), "rlogind": (513, "tcp"), "rsh": (514, "tcp"), "https-alt": (8443, "tcp"),
-              "whm": (2087, "tcp"), "kubernetes scheduler": (10259, "tcp"), "controller manager": (10257, "tcp"), "deluged": (58846, "tcp"), "cldap": (389, "udp"),
+              "whm": (2087, "tcp"), "kubernetes scheduler": (10259, "tcp"), "controller manager": (10257, "tcp"), "deluged": (58846, "tcp"), "guacd": (4822, "tcp"), "cldap": (389, "udp"),
               "dns over tls": (853, "tcp"), "dns-over-tls": (853, "tcp"), "dns sur tls": (853, "tcp")}
 
 
