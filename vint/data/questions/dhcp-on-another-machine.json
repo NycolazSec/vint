@@ -5,7 +5,7 @@
     "box|router|routeur|isp",
     "disable*|turn off|turning off|remove|stop|switch off|supprimer|desactiver|couper|arreter|enlever|two dhcp|deux dhcp|both"
   ],
-  "unless": "error|no address|pas d'adresse|vlan*|relay|relais|snooping|rogue|access point|borne",
+  "unless": "error|no address|pas d'adresse|vlan*|relay|relais|snooping|rogue|access point|borne|wan|dhcp client|client dhcp|internet side|cote internet|modem|failover",
   "examples": {
     "EN": [
       "can I turn off the DHCP of my router if another machine on my network does it?"
@@ -16,14 +16,14 @@
   },
   "answer": {
     "EN": [
-      "**You can, and you should: one DHCP server per network.** With two, each device takes the first that answers, and you no longer know which gateway or DNS it gets.",
-      "Before you turn it off, the new one has to give out:\n1. a range on the **same network** as the router (`192.168.1.50` to `192.168.1.200` for instance), which holds none of the addresses set by hand;\n2. the **gateway**: the router's address;\n3. the **DNS**: its own address if it does that too (Pi-hole), else the router's.",
-      "Give that machine a fixed address, typed on it: it cannot ask itself for one. Turn off the router's DHCP, then reconnect one device and look at what it received (`ipconfig /all`, `ip route`).\n\nIf that machine stops, devices keep their address until the lease ends, then get none. Note how to reach the router by hand: `192.168.1.250/24` typed on a PC."
+      "**You can: what matters is that only one gives out addresses.** With two that know nothing of each other, each device takes one or the other, most often the first that answers, and you no longer know which gateway or DNS it gets.",
+      "Before you turn it off, the new one has to give out:\n1. a range on the **same network** as the router (`192.168.1.50` to `192.168.1.200` for instance), which holds none of the addresses set by hand. The new one does not know what the router has already given: take a range apart from the old one, or a server that checks by ping before giving;\n2. the **gateway**: the router's address;\n3. the **DNS**: its own address if it does that too (Pi-hole), else the router's.",
+      "Give that machine a fixed address, typed on it: it cannot ask itself for one. Turn off the router's DHCP, then reconnect one device and look at what it received (`ipconfig /all`, `ip route`).\n\nIf that machine stops, devices keep their address until the lease ends, then get none. Note how to reach the router by hand: an address of your own network that nobody uses, typed on a PC (`192.168.1.250/24` if your network is `192.168.1.0/24` and the range stops before it)."
     ],
     "FR": [
-      "**Oui, et c'est même mieux : un seul serveur DHCP par réseau.** Avec deux, chaque appareil prend le premier qui répond, et tu ne sais plus quelle passerelle ni quel DNS il reçoit.",
-      "Avant de le couper, le nouveau doit distribuer :\n1. une plage sur le **même réseau** que la box (`192.168.1.50` à `192.168.1.200` par exemple), sans aucune des adresses réglées à la main ;\n2. la **passerelle** : l'adresse de la box ;\n3. le **DNS** : la sienne s'il fait cela aussi (Pi-hole), sinon celle de la box.",
-      "Donne à cette machine une adresse fixe, saisie sur elle : elle ne peut pas s'en demander une. Coupe le DHCP de la box, puis reconnecte un appareil et regarde ce qu'il a reçu (`ipconfig /all`, `ip route`).\n\nSi cette machine s'arrête, les appareils gardent leur adresse jusqu'à la fin du bail, puis n'en ont plus. Note comment joindre la box à la main : `192.168.1.250/24` saisi sur un PC."
+      "**Oui : ce qui compte, c'est qu'un seul distribue les adresses.** Avec deux qui s'ignorent, chaque appareil prend l'un ou l'autre, le plus souvent le premier qui répond, et tu ne sais plus quelle passerelle ni quel DNS il reçoit.",
+      "Avant de le couper, le nouveau doit distribuer :\n1. une plage sur le **même réseau** que la box (`192.168.1.50` à `192.168.1.200` par exemple), sans aucune des adresses réglées à la main. Le nouveau ne sait pas ce que la box a déjà donné : prends une plage à part de l'ancienne, ou un serveur qui vérifie par ping avant de donner ;\n2. la **passerelle** : l'adresse de la box ;\n3. le **DNS** : la sienne s'il fait cela aussi (Pi-hole), sinon celle de la box.",
+      "Donne à cette machine une adresse fixe, saisie sur elle : elle ne peut pas s'en demander une. Coupe le DHCP de la box, puis reconnecte un appareil et regarde ce qu'il a reçu (`ipconfig /all`, `ip route`).\n\nSi cette machine s'arrête, les appareils gardent leur adresse jusqu'à la fin du bail, puis n'en ont plus. Note comment joindre la box à la main : une adresse de ton réseau que personne n'utilise, saisie sur un PC (`192.168.1.250/24` si ton réseau est `192.168.1.0/24` et que la plage s'arrête avant)."
     ]
   },
   "source": [

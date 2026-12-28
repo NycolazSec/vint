@@ -1,0 +1,33 @@
+{
+  "id": "source-port-in-a-rule",
+  "asks": [
+    "source port*|port source|ports source|sport|port de source",
+    "80|443|web|site|https|website*",
+    "destination|dport|still|toujours|why|pourquoi|doesn't work|marche pas|should|dois|faut|which"
+  ],
+  "unless": "snat|udp 53|dns|established|ssh",
+  "examples": {
+    "EN": [
+      "I allowed source port 443 inbound on my web server and it still doesn't work, do I need destination 443 too?"
+    ],
+    "FR": [
+      "j'ai autorisé le port source 443 en entrée sur mon serveur web et ça ne marche toujours pas, je dois mettre 443 en destination ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Destination 443, and any source port.** A visitor's browser takes a random high port (often 49152 to 65535) for itself, and knocks on **your** 443. With \"source port 443\", your rule matches no visitor.",
+      "| | Source port | Destination port |\n|---|---|---|\n| The visitor's packet, coming in | 51514, random | **443** |\n| Your answer, going out | 443 | 51514 |",
+      "```bash\nsudo ufw allow in 443/tcp\nsudo iptables -A INPUT -p tcp --dport 443 -j ACCEPT\n```\nIn a cloud console, leave the source port empty or \"any\", and remove the old rule: it lets in anyone who chooses 443 as their own port, towards every port of yours."
+    ],
+    "FR": [
+      "**Destination 443, et n'importe quel port source.** Le navigateur du visiteur prend pour lui un port élevé au hasard (souvent de 49152 à 65535), et frappe à **ton** 443. Avec « port source 443 », ta règle ne correspond à aucun visiteur.",
+      "| | Port source | Port destination |\n|---|---|---|\n| Le paquet du visiteur, qui entre | 51514, au hasard | **443** |\n| Ta réponse, qui sort | 443 | 51514 |",
+      "```bash\nsudo ufw allow in 443/tcp\nsudo iptables -A INPUT -p tcp --dport 443 -j ACCEPT\n```\nDans la console d'un hébergeur, laisse le port source vide ou « any », et supprime l'ancienne règle : elle laisse entrer quiconque choisit 443 comme port à lui, vers tous les tiens."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc6335#section-6",
+    "https://www.rfc-editor.org/rfc/rfc6056"
+  ]
+}

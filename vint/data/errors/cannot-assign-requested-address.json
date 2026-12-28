@@ -11,25 +11,27 @@
     "FR": "Impossible d'assigner l'adresse demandée"
   },
   "means": {
-    "EN": "The program was told to use an address that this machine does not have. Most often, the router's public address was written in its settings: that address belongs to the router, not to the server behind it.",
-    "FR": "On a dit au programme d'utiliser une adresse que cette machine n'a pas. Le plus souvent, c'est l'adresse publique de la box qui est écrite dans ses réglages : elle appartient à la box, pas au serveur derrière elle."
+    "EN": "A program was told to listen on, or to leave from, an address that this machine does not have. Most often, the router's public address was written in its settings: that address belongs to the router, not to the server behind it. A rented server often holds its public address itself: there, that one is fine.",
+    "FR": "On a dit à un programme d'écouter sur une adresse, ou de partir d'une adresse, que cette machine n'a pas. Le plus souvent, c'est l'adresse publique de la box qui est écrite dans ses réglages : elle appartient à la box, pas au serveur derrière elle. Un serveur loué porte souvent lui-même son adresse publique : là, elle convient."
   },
   "rules_out": {
-    "EN": "A firewall or a port already taken: the port is not in question, only the address. (\"Address already in use\" is another message.)",
-    "FR": "Un pare-feu ou un port déjà pris : ce n'est pas le port qui est en cause, seulement l'adresse. (« Address already in use » est un autre message.)"
+    "EN": "A firewall. And, when the program starts and listens, a port already taken: that is another message, \"Address already in use\".",
+    "FR": "Un pare-feu. Et, quand le programme démarre pour écouter, un port déjà pris : c'est un autre message, « Address already in use »."
   },
   "check": {
     "EN": [
       "List the addresses the machine does have: `ip -br address`",
-      "In the program's settings (`bind`, `listen`, `server-ip`), write one of those, or `0.0.0.0` for all of them, or leave it empty",
-      "The public address goes in the router's port forward and in what you give to others, never here",
-      "When it is an outgoing connection that fails, on a busy server: all temporary ports may be taken, `ss -s` counts them"
+      "**The program will not start (bind, listen):** in its settings (`bind`, `listen`, `server-ip`), write one of those, or `0.0.0.0` for all of them, or leave it empty",
+      "Behind a router, the public address goes in the port forward and in what you give to others, not here",
+      "**An outgoing connection fails (connect):** look for a source address set by hand that the machine does not have, or a destination written `0.0.0.0` or port 0",
+      "If it only happens under load, the temporary ports towards that destination may run out: compare `ss -tan | wc -l` with `sysctl net.ipv4.ip_local_port_range`"
     ],
     "FR": [
       "Liste les adresses que la machine a vraiment : `ip -br address`",
-      "Dans les réglages du programme (`bind`, `listen`, `server-ip`), écris l'une d'elles, ou `0.0.0.0` pour toutes, ou laisse vide",
-      "L'adresse publique va dans la redirection de la box et dans ce que tu donnes aux autres, jamais ici",
-      "Quand c'est une connexion sortante qui échoue, sur un serveur chargé : tous les ports temporaires sont peut-être pris, `ss -s` les compte"
+      "**Le programme ne démarre pas (bind, listen) :** dans ses réglages (`bind`, `listen`, `server-ip`), écris l'une d'elles, ou `0.0.0.0` pour toutes, ou laisse vide",
+      "Derrière une box, l'adresse publique va dans la redirection et dans ce que tu donnes aux autres, pas ici",
+      "**Une connexion sortante échoue (connect) :** cherche une adresse de départ réglée à la main que la machine n'a pas, ou une destination écrite `0.0.0.0` ou port 0",
+      "Si cela n'arrive que sous la charge, les ports temporaires vers cette destination manquent peut-être : compare `ss -tan | wc -l` avec `sysctl net.ipv4.ip_local_port_range`"
     ]
   },
   "source": "https://man7.org/linux/man-pages/man2/bind.2.html"

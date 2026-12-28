@@ -1,0 +1,35 @@
+{
+  "id": "do-not-block-all-icmp",
+  "asks": [
+    "icmp",
+    "all|everything|tout|entierement|completely",
+    "block*|drop*|disable*|bloqu*|coup*|interdi*|filtr*",
+    "good|bad|idea|should|safe|ok|bonne|mauvaise|idee|faut|dois|recommand*|harm*|wise|raison"
+  ],
+  "unless": "icmpv6|ipv6",
+  "examples": {
+    "EN": [
+      "is blocking all ICMP a good idea on a home firewall?"
+    ],
+    "FR": [
+      "bloquer tout l'ICMP sur mon pare-feu à la maison, c'est une bonne idée ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Not all of it: hiding from ping gains little, and the rest is of use.** ICMP also carries the messages by which the network says what went wrong.",
+      "Keep at least:\n- **type 3** (destination unreachable), and above all its code 4, \"fragmentation needed\": without it, big pages stall through a VPN or a PPPoE line while small ones work;\n- **type 11** (time exceeded): `traceroute` lives on it.",
+      "- **Type 8** (echo request, the ping) may be refused from the internet if you like. It hides nothing from a port scan, and you lose a simple test.\n- With a firewall that remembers connections (ufw, firewalld, your router), the useful errors come in by themselves as RELATED: there is nothing to add.\n- In IPv6, never block ICMPv6 as a whole: addresses and routes depend on it."
+    ],
+    "FR": [
+      "**Pas tout : se cacher du ping rapporte peu, et le reste sert.** L'ICMP porte aussi les messages par lesquels le réseau dit ce qui n'a pas marché.",
+      "Garde au moins :\n- le **type 3** (destination injoignable), et surtout son code 4, « fragmentation nécessaire » : sans lui, les grosses pages restent bloquées à travers un VPN ou une ligne PPPoE alors que les petites passent ;\n- le **type 11** (durée dépassée) : `traceroute` en vit.",
+      "- Le **type 8** (demande d'écho, le ping) peut être refusé depuis Internet si tu y tiens. Cela ne cache rien à un scan de ports, et tu perds un test simple.\n- Avec un pare-feu qui retient les connexions (ufw, firewalld, ta box), les erreurs utiles rentrent seules comme RELATED : rien à ajouter.\n- En IPv6, ne bloque jamais tout l'ICMPv6 : les adresses et les routes en dépendent."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc792",
+    "https://www.rfc-editor.org/rfc/rfc1191",
+    "https://www.rfc-editor.org/rfc/rfc4890"
+  ]
+}

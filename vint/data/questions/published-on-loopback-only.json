@@ -1,16 +1,18 @@
 {
   "id": "published-on-loopback-only",
   "asks": [
-    "127.0.0.1:*:*",
-    "ports:|compose",
-    "why|pourquoi|refused|refus*|can't|cannot|marche pas|only|works|from my|depuis|reach*|joindre|acced*"
+    "127.0.0.1:*:*|127.0.0.1:*->*",
+    "ports:|compose|docker ps",
+    "why|pourquoi|refused|refus*|can't|cannot|marche pas|only|works|from my|depuis|reach*|joindre|acced*|mais|but|just gets|impossible|connection refused"
   ],
   "examples": {
     "EN": [
-      "my compose has ports: 127.0.0.1:3000:3000, it works on the server but not from my desktop, why?"
+      "my compose has ports: 127.0.0.1:3000:3000, it works on the server but not from my desktop, why?",
+      "docker ps shows 127.0.0.1:8080->80/tcp, the page loads on the server but not from my laptop, why?"
     ],
     "FR": [
-      "mon compose a ports: 127.0.0.1:3000:3000, ça marche sur le serveur mais pas depuis mon PC, pourquoi ?"
+      "mon compose a ports: 127.0.0.1:3000:3000, ça marche sur le serveur mais pas depuis mon PC, pourquoi ?",
+      "j'ai mis ports: 127.0.0.1:9000:9000 dans mon compose, impossible d'y accéder depuis mon téléphone, pourquoi ?"
     ]
   },
   "answer": {

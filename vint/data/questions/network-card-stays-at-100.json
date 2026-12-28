@@ -1,17 +1,19 @@
 {
   "id": "network-card-stays-at-100",
   "asks": [
-    "100 mb*|100mb*|100 meg*|100m|100 mbit*",
+    "100 mb*|100mb*|100 meg*|100m|100 mbit*|100/100*",
     "gigabit|1000|1 gb*|1gb*|2.5*|2,5*|ethtool",
-    "cable|switch|ethtool|nic|network card|carte reseau|jack|prise murale|link|lien"
+    "cable|switch|ethtool|nic|network card|carte reseau|jack|prise murale|link|lien|ethernet status|ethernet"
   ],
-  "unless": "ping|game*|jeu*|internet plan|fibre|fiber|forfait|bottleneck|half duplex|collision*|force a|forcer|how do i force",
+  "unless": "ping|game*|jeu*|internet plan|forfait|bottleneck|half duplex|collision*|force a|forcer|how do i force",
   "examples": {
     "EN": [
-      "my network card and my switch are gigabit but ethtool says Speed: 100Mb/s, where do I start?"
+      "my network card and my switch are gigabit but ethtool says Speed: 100Mb/s, where do I start?",
+      "I pay for gigabit but the ethernet status says 100/100 Mbps, is there a setting I am missing?"
     ],
     "FR": [
-      "ma carte réseau et mon switch sont en gigabit mais ethtool dit Speed: 100Mb/s, par où commencer ?"
+      "ma carte réseau et mon switch sont en gigabit mais ethtool dit Speed: 100Mb/s, par où commencer ?",
+      "j'ai la fibre 1 Gb/s mais l'état Ethernet du PC affiche 100/100 Mbps, il y a un réglage ?"
     ]
   },
   "answer": {

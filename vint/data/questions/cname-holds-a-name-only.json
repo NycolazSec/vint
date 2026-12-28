@@ -1,0 +1,33 @@
+{
+  "id": "cname-holds-a-name-only",
+  "asks": [
+    "cname",
+    "port|:8080|:3000|:8443|:8096",
+    "point*|different|include|contain*|put|to|vers|pointer|mettre|autre"
+  ],
+  "unless": "srv|example.com itself|apex|root domain|racine",
+  "examples": {
+    "EN": [
+      "can a CNAME point to a different port, like app.example.com to server.example.com:8080?"
+    ],
+    "FR": [
+      "un CNAME peut-il pointer vers un autre port, app.example.com vers serveur.example.com:8080 ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No: a CNAME holds a name, and no port.** It only says \"this name is another name for that one\". The browser then looks up the address and picks the port itself: 80 for `http`, 443 for `https`.",
+      "To open the application without typing a port:\n1. Point `app.example.com` to the server (CNAME or A).\n2. On the server, a reverse proxy listens on 443 and passes that name on to `127.0.0.1:8080`. In Caddy, two lines:\n```text\napp.example.com {\n    reverse_proxy 127.0.0.1:8080\n}\n```",
+      "SRV records do hold a port, but browsers do not read them for websites; some games and phone systems do."
+    ],
+    "FR": [
+      "**Non : un CNAME contient un nom, et aucun port.** Il dit seulement « ce nom en est un autre pour celui-là ». Le navigateur cherche ensuite l'adresse et choisit lui-même le port : 80 pour `http`, 443 pour `https`.",
+      "Pour ouvrir l'application sans taper de port :\n1. Fais pointer `app.example.com` vers le serveur (CNAME ou A).\n2. Sur le serveur, un proxy inverse écoute sur 443 et passe ce nom à `127.0.0.1:8080`. Dans Caddy, deux lignes :\n```text\napp.example.com {\n    reverse_proxy 127.0.0.1:8080\n}\n```",
+      "Les enregistrements SRV contiennent bien un port, mais les navigateurs ne les lisent pas pour les sites ; certains jeux et téléphones IP le font."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1035#section-3.3.1",
+    "https://www.rfc-editor.org/rfc/rfc2782"
+  ]
+}

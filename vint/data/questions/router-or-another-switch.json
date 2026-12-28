@@ -1,0 +1,33 @@
+{
+  "id": "router-or-another-switch",
+  "asks": [
+    "router|routeur",
+    "switch*|commutateur*",
+    "when|instead|rather than|or just|quand|plutot|au lieu|a la place|ou juste|ou simplement",
+    "need*|buy*|besoin|acheter|faut|prendre|choose|choisir|use"
+  ],
+  "unless": "vlan*|layer 3|l3|managed|qos|gateway|passerelle|default route|forward*|behind|derriere",
+  "examples": {
+    "EN": [
+      "when do I need a router instead of just buying another switch?"
+    ],
+    "FR": [
+      "quand faut-il un routeur plutôt que d'acheter juste un autre switch ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**A switch for more sockets, a router for another network.** At home, your provider's box already is the router: what is missing is nearly always a switch.",
+      "- **More cables to plug in**, on the same network: a simple switch, nothing to set.\n- **Better Wi-Fi**: an access point, not a second router.\n- **A network kept apart** (cameras, guests, a lab) with rules between the two: that takes a router or a firewall, or a box that knows VLANs with a managed switch.\n- **Two internet lines**, a VPN for the whole house, finer rules than the box allows: a router of your own.",
+      "Two routers in a row at home bring trouble rather than comfort: two networks that do not see each other, and ports to forward twice."
+    ],
+    "FR": [
+      "**Un switch pour avoir plus de prises, un routeur pour avoir un autre réseau.** Chez toi, la box est déjà le routeur : ce qui manque est presque toujours un switch.",
+      "- **Plus de câbles à brancher**, sur le même réseau : un switch simple, rien à régler.\n- **Un meilleur Wi-Fi** : une borne, pas un deuxième routeur.\n- **Un réseau à part** (caméras, invités, labo) avec des règles entre les deux : il faut un routeur ou un pare-feu, ou une box qui connaît les VLAN avec un switch manageable.\n- **Deux lignes Internet**, un VPN pour toute la maison, des règles plus fines que celles de la box : un routeur à toi.",
+      "Deux routeurs à la suite à la maison apportent des ennuis plutôt que du confort : deux réseaux qui ne se voient pas, et des ports à rediriger deux fois."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1812#section-2.2.3"
+  ]
+}

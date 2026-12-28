@@ -1,0 +1,32 @@
+{
+  "id": "only-part-of-172-is-private",
+  "asks": [
+    "172*",
+    "private|prive*|privee*|local",
+    "everything|all|every|any|starting|begin*|only some|part|tout*|toutes|commence*|partie|range|plage"
+  ],
+  "unless": "docker*|vpn|conflict*|conflit*|route*|subnet mask|overlap*",
+  "examples": {
+    "EN": [
+      "is everything that starts with 172 a private address, or only some of it?"
+    ],
+    "FR": [
+      "toutes les adresses qui commencent par 172 sont-elles privées, ou seulement une partie ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Only 172.16.0.0 to 172.31.255.255**, written `172.16.0.0/12`. `172.15.x.x` and `172.32.x.x` are public addresses that belong to someone.",
+      "The three private blocks:\n- `10.0.0.0/8`: everything that starts with 10;\n- `172.16.0.0/12`: from 172.16 to 172.31;\n- `192.168.0.0/16`: everything that starts with 192.168.",
+      "The /12 fixes the first 12 bits: 172 (8 bits), then the first 4 bits of the second number, `0001`. The other 4 are free, hence 16 to 31. Docker takes its networks there (172.17, 172.18…)."
+    ],
+    "FR": [
+      "**Seulement de 172.16.0.0 à 172.31.255.255**, ce qui s'écrit `172.16.0.0/12`. `172.15.x.x` et `172.32.x.x` sont des adresses publiques, qui appartiennent à quelqu'un.",
+      "Les trois blocs privés :\n- `10.0.0.0/8` : tout ce qui commence par 10 ;\n- `172.16.0.0/12` : de 172.16 à 172.31 ;\n- `192.168.0.0/16` : tout ce qui commence par 192.168.",
+      "Le /12 fixe les 12 premiers bits : 172 (8 bits), puis les 4 premiers bits du deuxième nombre, `0001`. Les 4 autres sont libres, d'où 16 à 31. Docker y prend ses réseaux (172.17, 172.18…)."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1918#section-3"
+  ]
+}

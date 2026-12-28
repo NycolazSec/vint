@@ -17,12 +17,12 @@
   "answer": {
     "EN": [
       "**65,536 values, from 0 to 65535: the number is written on 16 bits, and 2^16 = 65,536.** 0 is reserved and nobody listens on it, so 65,535 are left to use.",
-      "- 0 to 1023: well-known ports (22, 53, 443). On Linux, a program needs a special right to listen there.\n- 1024 to 49151: registered ports, each for a program (3306 for MySQL).\n- 49152 to 65535: temporary ports, taken by the machine that calls. Linux takes them from 32768 to 60999.",
+      "- 0 to 1023: well-known ports (22, 53, 443). On Linux, by default, a program needs a special right to listen there.\n- 1024 to 49151: ports that can be registered for a program (3306 for MySQL); many are not.\n- 49152 to 65535: temporary ports, taken by the machine that calls. Linux, by default, takes them from 32768 to 60999.",
       "TCP and UDP each have their own: 53/tcp and 53/udp are two different doors."
     ],
     "FR": [
       "**65 536 valeurs, de 0 à 65535 : le numéro est écrit sur 16 bits, et 2^16 = 65 536.** Le 0 est réservé et personne n'écoute dessus, il en reste donc 65 535 à utiliser.",
-      "- 0 à 1023 : les ports bien connus (22, 53, 443). Sous Linux, un programme a besoin d'un droit spécial pour y écouter.\n- 1024 à 49151 : les ports enregistrés, chacun pour un programme (3306 pour MySQL).\n- 49152 à 65535 : les ports temporaires, pris par la machine qui appelle. Linux les prend de 32768 à 60999.",
+      "- 0 à 1023 : les ports bien connus (22, 53, 443). Sous Linux, par défaut, un programme a besoin d'un droit spécial pour y écouter.\n- 1024 à 49151 : les ports qu'on peut faire enregistrer pour un programme (3306 pour MySQL) ; beaucoup ne le sont pas.\n- 49152 à 65535 : les ports temporaires, pris par la machine qui appelle. Linux, par défaut, les prend de 32768 à 60999.",
       "TCP et UDP ont chacun les leurs : 53/tcp et 53/udp sont deux portes différentes."
     ]
   },

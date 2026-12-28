@@ -6,7 +6,7 @@
     "ipconfig*|dhcp|resolvectl|network settings|parametres reseau",
     "change*|changed|switched|set|mis|modifie*"
   ],
-  "unless": "record|enregistrement*|ttl|propagat*|domain|domaine|registrar|zone|nameserver*|website",
+  "unless": "record|enregistrement*|ttl|propagat*|domain|domaine|registrar|zone|nameserver*|website|suffix|suffixe|search|recherche|hostname|nom d'hote",
   "examples": {
     "EN": [
       "I changed the DNS on my router but ipconfig /all still shows the old one on my PC, do I have to restart everything?"
@@ -18,12 +18,12 @@
   "answer": {
     "EN": [
       "**Only that PC has to ask again: it keeps what DHCP gave it until its lease is renewed.**",
-      "- Windows: `ipconfig /renew`, then `ipconfig /flushdns`. Look again at `ipconfig /all`.\n- Linux: turn the connection off and on (`nmcli connection up NAME`), then `resolvectl status`.\n- Phones: turn Wi-Fi off and on.",
+      "- Windows: `ipconfig /renew`, then `ipconfig /flushdns`. Look again at `ipconfig /all`.\n- Linux: activate the connection again (`nmcli connection up NAME`, on systems with NetworkManager), then `resolvectl status`.\n- Phones: turn Wi-Fi off and on.",
       "Still the old one?\n- It was typed by hand on the PC: put its DNS back on \"automatic\".\n- You changed the DNS the router uses *for itself* (WAN page), not the one it gives out (LAN or DHCP page). If the PC shows the router's own address as its DNS, that is fine: the router asks the new one.\n- IPv6 hands out its own DNS: change that one too."
     ],
     "FR": [
       "**Seul ce PC doit redemander : il garde ce que le DHCP lui a donné jusqu'au renouvellement de son bail.**",
-      "- Windows : `ipconfig /renew`, puis `ipconfig /flushdns`. Regarde de nouveau `ipconfig /all`.\n- Linux : coupe et relance la connexion (`nmcli connection up NOM`), puis `resolvectl status`.\n- Téléphones : coupe et remets le Wi-Fi.",
+      "- Windows : `ipconfig /renew`, puis `ipconfig /flushdns`. Regarde de nouveau `ipconfig /all`.\n- Linux : active de nouveau la connexion (`nmcli connection up NOM`, sur les systèmes avec NetworkManager), puis `resolvectl status`.\n- Téléphones : coupe et remets le Wi-Fi.",
       "Toujours l'ancien ?\n- Il a été saisi à la main sur le PC : remets son DNS sur « automatique ».\n- Tu as changé le DNS que la box utilise *pour elle-même* (page WAN), pas celui qu'elle distribue (page LAN ou DHCP). Si le PC montre l'adresse de la box comme DNS, c'est bien : la box demande au nouveau.\n- L'IPv6 distribue son propre DNS : change-le aussi."
     ]
   },

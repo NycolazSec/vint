@@ -11,15 +11,15 @@ Vint's language model is not released: these are the states of the code.
 - A range without some others: `AllowedIPs for everything except 192.168.1.0/24`,
   `exclude 10.1.0.0/16 from 10.0.0.0/8`, in IPv4 and IPv6. The shortest list of
   blocks, computed two ways, and what it changes for WireGuard.
-- 183 questions people often ask, one card each, with its official pages
+- 218 questions people often ask, one card each, with its official pages
   (`vint/data/questions`): two programs on one port, a forwarded port that
   still looks closed, ping that works when SSH does not, port 25 blocked by the
   provider, speakers that vanish behind a VLAN. When none answers, the closest
-  ones are offered. See CONTRIBUTING to add yours.
+  ones are offered, found by the words they share and by how much of the card fits. See CONTRIBUTING to add yours.
 - A plain page for each question, word and error message, in English and in French,
   with its sources and a link to correct it (`site/pages.py`):
   https://nycolazsec.github.io/vint/questions/. No script needed to read them.
-- A page for each of 181 services with a usual port, from FTP to Minecraft: whether
+- A page for each of 215 services with a usual port, from FTP to Minecraft: whether
   it may be open to the internet, why, and the command that opens it, limits it or
   avoids opening it (`site/ports.py`): https://nycolazsec.github.io/vint/ports/.
 - Each page ends with the words, services and questions it is close to.
@@ -44,13 +44,20 @@ Vint's language model is not released: these are the states of the code.
   these steps, and every port of the question is accounted for.
 - Blocks of addresses (`vint/solve/blocks.py`): the third /26 of a /24, the last /64
   of an IPv6 prefix, the mask for 500 equal networks, the longest common prefix, an
-  address no machine can have, the largest ping for an MTU.
+  address no machine can have, the largest ping for an MTU, the other end of a /30,
+  the blocks that make exactly a range, both ends of a network, a room of 30 plus
+  its gateway.
 - `Should I expose port 5432?`, `expose jellyfin or use a VPN?`: a verdict.
 - `How does NAT work?`, for each word of the glossary.
 - About seventy lines of the service dictionary corrected after a second reading
   (ports, exposure, advice), and thirty-four question cards.
 - Two different ranges that overlap across a VPN, and which machines are lost.
-- 18 more services in the dictionary, taken from tcpcat.
+- 18 more services in the dictionary, taken from tcpcat, and 34 that people host at
+  home, each port read in the program's own documentation: Keycloak, qBittorrent,
+  Emby, Sunshine, Paperless-ngx, UniFi, Authentik, Homebridge.
+- Eighty points of a review by Codex applied: cards that answered the question next
+  door, sums that passed over a number, a percent sign or a second network. Each
+  has its test.
 - Without the model, NumPy and the tokenizer are no longer loaded.
 - Fixed: `-p 127.0.0.1:8000:80` was said to be reachable from other devices;
   a too long IPv6 ping was counted with the IPv4 header; pieces of a name such as

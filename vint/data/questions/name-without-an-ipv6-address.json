@@ -5,7 +5,7 @@
     "a record|enregistrement a|no aaaa|aaaa|only has an a|que un a",
     "could not resolve*|cannot resolve|can't resolve|not resolve|resolve*|resolu*|works|marche|not found|introuvable"
   ],
-  "unless": "old|ancien*|ftp|new server|nouveau serveur|localhost",
+  "unless": "old|ancien*|ftp|new server|nouveau serveur|localhost|aaaa resolves|aaaa works|aaaa exists|aaaa is there|has an aaaa|has a aaaa|aaaa est resolu|aaaa existe|aaaa marche|aaaa est resolue|aaaa resout|a un aaaa|aaaa record exists|aaaa record resolves|both a and aaaa|aaaa resolu|aaaa resolus|aaaa resolue|aaaa ok|aaaa answers|aaaa repond",
   "examples": {
     "EN": [
       "curl -4 works but curl -6 says Could not resolve host, the DNS only has an A record, is it the firewall?"
@@ -17,12 +17,12 @@
   "answer": {
     "EN": [
       "**Not a firewall: that name has no IPv6 address.** `curl -6` asks the DNS for an AAAA record, there is none, and it stops there, before sending anything to the server.",
-      "- An **A** record holds the IPv4 address, an **AAAA** record the IPv6 one. `dig +short AAAA app.example.com` shows nothing today.\n- To serve in IPv6: give the server a public IPv6 address, check that the site listens on it (`sudo ss -ltnp` shows `[::]:443`), let 443 in for IPv6 too, and only then add the AAAA record.\n- To leave it in IPv4 only is fine as well: visitors with both use the A record.",
+      "- An **A** record holds the IPv4 address, an **AAAA** record the IPv6 one. Check first: `dig +short AAAA app.example.com` shows nothing. If it does show an address, the cause is elsewhere: the DNS server this machine uses, or its own IPv6.\n- To serve in IPv6: give the server a public IPv6 address, check that the site listens on it (`sudo ss -ltnp` shows `[::]:443`), let 443 in for IPv6 too, and only then add the AAAA record.\n- To leave it in IPv4 only is fine as well: visitors with both use the A record.",
       "Do not add an AAAA record before the server answers in IPv6: part of your visitors would wait, or see an error."
     ],
     "FR": [
       "**Pas un pare-feu : ce nom n'a pas d'adresse IPv6.** `curl -6` demande au DNS un enregistrement AAAA, il n'y en a pas, et il s'arrête là, avant d'envoyer quoi que ce soit au serveur.",
-      "- Un enregistrement **A** contient l'adresse IPv4, un **AAAA** l'adresse IPv6. `dig +short AAAA app.example.com` ne montre rien aujourd'hui.\n- Pour servir en IPv6 : donne une adresse IPv6 publique au serveur, vérifie que le site écoute dessus (`sudo ss -ltnp` montre `[::]:443`), laisse aussi entrer le 443 en IPv6, et seulement ensuite ajoute l'AAAA.\n- Le laisser en IPv4 seulement convient aussi : les visiteurs qui ont les deux prennent l'enregistrement A.",
+      "- Un enregistrement **A** contient l'adresse IPv4, un **AAAA** l'adresse IPv6. Vérifie d'abord : `dig +short AAAA app.example.com` ne montre rien. S'il montre une adresse, la cause est ailleurs : le serveur DNS de cette machine, ou son IPv6.\n- Pour servir en IPv6 : donne une adresse IPv6 publique au serveur, vérifie que le site écoute dessus (`sudo ss -ltnp` montre `[::]:443`), laisse aussi entrer le 443 en IPv6, et seulement ensuite ajoute l'AAAA.\n- Le laisser en IPv4 seulement convient aussi : les visiteurs qui ont les deux prennent l'enregistrement A.",
       "N'ajoute pas d'AAAA avant que le serveur réponde en IPv6 : une partie de tes visiteurs attendrait, ou verrait une erreur."
     ]
   },

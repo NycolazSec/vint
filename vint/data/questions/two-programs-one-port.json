@@ -6,7 +6,7 @@
     "same|one|meme|seul",
     "port|ports"
   ],
-  "unless": "router|box|forward*|redirig*|public|website*|site*|443|containers|conteneurs|docker",
+  "unless": "router|box|forward*|redirig*|public|website*|site*|443|containers|conteneurs|docker|udp",
   "examples": {
     "EN": [
       "can two programs use the same port?"

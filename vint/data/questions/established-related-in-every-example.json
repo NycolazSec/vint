@@ -1,0 +1,32 @@
+{
+  "id": "established-related-in-every-example",
+  "asks": [
+    "established*related|established,related|ct state established|ctstate established|established, related",
+    "why|what|pourquoi|quoi|mean*|sert|veut dire",
+    "always|example*|every|everywhere|toujours|exemple*|partout|line|ligne|rule|regle|sert|mean*"
+  ],
+  "unless": "blocked|stopped|no longer|marche plus|input drop|input policy|counter*",
+  "examples": {
+    "EN": [
+      "why do firewall examples always have ESTABLISHED,RELATED in them?"
+    ],
+    "FR": [
+      "à quoi sert la ligne ESTABLISHED,RELATED qu'on voit dans tous les exemples de pare-feu ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**So that the answers can come back in.** Your machine asks a website for a page: the page comes *in*. A firewall that refuses everything that comes in would also refuse that, without this line.",
+      "- **ESTABLISHED**: the packet belongs to a connection already open, one you started or one a rule let in.\n- **RELATED**: a new packet that goes with one of them, mostly the ICMP error messages (\"too big\", \"unreachable\").\n- **NEW** is the first packet of a connection: it goes through your other rules. (Two rarer states: INVALID, which fits no connection, and UNTRACKED, which you chose not to follow.)",
+      "```bash\nsudo iptables -I INPUT 1 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT\n```\nIt goes at the top (`-I INPUT 1`; the `-A` of the examples adds at the end, and suits an empty list): nearly every packet matches it, so the others are not even read. ufw and firewalld already have it, there is nothing to add."
+    ],
+    "FR": [
+      "**Pour que les réponses puissent rentrer.** Ta machine demande une page à un site : la page *entre*. Un pare-feu qui refuse tout ce qui entre la refuserait aussi, sans cette ligne.",
+      "- **ESTABLISHED** : le paquet appartient à une connexion déjà ouverte, que tu as lancée ou qu'une règle a laissée entrer.\n- **RELATED** : un paquet nouveau qui accompagne l'une d'elles, surtout les messages d'erreur ICMP (« trop gros », « injoignable »).\n- **NEW** est le premier paquet d'une connexion : il passe par tes autres règles. (Deux états plus rares : INVALID, qui ne va avec aucune connexion, et UNTRACKED, que tu as choisi de ne pas suivre.)",
+      "```bash\nsudo iptables -I INPUT 1 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT\n```\nElle se met en haut (`-I INPUT 1` ; le `-A` des exemples ajoute à la fin, et convient à une liste vide) : presque tous les paquets y correspondent, les autres règles ne sont même pas lues. ufw et firewalld l'ont déjà, il n'y a rien à ajouter."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man8/iptables-extensions.8.html"
+  ]
+}

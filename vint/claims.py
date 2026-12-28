@@ -494,7 +494,7 @@ def on_subject(sents, u, question, passages, about=frozenset()):
 
 PORT_CLAIM = re.compile(r"\bports?\s+(?:n[°o]\s*)?(\d{1,5})\b", re.I)
 # words that make a port a possibility, an example or a choice, not the service's port
-PORT_HEDGE = re.compile(r"\b(?:pas|plus|peut|peuvent|pourrait|souvent|parfois|configur\w*|personnalis\w*|au lieu|plutot|chang\w*|deplac\w*|"
+PORT_HEDGE = re.compile(r"\b(?:pas|plus|peut|peuvent|pourrait|souvent|parfois|configur\w*|personnalis\w*|au lieu|plutot|(?!changedetection)chang\w*|deplac\w*|"
                         r"autres?|aussi|exemple|ou|can|could|may|might|often|sometimes|custom\w*|instead|rather|other|also|"
                         r"example|or|alternat\w*|redirig\w*|redirect\w*|forward\w*|transf[eé]r\w*|tunnel\w*)\b")
 # names that are no service: the transport and the address family around a port

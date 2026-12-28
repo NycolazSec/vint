@@ -1,0 +1,36 @@
+{
+  "id": "no-carrier",
+  "says": [
+    "no-carrier",
+    "no carrier"
+  ],
+  "name": {
+    "EN": "NO-CARRIER",
+    "FR": "NO-CARRIER"
+  },
+  "means": {
+    "EN": "The network card is on but feels nobody at the other end. For a wired card, look along the cable: the cable itself, a plug, the wall socket, or the device it leads to, which may be off. Virtual cards say it too, `docker0` with no container running for instance: nothing to repair there.",
+    "FR": "La carte réseau est active mais ne sent personne à l'autre bout. Pour une carte à câble, suis le câble : lui-même, une fiche, la prise murale, ou l'appareil au bout, qui est peut-être éteint. Les cartes virtuelles le disent aussi, `docker0` sans conteneur lancé par exemple : rien à réparer là."
+  },
+  "rules_out": {
+    "EN": "The IP address, the mask, the gateway and DHCP: none of them can do anything before the link itself is up.",
+    "FR": "L'adresse IP, le masque, la passerelle et le DHCP : aucun n'y peut rien tant que le lien lui-même n'est pas établi."
+  },
+  "check": {
+    "EN": [
+      "Look at the light beside the socket, at both ends: off means no link",
+      "Try a cable you know is good, straight from the machine to the switch, without the wall socket",
+      "If that works, the fault is in what you went round: the wall socket, the cable in the wall or the patch panel. Check that all eight wires are in place, in the same order (T568A or T568B) at both ends",
+      "Try another port of the switch",
+      "`ip -br link` must then say `UP` and no longer `NO-CARRIER`"
+    ],
+    "FR": [
+      "Regarde le voyant à côté de la prise, aux deux bouts : éteint veut dire pas de lien",
+      "Essaie un câble dont tu es sûr, directement de la machine au switch, sans passer par la prise murale",
+      "Si cela marche, le défaut est dans ce que tu as contourné : la prise murale, le câble dans le mur ou le panneau de brassage. Vérifie que les huit fils sont en place, dans le même ordre (T568A ou T568B) aux deux bouts",
+      "Essaie un autre port du switch",
+      "`ip -br link` doit alors dire `UP` et plus `NO-CARRIER`"
+    ]
+  },
+  "source": "https://docs.kernel.org/networking/operstates.html"
+}

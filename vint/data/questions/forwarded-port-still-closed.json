@@ -6,7 +6,7 @@
     "closed|ferme*|not working|doesn't work|marche pas|can't join|not reachable|not open|pas ouvert",
     "test*|checker|check*|canyouseeme|from outside|exterieur|friend*|ami*|pote*|still|toujours"
   ],
-  "unless": "ssh key|vps|ufw|aws|docker|/tcp|nmap|cgnat|100.*|filtered|security group|only|seulement|refused|timed out|timeout|after a reboot|after a restart|new address|apres un redemarrage|apres le redemarrage",
+  "unless": "ssh key|vps|ufw|aws|docker|/tcp|nmap|cgnat|100.*|filtered|security group|only|seulement|refused|timed out|timeout|after a reboot|after a restart|new address|apres un redemarrage|apres le redemarrage|wan",
   "examples": {
     "EN": [
       "I forwarded the port on my router but port checkers still say closed"

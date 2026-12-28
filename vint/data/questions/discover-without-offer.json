@@ -1,0 +1,33 @@
+{
+  "id": "discover-without-offer",
+  "asks": [
+    "dhcp|obtaining ip*|obtention de l'adresse|obtenir une adresse",
+    "discover*",
+    "no offer|without an offer|no answer|never|nothing|over and over|pas d'offer|pas de reponse|sans reponse|jamais|en boucle|and no"
+  ],
+  "unless": "docker|pxe",
+  "examples": {
+    "EN": [
+      "new VLAN, clients stay on \"obtaining IP address\", the capture shows DHCP Discover over and over and no Offer, why?"
+    ],
+    "FR": [
+      "nouveau VLAN : les clients envoient des DHCP Discover en boucle et ne reçoivent pas d'Offer, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Most often, the question never reaches a DHCP server that has a range for this VLAN; more rarely, its answer gets lost on the way back.** A Discover is a broadcast: it stays in its VLAN, and a router does not pass it on by itself.",
+      "In this order:\n1. **Capture on the server's side** (`sudo tcpdump -ni any port 67 or port 68`). Nothing arrives: go to 2. It arrives with no answer: go to 4. An Offer does leave: go to 6.\n2. **The path**: the VLAN exists on every switch, and is tagged on each link up to the router.\n3. **The server is in another VLAN**: turn on the DHCP relay on the router's interface in this VLAN (`ip helper-address`, \"DHCP relay\"), with the server's address. If the router is the DHCP server, turn it on for this interface.\n4. **The server has no range** for this network, or it is used up. Its log says so (\"no free leases\", \"no subnet declaration\").\n5. **A firewall** on the server or the router refuses UDP 67.\n6. **The way back**: with a relay, the Offer goes to the relay's address in this VLAN (`giaddr`), so the server needs a route to it, and no firewall may stop UDP 67 and 68; then the switch must let it reach the client's port (DHCP snooping refuses servers on ports not marked as trusted).",
+      "A client with an address typed by hand that reaches its gateway rules out number 2."
+    ],
+    "FR": [
+      "**Le plus souvent, la question n'arrive à aucun serveur DHCP qui ait une plage pour ce VLAN ; plus rarement, sa réponse se perd au retour.** Un Discover est une diffusion : il reste dans son VLAN, et un routeur ne le transmet pas de lui-même.",
+      "Dans cet ordre :\n1. **Capture du côté du serveur** (`sudo tcpdump -ni any port 67 or port 68`). Rien n'arrive : va en 2. Cela arrive sans réponse : va en 4. Une Offer part bien : va en 6.\n2. **Le chemin** : le VLAN existe sur chaque switch, et il est taggé sur chaque lien jusqu'au routeur.\n3. **Le serveur est dans un autre VLAN** : active le relais DHCP sur l'interface du routeur dans ce VLAN (`ip helper-address`, « relais DHCP »), avec l'adresse du serveur. Si c'est le routeur qui fait le DHCP, active-le pour cette interface.\n4. **Le serveur n'a pas de plage** pour ce réseau, ou elle est épuisée. Son journal le dit (« no free leases », « no subnet declaration »).\n5. **Un pare-feu**, sur le serveur ou le routeur, refuse l'UDP 67.\n6. **Le retour** : avec un relais, l'Offer va à l'adresse du relais dans ce VLAN (`giaddr`) ; il faut donc une route du serveur vers elle, et qu'aucun pare-feu n'arrête l'UDP 67 et 68 ; puis que le switch la laisse arriver au port du client (le DHCP snooping refuse les serveurs sur les ports non déclarés sûrs).",
+      "Un client avec une adresse saisie à la main qui joint sa passerelle écarte le numéro 2."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc2131#section-3.1",
+    "https://www.rfc-editor.org/rfc/rfc1542#section-4"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "why-not-dot-local",
+  "asks": [
+    ".local",
+    "why|avoid*|bad|should|instead|name|domain|pourquoi|evit*|deconseill*|nom|domaine|utiliser|use",
+    "network|home|lan|dns|reseau|maison|domain|domaine"
+  ],
+  "unless": "/usr/local|avahi-browse|not resolve|resout pas|printer|imprimante",
+  "examples": {
+    "EN": [
+      "why am I advised not to use a name ending in .local for my home network?"
+    ],
+    "FR": [
+      "pourquoi me déconseille-t-on un nom qui finit en .local pour mon réseau à la maison ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**`.local` is taken: devices look for it without any DNS server.** They shout the name on the network (mDNS, called Bonjour or Avahi) and wait for the machine itself to answer. Your DNS server may never be asked.",
+      "The result changes with the device: a Mac or a Linux machine asks the network, others ask the DNS, some do both and wait a few seconds. Hence names that work here and not there.",
+      "Take instead:\n- **`home.arpa`**: set aside for homes, `nas.home.arpa`.\n- **A name you own**, with a part for the house: `nas.home.example.com`. It is the only choice that lets you have real certificates.\n- `.internal` is also reserved for private use.",
+      "Do not invent `.lan` or `.home`: nothing guarantees them. And leave `printer.local` alone: that is mDNS doing its job."
+    ],
+    "FR": [
+      "**`.local` est déjà pris : les appareils le cherchent sans aucun serveur DNS.** Ils crient le nom sur le réseau (mDNS, appelé Bonjour ou Avahi) et attendent que la machine elle-même réponde. Ton serveur DNS n'est peut-être jamais interrogé.",
+      "Le résultat change selon l'appareil : un Mac ou un Linux demande au réseau, d'autres au DNS, certains font les deux et attendent quelques secondes. D'où des noms qui marchent ici et pas là.",
+      "Prends plutôt :\n- **`home.arpa`** : réservé aux maisons, `nas.home.arpa`.\n- **Un nom à toi**, avec une partie pour la maison : `nas.maison.example.com`. C'est le seul choix qui permet de vrais certificats.\n- `.internal` est aussi réservé à l'usage privé.",
+      "N'invente pas `.lan` ou `.home` : rien ne les garantit. Et laisse `imprimante.local` tranquille : c'est mDNS qui fait son travail."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc6762#section-3",
+    "https://www.rfc-editor.org/rfc/rfc8375"
+  ]
+}

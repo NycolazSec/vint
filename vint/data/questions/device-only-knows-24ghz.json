@@ -6,7 +6,7 @@
     "see|find*|connect*|voit|trouve*|join*|associer|detect*|appear*|marche*|work*|pair*|setup|set up|configurer",
     "5 ghz|5ghz|only|seulement|uniquement|que du"
   ],
-  "unless": "which channel|quel canal|slow|lent|interference*|range|portee|far",
+  "unless": "which channel|quel canal|slow|lent|interference*|range|portee|far|only 5 ghz|only 5ghz|que le 5|que du 5|uniquement le 5|seulement le 5|only the 5|not the 2.4|not 2.4|pas le 2,4|pas le 2.4|not see 2.4|not see the 2.4|camera is 5 ghz only|camera is 5ghz only|device is 5 ghz only|5ghz-only camera|5 ghz-only|camera 5 ghz seulement|only sees 5 ghz|only sees 5ghz|sees only 5|ne voit que le 5|ne voit que du 5|only shows 5|only finds 5",
   "examples": {
     "EN": [
       "my camera only does 2.4 GHz and can't see the new wifi, the router is on 5 GHz only, what do I change?"
@@ -17,14 +17,14 @@
   },
   "answer": {
     "EN": [
-      "**It cannot see 5 GHz at all: turn on the 2.4 GHz network.** Another channel changes nothing, since 5 GHz channels are all out of its reach.",
+      "**If its box or manual says 2.4 GHz only, it cannot see 5 GHz at all: turn on the 2.4 GHz network.** Another 5 GHz channel changes nothing.",
       "1. In the router's Wi-Fi page, turn on the 2.4 GHz radio (called \"2.4 GHz\", \"b/g/n\" or \"IoT network\").\n2. If both radios share one name, that is fine for most devices. If the set-up still fails, give 2.4 GHz a name of its own while you add the device.\n3. Security: WPA2, or WPA2/WPA3 mixed. Many small devices do not know WPA3 alone.",
-      "During the set-up, some apps want the phone on the same 2.4 GHz network too. Once added, the camera talks to your 5 GHz devices without trouble: both radios are the same network."
+      "During the set-up, some apps want the phone on the same 2.4 GHz network too. Once added, the camera talks to your 5 GHz devices, as long as both radios are on the same network and not on a guest network or one that isolates its devices."
     ],
     "FR": [
-      "**Elle ne voit pas du tout le 5 GHz : active le réseau 2,4 GHz.** Changer de canal n'y fait rien, puisque tous les canaux du 5 GHz sont hors de sa portée.",
+      "**Si sa boîte ou sa notice dit 2,4 GHz seulement, il ne voit pas du tout le 5 GHz : active le réseau 2,4 GHz.** Un autre canal du 5 GHz n'y change rien.",
       "1. Dans la page Wi-Fi de la box, active la radio 2,4 GHz (appelée « 2,4 GHz », « b/g/n » ou « réseau IoT »).\n2. Si les deux radios portent le même nom, cela va à la plupart des appareils. Si l'installation échoue encore, donne au 2,4 GHz un nom à part le temps d'ajouter l'appareil.\n3. Sécurité : WPA2, ou WPA2/WPA3 mixte. Beaucoup de petits appareils ne connaissent pas le WPA3 seul.",
-      "Pendant l'installation, certaines applications veulent aussi le téléphone sur ce réseau 2,4 GHz. Une fois ajoutée, la caméra parle sans souci à tes appareils en 5 GHz : les deux radios sont le même réseau."
+      "Pendant l'installation, certaines applications veulent aussi le téléphone sur ce réseau 2,4 GHz. Une fois ajouté, il parle à tes appareils en 5 GHz, tant que les deux radios sont sur le même réseau, et non sur un réseau invité ou qui isole ses appareils."
     ]
   },
   "source": [

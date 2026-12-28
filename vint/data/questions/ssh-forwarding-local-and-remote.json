@@ -5,7 +5,7 @@
     "local port forward*|local forward*|remote port forward*|remote forward*|port forwarding|ssh tunnel|tunnel ssh|redirection de port*|redirection locale|-l|-r",
     "how|comment|difference|set up|configur*|what is|c'est quoi|works|marche|local|remote"
   ],
-  "unless": "router|box|livebox|freebox|refused|refuse|failed|administratively|database|base de donnees|dashboard|postgres*|mysql|port 22|2222|-p|open*|ouvrir",
+  "unless": "router|box|livebox|freebox|refused|refuse|failed|administratively|database|base de donnees|dashboard|postgres*|mysql|port 22|2222|-p|open*|ouvrir|login name|log in as|username|user name|nom d'utilisateur|identifiant|-l user|-l root|-l admin",
   "examples": {
     "EN": [
       "how do I set up SSH local port forwarding?",
@@ -19,12 +19,12 @@
     "EN": [
       "**`-L` brings a remote port to your computer; `-R` lends one of yours to the server.** Nothing is set on the router: it all goes through the SSH connection you already have.",
       "```bash\n# local: http://localhost:8080 on your computer opens port 80 of the server\nssh -N -L 127.0.0.1:8080:127.0.0.1:80 user@server\n\n# remote: port 9000 of the server leads to port 3000 of your computer\nssh -N -R 9000:127.0.0.1:3000 user@server\n```",
-      "- The address in the middle is seen **from the server**: `127.0.0.1` is the server itself, `192.168.1.30` another machine it can reach.\n- `-N`: no command, the tunnel only. It lives as long as the command runs.\n- With `-R`, the port only listens on the server's `127.0.0.1`, unless its administrator sets `GatewayPorts`.\n- A server may refuse it: `AllowTcpForwarding no` in `sshd_config`."
+      "- The address in the middle is seen from the other end. With `-L`, **from the server**: `127.0.0.1` is the server itself, `192.168.1.30` another machine it can reach. With `-R`, **from your computer**.\n- Both are capital letters: a small `-l` gives the user name, nothing else.\n- `-N`: no command, the tunnel only. It lives as long as the command runs.\n- With `-R`, the port only listens on the server's `127.0.0.1`, unless its administrator sets `GatewayPorts`.\n- A server may refuse it: `AllowTcpForwarding no` in `sshd_config`."
     ],
     "FR": [
       "**`-L` amène un port distant sur ton ordinateur ; `-R` prête un des tiens au serveur.** Rien ne se règle sur la box : tout passe par la connexion SSH que tu as déjà.",
       "```bash\n# local : http://localhost:8080 sur ton ordinateur ouvre le port 80 du serveur\nssh -N -L 127.0.0.1:8080:127.0.0.1:80 utilisateur@serveur\n\n# distant : le port 9000 du serveur mène au port 3000 de ton ordinateur\nssh -N -R 9000:127.0.0.1:3000 utilisateur@serveur\n```",
-      "- L'adresse du milieu est vue **depuis le serveur** : `127.0.0.1` est le serveur lui-même, `192.168.1.30` une autre machine qu'il peut joindre.\n- `-N` : pas de commande, seulement le tunnel. Il vit tant que la commande tourne.\n- Avec `-R`, le port n'écoute que sur le `127.0.0.1` du serveur, sauf si son administrateur règle `GatewayPorts`.\n- Un serveur peut le refuser : `AllowTcpForwarding no` dans `sshd_config`."
+      "- L'adresse du milieu est vue de l'autre bout. Avec `-L`, **depuis le serveur** : `127.0.0.1` est le serveur lui-même, `192.168.1.30` une autre machine qu'il peut joindre. Avec `-R`, **depuis ton ordinateur**.\n- Les deux sont en majuscules : un petit `-l` donne le nom d'utilisateur, rien d'autre.\n- `-N` : pas de commande, seulement le tunnel. Il vit tant que la commande tourne.\n- Avec `-R`, le port n'écoute que sur le `127.0.0.1` du serveur, sauf si son administrateur règle `GatewayPorts`.\n- Un serveur peut le refuser : `AllowTcpForwarding no` dans `sshd_config`."
     ]
   },
   "source": [

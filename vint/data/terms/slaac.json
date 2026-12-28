@@ -1,0 +1,25 @@
+{
+  "id": "slaac",
+  "says": [
+    "slaac",
+    "stateless address autoconfiguration",
+    "autoconfiguration ipv6"
+  ],
+  "name": {
+    "EN": "SLAAC (IPv6 address autoconfiguration)",
+    "FR": "SLAAC (autoconfiguration des adresses IPv6)"
+  },
+  "what": {
+    "EN": "The way a device makes its own IPv6 address. The router announces the network's prefix, most often a /64 marked for that use; the device adds the second half by itself, checks that nobody has it, and uses it. No server keeps a list.",
+    "FR": "La façon dont un appareil fabrique lui-même son adresse IPv6. Le routeur annonce le préfixe du réseau, le plus souvent un /64 marqué pour cet usage ; l'appareil y ajoute seul la seconde moitié, vérifie que personne ne l'a, et s'en sert. Aucun serveur ne tient de liste."
+  },
+  "example": {
+    "EN": "The router announces `2001:db8:1:20::/64`; the PC takes `2001:db8:1:20:a1b2:c3d4:e5f6:7`.",
+    "FR": "Le routeur annonce `2001:db8:1:20::/64` ; le PC prend `2001:db8:1:20:a1b2:c3d4:e5f6:7`."
+  },
+  "confused": {
+    "EN": "DHCPv6, where a server gives the address and remembers it. SLAAC can replace it for addresses; the DNS server then comes in the same announcement, or from a DHCPv6 that only gives settings. It changes nothing for IPv4, which is set up separately.",
+    "FR": "DHCPv6, où un serveur donne l'adresse et s'en souvient. SLAAC peut le remplacer pour les adresses ; le serveur DNS vient alors dans la même annonce, ou d'un DHCPv6 qui ne donne que des réglages. Cela ne change rien pour l'IPv4, qui se règle à part."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc4862"
+}

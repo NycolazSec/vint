@@ -1,15 +1,16 @@
 {
   "id": "same-address-on-two-machines",
   "asks": [
-    "same ip|same address|both have|meme ip|meme adresse|both use|duplicate ip|two macs|deux mac|different macs|two different macs",
+    "same ip|same address|both have|meme ip|meme adresse|both use|duplicate ip|two macs|deux mac|different macs|two different macs|changes mac",
     "192.168.*|10.*|172.*|ip|address|adresse",
-    "drop*|disconnect*|cut*|coup*|conflict*|conflit*|deconnect*|offline|hors ligne|why|pourquoi|unstable|keeps|problem*|probleme*|every time|each time"
+    "drop*|disconnect*|cut*|coup*|conflict*|conflit*|deconnect*|offline|hors ligne|why|pourquoi|unstable|keeps|problem*|probleme*|every time|each time|disappear*|sometimes|disparait|parfois|every few"
   ],
-  "unless": "docker|container*|conteneur*|vpn|public*|router and|virtual ip|vrrp|website*|port|ping|repond|replies",
+  "unless": "docker|container*|conteneur*|vpn|public*|router and|virtual ip|vrrp|website*|port|ping|repond|replies|two houses|different houses|two homes|maisons|neighbo*|voisin*",
   "examples": {
     "EN": [
       "my desktop and my server both have 192.168.1.34, is that why my ssh session drops?",
-      "arp -a shows one address switching between two MACs every few seconds and my printer goes offline, why?"
+      "arp -a shows one address switching between two MACs every few seconds and my printer goes offline, why?",
+      "my printer disappears every few minutes and the router shows two different MACs for 192.168.1.60, why?"
     ],
     "FR": [
       "mon PC et mon serveur ont la même adresse 192.168.1.34, c'est pour ça que ma session SSH coupe ?"

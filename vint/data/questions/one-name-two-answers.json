@@ -1,0 +1,33 @@
+{
+  "id": "one-name-two-answers",
+  "asks": [
+    "resolve*|resolv*|dns|name|nom|resoud*|resolution|pointer|point",
+    "private address|local address|private ip|local ip|adresse privee|adresse locale|ip privee|ip locale",
+    "at home|a la maison|chez moi|inside|on my wifi|dedans|interne|sur mon wifi",
+    "away|outside|dehors|exterieur|different|public|autre adresse|en deplacement"
+  ],
+  "unless": "times out|marche pas|does not work|public dns|a record in public",
+  "examples": {
+    "EN": [
+      "can I make nas.example.com resolve to a private address at home and another one when I am away?"
+    ],
+    "FR": [
+      "puis-je faire pointer nas.example.com vers une adresse privée à la maison et une autre quand je suis à l'extérieur ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes: it is called split DNS.** The world's DNS gives the public address; the DNS of your home gives the private one, to your devices only.",
+      "1. In the public DNS of your domain: `nas.example.com` → your public address.\n2. In the DNS your home uses (Pi-hole, AdGuard Home, Unbound, sometimes the router): `nas.example.com` → `192.168.1.20`.\n3. The router's DHCP must give **that** DNS, and only that one: with a second, public one, devices would get one answer or the other.",
+      "What can upset it: a browser or phone with its own encrypted DNS (\"private DNS\", DNS over HTTPS) may not ask yours; and a device that comes home keeps the old answer until its TTL ends. Take a short one, 300 seconds.\n\nThe certificate stays valid on both sides: it is made for the name, not the address."
+    ],
+    "FR": [
+      "**Oui : cela s'appelle le split DNS.** Le DNS du monde donne l'adresse publique ; celui de la maison donne l'adresse privée, à tes appareils seulement.",
+      "1. Dans le DNS public de ton domaine : `nas.example.com` → ton adresse publique.\n2. Dans le DNS que ta maison utilise (Pi-hole, AdGuard Home, Unbound, parfois la box) : `nas.example.com` → `192.168.1.20`.\n3. Le DHCP de la box doit donner **ce** DNS, et lui seul : avec un second, public, les appareils auraient une réponse ou l'autre.",
+      "Ce qui peut le gêner : un navigateur ou un téléphone avec son propre DNS chiffré (« DNS privé », DNS par HTTPS) peut ne pas interroger le tien ; et un appareil qui rentre garde l'ancienne réponse jusqu'à la fin de son TTL. Prends-en un court, 300 secondes.\n\nLe certificat reste valable des deux côtés : il est fait pour le nom, pas pour l'adresse."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc9499#section-6"
+  ]
+}

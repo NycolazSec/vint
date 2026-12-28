@@ -6,7 +6,7 @@
     "compose|same network|meme reseau|another container|other container|autre conteneur|two containers|deux conteneurs|two different containers|upstream|backend|database|base de donnees",
     "refuse*|can't|cannot|502|fail*|error|erreur|marche pas|connect*|joindre|reach|why|pourquoi"
   ],
-  "unless": "-p|ports:|publish*|publi*|browser|navigateur|127.0.0.1:*:*",
+  "unless": "-p|ports:|publish*|publi*|browser|navigateur|127.0.0.1:*:*|on the host|sur l'hote|host.docker*",
   "examples": {
     "EN": [
       "my app and postgres are in the same compose file, the app connects to localhost:5432 and gets connection refused, why?"

@@ -1,0 +1,32 @@
+{
+  "id": "same-private-address-elsewhere",
+  "asks": [
+    "same private|same ip|same address|meme adresse|meme ip|192.168.*",
+    "two houses|different houses|another house|neighbour*|neighbor*|two homes|deux maisons|maisons differentes|voisin*|different networks|reseaux differents|elsewhere|somewhere else|ailleurs",
+    "problem*|conflict*|matter*|ok|possible|can|souci|probleme*|conflit*|genant|grave|normal"
+  ],
+  "unless": "vpn|wireguard|tunnel|docker|one lan|single lan|same lan|un seul lan|meme lan|un seul reseau|same network|meme reseau|bridge*|pont",
+  "examples": {
+    "EN": [
+      "if two machines have the same private IP but in two different houses, is that a problem?"
+    ],
+    "FR": [
+      "si deux machines ont la même adresse IP privée mais dans deux maisons différentes, ça pose un problème ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No problem: a private address only means something inside its own network.** Millions of homes have a `192.168.1.10`, and the internet carries none of them.",
+      "What the world sees is a public address, which the router (or the provider, when several customers share one) puts in place of the private one on the way (NAT).",
+      "It becomes a problem the day the two networks are joined: a VPN between the two houses, or yours opened from the other one. A machine then looks for `192.168.1.10` at home and never in the tunnel. If you plan a VPN one day, give each house its own range now, `192.168.40.0/24` and `192.168.50.0/24` for instance."
+    ],
+    "FR": [
+      "**Aucun problème : une adresse privée n'a de sens que dans son propre réseau.** Des millions de maisons ont un `192.168.1.10`, et Internet n'en transporte aucun.",
+      "Ce que le monde voit, c'est une adresse publique, que la box (ou l'opérateur, quand plusieurs clients en partagent une) met à la place de l'adresse privée au passage (NAT).",
+      "Cela devient un problème le jour où les deux réseaux se rejoignent : un VPN entre les deux maisons, ou le tien ouvert depuis l'autre. Une machine cherche alors `192.168.1.10` chez elle, jamais dans le tunnel. Si tu penses à un VPN un jour, donne dès maintenant sa plage à chaque maison, `192.168.40.0/24` et `192.168.50.0/24` par exemple."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1918#section-3"
+  ]
+}

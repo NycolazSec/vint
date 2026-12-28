@@ -1,7 +1,7 @@
 {
   "id": "stateful-firewall",
   "asks": [
-    "stateful|a etats|etat des connexions|unsolicited|established|requests i make|things i request|responses to|reply|replies|reponses|les reponses",
+    "stateful|a etats|etat des connexions|unsolicited|established|requests i make|things i request|responses to|reply|replies|reponses|les reponses|la reponse|the answer*|answers to",
     "firewall*|pare-feu*|pare feu*",
     "mean*|what|how|can|remember*|allow*|block*|c'est quoi|comment|veut dire|does|laisse*"
   ],
@@ -12,7 +12,8 @@
       "can a firewall allow responses to things I request but block new connections coming in?"
     ],
     "FR": [
-      "ça veut dire quoi un pare-feu à états, comment il laisse passer les réponses ?"
+      "ça veut dire quoi un pare-feu à états, comment il laisse passer les réponses ?",
+      "comment le pare-feu sait-il que la réponse d'un site peut rentrer, alors que j'interdis les connexions entrantes ?"
     ]
   },
   "answer": {

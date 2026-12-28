@@ -4,12 +4,13 @@
     "dns|53",
     "tcp",
     "udp",
-    "both|or|need*|only|les deux|ou|besoin|faut|allow*|open*|ouvrir|autoris*"
+    "both|or|need*|only|les deux|ou|besoin|faut|allow*|open*|ouvrir|autoris*|time out|times out|truncated"
   ],
   "unless": "over https|doh|dot|game|syn|nft|nftables|iptables|firewalld|rule|regle",
   "examples": {
     "EN": [
-      "do I need both tcp and udp 53 for a dns server?"
+      "do I need both tcp and udp 53 for a dns server?",
+      "DNS mostly works but large answers time out over TCP, I only allowed UDP 53 on the firewall"
     ],
     "FR": [
       "faut-il ouvrir le port 53 en TCP et en UDP pour un serveur DNS ?"

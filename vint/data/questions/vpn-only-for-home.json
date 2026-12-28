@@ -1,0 +1,34 @@
+{
+  "id": "vpn-only-for-home",
+  "asks": [
+    "vpn|wireguard|openvpn",
+    "home network|my home|my lan|reseau de la maison|chez moi|my house|maison|mon reseau",
+    "normal internet|rest of|only|just|seulement|juste|keep|garder|garde|split tunnel*",
+    "internet|traffic|trafic|browsing|navigation|locally"
+  ],
+  "unless": "can't|cannot|same range|handshake|dns|ping*|verify|check whether|tailscale|port|only internet|only the internet|only for internet|seulement pour internet|seulement internet|keep my lan|garder mon reseau|lan local|reseau local|lan stays|my lan local|for internet traffic only|all my traffic|tout mon trafic",
+  "examples": {
+    "EN": [
+      "can I use a VPN just to reach my home network and keep my normal internet going out locally?"
+    ],
+    "FR": [
+      "puis-je utiliser un VPN seulement pour joindre mon réseau à la maison, et garder mon Internet normal pour le reste ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**That is called a split tunnel, and on WireGuard one line decides it.** On the client, list only what should go into the tunnel:",
+      "```ini\n[Peer]\nAllowedIPs = 10.8.0.0/24, 192.168.1.0/24\n```\n- `10.8.0.0/24`: the tunnel itself. `192.168.1.0/24`: your network at home. Put yours.\n- `0.0.0.0/0, ::/0` instead would send **everything** through home, IPv4 and IPv6.\n- Remove the `DNS =` line, unless you want your home names: with it, every name is asked at home.",
+      "On OpenVPN, the server must not push `redirect-gateway`, only `push \"route 192.168.1.0 255.255.255.0\"`.\n\nTo check, VPN connected: `ip route get 1.1.1.1` must show your usual network card, and `ip route get 192.168.1.20` the tunnel. On an untrusted Wi-Fi, do the reverse and send everything home, IPv6 included: with `0.0.0.0/0` alone, it would go round the tunnel."
+    ],
+    "FR": [
+      "**Cela s'appelle un tunnel partagé (split tunnel), et avec WireGuard une ligne en décide.** Sur le client, n'indique que ce qui doit passer par le tunnel :",
+      "```ini\n[Peer]\nAllowedIPs = 10.8.0.0/24, 192.168.1.0/24\n```\n- `10.8.0.0/24` : le tunnel lui-même. `192.168.1.0/24` : ton réseau à la maison. Mets les tiens.\n- `0.0.0.0/0, ::/0` à la place enverrait **tout** par la maison, IPv4 et IPv6.\n- Retire la ligne `DNS =`, sauf si tu veux les noms de chez toi : avec elle, chaque nom est demandé à la maison.",
+      "Avec OpenVPN, le serveur ne doit pas pousser `redirect-gateway`, seulement `push \"route 192.168.1.0 255.255.255.0\"`.\n\nPour vérifier, VPN connecté : `ip route get 1.1.1.1` doit montrer ta carte réseau habituelle, et `ip route get 192.168.1.20` le tunnel. Sur un Wi-Fi dont tu te méfies, fais l'inverse et envoie tout à la maison, IPv6 compris : avec `0.0.0.0/0` seul, il passerait à côté du tunnel."
+    ]
+  },
+  "source": [
+    "https://www.wireguard.com/#cryptokey-routing",
+    "https://man7.org/linux/man-pages/man8/wg-quick.8.html"
+  ]
+}

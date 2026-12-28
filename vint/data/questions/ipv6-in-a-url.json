@@ -1,0 +1,32 @@
+{
+  "id": "ipv6-in-a-url",
+  "asks": [
+    "http://2*|http://fe80*|http://fd*|https://2*|https://fd*|ipv6",
+    "browser|navigateur|url|curl|firefox|chrome|http://*|https://*",
+    "port|:8080|:8000|:443|crochet*|bracket*"
+  ],
+  "unless": "docker|forward*|redirig*|dns|expose|safe|curl -6|curl -4|firewall|pare-feu|localhost",
+  "examples": {
+    "EN": [
+      "I can't open http://2001:db8::42:8080 in my browser, the server's IPv6 address is 2001:db8::42 and the port 8080"
+    ],
+    "FR": [
+      "je n'arrive pas à ouvrir http://2001:db8::42:8080 dans le navigateur, l'adresse IPv6 du serveur est 2001:db8::42 et le port 8080"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**An IPv6 address goes between square brackets: `http://[2001:db8::42]:8080/`.** Without them, nothing says where the address stops: `2001:db8::42:8080` is itself a valid address, with no port at all.",
+      "- `curl` is the same, with quotes: `curl 'http://[2001:db8::42]:8080/'`.\n- `ping`, `ssh` and `dig` take the address alone, with no brackets: `ssh user@2001:db8::42`. `scp` needs them: `scp file 'user@[2001:db8::42]:'`.\n- Browsers refuse `fe80::` addresses, which need the name of a network card; use the machine's other address.",
+      "A name avoids all this: an AAAA record, then `http://server.example.com:8080/`."
+    ],
+    "FR": [
+      "**Une adresse IPv6 se met entre crochets : `http://[2001:db8::42]:8080/`.** Sans eux, rien ne dit où l'adresse s'arrête : `2001:db8::42:8080` est elle-même une adresse valable, sans aucun port.",
+      "- `curl`, c'est pareil, avec des apostrophes : `curl 'http://[2001:db8::42]:8080/'`.\n- `ping`, `ssh` et `dig` prennent l'adresse seule, sans crochets : `ssh user@2001:db8::42`. `scp` en veut : `scp fichier 'user@[2001:db8::42]:'`.\n- Les navigateurs refusent les adresses `fe80::`, qui ont besoin du nom d'une carte réseau ; prends l'autre adresse de la machine.",
+      "Un nom évite tout cela : un enregistrement AAAA, puis `http://serveur.example.com:8080/`."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc3986#section-3.2.2"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "dns-inside-the-vpn",
+  "asks": [
+    "vpn",
+    "dns",
+    "all|every|toutes|tous|always|forcement|necessarily|leak*|fuite*|go through|passent|passe",
+    "request*|quer*|requete*|lookup*|leak*|fuite*|names|noms"
+  ],
+  "unless": "tailscale|adguard|pihole|pi-hole|fails|not resolve|marche plus|resout plus",
+  "examples": {
+    "EN": [
+      "when I connect to the company VPN, do all my DNS requests go through it?"
+    ],
+    "FR": [
+      "si je me connecte au VPN du travail, est-ce que toutes mes requêtes DNS passent forcément dedans ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Not necessarily: it depends on what the VPN sets when it connects.** Three cases:",
+      "- It gives a DNS server for **everything**: every name you open is asked there, even if the pages themselves do not go through the VPN.\n- It gives one for **its own names only** (`corp.example.com`): the rest is asked at your usual DNS.\n- It gives **none**: nothing changes, and the company's internal names do not work.",
+      "To see it, VPN connected:\n- Linux: `resolvectl status` shows a DNS server per network card, and the domains sent to it (`~.` means all, save for the domains another card names).\n- Windows: `Get-DnsClientNrptPolicy` and `ipconfig /all`.\n- macOS: `scutil --dns`.",
+      "A browser with DNS over HTTPS may ask its own server instead of the system's; some, such as Firefox in its default setting, step back when they notice a VPN. Its settings page says what it uses. And whoever runs the DNS you use can see the names you ask for: on a work VPN, take it for granted."
+    ],
+    "FR": [
+      "**Pas forcément : cela dépend de ce que le VPN règle en se connectant.** Trois cas :",
+      "- Il donne un serveur DNS pour **tout** : chaque nom que tu ouvres y est demandé, même si les pages, elles, ne passent pas par le VPN.\n- Il en donne un pour **ses propres noms** (`corp.example.com`) : le reste est demandé à ton DNS habituel.\n- Il n'en donne **aucun** : rien ne change, et les noms internes de l'entreprise ne marchent pas.",
+      "Pour le voir, VPN connecté :\n- Linux : `resolvectl status` montre un serveur DNS par carte réseau, et les domaines qui y vont (`~.` veut dire tous, sauf les domaines qu'une autre carte nomme).\n- Windows : `Get-DnsClientNrptPolicy` et `ipconfig /all`.\n- macOS : `scutil --dns`.",
+      "Un navigateur réglé sur le DNS par HTTPS peut interroger son propre serveur au lieu de celui du système ; certains, comme Firefox dans son réglage d'origine, s'effacent quand ils remarquent un VPN. Sa page de réglages dit ce qu'il utilise. Et qui tient le DNS que tu utilises voit les noms que tu demandes : sur un VPN de travail, pars de ce principe."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man1/resolvectl.1.html",
+    "https://www.rfc-editor.org/rfc/rfc8598"
+  ]
+}

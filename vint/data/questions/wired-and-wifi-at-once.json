@@ -6,7 +6,7 @@
     "both|two|same time|en meme temps|deux|simultane*|a la fois",
     "ip|ips|address*|adresse*|conflict*|conflit*|normal|used|utilise*|which|lequel"
   ],
-  "unless": "speed|slower|plus lent|vlan*|metric*|metrique*|route*|access point|borne|router's|bond*|agreg*|same ip|meme ip",
+  "unless": "speed|slower|plus lent|vlan*|metric*|metrique*|route*|access point|borne|router's|bond*|agreg*|same ip|meme ip|identical|identique*|the same address|la meme adresse|two pcs|two computers|deux pc|deux ordinateurs|another pc|autre pc|another computer|autre ordinateur",
   "examples": {
     "EN": [
       "can my laptop have a wired and a wifi IP at the same time, or is that an address conflict?"

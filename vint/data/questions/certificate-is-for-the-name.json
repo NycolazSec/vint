@@ -1,14 +1,15 @@
 {
   "id": "certificate-is-for-the-name",
   "asks": [
-    "certificate|certificat|https",
-    "mismatch|does not match|doesn't match|not match|correspond pas|ne correspond|common name|name_invalid|cert_common_name*|nom correspond",
+    "certificate|certificat|https|cert",
+    "mismatch|does not match|doesn't match|not match|correspond pas|ne correspond|common name|name_invalid|cert_common_name*|nom correspond|err_cert_common_name*",
     "https://1*|ip|ip address|adresse ip|192.168*|10.*"
   ],
   "unless": "wildcard",
   "examples": {
     "EN": [
-      "I installed a certificate for nas.example.com but the browser says the name does not match when I open https://192.168.1.20, why?"
+      "I installed a certificate for nas.example.com but the browser says the name does not match when I open https://192.168.1.20, why?",
+      "I installed a cert for nas.example.com but https://192.168.1.50 gives ERR_CERT_COMMON_NAME_INVALID, it is the same box"
     ],
     "FR": [
       "mon certificat est pour nas.example.com mais le navigateur dit que le nom ne correspond pas quand je tape https://192.168.1.20, pourquoi ?"
@@ -16,12 +17,12 @@
   },
   "answer": {
     "EN": [
-      "**A certificate is made for a name, and you typed the address.** The browser compares what is in its address bar with the names written in the certificate, and `192.168.1.20` is not one of them.",
+      "**A certificate is made for a name, and you typed the address.** The browser compares what is in its address bar with the names written in the certificate, and an address like `192.168.1.20` is not one of them.",
       "Open `https://nas.example.com` instead. That name has to lead to the NAS from your network:\n- a local DNS record (router, Pi-hole, AdGuard Home): `nas.example.com` → `192.168.1.20`;\n- or, for one computer, a line in its `hosts` file: `192.168.1.20 nas.example.com`.",
       "Do not get used to accepting the warning: on the day someone really stands in between, it will look the same."
     ],
     "FR": [
-      "**Un certificat est fait pour un nom, et tu as tapé l'adresse.** Le navigateur compare ce qui est dans sa barre d'adresse aux noms écrits dans le certificat, et `192.168.1.20` n'en fait pas partie.",
+      "**Un certificat est fait pour un nom, et tu as tapé l'adresse.** Le navigateur compare ce qui est dans sa barre d'adresse aux noms écrits dans le certificat, et une adresse comme `192.168.1.20` n'en fait pas partie.",
       "Ouvre plutôt `https://nas.example.com`. Ce nom doit mener au NAS depuis ton réseau :\n- un enregistrement DNS local (box, Pi-hole, AdGuard Home) : `nas.example.com` → `192.168.1.20` ;\n- ou, pour un seul ordinateur, une ligne dans son fichier `hosts` : `192.168.1.20 nas.example.com`.",
       "Ne prends pas l'habitude d'accepter l'avertissement : le jour où quelqu'un se place vraiment au milieu, il aura la même tête."
     ]

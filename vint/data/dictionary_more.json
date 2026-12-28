@@ -2681,5 +2681,1100 @@
 "FR": "Régler un mot de passe de serveur."
 },
 "Source": "https://terraria.wiki.gg/wiki/Server"
+},
+{
+"ID": "adguard-home",
+"Name": "AdGuard Home",
+"NameFR": "AdGuard Home",
+"Category": "dns",
+"Protocol": "adguard-home",
+"Exposure": "private",
+"Risk": "high",
+"Ports": [
+3000
+],
+"UDP": null,
+"Aliases": [
+"adguard",
+"adguardhome"
+],
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "DNS server that blocks ads for a whole network; 3000 is its setup page.",
+"FR": "Serveur DNS qui bloque les publicités pour tout un réseau ; 3000 est sa page d'installation."
+},
+"Why": {
+"EN": "Whoever holds its page decides where every name of the house leads; and its DNS (port 53), open to the internet, is used to attack others.",
+"FR": "Qui tient sa page décide où mène chaque nom de la maison ; et son DNS (port 53), ouvert sur Internet, sert à attaquer d'autres personnes."
+},
+"Hint": {
+"EN": "Keep the page and port 53 for your own network; from outside, go through a VPN.",
+"FR": "Garder la page et le port 53 pour son propre réseau ; de l'extérieur, passer par un VPN."
+},
+"Source": "https://github.com/AdguardTeam/AdGuardHome/wiki/Getting-Started"
+},
+{
+"ID": "qbittorrent",
+"Name": "qBittorrent (web interface)",
+"NameFR": "qBittorrent (interface web)",
+"Category": "file-transfer",
+"Protocol": "qbittorrent",
+"Exposure": "private",
+"Risk": "high",
+"Ports": [
+8080
+],
+"UDP": null,
+"Aliases": [
+"qbit",
+"qbittorrent-nox"
+],
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Web interface of the qBittorrent download client.",
+"FR": "Interface web du client de téléchargement qBittorrent."
+},
+"Why": {
+"EN": "Whoever gets in can write files on the machine and have a program run when a download ends.",
+"FR": "Qui y entre peut écrire des fichiers sur la machine et faire lancer un programme à la fin d'un téléchargement."
+},
+"Hint": {
+"EN": "Keep the interface on your own network or behind a VPN. Only the port of the transfers themselves has to be open (6881 in many installations).",
+"FR": "Garder l'interface sur son propre réseau ou derrière un VPN. Seul le port des transferts eux-mêmes doit être ouvert (6881 dans beaucoup d'installations)."
+},
+"Source": "https://docs.linuxserver.io/images/docker-qbittorrent/"
+},
+{
+"ID": "unifi",
+"Name": "UniFi Network",
+"NameFR": "UniFi Network",
+"Category": "administration",
+"Protocol": "unifi",
+"Exposure": "private",
+"Risk": "high",
+"Ports": [
+8443
+],
+"UDP": [
+10001
+],
+"Aliases": [
+"unifi controller",
+"ubiquiti"
+],
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Console that manages Ubiquiti access points, switches and gateways.",
+"FR": "Console qui gère les bornes, switches et passerelles Ubiquiti."
+},
+"Why": {
+"EN": "It holds the settings and the passwords of the whole network.",
+"FR": "Elle contient les réglages et les mots de passe de tout le réseau."
+},
+"Hint": {
+"EN": "Keep it on your own network; from outside, go through a VPN.",
+"FR": "Le garder sur son propre réseau ; de l'extérieur, passer par un VPN."
+},
+"Source": "https://docs.linuxserver.io/images/docker-unifi-network-application/"
+},
+{
+"ID": "keycloak",
+"Name": "Keycloak",
+"NameFR": "Keycloak",
+"Category": "administration",
+"Protocol": "keycloak",
+"Exposure": "restricted",
+"Risk": "medium",
+"Ports": [
+8080,
+8443
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Login server shared by several applications (OpenID Connect, SAML).",
+"FR": "Serveur de connexion commun à plusieurs applications (OpenID Connect, SAML)."
+},
+"Why": {
+"EN": "Its login page has to be reached by those who sign in; its admin console opens every application behind it, and 9000 only gives metrics and health.",
+"FR": "Sa page de connexion doit être joignable par ceux qui se connectent ; sa console d'administration ouvre toutes les applications derrière, et 9000 ne donne que des mesures et l'état."
+},
+"Hint": {
+"EN": "Publish the login page alone, through a reverse proxy with HTTPS. Keep /admin and port 9000 inside.",
+"FR": "Ne publier que la page de connexion, par un proxy inverse en HTTPS. Garder /admin et le port 9000 à l'intérieur."
+},
+"Source": "https://www.keycloak.org/server/all-config"
+},
+{
+"ID": "emby",
+"Name": "Emby",
+"NameFR": "Emby",
+"Category": "web",
+"Protocol": "emby",
+"Exposure": "restricted",
+"Risk": "medium",
+"Ports": [
+8096,
+8920
+],
+"UDP": [
+7359
+],
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Media server: films, series and music in the browser and on the TV.",
+"FR": "Serveur multimédia : films, séries et musique dans le navigateur et sur la télé."
+},
+"Why": {
+"EN": "8096 is in clear text: the password can be read on the way.",
+"FR": "8096 est en clair : le mot de passe peut être lu en chemin."
+},
+"Hint": {
+"EN": "Put it behind a reverse proxy with HTTPS, or a VPN, and keep it up to date.",
+"FR": "Le mettre derrière un proxy inverse en HTTPS, ou un VPN, et le tenir à jour."
+},
+"Source": "https://emby.media/support/articles/Connectivity.html"
+},
+{
+"ID": "sunshine",
+"Name": "Sunshine (game streaming)",
+"NameFR": "Sunshine (jeu à distance)",
+"Category": "remote-access",
+"Protocol": "sunshine",
+"Exposure": "private",
+"Risk": "high",
+"Ports": [
+47989,
+47990
+],
+"UDP": null,
+"Aliases": [
+"moonlight"
+],
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Streams a PC's screen to Moonlight; 47990 is its settings page.",
+"FR": "Diffuse l'écran d'un PC vers Moonlight ; 47990 est sa page de réglages."
+},
+"Why": {
+"EN": "A paired device sees the screen and holds the keyboard and the mouse.",
+"FR": "Un appareil associé voit l'écran et tient le clavier et la souris."
+},
+"Hint": {
+"EN": "Play from outside through a VPN; never open 47990.",
+"FR": "Jouer de l'extérieur par un VPN ; ne jamais ouvrir 47990."
+},
+"Source": "https://docs.lizardbyte.dev/projects/sunshine/latest/md_docs_2getting__started.html"
+},
+{
+"ID": "navidrome",
+"Name": "Navidrome",
+"NameFR": "Navidrome",
+"Category": "web",
+"Protocol": "navidrome",
+"Exposure": "restricted",
+"Risk": "medium",
+"Ports": [
+4533
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Music server, for the browser and for Subsonic apps.",
+"FR": "Serveur de musique, pour le navigateur et les applications Subsonic."
+},
+"Why": {
+"EN": "It speaks HTTP in clear unless given a certificate: passwords can be read on the way.",
+"FR": "Il parle HTTP en clair tant qu'on ne lui donne pas de certificat : les mots de passe peuvent être lus en chemin."
+},
+"Hint": {
+"EN": "Put it behind a reverse proxy with HTTPS, or a VPN, and keep it up to date.",
+"FR": "Le mettre derrière un proxy inverse en HTTPS, ou un VPN, et le tenir à jour."
+},
+"Source": "https://www.navidrome.org/docs/usage/configuration/options/"
+},
+{
+"ID": "photoprism",
+"Name": "PhotoPrism",
+"NameFR": "PhotoPrism",
+"Category": "web",
+"Protocol": "photoprism",
+"Exposure": "restricted",
+"Risk": "medium",
+"Ports": [
+2342
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Photo library with search and faces.",
+"FR": "Photothèque avec recherche et visages."
+},
+"Why": {
+"EN": "One login page stands before all your photos, in clear text on this port.",
+"FR": "Une page de connexion protège toutes les photos, en clair sur ce port."
+},
+"Hint": {
+"EN": "Put it behind a reverse proxy with HTTPS, or a VPN, and keep it up to date.",
+"FR": "Le mettre derrière un proxy inverse en HTTPS, ou un VPN, et le tenir à jour."
+},
+"Source": "https://docs.photoprism.app/getting-started/docker-compose/"
+},
+{
+"ID": "paperless-ngx",
+"Name": "Paperless-ngx",
+"NameFR": "Paperless-ngx",
+"Category": "web",
+"Protocol": "paperless-ngx",
+"Exposure": "restricted",
+"Risk": "high",
+"Ports": [
+8000
+],
+"UDP": null,
+"Aliases": [
+"paperless"
+],
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Archive of scanned papers, searchable.",
+"FR": "Archive de papiers numérisés, avec recherche."
+},
+"Why": {
+"EN": "It holds what identity theft needs: payslips, tax papers, contracts.",
+"FR": "Il contient de quoi usurper une identité : fiches de paie, impôts, contrats."
+},
+"Hint": {
+"EN": "A VPN rather than an open port; if it must be public, a reverse proxy with HTTPS and a second factor.",
+"FR": "Un VPN plutôt qu'un port ouvert ; s'il doit être public, un proxy inverse en HTTPS et un second facteur."
+},
+"Source": "https://docs.paperless-ngx.com/setup/"
+},
+{
+"ID": "homebridge",
+"Name": "Homebridge",
+"NameFR": "Homebridge",
+"Category": "iot",
+"Protocol": "homebridge",
+"Exposure": "private",
+"Risk": "high",
+"Ports": [
+8581
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Makes devices of any brand usable in Apple Home; 8581 is its settings page.",
+"FR": "Rend des appareils de toute marque utilisables dans Maison d'Apple ; 8581 est sa page de réglages."
+},
+"Why": {
+"EN": "Its page installs plugins, so programs, and commands the devices of the house.",
+"FR": "Sa page installe des extensions, donc des programmes, et commande les appareils de la maison."
+},
+"Hint": {
+"EN": "Keep it on your own network; from outside, go through a VPN.",
+"FR": "Le garder sur son propre réseau ; de l'extérieur, passer par un VPN."
+},
+"Source": "https://github.com/homebridge/homebridge-config-ui-x"
+},
+{
+"ID": "zigbee2mqtt",
+"Name": "Zigbee2MQTT",
+"NameFR": "Zigbee2MQTT",
+"Category": "iot",
+"Protocol": "zigbee2mqtt",
+"Exposure": "private",
+"Risk": "high",
+"Ports": [
+8080
+],
+"UDP": null,
+"Aliases": [
+"z2m"
+],
+"Products": null,
+"Banners": null,
+"Insecure": true,
+"HTTP": true,
+"What": {
+"EN": "Bridge between Zigbee devices and MQTT, with a web page.",
+"FR": "Passerelle entre les appareils Zigbee et MQTT, avec une page web."
+},
+"Why": {
+"EN": "The page asks for no password unless one is set, and commands lights, plugs and locks.",
+"FR": "La page ne demande aucun mot de passe tant qu'on n'en règle pas, et commande lampes, prises et serrures."
+},
+"Hint": {
+"EN": "Set auth_token in its settings, and keep it on your own network.",
+"FR": "Régler auth_token dans sa configuration, et le garder sur son propre réseau."
+},
+"Source": "https://www.zigbee2mqtt.io/guide/configuration/frontend.html"
+},
+{
+"ID": "octoprint",
+"Name": "OctoPrint",
+"NameFR": "OctoPrint",
+"Category": "iot",
+"Protocol": "octoprint",
+"Exposure": "private",
+"Risk": "high",
+"Ports": [
+5000
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Web interface of a 3D printer.",
+"FR": "Interface web d'une imprimante 3D."
+},
+"Why": {
+"EN": "It commands a machine that heats to more than 200 degrees, often alone in a room.",
+"FR": "Il commande une machine qui chauffe à plus de 200 degrés, souvent seule dans une pièce."
+},
+"Hint": {
+"EN": "Keep it on your own network; from outside, go through a VPN.",
+"FR": "Le garder sur son propre réseau ; de l'extérieur, passer par un VPN."
+},
+"Source": "https://docs.octoprint.org/en/main/configuration/config_yaml.html"
+},
+{
+"ID": "tautulli",
+"Name": "Tautulli",
+"NameFR": "Tautulli",
+"Category": "monitoring",
+"Protocol": "tautulli",
+"Exposure": "private",
+"Risk": "medium",
+"Ports": [
+8181
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Statistics of a Plex server: who watches what.",
+"FR": "Statistiques d'un serveur Plex : qui regarde quoi."
+},
+"Why": {
+"EN": "It shows the names, addresses and habits of everyone who uses the server.",
+"FR": "Il montre les noms, les adresses et les habitudes de tous ceux qui utilisent le serveur."
+},
+"Hint": {
+"EN": "Keep it on your own network; from outside, go through a VPN.",
+"FR": "Le garder sur son propre réseau ; de l'extérieur, passer par un VPN."
+},
+"Source": "https://docs.linuxserver.io/images/docker-tautulli/"
+},
+{
+"ID": "authentik",
+"Name": "authentik",
+"NameFR": "authentik",
+"Category": "administration",
+"Protocol": "authentik",
+"Exposure": "restricted",
+"Risk": "medium",
+"Ports": [
+9000,
+9443
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Login server shared by several applications.",
+"FR": "Serveur de connexion commun à plusieurs applications."
+},
+"Why": {
+"EN": "Those who sign in have to reach it; its admin account opens every application behind it.",
+"FR": "Ceux qui se connectent doivent l'atteindre ; son compte administrateur ouvre toutes les applications derrière."
+},
+"Hint": {
+"EN": "A reverse proxy with HTTPS in front, a second factor on the admin accounts, and prompt updates.",
+"FR": "Un proxy inverse en HTTPS devant, un second facteur sur les comptes administrateurs, et des mises à jour rapides."
+},
+"Source": "https://docs.goauthentik.io/install-config/install/docker-compose/"
+},
+{
+"ID": "caddy-admin",
+"Name": "Caddy API",
+"NameFR": "API de Caddy",
+"Category": "administration",
+"Protocol": "caddy-admin",
+"Exposure": "private",
+"Risk": "critical",
+"Ports": [
+2019
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": true,
+"HTTP": true,
+"What": {
+"EN": "Interface by which the Caddy web server is configured while it runs.",
+"FR": "Interface par laquelle on règle le serveur web Caddy pendant qu'il tourne."
+},
+"Why": {
+"EN": "It asks for no password: whoever reaches it can send all the sites elsewhere.",
+"FR": "Elle ne demande aucun mot de passe : qui l'atteint peut envoyer tous les sites ailleurs."
+},
+"Hint": {
+"EN": "Leave it on localhost:2019, its default; in a container, do not publish this port.",
+"FR": "La laisser sur localhost:2019, son réglage d'origine ; dans un conteneur, ne pas publier ce port."
+},
+"Source": "https://caddyserver.com/docs/api"
+},
+{
+"ID": "code-server",
+"Name": "code-server (VS Code in the browser)",
+"NameFR": "code-server (VS Code dans le navigateur)",
+"Category": "administration",
+"Protocol": "code-server",
+"Exposure": "private",
+"Risk": "critical",
+"Ports": [
+8080
+],
+"UDP": null,
+"Aliases": [
+"vscode server",
+"vs code server"
+],
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Visual Studio Code in a web page, with a terminal.",
+"FR": "Visual Studio Code dans une page web, avec un terminal."
+},
+"Why": {
+"EN": "Whoever gets in has a terminal on the machine, with your files and your keys.",
+"FR": "Qui y entre a un terminal sur la machine, avec vos fichiers et vos clés."
+},
+"Hint": {
+"EN": "Leave it on 127.0.0.1 and reach it through an SSH tunnel: ssh -L 8080:127.0.0.1:8080 user@server.",
+"FR": "Le laisser sur 127.0.0.1 et y accéder par un tunnel SSH : ssh -L 8080:127.0.0.1:8080 utilisateur@serveur."
+},
+"Source": "https://coder.com/docs/code-server/guide"
+},
+{
+"ID": "mealie",
+"Name": "Mealie",
+"NameFR": "Mealie",
+"Category": "web",
+"Protocol": "mealie",
+"Exposure": "restricted",
+"Risk": "low",
+"Ports": [
+9925,
+9000
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Recipe book and meal planner.",
+"FR": "Livre de recettes et planning des repas."
+},
+"Why": {
+"EN": "Little to steal in it, but one flaw in an open application is a way into the machine.",
+"FR": "Peu à y voler, mais une faille dans une application ouverte est une entrée vers la machine."
+},
+"Hint": {
+"EN": "Put it behind a reverse proxy with HTTPS, or a VPN, and keep it up to date.",
+"FR": "Le mettre derrière un proxy inverse en HTTPS, ou un VPN, et le tenir à jour."
+},
+"Source": "https://docs.mealie.io/documentation/getting-started/installation/sqlite/"
+},
+{
+"ID": "calibre-web",
+"Name": "Calibre-Web",
+"NameFR": "Calibre-Web",
+"Category": "web",
+"Protocol": "calibre-web",
+"Exposure": "restricted",
+"Risk": "medium",
+"Ports": [
+8083
+],
+"UDP": null,
+"Aliases": [
+"calibreweb"
+],
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Library of e-books in the browser.",
+"FR": "Bibliothèque de livres numériques dans le navigateur."
+},
+"Why": {
+"EN": "It starts with a default account that everyone knows.",
+"FR": "Il démarre avec un compte par défaut connu de tous."
+},
+"Hint": {
+"EN": "Change the default password before anything else; then a reverse proxy with HTTPS, or a VPN.",
+"FR": "Changer le mot de passe d'origine avant toute chose ; puis un proxy inverse en HTTPS, ou un VPN."
+},
+"Source": "https://github.com/janeczku/calibre-web"
+},
+{
+"ID": "kavita",
+"Name": "Kavita",
+"NameFR": "Kavita",
+"Category": "web",
+"Protocol": "kavita",
+"Exposure": "restricted",
+"Risk": "low",
+"Ports": [
+5000
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Reader for comics, manga and books.",
+"FR": "Lecteur de BD, de mangas et de livres."
+},
+"Why": {
+"EN": "It speaks HTTP in clear on this port: the password can be read on the way.",
+"FR": "Il parle HTTP en clair sur ce port : le mot de passe peut être lu en chemin."
+},
+"Hint": {
+"EN": "Put it behind a reverse proxy with HTTPS, or a VPN, and keep it up to date.",
+"FR": "Le mettre derrière un proxy inverse en HTTPS, ou un VPN, et le tenir à jour."
+},
+"Source": "https://wiki.kavitareader.com/installation/docker/dockerhub/"
+},
+{
+"ID": "sabnzbd",
+"Name": "SABnzbd",
+"NameFR": "SABnzbd",
+"Category": "file-transfer",
+"Protocol": "sabnzbd",
+"Exposure": "private",
+"Risk": "high",
+"Ports": [
+8080
+],
+"UDP": null,
+"Aliases": [
+"sab nzbd"
+],
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Download client for Usenet, with a web page.",
+"FR": "Client de téléchargement Usenet, avec une page web."
+},
+"Why": {
+"EN": "Whoever gets in can write files on the machine and have scripts run after a download.",
+"FR": "Qui y entre peut écrire des fichiers sur la machine et faire lancer des scripts après un téléchargement."
+},
+"Hint": {
+"EN": "Keep it on your own network; from outside, go through a VPN.",
+"FR": "Le garder sur son propre réseau ; de l'extérieur, passer par un VPN."
+},
+"Source": "https://docs.linuxserver.io/images/docker-sabnzbd/"
+},
+{
+"ID": "guacamole",
+"Name": "Apache Guacamole",
+"NameFR": "Apache Guacamole",
+"Category": "remote-access",
+"Protocol": "guacamole",
+"Exposure": "restricted",
+"Risk": "high",
+"Ports": [
+8080
+],
+"UDP": null,
+"Aliases": [
+"guacd"
+],
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Remote desktops and SSH in the browser; 4822 is its inner service, guacd.",
+"FR": "Bureaux à distance et SSH dans le navigateur ; 4822 est son service interne, guacd."
+},
+"Why": {
+"EN": "One password there opens every machine it knows, and guacd asks for none.",
+"FR": "Un mot de passe y ouvre toutes les machines qu'il connaît, et guacd n'en demande aucun."
+},
+"Hint": {
+"EN": "HTTPS and a second factor in front of the page; never open 4822.",
+"FR": "HTTPS et un second facteur devant la page ; ne jamais ouvrir 4822."
+},
+"Source": "https://guacamole.apache.org/doc/gug/configuring-guacamole.html"
+},
+{
+"ID": "duplicati",
+"Name": "Duplicati",
+"NameFR": "Duplicati",
+"Category": "file-transfer",
+"Protocol": "duplicati",
+"Exposure": "private",
+"Risk": "high",
+"Ports": [
+8200
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Backup program with a web page.",
+"FR": "Programme de sauvegarde avec une page web."
+},
+"Why": {
+"EN": "It reads all the files it saves, can restore them elsewhere, and holds the keys of the storage.",
+"FR": "Il lit tous les fichiers qu'il sauvegarde, peut les restaurer ailleurs, et détient les clés du stockage."
+},
+"Hint": {
+"EN": "Keep it on your own network; from outside, go through a VPN.",
+"FR": "Le garder sur son propre réseau ; de l'extérieur, passer par un VPN."
+},
+"Source": "https://docs.linuxserver.io/images/docker-duplicati/"
+},
+{
+"ID": "lidarr",
+"Name": "Lidarr",
+"NameFR": "Lidarr",
+"Category": "file-transfer",
+"Protocol": "lidarr",
+"Exposure": "private",
+"Risk": "medium",
+"Ports": [
+8686
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Manages a music collection and its downloads.",
+"FR": "Gère une collection de musique et ses téléchargements."
+},
+"Why": {
+"EN": "Its page holds the keys of the download clients and writes files on the machine.",
+"FR": "Sa page contient les clés des clients de téléchargement et écrit des fichiers sur la machine."
+},
+"Hint": {
+"EN": "Keep it on your own network; from outside, go through a VPN.",
+"FR": "Le garder sur son propre réseau ; de l'extérieur, passer par un VPN."
+},
+"Source": "https://docs.linuxserver.io/images/docker-lidarr/"
+},
+{
+"ID": "bazarr",
+"Name": "Bazarr",
+"NameFR": "Bazarr",
+"Category": "file-transfer",
+"Protocol": "bazarr",
+"Exposure": "private",
+"Risk": "medium",
+"Ports": [
+6767
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Looks for subtitles for Sonarr and Radarr.",
+"FR": "Cherche des sous-titres pour Sonarr et Radarr."
+},
+"Why": {
+"EN": "It holds the keys of Sonarr and Radarr, and writes beside the videos.",
+"FR": "Il contient les clés de Sonarr et Radarr, et écrit à côté des vidéos."
+},
+"Hint": {
+"EN": "Keep it on your own network; from outside, go through a VPN.",
+"FR": "Le garder sur son propre réseau ; de l'extérieur, passer par un VPN."
+},
+"Source": "https://docs.linuxserver.io/images/docker-bazarr/"
+},
+{
+"ID": "jackett",
+"Name": "Jackett",
+"NameFR": "Jackett",
+"Category": "file-transfer",
+"Protocol": "jackett",
+"Exposure": "private",
+"Risk": "medium",
+"Ports": [
+9117
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": true,
+"HTTP": true,
+"What": {
+"EN": "Lets other applications search on many trackers.",
+"FR": "Permet à d'autres applications de chercher sur de nombreux trackers."
+},
+"Why": {
+"EN": "It holds your accounts on each site, and has no password until you set one.",
+"FR": "Il contient vos comptes sur chaque site, et n'a pas de mot de passe tant qu'on n'en règle pas."
+},
+"Hint": {
+"EN": "Keep it on your own network; from outside, go through a VPN.",
+"FR": "Le garder sur son propre réseau ; de l'extérieur, passer par un VPN."
+},
+"Source": "https://github.com/Jackett/Jackett"
+},
+{
+"ID": "komga",
+"Name": "Komga",
+"NameFR": "Komga",
+"Category": "web",
+"Protocol": "komga",
+"Exposure": "restricted",
+"Risk": "low",
+"Ports": [
+25600
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Server for comics, manga and books.",
+"FR": "Serveur de BD, de mangas et de livres."
+},
+"Why": {
+"EN": "It speaks HTTP in clear on this port: the password can be read on the way.",
+"FR": "Il parle HTTP en clair sur ce port : le mot de passe peut être lu en chemin."
+},
+"Hint": {
+"EN": "Put it behind a reverse proxy with HTTPS, or a VPN, and keep it up to date.",
+"FR": "Le mettre derrière un proxy inverse en HTTPS, ou un VPN, et le tenir à jour."
+},
+"Source": "https://komga.org/docs/installation/configuration/"
+},
+{
+"ID": "homarr",
+"Name": "Homarr",
+"NameFR": "Homarr",
+"Category": "administration",
+"Protocol": "homarr",
+"Exposure": "private",
+"Risk": "medium",
+"Ports": [
+7575
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Home page that gathers the applications of a server.",
+"FR": "Page d'accueil qui rassemble les applications d'un serveur."
+},
+"Why": {
+"EN": "It lists everything you run, and holds the keys of the applications it talks to.",
+"FR": "Elle énumère tout ce que vous faites tourner, et contient les clés des applications à qui elle parle."
+},
+"Hint": {
+"EN": "Keep it on your own network; from outside, go through a VPN.",
+"FR": "Le garder sur son propre réseau ; de l'extérieur, passer par un VPN."
+},
+"Source": "https://homarr.dev/docs/getting-started/installation/docker/"
+},
+{
+"ID": "dockge",
+"Name": "Dockge",
+"NameFR": "Dockge",
+"Category": "administration",
+"Protocol": "dockge",
+"Exposure": "private",
+"Risk": "critical",
+"Ports": [
+5001
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Web page that manages Docker Compose stacks.",
+"FR": "Page web qui gère des piles Docker Compose."
+},
+"Why": {
+"EN": "Whoever gets in starts any container, so holds the whole server.",
+"FR": "Qui y entre lance n'importe quel conteneur, donc tient tout le serveur."
+},
+"Hint": {
+"EN": "Keep it on your own network; from outside, go through a VPN.",
+"FR": "Le garder sur son propre réseau ; de l'extérieur, passer par un VPN."
+},
+"Source": "https://github.com/louislam/dockge"
+},
+{
+"ID": "actual-budget",
+"Name": "Actual Budget",
+"NameFR": "Actual Budget",
+"Category": "web",
+"Protocol": "actual-budget",
+"Exposure": "restricted",
+"Risk": "medium",
+"Ports": [
+5006
+],
+"UDP": null,
+"Aliases": [
+"actualbudget"
+],
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Personal budget, kept on your own server.",
+"FR": "Budget personnel, gardé sur son propre serveur."
+},
+"Why": {
+"EN": "One password stands before all your accounts and spending.",
+"FR": "Un seul mot de passe protège tous vos comptes et vos dépenses."
+},
+"Hint": {
+"EN": "Put it behind a reverse proxy with HTTPS, or a VPN, and keep it up to date.",
+"FR": "Le mettre derrière un proxy inverse en HTTPS, ou un VPN, et le tenir à jour."
+},
+"Source": "https://actualbudget.org/docs/install/docker/"
+},
+{
+"ID": "stirling-pdf",
+"Name": "Stirling PDF",
+"NameFR": "Stirling PDF",
+"Category": "web",
+"Protocol": "stirling-pdf",
+"Exposure": "private",
+"Risk": "medium",
+"Ports": [
+8080
+],
+"UDP": null,
+"Aliases": [
+"stirling"
+],
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Tools for PDF files in the browser.",
+"FR": "Outils pour fichiers PDF dans le navigateur."
+},
+"Why": {
+"EN": "Opened to all, it lets strangers use your machine, and each file sent to it is one more chance to find a flaw.",
+"FR": "Ouvert à tous, il laisse des inconnus se servir de votre machine, et chaque fichier envoyé est une occasion de plus de trouver une faille."
+},
+"Hint": {
+"EN": "Keep it on your own network; from outside, go through a VPN.",
+"FR": "Le garder sur son propre réseau ; de l'extérieur, passer par un VPN."
+},
+"Source": "https://github.com/Stirling-Tools/Stirling-PDF"
+},
+{
+"ID": "changedetection",
+"Name": "changedetection.io",
+"NameFR": "changedetection.io",
+"Category": "monitoring",
+"Protocol": "changedetection",
+"Exposure": "private",
+"Risk": "medium",
+"Ports": [
+5000
+],
+"UDP": null,
+"Aliases": [
+"changedetection.io"
+],
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Watches web pages and tells when they change.",
+"FR": "Surveille des pages web et prévient quand elles changent."
+},
+"Why": {
+"EN": "Whoever gets in can have your server open any address, those of your own network included.",
+"FR": "Qui y entre peut faire ouvrir n'importe quelle adresse à votre serveur, y compris celles de votre réseau."
+},
+"Hint": {
+"EN": "Set a password, and keep it on your own network or behind a VPN.",
+"FR": "Régler un mot de passe, et le garder sur son propre réseau ou derrière un VPN."
+},
+"Source": "https://github.com/dgtlmoon/changedetection.io"
+},
+{
+"ID": "beszel",
+"Name": "Beszel",
+"NameFR": "Beszel",
+"Category": "monitoring",
+"Protocol": "beszel",
+"Exposure": "private",
+"Risk": "medium",
+"Ports": [
+8090
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Watches the load of several servers and of their containers.",
+"FR": "Surveille la charge de plusieurs serveurs et de leurs conteneurs."
+},
+"Why": {
+"EN": "It lists your servers, their addresses and what runs on them.",
+"FR": "Il énumère vos serveurs, leurs adresses et ce qui y tourne."
+},
+"Hint": {
+"EN": "Keep it on your own network; from outside, go through a VPN.",
+"FR": "Le garder sur son propre réseau ; de l'extérieur, passer par un VPN."
+},
+"Source": "https://beszel.dev/guide/hub-installation"
+},
+{
+"ID": "tdarr",
+"Name": "Tdarr",
+"NameFR": "Tdarr",
+"Category": "file-transfer",
+"Protocol": "tdarr",
+"Exposure": "private",
+"Risk": "medium",
+"Ports": [
+8265,
+8266
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Converts a video library; 8266 is for its other machines.",
+"FR": "Convertit une vidéothèque ; 8266 sert à ses autres machines."
+},
+"Why": {
+"EN": "Its plugins are programs that run on the server, on your own files.",
+"FR": "Ses extensions sont des programmes qui tournent sur le serveur, sur vos propres fichiers."
+},
+"Hint": {
+"EN": "Keep it on your own network; from outside, go through a VPN.",
+"FR": "Le garder sur son propre réseau ; de l'extérieur, passer par un VPN."
+},
+"Source": "https://docs.tdarr.io/docs/installation/docker/run-compose"
+},
+{
+"ID": "crowdsec",
+"Name": "CrowdSec (local API)",
+"NameFR": "CrowdSec (API locale)",
+"Category": "monitoring",
+"Protocol": "crowdsec",
+"Exposure": "private",
+"Risk": "medium",
+"Ports": [
+8080,
+6060
+],
+"UDP": null,
+"Aliases": null,
+"Products": null,
+"Banners": null,
+"Insecure": false,
+"HTTP": true,
+"What": {
+"EN": "Shares the addresses to block between a machine's logs and its firewall; 6060 gives metrics.",
+"FR": "Fait passer les adresses à bloquer entre les journaux d'une machine et son pare-feu ; 6060 donne des mesures."
+},
+"Why": {
+"EN": "Whoever holds a key of this API decides who is banned, and who is not.",
+"FR": "Qui tient une clé de cette API décide qui est banni, et qui ne l'est pas."
+},
+"Hint": {
+"EN": "Leave it on 127.0.0.1; with several machines, allow only their addresses.",
+"FR": "La laisser sur 127.0.0.1 ; avec plusieurs machines, n'autoriser que leurs adresses."
+},
+"Source": "https://docs.crowdsec.net/docs/configuration/network_management/"
 }
 ]

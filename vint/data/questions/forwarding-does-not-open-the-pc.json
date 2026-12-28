@@ -1,0 +1,34 @@
+{
+  "id": "forwarding-does-not-open-the-pc",
+  "asks": [
+    "forward*|redirig*|redirection*",
+    "router|box|routeur",
+    "firewall*|pare-feu*|pare feu*",
+    "too|also|as well|automatically|on my pc|on the pc|aussi|automatiquement|sur mon pc|sur le pc|sur le serveur|on the server"
+  ],
+  "unless": "difference|ssh -|docker*|which|iptables|nft*|disable*|desactiv*",
+  "examples": {
+    "EN": [
+      "if I forward a port on my router, does that open it in the firewall on my PC too?"
+    ],
+    "FR": [
+      "si je redirige un port sur ma box, ça l'ouvre aussi dans le pare-feu de mon PC ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Two doors, two keys.** The router only sends the packet on to your PC; the PC's own firewall still decides whether to let it in. So it takes a rule there too, unless one lets the program in already.",
+      "On the PC, for port 25565 in TCP for instance (for UDP, write `25565/udp` and `-Protocol UDP`):\n- **Linux (ufw)**: `sudo ufw allow 25565/tcp`\n- **Windows**, PowerShell as administrator:\n```powershell\nNew-NetFirewallRule -DisplayName \"Game server\" -Direction Inbound -Protocol TCP -LocalPort 25565 -Action Allow\n```\n- **macOS**: accept the program when it asks, or *System Settings → Network → Firewall*.",
+      "Then check that a program listens (`ss -ltnup` shows TCP and UDP; on Windows `Get-NetTCPConnection -State Listen`, or `Get-NetUDPEndpoint` for UDP): with no program behind, the port shows closed however well both doors are open. Test from outside, a phone on mobile data for instance, with the program itself when it is UDP."
+    ],
+    "FR": [
+      "**Deux portes, deux clés.** La box ne fait que transmettre le paquet à ton PC ; le pare-feu du PC décide encore de le laisser entrer. Il faut donc aussi une règle là, sauf si une autre laisse déjà entrer le programme.",
+      "Sur le PC, pour le port 25565 en TCP par exemple (en UDP, écris `25565/udp` et `-Protocol UDP`) :\n- **Linux (ufw)** : `sudo ufw allow 25565/tcp`\n- **Windows**, PowerShell en administrateur :\n```powershell\nNew-NetFirewallRule -DisplayName \"Serveur de jeu\" -Direction Inbound -Protocol TCP -LocalPort 25565 -Action Allow\n```\n- **macOS** : accepte le programme quand il demande, ou *Réglages Système → Réseau → Coupe-feu*.",
+      "Vérifie ensuite qu'un programme écoute (`ss -ltnup` montre le TCP et l'UDP ; sous Windows `Get-NetTCPConnection -State Listen`, ou `Get-NetUDPEndpoint` pour l'UDP) : sans programme derrière, le port apparaît fermé même avec les deux portes ouvertes. Teste depuis l'extérieur, un téléphone en données mobiles par exemple, avec le programme lui-même quand c'est de l'UDP."
+    ]
+  },
+  "source": [
+    "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html",
+    "https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule"
+  ]
+}

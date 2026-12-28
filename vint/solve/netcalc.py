@@ -394,7 +394,8 @@ def counts_left(text, used=None):
 
 
 VLSM = (r"\bvlsm\b|\b(?:chop|slice|cut)\w* up\b|\bdecoup\w*|\bsubdivis\w*|\bdivis\w*|\bsplit\b|\bdivide\b|\bcarve\b|\balloue?\w*|\ballocate\b|\bplan d'adressage\b|\baddressing plan\b|"
-        r"\bfit\b[^?]{0,20}\b(?:lans?|networks?|subnets?)\b|\bsous-reseaux? (?:pour|de|adaptes?)\b|\bsubnets? (?:for|of)\b|\breseaux? (?:pour|de taille)\b")
+        r"\bfit\b[^?]{0,20}\b(?:lans?|networks?|subnets?)\b|\bsous-reseaux? (?:pour|de|adaptes?)\b|\bsubnets? (?:for|of)\b|\breseaux? (?:pour|de taille)\b"
+        r"|\b(?:little|least|less|minimum|minimal|peu|moins)\b[^?.]{0,20}\b(?:waste|wasted|wasting|gaspill\w*|perte|perdre)\b")
 
 
 def vlsm(q):
@@ -408,12 +409,22 @@ def vlsm(q):
     if len(ips) != 1 or ips[0][1] > 30:
         return None
     rest = fold(PREFIX.sub(" ", CIDR.sub(" ", t)))
-    m = re.search(rf"((?:(?<![\w.,/])\d+\s*(?:,|;|\bet\b|\band\b|\+)\s*)+\d+)\s*(?:usable |utilisables )?{HOSTS}", rest)
-    needs = [int(x) for x in re.findall(r"\d+", m.group(1))] if m else [int(x) for x in re.findall(rf"(?<![\w.,/])(\d+)\s*(?:usable |utilisables )?(?:(?!each|chacun|sous|sub|et |and )[a-z]+ )?{HOSTS}\b", rest)]
-    room = bool(re.search(r"\b(?:gateways?|passerelles?|routers?|routeurs?)\b", rest) and re.search(r"\b(?:room|leave|leaving|count\w*|plus|includ\w*|compris\w*|reserv\w*|prevoi\w*|compte\w*|place)\b", rest) and not re.search(r"\d+ (?:gateways?|passerelles?|routers?|routeurs?)\b", rest))
+    rest = re.sub(rf"(?<![\w.,/])(\d{{1,2}}) ?(?:x|×|\*|fois|times) ?(\d+)(?=\s*(?:usable |utilisables )?{HOSTS})", lambda m: ", ".join([m[2]] * max(1, int(m[1]))), rest)  # "2 x 100 hosts"
+    said = [int(x) for run in re.findall(rf"((?:(?<![\w.,/])\d+\s*(?:,|;|\bet\b|\band\b|\+)\s*)*(?<![\w.,/])\d+)\s*(?:usable |utilisables )?(?:(?!each|chacun|sous|sub|et |and )[a-z]+ )?{HOSTS}\b", rest) for x in re.findall(r"\d+", run)]
+    needs = list(said)
+    if len(needs) < 2 and "vlsm" in f:  # "réseau A 60 hôtes B 25 C 12"
+        needs = [int(x) for x in re.findall(r"\b[a-h] ?[:=(]? ?(\d+)\b", rest)]
+    in_it = re.search(r"\b(?:gateways?|passerelles?|routers?|routeurs?) (?:compris\w*|inclus\w*|included)\b|\b(?:includ\w*|y compris) (?:the |la |les )?(?:gateways?|passerelles?|routers?|routeurs?)\b", rest)  # already counted
+    room = bool(not in_it and re.search(r"\b(?:gateways?|passerelles?|routers?|routeurs?)\b", rest) and re.search(r"\b(?:room|leave|leaving|count\w*|plus|includ\w*|compris\w*|reserv\w*|prevoi\w*|compte\w*|place)\b", rest) and not re.search(r"\b(?!1 )\d+ (?:gateways?|passerelles?|routers?|routeurs?)\b", rest))
     asked_for, needs = needs, [n + 1 for n in needs] if room else needs  # "and leave room for the gateways"
     if len(needs) < 2 or not all(1 <= n <= 2 ** 30 for n in needs):
         return None
+    left = [int(x) for x in re.findall(r"(?<![\w.,/^])\d+(?![\w%]|[.,]\d)", re.sub(r"\b1 (?:gateway|passerelle|router|routeur)\b", " ", rest))]
+    for n in asked_for:
+        if n in left:
+            left.remove(n)
+    if any(n != len(needs) for n in left) or not in_it and re.search(r"\b(?!1 )\d+ (?:gateways?|passerelles?|routers?|routeurs?)\b", rest):
+        return None  # a number of the question that no subnet answers: better no plan than one with a network missing
     base = net_of(*ips[0])
     order = sorted(range(len(needs)), key=lambda i: -needs[i])
     pres = {i: next(x for x in range(30, -1, -1) if usable(x) >= needs[i]) for i in order}

@@ -1,0 +1,33 @@
+{
+  "id": "all-zeros-route",
+  "asks": [
+    "0.0.0.0/0",
+    "route*|routing|routage|table",
+    "mean*|what|veut dire|c'est quoi|signifie|quoi"
+  ],
+  "unless": "allowedips|allowed ips|wireguard|security group|firewall|pare-feu|metric",
+  "examples": {
+    "EN": [
+      "what does 0.0.0.0/0 mean in a routing table?"
+    ],
+    "FR": [
+      "ça veut dire quoi 0.0.0.0/0 dans une table de routage ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Every address: it is the default route, taken when no other line fits.** `/0` means that no bit has to match, so any destination does.",
+      "It is always the last choice, wherever it stands in the table, because the most precise route wins:\n```text\n0.0.0.0/0        via 192.168.1.1      everything else, so the internet\n192.168.1.0/24   directly on eth0     your own network\n10.8.0.0/24      by wg0               your VPN\n```\nHere `10.8.0.5` goes to the VPN, and `203.0.113.9` to the router.",
+      "Linux writes it `default`: `ip route`. The IPv6 one is `::/0`. In a firewall rule, the same `0.0.0.0/0` means \"from anyone\", which is a different matter altogether: be careful there."
+    ],
+    "FR": [
+      "**Toutes les adresses : c'est la route par défaut, celle qu'on prend quand aucune autre ligne ne convient.** `/0` veut dire qu'aucun bit n'a besoin de correspondre, donc n'importe quelle destination convient.",
+      "C'est toujours le dernier choix, où qu'elle soit dans la table, car la route la plus précise l'emporte :\n```text\n0.0.0.0/0        via 192.168.1.1        tout le reste, donc Internet\n192.168.1.0/24   directement sur eth0   ton propre réseau\n10.8.0.0/24      par wg0                ton VPN\n```\nIci `10.8.0.5` part vers le VPN, et `203.0.113.9` vers la box.",
+      "Linux l'écrit `default` : `ip route`. En IPv6, c'est `::/0`. Dans une règle de pare-feu, le même `0.0.0.0/0` veut dire « depuis n'importe qui », ce qui est une tout autre affaire : fais-y attention."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc4632#section-5.1",
+    "https://www.rfc-editor.org/rfc/rfc1812#section-5.2.4.3"
+  ]
+}

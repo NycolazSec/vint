@@ -1,0 +1,33 @@
+{
+  "id": "big-pages-stall-in-a-tunnel",
+  "asks": [
+    "tunnel|vpn|wireguard|pppoe|gre|ipsec",
+    "some sites|certain sites|certains sites|some websites|big*|large*|gros*|large pages|title|titre",
+    "hang*|stall*|stuck|never load*|nothing|plus rien|bloqu*|freez*|echou*|fail*|then stop*|charge*|load*"
+  ],
+  "unless": "docker|handshake|gaming|speed test|slow*|lent*|nxdomain|servfail|dns|resolve*|resoud*|name not found|nom introuvable|403|404|certificate|certificat",
+  "examples": {
+    "EN": [
+      "since I use a tunnel, some sites load the title and then nothing, small pings pass and large ones with DF fail, any idea?"
+    ],
+    "FR": [
+      "depuis que je passe par un tunnel certains sites chargent le titre puis plus rien, les petits pings passent et les gros échouent, une idée ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The likely cause, when small answers pass and big ones stop: the packets are too big for the tunnel, and nobody tells the sender.** The tunnel takes a few dozen bytes for itself, so its MTU is smaller than 1500. The message \"too big, cut it\" (ICMP type 3 code 4) should reach the site; when a firewall blocks it, the big answers vanish and the small ones pass.",
+      "1. Find the size that passes: `ping -M do -s 1392 1.1.1.1` (Linux), `ping -f -l 1392 1.1.1.1` (Windows). Look for the largest size that answers while one more byte does not, then add 28: that is the MTU. (If every size answers, the cause is elsewhere.)\n2. Set it on the tunnel: `MTU = 1420` in WireGuard's `[Interface]`, less if the line is PPPoE (1412) or if your test says so.\n3. If the tunnel ends on a router that serves other machines, make it correct TCP by itself:\n```bash\nsudo iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu\n```",
+      "And stop blocking ICMP type 3 on the firewalls you hold: when the test above confirms it, that is the cause, and the rest is a way round."
+    ],
+    "FR": [
+      "**La cause probable, quand les petites réponses passent et que les grosses s'arrêtent : les paquets sont trop gros pour le tunnel, et personne ne le dit à l'expéditeur.** Le tunnel prend quelques dizaines d'octets pour lui, sa MTU est donc plus petite que 1500. Le message « trop gros, coupe » (ICMP type 3 code 4) devrait arriver au site ; quand un pare-feu le bloque, les grosses réponses disparaissent et les petites passent.",
+      "1. Trouve la taille qui passe : `ping -M do -s 1392 1.1.1.1` (Linux), `ping -f -l 1392 1.1.1.1` (Windows). Cherche la plus grande taille qui répond alors qu'un octet de plus ne répond pas, puis ajoute 28 : c'est la MTU. (Si toutes les tailles répondent, la cause est ailleurs.)\n2. Règle-la sur le tunnel : `MTU = 1420` dans l'`[Interface]` de WireGuard, moins si la ligne est en PPPoE (1412) ou si ton essai le dit.\n3. Si le tunnel aboutit sur un routeur qui sert d'autres machines, fais-lui corriger le TCP tout seul :\n```bash\nsudo iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu\n```",
+      "Et ne bloque plus l'ICMP type 3 sur les pare-feu que tu tiens : quand l'essai ci-dessus le confirme, c'est lui la cause, et le reste est un détour."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc2923",
+    "https://www.rfc-editor.org/rfc/rfc1191"
+  ]
+}

@@ -5,7 +5,7 @@
     "output|itself|lui meme|lui-meme|the box itself|elle-meme",
     "drop|policy|politique|difference|chain|chaine|iptables|nft*"
   ],
-  "unless": "port forward*|docker*|x11|agent",
+  "unless": "port forward*|docker*|x11|agent|both|tous les deux|les deux|drop everything|tout bloquer|block all|drop all|all output|tout output|mettre tout|block everything|en drop|to drop both",
   "examples": {
     "EN": [
       "on my Debian router the FORWARD policy is DROP and the LAN has no internet, but the server itself does, how is that different from OUTPUT?"
@@ -18,12 +18,12 @@
     "EN": [
       "**OUTPUT is what the server says itself; FORWARD is what it passes on for others.** Your computers' packets come in by one card and leave by the other: they only go through FORWARD.",
       "Let your network out, and the answers back in (`lan0` and `wan0` stand for your two cards):\n```bash\nsudo iptables -A FORWARD -i lan0 -o wan0 -j ACCEPT\nsudo iptables -A FORWARD -i wan0 -o lan0 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT\n```\nKeep the DROP policy: nothing new comes in from outside.",
-      "It also takes `net.ipv4.ip_forward=1`, and NAT towards the internet: `sudo iptables -t nat -A POSTROUTING -o wan0 -j MASQUERADE`. If it worked before the policy, both are already there.\n\nThe third chain, INPUT, is what is addressed to the server itself: SSH, its web page."
+      "It also takes `net.ipv4.ip_forward=1`, and, when your network has private addresses and the internet is on the other side, NAT: `sudo iptables -t nat -A POSTROUTING -o wan0 -j MASQUERADE`. If it worked before the policy, what is needed is already there.\n\nThe third chain, INPUT, is what is addressed to the server itself: SSH, its web page."
     ],
     "FR": [
       "**OUTPUT, c'est ce que le serveur dit lui-même ; FORWARD, ce qu'il passe pour les autres.** Les paquets de tes postes entrent par une carte et sortent par l'autre : ils ne traversent que FORWARD.",
       "Laisse sortir ton réseau, et revenir les réponses (`lan0` et `wan0` désignent tes deux cartes) :\n```bash\nsudo iptables -A FORWARD -i lan0 -o wan0 -j ACCEPT\nsudo iptables -A FORWARD -i wan0 -o lan0 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT\n```\nGarde la politique DROP : rien de nouveau n'entre de l'extérieur.",
-      "Il faut aussi `net.ipv4.ip_forward=1`, et du NAT vers Internet : `sudo iptables -t nat -A POSTROUTING -o wan0 -j MASQUERADE`. Si cela marchait avant la politique, les deux y sont déjà.\n\nLa troisième chaîne, INPUT, concerne ce qui s'adresse au serveur lui-même : SSH, sa page web."
+      "Il faut aussi `net.ipv4.ip_forward=1` et, quand ton réseau a des adresses privées et qu'Internet est de l'autre côté, du NAT : `sudo iptables -t nat -A POSTROUTING -o wan0 -j MASQUERADE`. Si cela marchait avant la politique, ce qu'il faut y est déjà.\n\nLa troisième chaîne, INPUT, concerne ce qui s'adresse au serveur lui-même : SSH, sa page web."
     ]
   },
   "source": [
