@@ -1,0 +1,49 @@
+name: site
+
+# Vint in the browser (site/), published on GitHub Pages: built, opened in Chrome and asked a few questions first.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ["site/**", "vint/data/web.html", "vint/data/*.js", "vint/web.py", "vint/browser.py", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"  # the one of the browser's Python: what is compiled here is what it loads
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: python site/build.py "$RUNNER_TEMP/www/vint"
+      - name: Use it in Chrome, and check that the host only serves files
+        run: CHROME="$(command -v google-chrome)" node site/check.mjs "$RUNNER_TEMP/www/vint" "$RUNNER_TEMP/www/vint/card.png"
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: ${{ runner.temp }}/www/vint
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

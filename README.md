@@ -8,6 +8,8 @@
 <p align="center"><b>Ask your terminal about networks, firewalls and open ports. It computes the answer instead of guessing it.</b><br>
 Offline, in milliseconds, in English and French. The network and security assistant of <a href="https://github.com/NycolazSec/tcpcat">tcpcat</a>.</p>
 
+<p align="center"><b><a href="https://nycolazsec.github.io/vint/">Try it in your browser</a></b>: nothing to install, no account, and nothing you type leaves the page.</p>
+
 <p align="center">
   <a href="https://github.com/NycolazSec/vint/actions/workflows/tests.yml"><img src="https://github.com/NycolazSec/vint/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL-3.0"></a>
@@ -15,6 +17,12 @@ Offline, in milliseconds, in English and French. The network and security assist
 </p>
 
 <p align="center"><img src="assets/demo.gif" alt="Vint in a terminal: a subnet split, a firewall rule simulated before it is shown, a verdict on Redis, and the reading of a 502 error" width="860"></p>
+
+## Try it in your browser
+
+**[nycolazsec.github.io/vint](https://nycolazsec.github.io/vint/)**: the program itself runs
+inside the page (about 9 MB the first time), with no server and no account. The
+questions of the table below open there with their answer.
 
 ## Try it in one command
 
@@ -28,22 +36,22 @@ uvx --from git+https://github.com/NycolazSec/vint vint "With ufw, allow SSH only
 You get the commands to run, what to check before, and how sure Vint is.
 
 With `pipx`: `pipx install git+https://github.com/NycolazSec/vint`, then
-`vint "..."`, `vint` for a conversation, or `vint --web` for the page in your
-browser, with the network diagrams.
+`vint "..."`, `vint` for a conversation, or `vint --web` for the same page on
+your own machine.
 
 | Ask it | What you get |
 |---|---|
-| `Split 10.20.0.0/22 into 4 equal subnets` | the four networks, their size, and how it was worked out |
-| `With nftables, only 203.0.113.10 may reach SSH` | the rules, tried on a simulated firewall first; it warns you before a rule that would lock you out |
-| `Is it safe to open port 3306 to the internet?` | a verdict, why, and what to do instead |
-| `nmap -sV HOST \| vint "What should I fix first?"`, or paste the output of `nmap`, `ss` or tcpcat | the open ports sorted by risk, and what the scan does *not* prove |
-| `What is NAT?`, `TCP vs UDP`, `What does AllowedIPs do?` | a short definition, an example, what people confuse it with, and the official source |
-| `Can other machines reach a container started with -p 8080:80?` | who gets in, why ufw does not stop them, and the `-p` that keeps it to your machine |
-| `How do I delete ufw rule 3?`, `Keep my nftables rules after a reboot` | the commands for the firewall you named, from its manual |
-| `My database listens on 0.0.0.0:3306, who can reach it?` | what that address lets in, from your network and from the internet |
-| `I can't connect to my server over ssh: connection refused` | the likely cause, what the message rules out, the next test to run |
-| `Draw: internet - firewall - switch - web server and database` | the diagram, in the page; cut a link and see what stops working |
-| `Move SSH from 22 to 2222` | the steps, with the old way in kept open until the new one works |
+| [`Split 10.20.0.0/22 into 4 equal subnets`](https://nycolazsec.github.io/vint/#q=Split+10.20.0.0%2F22+into+4+equal+subnets) | the four networks, their size, and how it was worked out |
+| [`With nftables, only 203.0.113.10 may reach SSH`](https://nycolazsec.github.io/vint/#q=With+nftables%2C+only+203.0.113.10+may+reach+SSH) | the rules, tried on a simulated firewall first; it warns you before a rule that would lock you out |
+| [`Is it safe to open port 3306 to the internet?`](https://nycolazsec.github.io/vint/#q=Is+it+safe+to+open+port+3306+to+the+internet%3F) | a verdict, why, and what to do instead |
+| `nmap -sV HOST \| vint "What should I fix first?"`, or [paste the output](https://nycolazsec.github.io/vint/#q=What+should+I+fix+first%3F%0A%0APORT+++++STATE+SERVICE+VERSION%0A22%2Ftcp+++open++ssh+++++OpenSSH+9.6%0A80%2Ftcp+++open++http++++nginx+1.24.0%0A3306%2Ftcp+open++mysql+++MySQL+8.0.36%0A6379%2Ftcp+open++redis+++Redis+key-value+store+7.0.5) of `nmap`, `ss` or tcpcat | the open ports sorted by risk, and what the scan does *not* prove |
+| [`What is NAT?`](https://nycolazsec.github.io/vint/#q=What+is+NAT%3F), [`TCP vs UDP`](https://nycolazsec.github.io/vint/#q=TCP+vs+UDP), [`What does AllowedIPs do?`](https://nycolazsec.github.io/vint/#q=What+does+AllowedIPs+do%3F) | a short definition, an example, what people confuse it with, and the official source |
+| [`Can other machines reach a container started with -p 8080:80?`](https://nycolazsec.github.io/vint/#q=Can+other+machines+reach+a+container+started+with+-p+8080%3A80%3F) | who gets in, why ufw does not stop them, and the `-p` that keeps it to your machine |
+| [`How do I delete ufw rule 3?`](https://nycolazsec.github.io/vint/#q=How+do+I+delete+ufw+rule+3%3F), [`Keep my nftables rules after a reboot`](https://nycolazsec.github.io/vint/#q=Keep+my+nftables+rules+after+a+reboot) | the commands for the firewall you named, from its manual |
+| [`My database listens on 0.0.0.0:3306, who can reach it?`](https://nycolazsec.github.io/vint/#q=My+database+listens+on+0.0.0.0%3A3306%2C+who+can+reach+it%3F) | what that address lets in, from your network and from the internet |
+| [`I can't connect to my server over ssh: connection refused`](https://nycolazsec.github.io/vint/#q=I+can%27t+connect+to+my+server+over+ssh%3A+connection+refused) | the likely cause, what the message rules out, the next test to run |
+| [`Draw: internet - firewall - switch - web server and database`](https://nycolazsec.github.io/vint/#q=Draw%3A+internet+-+firewall+-+switch+-+web+server+and+database) | the diagram, in the page; cut a link and see what stops working |
+| [`Move SSH from 22 to 2222`](https://nycolazsec.github.io/vint/#q=Move+SSH+from+22+to+2222) | the steps, with the old way in kept open until the new one works |
 
 What it cannot work out, it says: *"This question needs a language model"*,
 *"I cannot see your machine from here"*, or it asks back about the word it did
