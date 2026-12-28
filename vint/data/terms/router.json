@@ -14,7 +14,7 @@
     "EN": "A home Wi-Fi router connects devices by cable or Wi-Fi, gives them IP addresses (using DHCP) and passes their data on to the internet."
   },
   "confused": {
-    "EN": "A wireless access point. It only lets devices join a network over Wi-Fi and usually does not give out IP addresses, so large organisations connect it to a wired network with a router."
+    "EN": "A wireless access point. It only lets devices join a network over Wi-Fi and usually does not give out IP addresses, so large organisations connect it to a wired network with a router. A provider's box is usually a router, switch and access point, plus a modem."
   },
   "source": "https://www.rfc-editor.org/rfc/rfc1812"
 }
