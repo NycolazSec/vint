@@ -1,0 +1,34 @@
+{
+  "id": "accepted-ssh-login",
+  "asks": [
+    "accepted password|accepted publickey|accepted keyboard-interactive|accepted login*",
+    "root|from|log|logs|auth.log|journalctl|unknown|not me|pas moi|for"
+  ],
+  "unless": "failed password",
+  "examples": {
+    "EN": [
+      "auth.log shows Accepted password for root from an address I don't know, should I worry?"
+    ],
+    "FR": [
+      "mon journal montre Accepted password for root depuis une adresse que je ne connais pas, c'est grave ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**An `Accepted` line is a login that succeeded. If it was not you, treat the machine as broken into.** First make sure: your own address may have changed, and a backup or a deployment tool logs in too.",
+      "```bash\nlast -aiF | head -20\nsudo journalctl -u ssh -u sshd | grep Accepted\nsudo find /root /home -name authorized_keys -exec cat {} +\n```\nCompare the hours, the addresses and the keys with what you know.",
+      "If nobody can explain it:\n- Cut the machine off from the internet at the provider's console or at the router, without switching it off if you want to understand what happened.\n- Change, from another machine, every password and key that was on it.\n- Install it again from a clean image and put back data only: what an intruder with root left behind cannot be found for sure.",
+      "Then close the way in: keys only (`PasswordAuthentication no`), and `PermitRootLogin no`."
+    ],
+    "FR": [
+      "**Une ligne `Accepted` est une connexion réussie. Si ce n'était pas toi, considère que quelqu'un est entré.** Vérifie d'abord : ta propre adresse a pu changer, et une sauvegarde ou un outil de déploiement se connecte aussi.",
+      "```bash\nlast -aiF | head -20\nsudo journalctl -u ssh -u sshd | grep Accepted\nsudo find /root /home -name authorized_keys -exec cat {} +\n```\nCompare les heures, les adresses et les clés avec ce que tu connais.",
+      "Si personne ne peut l'expliquer :\n- Coupe la machine d'Internet depuis la console de l'hébergeur ou la box, sans l'éteindre si tu veux comprendre ce qui s'est passé.\n- Change, depuis une autre machine, tous les mots de passe et toutes les clés qui s'y trouvaient.\n- Réinstalle-la à partir d'une image propre et ne remets que les données : ce qu'un intrus passé root a laissé ne se retrouve jamais à coup sûr.",
+      "Ferme ensuite l'entrée : des clés seulement (`PasswordAuthentication no`), et `PermitRootLogin no`."
+    ]
+  },
+  "source": [
+    "https://man.openbsd.org/sshd_config#PermitRootLogin",
+    "https://csrc.nist.gov/pubs/sp/800/61/r2/final"
+  ]
+}

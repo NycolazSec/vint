@@ -6,7 +6,7 @@
     "vpn|conflict*|overlap*|conflit*|chevauch*|can't reach|cannot reach|clash*|joindre|joins plus|same range|meme plage",
     "change*|how|fix*|comment|move|avoid*|modifi*|evit*|corrig*|why|pourquoi"
   ],
-  "unless": "by name|par leur nom|par son nom",
+  "unless": "how much|how many|combien|by name|par leur nom|par son nom",
   "examples": {
     "EN": [
       "docker's 172.17.0.0/16 network conflicts with my work vpn, how do I change it?"

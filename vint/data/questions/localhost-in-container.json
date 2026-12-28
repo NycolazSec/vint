@@ -4,7 +4,7 @@
     "localhost|127.0.0.1",
     "container*|conteneur*|docker"
   ],
-  "unless": "-p|publish*|publi*|ports:|only|seulement|uniquement|browser|navigateur|compose|same network|meme reseau|proxy",
+  "unless": "-p|publish*|publi*|ports:|only|seulement|uniquement|browser|navigateur|expose|network_mode|host network",
   "examples": {
     "EN": [
       "inside a docker container, does localhost mean the host?",

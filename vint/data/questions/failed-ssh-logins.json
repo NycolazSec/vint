@@ -4,7 +4,7 @@
     "failed password|invalid user|auth.log|failed login*|tentatives|brute force|bruteforce|login attempts",
     "mean*|got in|hacked|worr*|normal|inquiet*|veut dire|pirate*|danger*|entre|compromised|full of|plein"
   ],
-  "unless": "fail2ban not|how many|combien|permission denied",
+  "unless": "accepted|fail2ban not|how many|combien|permission denied",
   "examples": {
     "EN": [
       "my auth.log is full of failed password for invalid user, did someone get in?"

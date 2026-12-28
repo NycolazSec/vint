@@ -1,0 +1,31 @@
+{
+  "id": "published-on-loopback-only",
+  "asks": [
+    "127.0.0.1:*:*",
+    "ports:|compose",
+    "why|pourquoi|refused|refus*|can't|cannot|marche pas|only|works|from my|depuis|reach*|joindre|acced*"
+  ],
+  "examples": {
+    "EN": [
+      "my compose has ports: 127.0.0.1:3000:3000, it works on the server but not from my desktop, why?"
+    ],
+    "FR": [
+      "mon compose a ports: 127.0.0.1:3000:3000, ça marche sur le serveur mais pas depuis mon PC, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The `127.0.0.1:` in front says: this machine only.** Docker then publishes the port on the loopback address, which no other machine can reach.",
+      "To open it to the local network, name the server's own address rather than everything:\n```yaml\nports:\n  - \"192.168.1.20:3000:3000\"\n```\n`\"3000:3000\"` alone publishes on every address, and goes past ufw's rules on Linux.",
+      "- If a reverse proxy on the same machine serves it, keep `127.0.0.1`: it is the right setting.\n- For yourself, without opening anything: `ssh -L 3000:127.0.0.1:3000 user@SERVER`, then `http://localhost:3000`."
+    ],
+    "FR": [
+      "**Le `127.0.0.1:` placé devant veut dire : cette machine seulement.** Docker publie alors le port sur l'adresse de bouclage, qu'aucune autre machine ne peut joindre.",
+      "Pour l'ouvrir au réseau local, nomme l'adresse du serveur plutôt que toutes :\n```yaml\nports:\n  - \"192.168.1.20:3000:3000\"\n```\n`\"3000:3000\"` tout court publie sur toutes les adresses, et passe outre les règles d'ufw sous Linux.",
+      "- Si un reverse proxy de la même machine le sert, garde `127.0.0.1` : c'est le bon réglage.\n- Pour toi seul, sans rien ouvrir : `ssh -L 3000:127.0.0.1:3000 utilisateur@SERVEUR`, puis `http://localhost:3000`."
+    ]
+  },
+  "source": [
+    "https://docs.docker.com/engine/network/port-publishing/"
+  ]
+}

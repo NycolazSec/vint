@@ -6,7 +6,7 @@
     "22|ssh",
     "router|box|raspberry|pi|server|serveur"
   ],
-  "unless": "blocked|refused|timed out|scan|nmap|docker|-l |tunnel",
+  "unless": "blocked|refused|timed out|scan|nmap|docker|-l |tunnel|lan only|only on my lan|local network|reseau local|without the router|sans la box",
   "examples": {
     "EN": [
       "can I forward port 2222 on my router to 22 on my raspberry pi, and how do I ssh to it?"

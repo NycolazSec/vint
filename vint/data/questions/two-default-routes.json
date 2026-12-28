@@ -1,8 +1,8 @@
 {
   "id": "two-default-routes",
   "asks": [
-    "two default routes|2 default routes|deux routes par defaut|default routes|metric*|metrique*",
-    "wifi|wi-fi|ethernet|both|les deux|lte|4g|at once|en meme temps",
+    "two default routes|2 default routes|deux routes par defaut|default routes|plusieurs routes par defaut|metric*|metrique*",
+    "wifi|wi-fi|ethernet|both|les deux|lte|4g|at once|en meme temps|network cards|two nics|two interfaces|cartes reseau|deux interfaces",
     "metric*|metrique*|which|laquelle|lequel|both|les deux"
   ],
   "unless": "bgp|ospf|rip|eigrp",

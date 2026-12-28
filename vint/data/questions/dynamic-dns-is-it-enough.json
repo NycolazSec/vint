@@ -1,0 +1,32 @@
+{
+  "id": "dynamic-dns-is-it-enough",
+  "asks": [
+    "dynamic dns|dyndns|dyn dns|ddns|dns dynamique|duckdns|no-ip",
+    "enough|suffi*|need|besoin|how|comment|work*|marche|website|site|server|serveur|host*|heberg*"
+  ],
+  "unless": "error|erreur|fails|wrong|not updating|ne se met pas",
+  "examples": {
+    "EN": [
+      "my public IP changes every few days, is dynamic DNS enough to run a website from home?"
+    ],
+    "FR": [
+      "mon IP publique change tous les jours, un DNS dynamique suffit pour héberger un site chez moi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**It solves one half: the name always points to your current address.** Visitors still have to get in:",
+      "1. A public address of your own. Compare the WAN address in the router with the one a \"what is my IP\" site shows: different, or between 100.64.0.0 and 100.127.255.255, and nobody can reach you over IPv4 (CGNAT). Then ask the provider for a public address, use IPv6, or go through a tunnel.\n2. A port forward of 80 and 443, TCP, to the server.\n3. The same ports allowed in the server's own firewall.",
+      "Give the record a short lifetime (TTL), 60 to 300 seconds: after a change, visitors keep the old address that long. The router often has a dynamic DNS client built in; otherwise a small program on the server does it."
+    ],
+    "FR": [
+      "**Il règle une moitié du problème : le nom pointe toujours vers ton adresse du moment.** Il faut encore que les visiteurs puissent entrer :",
+      "1. Une adresse publique à toi. Compare l'adresse WAN affichée par la box et celle que montre un site « quelle est mon IP » : si elles diffèrent, ou si elle est entre 100.64.0.0 et 100.127.255.255, personne ne peut te joindre en IPv4 (CGNAT). Demande alors une adresse publique à l'opérateur, passe par l'IPv6, ou par un tunnel.\n2. Une redirection des ports 80 et 443, en TCP, vers le serveur.\n3. Les mêmes ports autorisés dans le pare-feu du serveur.",
+      "Donne à l'enregistrement une durée courte (TTL), de 60 à 300 secondes : après un changement, les visiteurs gardent l'ancienne adresse ce temps-là. La box a souvent un client de DNS dynamique ; sinon, un petit programme sur le serveur s'en charge."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc2136",
+    "https://www.rfc-editor.org/rfc/rfc6598"
+  ]
+}

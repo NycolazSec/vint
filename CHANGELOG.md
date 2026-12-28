@@ -11,7 +11,7 @@ Vint's language model is not released: these are the states of the code.
 - A range without some others: `AllowedIPs for everything except 192.168.1.0/24`,
   `exclude 10.1.0.0/16 from 10.0.0.0/8`, in IPv4 and IPv6. The shortest list of
   blocks, computed two ways, and what it changes for WireGuard.
-- 62 questions people often ask, one card each, with its official pages
+- 69 questions people often ask, one card each, with its official pages
   (`vint/data/questions`): two programs on one port, a forwarded port that
   still looks closed, ping that works when SSH does not, port 25 blocked by the
   provider, speakers that vanish behind a VLAN. When none answers, the closest
@@ -21,6 +21,10 @@ Vint's language model is not released: these are the states of the code.
   block, path MTU from a ping, UDP datagrams, PoE budget, SNR, lost dBm, the
   smallest possible ping over a distance, reverse DNS zones, `180 MB/s` against
   a 2 Gb/s line.
+- Everyday sums (`vint/solve/sums.py`): milliseconds per tick, upload for 16
+  players, disk space for cameras, packet loss, availability, ports in a range,
+  when a cached DNS answer or a lease ends, the MTU left inside a tunnel, which
+  of two routes wins, two addresses that cannot see each other.
 - A line of `ss` or `netstat` pasted with a question: who can reach that port,
   and what it is for. The same for a `[UFW BLOCK]` line of the log: who tried,
   which number is the port, and the rule to write, or why to leave it blocked.
@@ -35,7 +39,9 @@ Vint's language model is not released: these are the states of the code.
 - Fixed: a program listening on `127.0.0.1` was said to be on an address no
   machine can use; `192.168.1.250` was read as a mask next to a /23; `docker run
   -p 80:80` was answered as if it opened Docker's own API; `EXPOSE 8080` was
-  answered with port 3000.
+  answered with port 3000; an Ethernet cable was taken for the EtherNet/IP
+  industrial protocol; dynamic DNS was judged as a DNS server; "sauf que" (but)
+  took one address out of another.
 
 ## 3.2.0 - 2026-12-28
 

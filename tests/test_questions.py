@@ -71,6 +71,18 @@ def test_a_question_about_something_else_gets_no_card(q):
     assert faq.found(q, "en") is None
 
 
+@pytest.mark.parametrize("q, never", [
+    ("How do I block an app in the Windows firewall on private networks?", "windows-allow-a-program"),
+    ("How do I stop my router from forwarding port 2222 to 22 on my server?", "forward-another-port-to-ssh"),
+    ("Can I use another port than 22 for ssh on my server, on my LAN only, without the router forwarding it?", "forward-another-port-to-ssh"),
+    ("auth.log says Accepted password for root from 203.0.113.9, should I worry?", "failed-ssh-logins"),
+])
+def test_the_opposite_question_never_gets_the_card(q, never):
+    """Each was answered with the contrary of what it needs, before a review by Codex."""
+    c = faq.found(q, "en")
+    assert c is None or c["id"] != never
+
+
 @pytest.mark.parametrize("q, card", [
     ("whats the difference between an ip and a port", "address-and-port"), ("what does the filtered state look like", None),
     ("linux has two default routes one via wifi metric 600 and one via ethernet metric 100. does it use both at once?", "two-default-routes"),
@@ -89,6 +101,9 @@ def test_close_questions_are_offered_only_when_close():
 # answers that were wrong before the cards and sums of this file's neighbours were written
 @pytest.mark.parametrize("q, never, words", [
     ("Is it safe to run docker run -p 80:80 nginx on my server?", ["2375", "Docker API"], []),
+    ("est ce que je peux jouer en wifi sur mon propre serveur en ethernet si la connexion internet tombe ?", ["EtherNet/IP"], ["Oui"]),
+    ("If my public IP changes every few days is dynamic dns enough to run a website from home?", ["amplification"], ["one half"]),
+    ("a port scan of my own vm says filtered instead of closed. does that mean there is a program listening", ["listens on `127.0.0.1` only"], ["filtered"]),
     ("172.17.0.0/16 is used by Docker and my company VPN also uses 172.17.0.0/16, can that break things?", ["is the network address, no machine"], []),
 ])
 def test_wrong_answers_do_not_come_back(q, never, words):

@@ -5,7 +5,7 @@
     "nmap|scan*|from my laptop|from another|from outside|remote*|depuis un autre|de l'exterieur",
     "closed|ferme*|refused"
   ],
-  "unless": "all 1000|udp",
+  "unless": "all 1000|udp|filtered|filtre*",
   "examples": {
     "EN": [
       "ss shows the port listening but nmap from another machine says closed, why?"

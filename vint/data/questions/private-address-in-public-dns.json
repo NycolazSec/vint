@@ -1,0 +1,30 @@
+{
+  "id": "private-address-in-public-dns",
+  "asks": [
+    "public dns|dns public|enregistrement a|a record|record a|my domain|mon domaine|domain name|nom de domaine",
+    "192.168.*|10.*|172.16.*|private address|adresse privee|private ip|ip privee",
+    "4g|5g|mobile data|outside|exterieur|dehors|internet|from anywhere|public*"
+  ],
+  "unless": "resolver|resolveur|nslookup|vpn|hosts file|fichier hosts|gateway|passerelle",
+  "examples": {
+    "EN": [
+      "I put an A record for my server with 192.168.1.15 in public DNS, it works at home but not over 4G"
+    ],
+    "FR": [
+      "j'ai mis un enregistrement A avec 192.168.1.15 dans le DNS public, ça marche chez moi mais pas en 4G"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**`192.168.1.15` only exists inside your home.** The name is found from everywhere, but each network has its own 192.168.x.x: from outside, that address leads nowhere, or to somebody else's device.",
+      "- **For you alone, from anywhere**: a VPN (WireGuard, Tailscale). The record can stay as it is, it works again once the VPN is up and routes that network.\n- **For the public**: put your public address in the record, forward the port on the router, and allow it in the server's firewall.\n- **For home only**: it works today. It just tells the world which address you use inside, and some routers refuse such answers (DNS rebinding protection)."
+    ],
+    "FR": [
+      "**`192.168.1.15` n'existe que chez toi.** Le nom est trouvé de partout, mais chaque réseau a ses propres 192.168.x.x : de l'extérieur, cette adresse ne mène nulle part, ou chez l'appareil de quelqu'un d'autre.",
+      "- **Pour toi seul, de partout** : un VPN (WireGuard, Tailscale). L'enregistrement peut rester, il remarche dès que le VPN est actif et route ce réseau.\n- **Pour le public** : mets ton adresse publique dans l'enregistrement, redirige le port sur la box, et autorise-le dans le pare-feu du serveur.\n- **Pour la maison seulement** : ça marche déjà. Cela dit juste à tout le monde quelle adresse tu utilises chez toi, et certaines box refusent ces réponses (protection contre le « DNS rebinding »)."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1918#section-3"
+  ]
+}

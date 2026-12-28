@@ -118,7 +118,7 @@ def equal_subnets(q):
     g = _given(q)
     if not g or len(g[0]) != 1 or g[0][0][1] is None or g[1]:
         return None
-    m = re.search(r"\b(\d{1,4}) (?:(?:equal|even|same[- ]sized?|equally sized|identical|different|separate) )?(?:subnets?|networks?|sub-?networks?|sous-reseaux|reseaux|parts|parties|blocks?|blocs?)\b(?: (?:egaux|de meme taille|identiques))?", f)
+    m = re.search(r"\b(\d{1,4}) (?:(?:equal[- ]sized?|equal|even|same[- ]sized?|equally sized|identical|different|separate) )?(?:subnets?|networks?|sub-?networks?|sous-reseaux|reseaux|parts|parties|blocks?|blocs?)\b(?: (?:egaux|de meme taille|identiques))?", f)
     if not m or not re.search(r"\b(?:equal|even|same[- ]size|egaux|meme taille|identiques|identical|out of|split|divid\w*|cut|decoup\w*|coup\w*|divis\w*|partag\w*|from|dans|into)\b", f):
         return None
     if not re.search(r"\b(?:ranges?|plages?|list\w*|usable|utilisables?|what are|quel\w* sont|addresses|adresses|hosts?|hotes?)\b", f) or re.search(r"\b(?:at least|au moins|each (?:with|need)|chacun)\b|\b\d+ (?:hosts?|hotes?|machines?|pcs?)\b|\bvlsm\b", f):
@@ -172,12 +172,18 @@ def networks_of_hosts(q):
 def one_block(q):
     """"can 192.168.10.0/24 and 192.168.11.0/24 be written as one cidr block"."""
     f = q.fold
-    if not re.search(r"\b(?:as|into|in|with|en|par|avec|a) (?:one|a single|1|une? seule?|un|une)\b[^?]{0,20}\b(?:cidr|block|range|prefix|route|subnet|network|bloc|plage|prefixe|reseau|rule|regle)\b|\b(?:combin\w*|merg\w*|fusionn\w*)\b", f):
+    if not re.search(r"\b(?:as|into|in|with|en|par|avec|a) (?:one|a single|1|une? seule?|un|une)\b[^?]{0,20}\b(?:cidr|block|range|prefix|route|subnet|network|bloc|plage|prefixe|reseau|rule|regle)\b|\b(?:combin\w*|merg\w*|fusionn\w*|summar\w*|aggregat\w*|supernet\w*|resum\w*|agreg\w*|englob\w*)\b", f):
         return None
     nets = [(ip, p) for ip, p in (_given(q) or ([], []))[0]]
     if len(nets) < 2 or any(p is None for _, p in nets) or re.search(r"\b(?:vpn|ufw|allow|autoris\w*|bloqu\w*|block (?:access|traffic)|overlap\w*)\b", f):
         return None
     nets = [ipaddress.ip_network(f"{ip}/{p}", strict=False) for ip, p in nets]
+    if len(nets) == 2 and nets[0].prefixlen == nets[1].prefixlen and nets[0] < nets[1] and re.search(r"/\d{1,2} (?:through|thru|to|up to|a|jusqu'a|au) (?:the )?\d", f):  # "10.0.8.0/24 through 10.0.11.0/24"
+        step = nets[0].num_addresses
+        between = (int(nets[1][0]) - int(nets[0][0])) // step + 1
+        if between > 1024:
+            return None
+        nets = [ipaddress.ip_network((int(nets[0][0]) + i * step, nets[0].prefixlen)) for i in range(between)]
     k = nets[0]
     while not all(n.subnet_of(k) for n in nets):
         k = k.supernet()
@@ -262,8 +268,14 @@ def pool(q):
     used = re.search(r"\b(\d{1,5}) (?:active |current |baux actifs|baux|leases?|used|in use|deja|already|adresses? (?:prises|utilisees)|devices?|appareils?|machines?|pcs?|postes?|taken)\b", rest)
     new = re.search(r"\b(\d{1,5}) (?:more|new|nouveaux|nouvelles|additional|extra|de plus|supplementaires|autres|stagiaires)\b", rest)
     asks = re.search(r"\b(?:enough|room|fit|run out|passe|suffi\w*|assez|tient|tiennent|place|how many|combien)\b", rest)
-    if not asks or len(re.findall(r"(?<![\d./])\d+(?![\d./])", rest)) != len([x for x in (used, new) if x]):
+    if not asks or len(re.findall(r"(?<![\d./])\d+(?![\d./])", rest)) != max(1 if re.search(r"\b(?:exclu\w*|reserv\w*|exception\w*|mises de cote|set aside)\b", rest) else 0, len([x for x in (used, new) if x])):
         return None
+    out = re.search(r"\b(\d{1,5}) (?:of (?:those|them|these) )?(?:addresses |adresses |ips? |are |sont |de ces adresses )*(?:excluded|exclues?|reserved|reservees?|exceptions?|mises de cote|set aside)\b", rest)
+    if out and not used and not new:
+        k = int(out.group(1))
+        if not 0 < k < size:
+            return None
+        return _say(q, [q.t(f"**{_n(size - k, q)} adresses à distribuer** : la plage {a} à {b} en compte {_n(size, q)}, moins {_n(k, q)} mises de côté.", f"**{_n(size - k, q)} addresses to give out**: the range {a} to {b} holds {_n(size, q)}, less {_n(k, q)} set aside.")], size - k, "subtraction")
     lines = [q.t(f"**De {a} à {b}, cela fait {_n(size, q)} adresses** ({b} − {a} + 1).", f"**From {a} to {b}, that is {_n(size, q)} addresses** ({b} − {a} + 1).")]
     if used or new:
         u, k = int(used.group(1)) if used else 0, int(new.group(1)) if new else 0
@@ -565,7 +577,8 @@ def meaning(question, lang):
 
 def answer(question, lang, first=False):
     """The Solution of the first reader that knows this sum, or None."""
-    return _read(FIRST if first else READERS, question, lang)
+    from vint.solve import sums
+    return _read(FIRST + sums.READERS if first else READERS, question, lang)
 
 
 def _read(readers, question, lang):

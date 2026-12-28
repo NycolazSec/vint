@@ -22,7 +22,7 @@ def read(question):
     lines = [m for m in LINE.finditer(question) if m.group(2) or m.group(7) or m.group(8).startswith("users:")]
     if not 1 <= len(lines) <= 3:
         return None
-    ask = LINE.sub(" ", question)
+    ask = LINE.sub(lambda m: " " if m.group(8).startswith("users:") or re.match(r"\d+/", m.group(8)) else " " + m.group(8), question)
     out = []
     for m in lines:
         state = (m.group(2) or m.group(7) or "").upper().replace("_", "-").replace("ESTABLISHED", "ESTAB")

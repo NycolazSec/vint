@@ -38,7 +38,7 @@ WEAK = (r"\b(?:sans|aucune?|pas de|no|without|with no|without any) (?:\w+ )?(?:m
         r"|\b(?:mots? de passe|mdp|passwords?|identifiants?|login|credentials)\b[^.?!,;]{0,25}\b(?:partage\w*|shared|faibles?|weak|par defaut|default|habituels?|usual|reutilis\w+|reused|connu\w*)\b"
         r"|\b(?:default|shared|weak|usual|reused|old|vieux|vieil|ancien) (?:\w+ )?(?:mots? de passe|mdp|passwords?|credentials|login)\b|\blets? (?:anyone|everyone|anybody)\b|\blaisse (?:n'importe qui|tout le monde)\b")
 # words of the dictionary's names that name something else in a sentence
-NOT_NAMES = {"turn", "web", "server", "serveur", "api", "game", "source", "mail", "http server", "secure", "files", "remote", "consul", "vault", "nomad", "rust", "spegel", "agent", "proxy", "socks", "monitoring", "service", "database", "base de donnees",
+NOT_NAMES = {"ethernet", "clear text", "en clair", "federation", "interface web", "video streams", "flux video", "turn", "web", "server", "serveur", "api", "game", "source", "mail", "http server", "secure", "files", "remote", "consul", "vault", "nomad", "rust", "spegel", "agent", "proxy", "socks", "monitoring", "service", "database", "base de donnees",
              "tcp", "udp", "tls", "ssl", "domain", "www", "submission", "submissions", "ordonnanceur", "oracle",
              "windows", "tunnel", "vpn", "ai", "ia", "node", "queue", "cluster", "printer", "imprimante", "camera", "routeur", "router", "smart home", "caddy", "courier"}
 KNOWN_AS = {"turn server": "stun-turn", "serveur turn": "stun-turn", "docker": "docker-api", "postgres": "postgresql", "mongo": "mongodb", "mosquitto": "mqtt", "samba": "smb", "bureau a distance": "rdp", "remote desktop": "rdp", "sql server": "mssql", "k8s": "kube-apiserver", "kubernetes": "kube-apiserver",
@@ -144,12 +144,14 @@ def _names():
 
 # "docker run -p 80:80 nginx": the command, not the API that answers on port 2375
 COMMAND = r"(?! (?:run|compose|ps|exec|pull|push|build|logs|inspect|images?|containers?|networks?|volumes?|desktop|start|stop|restart|swarm|stack|hub|file)\b)"
+# "dynamic dns", "a public dns record": a name kept up to date, not a DNS server of one's own
+AFTER_NAME = {"docker": COMMAND, "dns": r"(?<!dynamic dns)(?<!dyn dns)(?<!public dns)(?! (?:dynamique|dyn|public|records?|entr(?:y|ies|ee|ees)|provider|panel|zone|cache)\b)"}
 
 
 def _patterns():
     """[(name, id, compiled)]: several hundred names, more than the re module keeps compiled."""
     if "p" not in _CACHE:
-        _CACHE["p"] = [(name, sid, re.compile(rf"(?<![\w-]){re.escape(name)}(?![\w-]){COMMAND if name == 'docker' else ''}")) for name, sid in _names()]
+        _CACHE["p"] = [(name, sid, re.compile(rf"(?<![\w-]){re.escape(name)}(?![\w-]){AFTER_NAME.get(name, '')}")) for name, sid in _names()]
     return _CACHE["p"]
 
 

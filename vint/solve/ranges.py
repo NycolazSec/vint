@@ -8,7 +8,7 @@ from vint.solve.base import Solution, Statement
 
 QUICK = "https://man7.org/linux/man-pages/man8/wg-quick.8.html"
 SCRIPT = "https://github.com/WireGuard/wireguard-tools/blob/master/src/wg-quick/linux.bash"
-AFTER = r"\b(?:except(?:ing|ed)?(?: for)?|excluding|but(?: not)?|without|minus|leaving out|apart from|other than|sauf|hors|sans|moins|excepte|hormis|a part|en excluant)\b"
+AFTER = r"\b(?:except(?:ing|ed)?(?: for)?(?! that\b)|excluding|but(?: not)?|without|minus|leaving out|apart from|other than|sauf(?! qu)|hors|sans|moins|excepte|hormis|a part|en excluant)\b"
 TAKE = r"\b(?:exclud(?:e|es|ing)|remov(?:e|es|ing)|subtract(?:s|ing)?|tak(?:e|ing)(?: out)?|leav(?:e|ing) out|carv(?:e|ing) out|exclu(?:s|re|ant)|retir(?:e|er|ant)|enlev(?:e|er|ant)|soustra(?:is|ire|yant))\b"
 FROM = r"\b(?:from|out of|of|de|du|des|a)\b"
 TUNNEL = r"\ballowed ?-?ips?\b|\bwire ?guard\b|\bwg\d?\b|\bwg-quick\b|\b(?:split )?tunnel\w*\b|\bvpn\b"

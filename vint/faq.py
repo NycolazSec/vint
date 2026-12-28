@@ -16,7 +16,7 @@ from vint.solve.base import Solution, Statement
 NEAR = 0.45  # share of what the question says, by weight, that a card has to have to be offered as close to it
 MAX = 420  # letters: a long story holds the words of many cards
 ASKS = (r"\?|\b(?:hows?|whys?|whats?|which|whos?|when|wheres?|can|could|do|does|is|are|should|will|would|must|need|want|help|comment|pourquoi|quel\w*|quoi|que|qui|ou|combien|est-ce|puis-je|peut|peux|peuvent|"
-        r"dois|doit|faut|faire|aide|normal|possible|marche|serai\w*|veux|voudrais|sinon|but|mais|cannot|can't|fails?|errors?|erreur|says|dit)\b")
+        r"dois|doit|faut|faire|aide|normal|possible|marche|serai\w*|veux|voudrais|sinon|but|mais|cannot|can't|fails?|errors?|erreur|says|dit|refused?|refusee?|pourtant|rien|nothing|times out)\b")
 
 
 def _pattern(line):
@@ -26,6 +26,17 @@ def _pattern(line):
         p = re.escape(w).replace(r"\*", r"[\w'-]*")
         out.append((r"(?<![\w-])" if w[:1].isalnum() else "") + p + (r"(?![\w-])" if w[-1:].isalnum() else ""))
     return re.compile("|".join(out))
+
+
+# "how do I block a program in the Windows firewall" has every word of the card that lets one in
+AGAINST = re.compile(r"\b(?:block|blocks|blocking|stop|stopping|prevent\w*|deny|forbid|disable|disabling|close|closing|remove|removing|get rid of|"
+                     r"bloquer?|bloquez|empecher?|interdire|interdis|fermer?|couper?|desactiver?|supprimer?|retirer?|enlever?|arreter?)\b")
+
+
+def _opposite(f, card):
+    """Whether a question wants to keep something out, or to undo it, when the questions of the card never do."""
+    own = " ".join(sum(card["examples"].values(), []) + card["asks"])
+    return bool(AGAINST.search(f)) and not AGAINST.search(fold(own))
 
 
 @functools.lru_cache(maxsize=1)
@@ -81,7 +92,7 @@ def found(question, lang):
         return None
     most = max(n for n, _ in fits)
     best = [c for n, c in fits if n == most]
-    return best[0] if len(best) == 1 and not _elsewhere(f, best[0]["id"], lang.upper()) else None
+    return best[0] if len(best) == 1 and not _opposite(f, best[0]) and not _elsewhere(f, best[0]["id"], lang.upper()) else None
 
 
 def answer(question, lang):
