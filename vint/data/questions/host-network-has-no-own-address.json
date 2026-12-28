@@ -1,0 +1,33 @@
+{
+  "id": "host-network-has-no-own-address",
+  "asks": [
+    "network_mode host|network_mode: host|network host|host network|--network host|--net host|mode host|reseau host",
+    "ip|address|adresse|ports*|publish*|-p",
+    "own|propre|has|have|need|still|quand meme|discarded|ignored|worry|what|does|is|a-t-il|il a"
+  ],
+  "unless": "macvlan|ufw",
+  "examples": {
+    "EN": [
+      "does a container in network_mode host still have its own IP address?",
+      "published ports are discarded when using host network mode, should I worry?"
+    ],
+    "FR": [
+      "un conteneur en network_mode host a quand même sa propre adresse IP ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No: it uses the machine's own network, addresses and ports included.** A program that listens on 8080 in it listens on port 8080 of the machine.",
+      "- `ports:` and `-p` do nothing there; Docker says so with \"Published ports are discarded\". It is a remark, not a fault: remove those lines.\n- Two such containers cannot take the same port.\n- The machine's firewall applies as to any program, ufw included, which is not so for published ports.\n- Other containers reach it by the machine's address, not by its name.",
+      "It is of use for programs that need the local network itself (discovery, many ports). Otherwise keep the default network, and publish what is needed. On Docker Desktop, the option exists since version 4.34 and has to be turned on in the settings."
+    ],
+    "FR": [
+      "**Non : il utilise le réseau de la machine elle-même, adresses et ports compris.** Un programme qui y écoute sur 8080 écoute sur le port 8080 de la machine.",
+      "- `ports:` et `-p` n'y font rien ; Docker le signale par « Published ports are discarded ». C'est une remarque, pas une panne : retire ces lignes.\n- Deux conteneurs dans ce mode ne peuvent pas prendre le même port.\n- Le pare-feu de la machine s'applique comme à tout programme, ufw compris, ce qui n'est pas le cas des ports publiés.\n- Les autres conteneurs le joignent par l'adresse de la machine, pas par son nom.",
+      "Il sert aux programmes qui ont besoin du réseau local lui-même (découverte, nombreux ports). Sinon, garde le réseau par défaut, et publie ce qu'il faut. Sur Docker Desktop, l'option existe depuis la version 4.34 et s'active dans les réglages."
+    ]
+  },
+  "source": [
+    "https://docs.docker.com/engine/network/drivers/host/"
+  ]
+}

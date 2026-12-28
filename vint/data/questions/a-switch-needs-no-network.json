@@ -1,0 +1,31 @@
+{
+  "id": "a-switch-needs-no-network",
+  "asks": [
+    "switch",
+    "plug*|add*|branch*|ajout*|connect*|buy|bought|achete*|port switch|ports",
+    "another network|new network|set up|configure*|subnet|own network|autre reseau|nouveau reseau|configur*|regler|settings|reglage*",
+    "need|have to|must|faut|besoin|dois|does it"
+  ],
+  "unless": "vlan*|trunk|tagged|layer 3|niveau 3|managed|stack*",
+  "examples": {
+    "EN": [
+      "if I plug an 8 port switch into my router, do I need to set up another network?"
+    ],
+    "FR": [
+      "si je branche un switch 8 ports sur ma box, faut-il configurer un autre réseau ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No, nothing to set up.** A simple switch is a power strip for the network: what you plug into it is on the same network as the router, gets its address from it, and sees the other devices.",
+      "- Any port will do for the cable to the router.\n- One cable only between the two: a second one makes a loop, and the whole network stops.\n- Everything behind the switch shares that one cable towards the internet, 1 Gb/s as a rule. Between two devices on the switch, the router is not involved."
+    ],
+    "FR": [
+      "**Non, rien à régler.** Un switch simple est une multiprise pour le réseau : ce que tu y branches est sur le même réseau que la box, reçoit son adresse d'elle, et voit les autres appareils.",
+      "- N'importe quel port convient pour le câble vers la box.\n- Un seul câble entre les deux : un second fait une boucle, et tout le réseau s'arrête.\n- Tout ce qui est derrière le switch partage ce câble vers Internet, 1 Gb/s en général. Entre deux appareils du switch, la box n'intervient pas."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc5556#section-2"
+  ]
+}

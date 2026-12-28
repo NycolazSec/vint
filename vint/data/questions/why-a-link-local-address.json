@@ -1,0 +1,32 @@
+{
+  "id": "why-a-link-local-address",
+  "asks": [
+    "link local|link-local|fe80*|lien local",
+    "why|pourquoi|point|what for|for|sert|need|normal|already|deja|remove|besoin",
+    "ipv6|global*|address*|adresse*|interface*"
+  ],
+  "unless": "scope|ping|windows wants|169.254*",
+  "examples": {
+    "EN": [
+      "what's the point of an IPv6 link-local address if I already have a global one?"
+    ],
+    "FR": [
+      "à quoi sert une adresse IPv6 fe80 si j'en ai déjà une globale ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**It lets machines on one link talk before anything else works, and it is how they find their router.** Every IPv6 interface has one, starting with `fe80::`; it never leaves the link.",
+      "- Your default route points to it: `ip -6 route` shows `default via fe80::…`. The router can change its global prefix without breaking that.\n- Neighbour discovery, which replaces ARP, and the router's announcements use it.",
+      "So it is normal, and not to be removed. It cannot be reached from the internet. To use one by hand, say which interface: `ping fe80::1%eth0`."
+    ],
+    "FR": [
+      "**Elle permet aux machines d'un même lien de se parler avant que quoi que ce soit d'autre marche, et c'est par elle qu'elles trouvent leur routeur.** Chaque interface IPv6 en a une, qui commence par `fe80::` ; elle ne sort jamais du lien.",
+      "- Ta route par défaut pointe vers elle : `ip -6 route` montre `default via fe80::…`. Le routeur peut changer de préfixe global sans la casser.\n- La découverte des voisins, qui remplace ARP, et les annonces du routeur s'en servent.",
+      "Elle est donc normale, et il ne faut pas la retirer. On ne peut pas la joindre depuis Internet. Pour l'utiliser à la main, précise l'interface : `ping fe80::1%eth0`."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc4291#section-2.5.6"
+  ]
+}

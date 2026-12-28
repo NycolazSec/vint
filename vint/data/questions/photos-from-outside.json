@@ -1,0 +1,34 @@
+{
+  "id": "photos-from-outside",
+  "asks": [
+    "photo*|album*|files|fichiers|documents",
+    "nas|server|serveur|cloud|home|chez moi|maison|drive|synology",
+    "from outside|away from home|exterieur|a distance|remotely|de partout|anywhere|en vacances|abroad",
+    "vpn|expose*|open*|safe*|best way|worth|vaut|ouvrir|securise*|how|comment|mieux"
+  ],
+  "unless": "smb|445|site to site|times out|marche pas",
+  "examples": {
+    "EN": [
+      "I want to see the photos of my NAS from outside, is it worth setting up a VPN just for that?"
+    ],
+    "FR": [
+      "je voudrais voir les photos de mon NAS depuis l'extérieur, ça vaut le coup de faire un VPN juste pour ça ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes, if it is for you and your family.** A NAS's web page open to the internet is tried by robots every day, and a flaw in it gives away all the files; behind a VPN, nobody sees it.",
+      "- **The least work**: Tailscale or the VPN built into the router or the NAS. Ten minutes, an app on the phone, and nothing to forward with Tailscale.\n- **Then** open the photos with the same address as at home.",
+      "To share an album with people who will not install anything, a link through an HTTPS proxy, with an expiry date and two-step login on your account, is the lesser risk. Never forward the file-sharing ports (445, 139, 2049)."
+    ],
+    "FR": [
+      "**Oui, si c'est pour toi et ta famille.** La page d'un NAS ouverte sur Internet est essayée chaque jour par des robots, et une faille y donne tous les fichiers ; derrière un VPN, personne ne la voit.",
+      "- **Le moins de travail** : Tailscale, ou le VPN intégré à la box ou au NAS. Dix minutes, une application sur le téléphone, et rien à rediriger avec Tailscale.\n- **Ensuite**, ouvre les photos avec la même adresse que chez toi.",
+      "Pour partager un album avec des gens qui n'installeront rien, un lien par un proxy HTTPS, avec une date de fin et une connexion en deux étapes sur ton compte, est le moindre risque. Ne redirige jamais les ports de partage de fichiers (445, 139, 2049)."
+    ]
+  },
+  "source": [
+    "https://www.wireguard.com/",
+    "https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-secure-traffic"
+  ]
+}

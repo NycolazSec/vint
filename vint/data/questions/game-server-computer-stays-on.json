@@ -1,0 +1,31 @@
+{
+  "id": "game-server-computer-stays-on",
+  "asks": [
+    "pc|computer|ordinateur|machine",
+    "on|allume*|running|eteint*|off|eteindre",
+    "game server|serveur de jeu|serveur minecraft|minecraft server|dedicated server|my server|mon serveur",
+    "leave|keep|need|have to|faut|dois|laisser|must|if|si"
+  ],
+  "unless": "whitelist|internet goes|wake on lan",
+  "examples": {
+    "EN": [
+      "do I have to leave the PC on for my game server to run if the ports are already open?"
+    ],
+    "FR": [
+      "faut-il laisser le PC allumé pour que le serveur de jeu tourne si les ports sont déjà ouverts sur la box ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes: the server is a program that runs on that PC.** The port forward only tells the router where to send visitors; with the PC off or asleep, nobody answers there.",
+      "- Turn off sleep in the power settings; the screen may go dark.\n- Leave the server program open, or make it start with the machine.\n- To play without your PC: a small always-on machine (mini PC, some NAS), or a rented server, from a few euros a month."
+    ],
+    "FR": [
+      "**Oui : le serveur est un programme qui tourne sur ce PC.** La redirection dit seulement à la box où envoyer les visiteurs ; PC éteint ou en veille, personne n'y répond.",
+      "- Désactive la mise en veille dans les réglages d'alimentation ; l'écran, lui, peut s'éteindre.\n- Laisse le programme du serveur ouvert, ou fais-le démarrer avec la machine.\n- Pour jouer sans ton PC : une petite machine toujours allumée (mini PC, certains NAS), ou un serveur loué, à partir de quelques euros par mois."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc3022"
+  ]
+}

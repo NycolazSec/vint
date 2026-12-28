@@ -1,0 +1,32 @@
+{
+  "id": "two-players-behind-one-address",
+  "asks": [
+    "two people|two players|two of us|both|deux joueurs|deux personnes|a deux|two pcs|deux pc|2 players|2 joueurs|same house|meme maison",
+    "same wifi|same router|same network|same ip|meme wifi|meme box|same public ip|meme ip|meme reseau|behind",
+    "join|play|connect*|rejoindre|jouer|server|serveur|kick*"
+  ],
+  "unless": "host*|heberg*|forward*|redirig*|vlan|guest|ping each other",
+  "examples": {
+    "EN": [
+      "can two people behind the same wifi join the same game server, or will one get kicked?"
+    ],
+    "FR": [
+      "deux joueurs derrière la même box peuvent rejoindre le même serveur, ou l'un des deux est éjecté ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes, both can join.** The router gives each connection its own number (source port) on the way out, so the server sees two different players on one public address and answers each.",
+      "What may still refuse the second one is the game, not the network:\n- one account cannot be used twice at once;\n- some servers limit the number of players per address: ask its administrator;\n- older console games want a fixed port, and UPnP or \"NAT: open\" for only one console.",
+      "On a server in your own house, use its private address from inside."
+    ],
+    "FR": [
+      "**Oui, les deux peuvent entrer.** La box donne à chaque connexion son propre numéro (port source) à la sortie : le serveur voit deux joueurs différents sur une même adresse publique et répond à chacun.",
+      "Ce qui peut encore refuser le second, c'est le jeu, pas le réseau :\n- un même compte ne sert pas deux fois à la fois ;\n- certains serveurs limitent le nombre de joueurs par adresse : demande à leur administrateur ;\n- de vieux jeux de console veulent un port fixe, et l'UPnP ou un « NAT ouvert » pour une seule console.",
+      "Sur un serveur dans ta propre maison, utilise son adresse privée depuis l'intérieur."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc3022#section-2.2"
+  ]
+}

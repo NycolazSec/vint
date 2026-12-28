@@ -1,0 +1,32 @@
+{
+  "id": "why-a-reverse-proxy",
+  "asks": [
+    "reverse proxy|proxy inverse|reverse-proxy",
+    "why|pourquoi|worth|need|interet|sert|avantage*|benefit*|useful|utile|should i"
+  ],
+  "unless": "502|504|headers|real ip|websocket|error|erreur|container",
+  "examples": {
+    "EN": [
+      "why put a reverse proxy in front of my three small sites at home?"
+    ],
+    "FR": [
+      "pourquoi mettre un reverse proxy devant mes trois petits sites à la maison ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**So that they share one door.** Ports 80 and 443 can only go to one program; the proxy (Caddy, nginx, Traefik) takes them and sends each name to the right site.",
+      "What you gain:\n- names instead of ports: `https://photos.example.com` rather than `http://203.0.113.10:8443`;\n- certificates in one place, renewed by themselves;\n- two ports to forward on the router, whatever the number of sites; the sites themselves can listen on `127.0.0.1`.",
+      "What it does not do: protect a site with a weak password or an old version. If only you use them, a VPN exposes nothing at all, and suits better."
+    ],
+    "FR": [
+      "**Pour qu'ils partagent une seule porte.** Les ports 80 et 443 ne vont qu'à un programme ; le proxy (Caddy, nginx, Traefik) les prend et envoie chaque nom vers le bon site.",
+      "Ce que tu y gagnes :\n- des noms au lieu de ports : `https://photos.example.com` plutôt que `http://203.0.113.10:8443` ;\n- les certificats au même endroit, renouvelés tout seuls ;\n- deux ports à rediriger sur la box, quel que soit le nombre de sites ; les sites eux-mêmes peuvent écouter sur `127.0.0.1`.",
+      "Ce qu'il ne fait pas : protéger un site au mot de passe faible ou à la version ancienne. Si toi seul t'en sers, un VPN n'expose rien du tout, et convient mieux."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc9110#section-3.7",
+    "https://nginx.org/en/docs/http/ngx_http_proxy_module.html"
+  ]
+}

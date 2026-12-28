@@ -1,0 +1,33 @@
+{
+  "id": "vlans-between-two-switches",
+  "asks": [
+    "vlan*",
+    "same cable|one cable|single cable|meme cable|un seul cable|two switches|both switches|deux switchs|deux switches|other switch|autre switch|opposite switches|between switches|entre deux switchs|entre les switchs",
+    "can|possible|peut|peuvent|can't|cannot|ping*|across|pass*|need|faut|work*|marche|how|comment|pourquoi|why"
+  ],
+  "unless": "802.1q frame|1518|1522|proxmox|wifi|ssid",
+  "examples": {
+    "EN": [
+      "can two VLANs go through the same cable between two switches?",
+      "VLAN 10 works on both switches separately but not across the link, why?"
+    ],
+    "FR": [
+      "est-ce que deux VLAN peuvent passer dans le même câble entre deux switchs ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes, when the port at each end is a trunk.** On such a port, each frame carries the number of its VLAN (an 802.1Q tag), and the other switch puts it back in the right one.",
+      "- On **both** ends of the cable: trunk mode, with every VLAN that has to pass allowed (VLAN 10 and 20 \"tagged\").\n- The untagged VLAN (\"native\", \"PVID\") must be the same at both ends, 1 by default. That is why VLAN 1 passes and VLAN 10 does not when the ports are still plain access ports.\n- The VLAN has to exist on both switches, and both must be managed ones.",
+      "Machines plugged into the switches stay on access ports, untagged, in their own VLAN. Two VLANs still need a router to talk to each other."
+    ],
+    "FR": [
+      "**Oui, si le port de chaque bout est un trunk.** Sur un tel port, chaque trame porte le numéro de son VLAN (une étiquette 802.1Q), et l'autre switch la remet dans le bon.",
+      "- Aux **deux** bouts du câble : mode trunk, avec tous les VLAN qui doivent passer autorisés (VLAN 10 et 20 « tagged »).\n- Le VLAN sans étiquette (« natif », « PVID ») doit être le même des deux côtés, 1 par défaut. C'est pourquoi le VLAN 1 passe et pas le VLAN 10 quand les ports sont restés de simples ports d'accès.\n- Le VLAN doit exister sur les deux switchs, et les deux doivent être administrables.",
+      "Les machines branchées aux switchs restent sur des ports d'accès, sans étiquette, dans leur VLAN. Deux VLAN ont toujours besoin d'un routeur pour se parler."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man8/bridge.8.html"
+  ]
+}

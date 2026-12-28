@@ -1,0 +1,32 @@
+{
+  "id": "jitter-and-packet-loss",
+  "asks": [
+    "jitter|gigue",
+    "loss|perte*|perdu*|latency|ping|latence",
+    "difference|mean*|what|c'est quoi|vs|versus|which|worse|pire"
+  ],
+  "examples": {
+    "EN": [
+      "what's the difference between jitter and packet loss?"
+    ],
+    "FR": [
+      "quelle est la différence entre la gigue et la perte de paquets ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Jitter: the packets arrive, but not at a regular pace. Loss: some never arrive.**",
+      "Example, a voice packet sent every 20 ms:\n- jitter: they land after 20, 35, 8, 60 ms. The program keeps a small reserve to smooth it; beyond that, the voice crackles or sounds robotic.\n- loss: one in fifty is missing. The voice has holes, a game jumps.",
+      "What to aim for in calls and games: jitter under 30 ms, loss under 1%. Wi-Fi and a line full of uploads cause jitter first; a bad cable, a weak signal or an overloaded link cause loss. Try with a cable, line at rest: what remains comes from further away."
+    ],
+    "FR": [
+      "**La gigue : les paquets arrivent, mais pas à un rythme régulier. La perte : certains n'arrivent jamais.**",
+      "Exemple, un paquet de voix envoyé toutes les 20 ms :\n- gigue : ils arrivent au bout de 20, 35, 8, 60 ms. Le programme garde une petite réserve pour lisser ; au-delà, la voix grésille ou devient métallique.\n- perte : un sur cinquante manque. La voix a des trous, un jeu saute.",
+      "Ce qu'il faut viser pour la voix et les jeux : une gigue sous 30 ms, une perte sous 1 %. Le Wi-Fi et une ligne pleine d'envois donnent surtout de la gigue ; un mauvais câble, un signal faible ou un lien saturé donnent de la perte. Essaie avec un câble, ligne au repos : ce qui reste vient de plus loin."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc3550#section-6.4.1",
+    "https://www.itu.int/rec/T-REC-G.1010"
+  ]
+}

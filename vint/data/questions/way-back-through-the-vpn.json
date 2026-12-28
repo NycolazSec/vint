@@ -1,0 +1,33 @@
+{
+  "id": "way-back-through-the-vpn",
+  "asks": [
+    "vpn|wireguard|tunnel|ipsec|openvpn",
+    "gateway|passerelle|default route|route par defaut",
+    "servers behind|serveurs derriere|other machines|machines behind|can't reach|cannot reach|not the|mais pas|pas les",
+    "router|routeur|box|boitier|gateway|passerelle"
+  ],
+  "unless": "handshake|dns|allowedips *0.0.0.0",
+  "examples": {
+    "EN": [
+      "machines at site A reach the VPN router of site B but not the servers behind it, which use another gateway"
+    ],
+    "FR": [
+      "les postes du site A atteignent le routeur VPN du site B mais pas les serveurs derrière, qui ont une autre passerelle"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The packets arrive; the answers leave by the wrong door.** The servers send everything they do not know to their own gateway, which knows nothing of the VPN and drops it.",
+      "Give them the way back, with one of these:\n1. **On their gateway**, a static route: site A's network through the VPN box (`10.1.0.0/24` through `10.2.0.5` for instance). One setting for all of them.\n2. **On each server**, the same route: `sudo ip route add 10.1.0.0/24 via 10.2.0.5`.\n3. **On the VPN box**, translate (NAT) what comes from the tunnel to its own address. It works at once, but the servers no longer see who is calling.",
+      "To make sure: `sudo tcpdump -ni any icmp` on a server while someone pings it from site A. Requests with answers that never arrive say it is the return route. Check the servers' own firewall too: it may only accept its own network."
+    ],
+    "FR": [
+      "**Les paquets arrivent ; les réponses sortent par la mauvaise porte.** Les serveurs envoient tout ce qu'ils ne connaissent pas à leur propre passerelle, qui ignore tout du VPN et le jette.",
+      "Donne-leur le chemin du retour, par l'un de ces moyens :\n1. **Sur leur passerelle**, une route statique : le réseau du site A par le boîtier VPN (`10.1.0.0/24` par `10.2.0.5`, par exemple). Un seul réglage pour tous.\n2. **Sur chaque serveur**, la même route : `sudo ip route add 10.1.0.0/24 via 10.2.0.5`.\n3. **Sur le boîtier VPN**, traduire (NAT) ce qui vient du tunnel vers sa propre adresse. Cela marche aussitôt, mais les serveurs ne voient plus qui appelle.",
+      "Pour t'en assurer : `sudo tcpdump -ni any icmp` sur un serveur pendant qu'on le pingue depuis le site A. Des demandes avec des réponses qui n'arrivent jamais : c'est la route du retour. Vérifie aussi le pare-feu des serveurs, qui n'accepte peut-être que son propre réseau."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man8/ip-route.8.html"
+  ]
+}

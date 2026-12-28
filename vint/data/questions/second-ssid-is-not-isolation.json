@@ -1,0 +1,31 @@
+{
+  "id": "second-ssid-is-not-isolation",
+  "asks": [
+    "second ssid|another ssid|deuxieme nom de wifi|second wifi|deuxieme wifi|autre nom de wifi|second nom|deuxieme ssid|nouveau ssid|new ssid|separate ssid",
+    "isolat*|isole*|separat*|separe*|secure|securise*|enough|suffi*|iot|objets connectes"
+  ],
+  "unless": "how many|combien",
+  "examples": {
+    "EN": [
+      "is a second SSID enough to isolate my IoT devices?"
+    ],
+    "FR": [
+      "pour isoler les objets connectés, ça suffit de créer un deuxième nom de wifi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No: a name is not a wall.** If both names lead to the same network, the devices still see each other, whatever the password.",
+      "It takes three things together:\n1. the second name tied to its own VLAN, with its own range (`192.168.20.0/24` for instance);\n2. the VLAN carried to the router on the access point's cable;\n3. firewall rules between the two: your network may open connections to the devices, the devices may not open any to your network.",
+      "On a simple router, the \"guest network\" does the three in one setting, but often stops you from reaching the devices from your phone. To check: from a phone on the second Wi-Fi, ping a computer of the first; it must not answer."
+    ],
+    "FR": [
+      "**Non : un nom n'est pas un mur.** Si les deux noms mènent au même réseau, les appareils se voient toujours, quel que soit le mot de passe.",
+      "Il faut trois choses ensemble :\n1. le second nom relié à son propre VLAN, avec sa propre plage (`192.168.20.0/24` par exemple) ;\n2. ce VLAN transporté jusqu'au routeur sur le câble de la borne ;\n3. des règles de pare-feu entre les deux : ton réseau peut ouvrir des connexions vers les objets, les objets ne peuvent en ouvrir aucune vers ton réseau.",
+      "Sur une box simple, le « réseau invité » fait les trois en un réglage, mais t'empêche souvent de joindre les objets depuis ton téléphone. Pour vérifier : depuis un téléphone sur le second Wi-Fi, pingue un ordinateur du premier ; il ne doit pas répondre."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc8520#section-1"
+  ]
+}

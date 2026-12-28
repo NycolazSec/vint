@@ -1,0 +1,32 @@
+{
+  "id": "same-address-on-two-machines",
+  "asks": [
+    "same ip|same address|both have|meme ip|meme adresse|both use|duplicate ip|two macs|deux mac|different macs|two different macs",
+    "192.168.*|10.*|172.*|ip|address|adresse",
+    "drop*|disconnect*|cut*|coup*|conflict*|conflit*|deconnect*|offline|hors ligne|why|pourquoi|unstable|keeps|problem*|probleme*|every time|each time"
+  ],
+  "unless": "docker|container*|conteneur*|vpn|public*|router and|virtual ip|vrrp|website*|port|ping|repond|replies",
+  "examples": {
+    "EN": [
+      "my desktop and my server both have 192.168.1.34, is that why my ssh session drops?"
+    ],
+    "FR": [
+      "mon PC et mon serveur ont la même adresse 192.168.1.34, c'est pour ça que ma session SSH coupe ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes. Two machines with one address take each other's packets.** The others remember which network card (MAC address) answers for that address; each time the second machine speaks, that memory changes, and your session goes to the wrong one.",
+      "To see it, from a third machine: `arp -a` (or `ip neigh`) shows the address with a MAC that changes.",
+      "1. Give one of them another address, or put it back to automatic (DHCP).\n2. If one was set by hand, choose an address outside the range the router gives out, or better, reserve it in the router: that way nobody else gets it.\n3. Restart its network and open the session again."
+    ],
+    "FR": [
+      "**Oui. Deux machines avec la même adresse se prennent leurs paquets.** Les autres retiennent quelle carte réseau (adresse MAC) répond pour cette adresse ; dès que la seconde machine parle, cette mémoire change, et ta session part vers la mauvaise.",
+      "Pour le voir, depuis une troisième machine : `arp -a` (ou `ip neigh`) montre l'adresse avec une MAC qui change.",
+      "1. Donne une autre adresse à l'une des deux, ou remets-la en automatique (DHCP).\n2. Si l'une est réglée à la main, choisis une adresse hors de la plage que distribue la box, ou mieux, réserve-la dans la box : personne d'autre ne la recevra.\n3. Relance son réseau et rouvre la session."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc5227"
+  ]
+}

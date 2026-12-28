@@ -1,0 +1,33 @@
+{
+  "id": "which-address-to-give-friends",
+  "asks": [
+    "0.0.0.0",
+    "friend*|copain*|pote*|ami|amis|give|donne*|connect*|which ip|quelle ip|what ip|quelle adresse",
+    "ip|address|adresse"
+  ],
+  "unless": "allow*|ufw|route|default|0.0.0.0/0|docker|bind for",
+  "examples": {
+    "EN": [
+      "my game server shows 0.0.0.0:27015, but friends can't connect to 0.0.0.0, which IP do I give them?"
+    ],
+    "FR": [
+      "mon serveur affiche 0.0.0.0:27015 mais si je donne 0.0.0.0 à mes amis ça ne marche pas, je donne quelle IP ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**`0.0.0.0` is not an address to go to: it says the program listens on all of the machine's.** Give one of these instead, with the port:",
+      "- **Friends on the internet**: your public address, the one a \"what is my IP\" site shows, `203.0.113.10:27015`. The router has to forward the port to the server, in the game's protocol (often UDP).\n- **Someone in the same house**: the server's private address, `192.168.1.20:27015` (`ip -4 addr`, or `ipconfig` on Windows).\n- **You, on the server itself**: `127.0.0.1:27015`.",
+      "Your public address may change: a dynamic DNS name saves you from sending it again."
+    ],
+    "FR": [
+      "**`0.0.0.0` n'est pas une adresse où aller : elle dit que le programme écoute sur toutes celles de la machine.** Donne plutôt l'une de celles-ci, avec le port :",
+      "- **Des amis sur Internet** : ton adresse publique, celle que montre un site « quelle est mon IP », `203.0.113.10:27015`. La box doit rediriger le port vers le serveur, dans le protocole du jeu (souvent UDP).\n- **Quelqu'un dans la même maison** : l'adresse privée du serveur, `192.168.1.20:27015` (`ip -4 addr`, ou `ipconfig` sous Windows).\n- **Toi, sur le serveur lui-même** : `127.0.0.1:27015`.",
+      "Ton adresse publique peut changer : un nom de DNS dynamique t'évite de la renvoyer."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man7/ip.7.html",
+    "https://www.rfc-editor.org/rfc/rfc1918"
+  ]
+}
