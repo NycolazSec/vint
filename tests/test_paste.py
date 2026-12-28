@@ -3,7 +3,9 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -56,6 +58,40 @@ def test_other_lines_are_one_question_each(tmp_path):
     assert "1,022" in r.stdout and "510" in r.stdout, r.stdout
 
 
+def test_a_question_that_names_a_port_is_no_scan(tmp_path):
+    r = run(tmp_path, input="Is 22/tcp open?\nHow many hosts fit in a /22?\n")
+    assert "1,022" in r.stdout and r.stdout.count("no model used") == 2, r.stdout
+
+
+def test_an_answer_does_not_wait_for_the_end_of_the_pipe(tmp_path):
+    p = subprocess.Popen([sys.executable, "-u", "-m", "vint"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=env(tmp_path))
+    late = threading.Timer(40, p.kill)
+    late.start()
+    try:
+        p.stdin.write("How many hosts fit in a /22?\n")
+        p.stdin.flush()
+        assert any("1,022" in line for line in iter(p.stdout.readline, ""))
+    finally:
+        late.cancel()
+        p.stdin.close()
+        p.wait(10)
+        p.stdout.close()
+
+
+def test_a_text_too_long_is_refused_not_cut(tmp_path):
+    big = SCAN + "".join(f"{n}/tcp open unknown\n" for n in range(10000, 25000))
+    for args in ((), ("What should I fix first?",)):
+        r = run(tmp_path, *args, input=big)
+        assert r.returncode != 0 and "too long" in r.stderr and "Traceback" not in r.stderr, r.stderr
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="needs a shell")
+def test_no_input_at_all(tmp_path):
+    for more in ("", " --json"):
+        r = subprocess.run(["/bin/sh", "-c", f'"{sys.executable}" -m vint{more} <&-'], capture_output=True, text=True, env=env(tmp_path), timeout=60)
+        assert r.returncode == 0 and "Traceback" not in r.stderr, r.stderr
+
+
 def test_nothing_piped_changes_nothing(tmp_path):
     for kw in ({"input": ""}, {"stdin": subprocess.DEVNULL}):
         assert "1,022" in run(tmp_path, "How many hosts fit in a /22?", **kw).stdout
@@ -100,6 +136,14 @@ def test_a_scan_pasted_into_the_conversation(tmp_path, end):
         os.write(fd, b"\x04")
         os.close(fd)
         os.waitpid(pid, 0)
+
+
+def test_a_paste_of_two_rows_without_its_end(monkeypatch):
+    typed = iter(["22/tcp open ssh", "6379/tcp open redis", ""])  # the terminal holds the second row until Enter
+    monkeypatch.setattr("builtins.input", lambda *a: next(typed))
+    monkeypatch.setattr(paste, "_ready", lambda wait: False)
+    monkeypatch.setattr("sys.stdin", SimpleNamespace(isatty=lambda: True))
+    assert paste.ask("> ") == "22/tcp open ssh\n6379/tcp open redis"
 
 
 def test_a_line_typed_by_hand_is_sent_at_once(monkeypatch):

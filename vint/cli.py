@@ -622,7 +622,7 @@ def main():
     history = []
     effort = a.effort
     if a.json:
-        questions = [paste.with_piped(" ".join(a.question))] if a.question else (line.strip() for line in sys.stdin)
+        questions = [paste.with_piped(" ".join(a.question))] if a.question else paste.lines()
         seed = os.environ.get("VINT_SEED")  # benchmarks: one fixed draw per question, whatever the order
         for q in questions:
             if q:

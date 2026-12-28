@@ -267,7 +267,7 @@ def main(a, allow):
                     print(f"{DIM}  {line}{RESET}")
 
     if a.json:
-        questions = [paste.with_piped(" ".join(a.question))] if a.question else (line.strip() for line in sys.stdin)
+        questions = [paste.with_piped(" ".join(a.question))] if a.question else paste.lines()
         for q in questions:
             if q:
                 choice, analysis, res = one(q, [])
