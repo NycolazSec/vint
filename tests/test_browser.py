@@ -88,7 +88,7 @@ def test_a_page_for_each_card_in_both_languages(tmp_path):
     import pages
     made = pages.write(str(tmp_path))
     here = [os.path.relpath(os.path.join(d, f), tmp_path) for d, _, fs in os.walk(tmp_path) for f in fs if f == "index.html"]
-    assert len(here) == made == 2 + sum(pages.written(c, lang) for lang in pages.WORDS for k in pages.KINDS for c in pages.cards(k))
+    assert len(here) == made == 4 + sum(pages.written(c, lang) for lang in pages.WORDS for k in pages.KINDS for c in pages.cards(k))
     listed = re.findall(r"<loc>(.+?)</loc>", (tmp_path / "sitemap.xml").read_text(encoding="utf-8"))
     assert sorted(listed) == sorted([pages.SITE] + [pages.SITE + p[:-len("index.html")] for p in here])
     assert (tmp_path / (pages.INDEXNOW + ".txt")).read_text() == pages.INDEXNOW
@@ -108,7 +108,7 @@ def test_a_card_in_english_only_has_one_page(tmp_path, monkeypatch):
     import pages
     card = {"id": "new", "asks": ["a", "b"], "examples": {"EN": ["is it?"]}, "answer": {"EN": ["**Yes.**"]}, "source": "https://www.rfc-editor.org/rfc/rfc791"}
     monkeypatch.setattr(pages, "cards", lambda kind: [card] if kind == "questions" else [])
-    assert pages.write(str(tmp_path)) == 3  # the two lists and this page
+    assert pages.write(str(tmp_path)) == 5  # the four lists and this page
     text = (tmp_path / "questions" / "new" / "index.html").read_text(encoding="utf-8")
     assert "hreflang=\"fr\" href=\"https" not in text and 'href="../../fr/questions/"' in text
     assert "new/" not in (tmp_path / "fr" / "questions" / "index.html").read_text(encoding="utf-8")
@@ -125,3 +125,16 @@ def test_the_text_of_a_card_stays_text():
     assert "<th>A</th><th>B</th>" in pages.blocks("| A | B |\n|---|---|\n| `x` | y |") and "<td><code>x</code></td><td>y</td>" in pages.blocks("| A | B |\n|---|---|\n| `x` | y |")
     assert pages.plain("**Yes**, for `x`:\n| A | B |\n|---|---|\n| 1 | 2 |\nas *they* say.") == "Yes, for x: as they say."
     assert pages.blocks("Two:\n- a\n- b\n```bash\nx <y>\n  z\n```\nend") == '<p>Two:</p>\n<ul><li>a</li><li>b</li></ul>\n<pre tabindex="0"><code>x &lt;y&gt;\n  z</code></pre>\n<p>end</p>'
+
+
+@pytest.mark.parametrize("lang", ["EN", "FR"])
+def test_the_page_of_a_port_says_what_vint_answers(lang):
+    """Every port of the dictionary: the page's verdict is the one the question it links to gets."""
+    import ports
+    from vint import browser
+    for card in ports.entries():
+        asked, (_, _, verdict) = ports.text(card, lang)[1], ports.judged(card["service"][0], lang)
+        if card["id"] == "41641-tailscale":
+            continue  # a question card answers, which says more: no port to forward at all in most homes
+        end = json.loads(browser.request("POST", "/api/chat", json.dumps({"question": asked, "model": "auto", "lang": lang.lower()}))[2].decode().splitlines()[-1])
+        assert verdict in "\n".join(s.get("text", "") for s in end["segs"]), asked

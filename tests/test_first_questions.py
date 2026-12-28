@@ -275,3 +275,14 @@ def test_a_long_run_of_spaces_is_read_at_once():
     t0 = time.time()
     plan.inventory("- 1" + " " * 256 + "?")
     assert time.time() - t0 < 0.5
+
+
+@pytest.mark.parametrize("q, words", [
+    ("can I open minecraft port 25575 to the internet?", ["**No**", "RCON"]),  # each of these was judged as the game, the sync or the voice server itself
+    ("Est-ce risqué d'ouvrir Syncthing (port 8384) sur Internet ?", ["**Oui**", "interface web"]),
+    ("is it safe to expose teamspeak port 10011 to the internet?", ["**No**", "ServerQuery"]),
+    ("can I open minecraft port 25565 to the internet?", ["**Yes**"]),
+])
+def test_the_port_says_which_service_of_the_product_is_meant(brain, q, words):
+    got, text = said(brain, q)
+    assert got == "judged" and all(w in text for w in words), text

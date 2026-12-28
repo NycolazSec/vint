@@ -172,6 +172,16 @@ def by_port(port, proto="tcp"):
     return None
 
 
+def _sibling(entry, port, proto):
+    """The other service of the same product that has this port: "Minecraft, port 25575" is its remote console (RCON),
+    which must stay closed, and not the game, which may be open."""
+    own = entry and (entry["Ports"] or []) + (entry["UDP"] or [])
+    if not own or port in own:
+        return None
+    e = by_port(port, proto or "tcp")
+    return e if e and e["ID"].split("-")[0] == entry["ID"].split("-")[0] else None
+
+
 def named(f):
     """[(start, end)] of every service or operating system a text names."""
     out = [(m.start(), m.end()) for name, _, rx in _patterns() if name in f for m in rx.finditer(f)]
@@ -239,6 +249,8 @@ def services(text):
         if owner is None and len(found) == 1 and len(said) == 1:
             a, b = sorted((found[0].pos, pos))
             owner = None if re.search(r",|;|\b(?:et|and|ou|or|puis|then|mais|but)\b", f[a:b]) else found[0]  # "ssh sur le port 2222", not "grafana et le port 25565"
+        if owner is not None and (e := _sibling(owner.entry, p, proto)):
+            owner.id, owner.entry = e["ID"], e
         if owner is not None:
             owner.port, owner.said_port = p, True
             owner.proto = proto or ("udp" if owner.entry and p in (owner.entry["UDP"] or []) and p not in (owner.entry["Ports"] or []) else owner.proto)
