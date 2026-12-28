@@ -23,7 +23,8 @@ Offline, in milliseconds, in English and French. The network and security assist
 **[nycolazsec.github.io/vint](https://nycolazsec.github.io/vint/)**: the program itself runs
 inside the page (about 11 MB the first time), with no server and no account. The
 questions of the table below open there with their answer, and
-[each question it knows](https://nycolazsec.github.io/vint/questions/) has its own page.
+[each question](https://nycolazsec.github.io/vint/questions/) and
+[each port](https://nycolazsec.github.io/vint/ports/) it knows has its own page.
 
 ## Try it in one command
 

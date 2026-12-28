@@ -1,4 +1,5 @@
-"""One plain page for each card of vint/data (questions, words, errors), in English and in French, with its sources.
+"""One plain page for each card of vint/data (questions, words, errors) and each service that has a port (ports.py), in English
+and in French, with its sources.
 
 They need no script and load nothing but their style: a search engine reads them as they are, and so does a person with
 no JavaScript. Each one links to Vint, for another question, and to the file it comes from, so that anyone can correct it.
@@ -10,22 +11,24 @@ import os
 import re
 from urllib.parse import quote
 
+import ports
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(os.path.dirname(HERE), "vint", "data")
 SITE = "https://nycolazsec.github.io/vint/"
 REPO = "https://github.com/NycolazSec/vint"
 INDEXNOW = "d433376e6b58f57423339df8b240dfd1"  # public by design: this file on the site shows search engines (indexnow.org) that its owner sends them the list
-KINDS = ("questions", "terms", "errors")
+KINDS = ("questions", "terms", "errors", "ports")
 CSP = "default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
 ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 6 40 54'%3E%3Cpath d='M13 26 L17 7 L28.5 17.5 H35.5 L47 7 L51 26 V43 C51 53 42.5 59 32 59 C21.5 59 13 53 13 43 Z' "
         "fill='%230d1626'/%3E%3Ccircle cx='23' cy='34.5' r='4' fill='%23527dff'/%3E%3Ccircle cx='32' cy='34.5' r='4' fill='%23527dff'/%3E%3Ccircle cx='41' cy='34.5' r='4' fill='%23527dff'/%3E%3C/svg%3E")
 WORDS = {
-    "EN": {"code": "en", "all": "All questions", "title": "Network questions, answered with their sources", "lead": "Short answers about addresses, ports, firewalls, DNS, Wi-Fi, VPN and Docker. For anything else, ask Vint: it computes subnets, firewall rules and scans in your browser, and sends nothing.",
+    "EN": {"code": "en", "all": "Questions", "title": "Network questions, answered with their sources", "lead": "Short answers about addresses, ports, firewalls, DNS, Wi-Fi, VPN and Docker. For anything else, ask Vint: it computes subnets, firewall rules and scans in your browser, and sends nothing.",
            "questions": "Questions people ask", "terms": "Words", "errors": "Error messages", "term": "{}: what it is", "error": "{}: what it means and what to check", "example": "Example", "confused": "Not to be confused with",
-           "means": "What it means", "rules_out": "What it rules out", "check": "What to check", "sources": "Sources", "ask": "Ask your own question", "try": "Open this one in Vint", "fix": "Something wrong? Correct this page", "other": "Français", "code_at": "Source code"},
-    "FR": {"code": "fr", "all": "Toutes les questions", "title": "Questions de réseau, avec leurs sources", "lead": "Des réponses courtes sur les adresses, les ports, les pare-feu, le DNS, le Wi-Fi, le VPN et Docker. Pour le reste, demande à Vint : il calcule sous-réseaux, règles de pare-feu et scans dans ton navigateur, et n'envoie rien.",
+           "means": "What it means", "rules_out": "What it rules out", "check": "What to check", "sources": "Sources", "ask": "Ask your own question", "try": "Open this one in Vint", "fix": "Something wrong? Correct this page", "other": "Français", "ports": "Ports", "ports_title": "Network ports: which ones may be open to the internet?", "ports_lead": "What usually listens on each port, whether it may be reached from the internet, and the command that opens it, limits it or avoids opening it.", "code_at": "Source code"},
+    "FR": {"code": "fr", "all": "Questions", "title": "Questions de réseau, avec leurs sources", "lead": "Des réponses courtes sur les adresses, les ports, les pare-feu, le DNS, le Wi-Fi, le VPN et Docker. Pour le reste, demande à Vint : il calcule sous-réseaux, règles de pare-feu et scans dans ton navigateur, et n'envoie rien.",
            "questions": "Les questions qu'on se pose", "terms": "Les mots", "errors": "Les messages d'erreur", "term": "{} : définition", "error": "{} : ce que ça veut dire et quoi vérifier", "example": "Exemple", "confused": "À ne pas confondre avec",
-           "means": "Ce que ça veut dire", "rules_out": "Ce que ça écarte", "check": "Ce qu'il faut vérifier", "sources": "Sources", "ask": "Poser ta question", "try": "Ouvrir celle-ci dans Vint", "fix": "Une erreur ? Corrige cette page", "other": "English", "code_at": "Code source"},
+           "means": "Ce que ça veut dire", "rules_out": "Ce que ça écarte", "check": "Ce qu'il faut vérifier", "sources": "Sources", "ask": "Poser ta question", "try": "Ouvrir celle-ci dans Vint", "fix": "Une erreur ? Corrige cette page", "other": "English", "ports": "Ports", "ports_title": "Ports réseau : lesquels peut-on ouvrir sur Internet ?", "ports_lead": "Ce qui écoute d'habitude sur chaque port, s'il peut être joint depuis Internet, et la commande qui l'ouvre, le limite ou évite de l'ouvrir.", "code_at": "Code source"},
 }
 
 NAMES = {w.lower(): w for w in "IP IPs IPv4 IPv6 AWS DNS DHCP VPN NAT TCP UDP SSH TV NAS PC VLAN ISP HTTP HTTPS SQL SMTP API VPS VM MTU CIDR WAN LAN DMZ UPnP CGNAT ARP Wi-Fi WireGuard Docker Tailscale Cloudflare Minecraft Plex Jellyfin Raspberry Linux Ubuntu VirtualBox Portainer Redis Postgres DBeaver Windows Ethernet Mac".split()}
@@ -42,13 +45,14 @@ def heading(q):
 
 
 def inline(text):
-    """`code`, **bold**, *italic* and nothing else: the rest is text, whatever it holds."""
+    """`code`, **bold**, *italic*, [a link](https://...) and nothing else: the rest is text, whatever it holds."""
     codes = []
 
     def keep(m):
         codes.append(f"<code>{html.escape(m[1])}</code>")
         return f"\0{len(codes) - 1}\0"
     said = html.escape(re.sub(r"`([^`]+)`", keep, text.replace("\0", "")), quote=False)
+    said = re.sub(r"\[([^\[\]]+)\]\((https://[^\s()\"]+)\)", r'<a href="\2" rel="noopener">\1</a>', said)
     said = re.sub(r"(?<![\w*])\*(?=[^\s*])([^*]+?)(?<=[^\s*])\*(?![\w*])", r"<em>\1</em>", re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", said))
     return re.sub("\0(\\d+)\0", lambda m: codes[int(m[1])], said)
 
@@ -100,6 +104,8 @@ def plain(text, most=155):
 
 
 def cards(kind):
+    if kind == "ports":
+        yield from ports.entries()
     for path in sorted(glob.glob(os.path.join(DATA, kind, "*.json"))):
         with open(path, encoding="utf-8") as f:
             yield json.load(f)
@@ -116,6 +122,9 @@ def content(kind, card, lang):
     if kind == "questions":
         q = card["examples"][lang][0]
         return heading(q), q, "\n".join(card["answer"][lang]), "\n".join(blocks(p) for p in card["answer"][lang])
+    if kind == "ports":
+        title, asked, start, parts = ports.text(card, lang)
+        return title, asked, start, sections(parts)
     name = card["name"][lang]
     if kind == "terms":
         parts = [("", card["what"][lang]), (w["example"], card["example"][lang]), (w["confused"], card["confused"][lang])]
@@ -130,7 +139,8 @@ def sections(parts):
 
 
 def where(lang, kind="", name=""):
-    return ("fr/" if lang == "FR" else "") + ("questions/" if not name else f"{kind}/{name}/")
+    """The folder of a page; without a name, that of the list it is in: one for the ports, one for all the rest."""
+    return ("fr/" if lang == "FR" else "") + (f"{kind}/{name}/" if name else "ports/" if kind == "ports" else "questions/")
 
 
 def frame(lang, path, title, about, body, other, alone=False):
@@ -157,7 +167,7 @@ def frame(lang, path, title, about, body, other, alone=False):
 <link rel="stylesheet" href="{up}pages.css">
 </head>
 <body>
-<header><a class="brand" href="{up}">Vint</a><nav><a href="{up}{where(lang)}">{w['all']}</a><a href="{up}{other}" hreflang="{'fr' if lang == 'EN' else 'en'}">{w['other']}</a><a href="{REPO}">GitHub</a></nav></header>
+<header><a class="brand" href="{up}">Vint</a><nav><a href="{up}{where(lang)}">{w['all']}</a><a href="{up}{where(lang, 'ports')}">{w['ports']}</a><a href="{up}{other}" hreflang="{'fr' if lang == 'EN' else 'en'}">{w['other']}</a><a href="{REPO}">GitHub</a></nav></header>
 <main>
 {body}
 </main>
@@ -171,30 +181,36 @@ def page(kind, card, lang):
     w, path = WORDS[lang], where(lang, kind, card["id"])
     title, asked, start, answer = content(kind, card, lang)
     source = card["source"] if isinstance(card["source"], list) else [card["source"]]
-    up = "../" * path.count("/")
-    body = (f"<h1>{html.escape(title)}</h1>\n<article>\n{answer}\n</article>\n"
+    up, file = "../" * path.count("/"), card.get("file") or REPO + "/edit/main/vint/data/" + kind + "/" + card["id"] + ".json"
+    body = (f"<h1>{re.sub(r'[Pp]eut-on', r'<span>\g<0></span>', html.escape(title))}</h1>\n<article>\n{answer}\n</article>\n"
             f'<p class="go"><a class="main" href="{up}">{w["ask"]}</a><a href="{up}#q={quote(asked)}">{w["try"]}</a></p>\n'
             f"<h2>{w['sources']}</h2>\n<ul class=\"src\">" + "".join(f'<li><a href="{html.escape(s)}" rel="noopener">{html.escape(re.sub(r"^https?://(www[.])?", "", s))}</a></li>' for s in source) + "</ul>\n"
-            f'<p class="fix"><a href="{REPO}/edit/main/vint/data/{kind}/{card["id"]}.json">{w["fix"]}</a></p>')
+            f'<p class="fix"><a href="{file}">{w["fix"]}</a></p>')
     to = "FR" if lang == "EN" else "EN"
-    return frame(lang, path, title, plain(start), body, where(to, kind, card["id"]) if written(card, to) else where(to), alone=not written(card, to))
+    return frame(lang, path, title, plain(start), body, where(to, kind, card["id"]) if written(card, to) else where(to, kind), alone=not written(card, to))
 
 
-def index(lang):
-    w, path = WORDS[lang], where(lang)
+def index(lang, kind=""):
+    """The list of the ports, or that of everything else."""
+    w, path = WORDS[lang], where(lang, kind)
     up, parts = "../" * path.count("/"), []
-    for kind in KINDS:
-        rows = sorted((content(kind, c, lang)[0] if kind == "questions" else c["name"][lang], c["id"]) for c in cards(kind) if written(c, lang))
-        parts.append(f"<h2>{w[kind]}</h2>\n<ul class=\"all\">" + "".join(f'<li><a href="{up}{where(lang, kind, name)}">{html.escape(text)}</a></li>' for text, name in rows) + "</ul>")
-    body = f'<h1>{w["title"]}</h1>\n<p>{w["lead"]}</p>\n<p class="go"><a class="main" href="{up}">{w["ask"]}</a></p>\n' + "\n".join(parts)
-    return frame(lang, path, w["title"], plain(w["lead"]), body, where("FR" if lang == "EN" else "EN"))
+    title, lead = (w["ports_title"], w["ports_lead"]) if kind else (w["title"], w["lead"])
+    if kind:
+        rows = [(f"{p}/{x}", c["name"][lang], ports.judged(e, lang)[1], c["id"]) for c in cards(kind) for e in c["service"] for p, x in ports.ports(e)]
+        rows = sorted(rows, key=lambda r: (int(r[0].split("/")[0]), r[0], r[1]))
+        parts.append('<ul class="all">' + "".join(f'<li><a href="{up}{where(lang, kind, name)}"><code>{port}</code> {html.escape(text)} <span>{html.escape(said)}</span></a></li>' for port, text, said, name in rows) + "</ul>")
+    for k in () if kind else [x for x in KINDS if x != "ports"]:
+        rows = sorted((content(k, c, lang)[0] if k == "questions" else c["name"][lang], c["id"]) for c in cards(k) if written(c, lang))
+        parts.append(f"<h2>{w[k]}</h2>\n<ul class=\"all\">" + "".join(f'<li><a href="{up}{where(lang, k, name)}">{html.escape(text)}</a></li>' for text, name in rows) + "</ul>")
+    body = f'<h1>{title}</h1>\n<p>{lead}</p>\n<p class="go"><a class="main" href="{up}">{w["ask"]}</a></p>\n' + "\n".join(parts)
+    return frame(lang, path, title, plain(lead), body, where("FR" if lang == "EN" else "EN", kind))
 
 
 def write(out):
     """Every page in `out`, their style and the list a search engine asks for."""
     made = {}
     for lang in WORDS:
-        made[where(lang)] = index(lang)
+        made[where(lang)], made[where(lang, "ports")] = index(lang), index(lang, "ports")
         for kind in KINDS:
             for card in filter(lambda c: written(c, lang), cards(kind)):
                 made[where(lang, kind, card["id"])] = page(kind, card, lang)

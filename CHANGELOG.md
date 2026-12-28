@@ -19,6 +19,9 @@ Vint's language model is not released: these are the states of the code.
 - A plain page for each question, word and error message, in English and in French,
   with its sources and a link to correct it (`site/pages.py`):
   https://nycolazsec.github.io/vint/questions/. No script needed to read them.
+- A page for each of 181 services with a usual port, from FTP to Minecraft: whether
+  it may be open to the internet, why, and the command that opens it, limits it or
+  avoids opening it (`site/ports.py`): https://nycolazsec.github.io/vint/ports/.
 - Small sums with every value in the question (`vint/solve/figures.py`): an
   address inside or outside a DHCP range, equal subnets, two networks in one
   block, path MTU from a ping, UDP datagrams, PoE budget, SNR, lost dBm, the
