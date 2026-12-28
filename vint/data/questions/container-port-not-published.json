@@ -2,8 +2,8 @@
   "id": "container-port-not-published",
   "asks": [
     "docker ps|docker container ls",
-    "80/tcp|port*",
-    "without|no arrow|only shows|just shows|sans|fleche|arrow|juste|seulement|no 0.0.0.0|not mapped|empty|vide"
+    "*/tcp|port*",
+    "without|no arrow|only shows|just shows|only says|just says|expose|sans|fleche|arrow|juste|seulement|no 0.0.0.0|not mapped|empty|vide"
   ],
   "unless": "->|ufw|firewall*",
   "examples": {

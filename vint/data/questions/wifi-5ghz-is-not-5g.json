@@ -1,0 +1,32 @@
+{
+  "id": "wifi-5ghz-is-not-5g",
+  "asks": [
+    "5ghz|5 ghz",
+    "5g",
+    "same|different|difference|meme|pareil|rien a voir|related|rapport"
+  ],
+  "examples": {
+    "EN": [
+      "is my router's 5 GHz wifi the same thing as 5G on my phone?"
+    ],
+    "FR": [
+      "le wifi 5 GHz de ma box, c'est la même chose que la 5G du téléphone ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No, nothing to do with each other.** 5 GHz is a radio frequency your router uses for Wi-Fi, in your home. 5G means \"fifth generation\" of the mobile network, the one of your operator's masts.",
+      "- **5 GHz Wi-Fi**: goes through your router and your home line, with its range of a few rooms. It is faster than 2.4 GHz, but goes through walls less well.\n- **5G**: goes through your mobile plan and uses its data, everywhere there is coverage.",
+      "A Wi-Fi network called `Home_5G` is 5 GHz Wi-Fi, badly named: it uses no mobile data. To know which one you are on, look at the icon at the top of the phone: the fan is Wi-Fi, the letters \"5G\" are the mobile network."
+    ],
+    "FR": [
+      "**Non, rien à voir.** 5 GHz est une fréquence radio que ta box utilise pour le Wi-Fi, chez toi. 5G veut dire « cinquième génération » du réseau mobile, celui des antennes de ton opérateur.",
+      "- **Wi-Fi 5 GHz** : passe par ta box et ta ligne fixe, avec une portée de quelques pièces. Il est plus rapide que le 2,4 GHz, mais traverse moins bien les murs.\n- **5G** : passe par ton forfait mobile et consomme ses données, partout où il y a de la couverture.",
+      "Un Wi-Fi nommé `Maison_5G` est du Wi-Fi 5 GHz, mal nommé : il ne consomme pas de forfait. Pour savoir sur lequel tu es, regarde en haut du téléphone : l'éventail est le Wi-Fi, les lettres « 5G » le réseau mobile."
+    ]
+  },
+  "source": [
+    "https://www.3gpp.org/technologies/5g-system-overview",
+    "https://support.apple.com/en-us/102766"
+  ]
+}

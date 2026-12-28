@@ -1,0 +1,31 @@
+{
+  "id": "on-link-in-the-route-table",
+  "asks": [
+    "on-link|on link",
+    "gateway|passerelle|route print|route table|table de routage|missing|manque*"
+  ],
+  "unless": "netplan|onlink:|vps|/32",
+  "examples": {
+    "EN": [
+      "route print on Windows shows On-link instead of a gateway for 192.168.4.0, is a gateway missing?"
+    ],
+    "FR": [
+      "route print sous Windows affiche On-link au lieu d'une passerelle pour 192.168.4.0, il manque une passerelle ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No, nothing is missing: \"On-link\" means that this network is directly on your cable or your Wi-Fi.** To reach a machine there, your PC asks for its MAC address (ARP) and talks to it, with no router in between.",
+      "A gateway appears only for networks further away. The line that matters for the internet is `0.0.0.0  0.0.0.0`: that one must show your router's address.",
+      "If a machine of an \"On-link\" network does not answer, the gateway is not the cause. Look at its address and mask, its firewall, then whether it is really on the same cable, Wi-Fi or VLAN: `arp -a` shows whether it answered at all."
+    ],
+    "FR": [
+      "**Non, il ne manque rien : « On-link » veut dire que ce réseau est directement au bout de ton câble ou de ton Wi-Fi.** Pour y joindre une machine, ton PC demande son adresse MAC (ARP) et lui parle, sans routeur entre les deux.",
+      "Une passerelle n'apparaît que pour les réseaux plus lointains. La ligne qui compte pour Internet est `0.0.0.0  0.0.0.0` : celle-là doit montrer l'adresse de ta box.",
+      "Si une machine d'un réseau « On-link » ne répond pas, la passerelle n'est pas en cause. Regarde son adresse et son masque, son pare-feu, puis si elle est vraiment sur le même câble, Wi-Fi ou VLAN : `arp -a` montre si elle a répondu."
+    ]
+  },
+  "source": [
+    "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/route_ws2008"
+  ]
+}

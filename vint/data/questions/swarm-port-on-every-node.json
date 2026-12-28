@@ -1,0 +1,32 @@
+{
+  "id": "swarm-port-on-every-node",
+  "asks": [
+    "swarm",
+    "node*|noeud*|replica*|replique*",
+    "port|publish*|publie*"
+  ],
+  "unless": "which port*|what port*|quel port*|quels ports",
+  "examples": {
+    "EN": [
+      "docker swarm with 3 nodes and one replica on node 2, why does the published port answer on nodes 1 and 3 too?"
+    ],
+    "FR": [
+      "docker swarm avec 3 nœuds et une seule réplique sur le nœud 2, pourquoi le port publié répond aussi sur les nœuds 1 et 3 ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**It is on purpose: Swarm publishes a port on every node, and passes the connection to one that runs the service.** This is the routing mesh. You can point a load balancer at any node, whichever holds the replica.",
+      "To publish it only where the service runs:\n```yaml\nports:\n  - target: 80\n    published: 8080\n    mode: host\n```\nThe service then also sees the visitor's real address, which the mesh hides.",
+      "For the mesh, the nodes need between them: 7946 (TCP and UDP) and 4789 (UDP). Keep 4789 closed to the internet: that traffic is neither encrypted nor checked by default."
+    ],
+    "FR": [
+      "**C'est voulu : Swarm publie le port sur tous les nœuds, et passe la connexion à un nœud qui fait tourner le service.** C'est le « routing mesh ». Tu peux viser n'importe quel nœud, quel que soit celui qui porte la réplique.",
+      "Pour ne le publier que là où tourne le service :\n```yaml\nports:\n  - target: 80\n    published: 8080\n    mode: host\n```\nLe service voit alors aussi la vraie adresse du visiteur, que le mesh cache.",
+      "Pour le mesh, il faut entre les nœuds : 7946 (TCP et UDP) et 4789 (UDP). Garde 4789 fermé côté Internet : ce trafic n'est ni chiffré ni vérifié par défaut."
+    ]
+  },
+  "source": [
+    "https://docs.docker.com/engine/swarm/ingress/"
+  ]
+}

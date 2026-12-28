@@ -4,8 +4,8 @@
     "two|both|2|second|another|deux|autre|a deux",
     "server*|serveur*|host*|heberg*|machine*|pc*|game*|jeu*",
     "same|meme",
-    "port*",
-    "router|box|network|reseau|house|home|connection|connexion|forward*|redirig*|maison|public ip|ip publique"
+    "port*|udp|tcp",
+    "public ipv4|ipv4 publique|router|box|network|reseau|house|home|connection|connexion|forward*|redirig*|maison|public ip|ip publique"
   ],
   "unless": "443|https|website*|site*|domain*|domaine*|docker|container*|conteneur*|ssh and|bind|already",
   "examples": {

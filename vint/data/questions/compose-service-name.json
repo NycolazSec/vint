@@ -2,7 +2,7 @@
   "id": "compose-service-name",
   "asks": [
     "compose",
-    "localhost|hostname|host name|which host|what host|quel nom|nom d'hote|connect*|connexion|joindre|reach*|talk*"
+    "localhost|hostname|host name|database_host|db_host|which host|what host|quel nom|nom d'hote|connect*|connexion|joindre|reach*|talk*"
   ],
   "unless": "browser|navigateur|expose|internet|lan|phone|outside|exterieur|publish*|vpn|ports:|firewall|ufw",
   "examples": {
@@ -17,11 +17,11 @@
   "answer": {
     "EN": [
       "**The name of the service, as written in the Compose file**, and the port the program listens on inside its container. With a service called `redis`: `redis:6379`. With one called `db`: `db:5432`.",
-      "`localhost` there means the container itself. The services of one Compose file share a network, where Docker answers for their names: no `ports:` is needed between them, that line only opens a port on the machine."
+      "`localhost` there means the container itself. The services of one Compose file share a network, where Docker answers for their names: no `ports:` is needed between them, that line only opens a port on the machine. With `5433:5432` there, the machine uses 5433, and the other services still use 5432."
     ],
     "FR": [
       "**Le nom du service, tel qu'il est écrit dans le fichier Compose**, et le port sur lequel le programme écoute dans son conteneur. Avec un service appelé `redis` : `redis:6379`. Avec `db` : `db:5432`.",
-      "`localhost`, là, désigne le conteneur lui-même. Les services d'un même fichier Compose partagent un réseau, où Docker répond pour leurs noms : aucun `ports:` n'est nécessaire entre eux, cette ligne ne fait qu'ouvrir un port sur la machine."
+      "`localhost`, là, désigne le conteneur lui-même. Les services d'un même fichier Compose partagent un réseau, où Docker répond pour leurs noms : aucun `ports:` n'est nécessaire entre eux, cette ligne ne fait qu'ouvrir un port sur la machine. Avec `5433:5432`, la machine utilise 5433, et les autres services toujours 5432."
     ]
   },
   "source": [

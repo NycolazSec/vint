@@ -1,0 +1,34 @@
+{
+  "id": "one-network-for-two-compose-projects",
+  "asks": [
+    "compose|docker-compose*|compose.yml|compose.yaml",
+    "two folders|deux dossiers|two compose*|deux compose*|two projects|deux projets|two stacks|deux stacks|another compose|autre compose|different compose*|separate compose*|compose files|fichiers compose|two docker-compose*|deux docker-compose*|each folder|chacun un",
+    "network|reseau|traefik|proxy",
+    "see|find|reach*|name|connect*|talk|voit|voir|joindre|nom|communiquer|share*|partager|meme reseau|same network"
+  ],
+  "unless": "overlap*|subnet|172*|database|localhost|same compose|meme compose|address changed|ip changed",
+  "examples": {
+    "EN": [
+      "two folders with a docker-compose.yml each, both have a network called proxy, but traefik does not see my app by its name, why?"
+    ],
+    "FR": [
+      "deux dossiers avec chacun un docker-compose.yml, le réseau s'appelle proxy dans les deux, mais traefik ne voit pas mon appli par son nom, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**They are two networks with the same first name.** Compose puts the project's name in front: `traefik_proxy` and `app_proxy`. `docker network ls` shows them both.",
+      "Create it once, outside the projects, and tell each file to use that one:\n```bash\ndocker network create proxy\n```\n```yaml\nservices:\n  app:\n    networks: [proxy]\nnetworks:\n  proxy:\n    external: true\n```\nThen `docker compose up -d` in both folders. On that network, each service answers to its name.",
+      "A service with several networks also needs to tell Traefik which one to use: the label `traefik.docker.network=proxy`. Keep the database on a private network of its project, not on this shared one."
+    ],
+    "FR": [
+      "**Ce sont deux réseaux avec le même prénom.** Compose met le nom du projet devant : `traefik_proxy` et `app_proxy`. `docker network ls` montre les deux.",
+      "Crée-le une seule fois, en dehors des projets, et dis à chaque fichier de prendre celui-là :\n```bash\ndocker network create proxy\n```\n```yaml\nservices:\n  app:\n    networks: [proxy]\nnetworks:\n  proxy:\n    external: true\n```\nPuis `docker compose up -d` dans les deux dossiers. Sur ce réseau, chaque service répond à son nom.",
+      "Un service relié à plusieurs réseaux doit aussi dire à Traefik lequel prendre : le label `traefik.docker.network=proxy`. Garde la base de données sur un réseau privé de son projet, pas sur celui-ci."
+    ]
+  },
+  "source": [
+    "https://docs.docker.com/reference/compose-file/networks/",
+    "https://docs.docker.com/compose/how-tos/networking/"
+  ]
+}

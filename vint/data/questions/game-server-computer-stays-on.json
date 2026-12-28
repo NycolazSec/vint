@@ -6,7 +6,7 @@
     "game server|serveur de jeu|serveur minecraft|minecraft server|dedicated server|my server|mon serveur",
     "leave|keep|need|have to|faut|dois|laisser|must|if|si"
   ],
-  "unless": "whitelist|internet goes|wake on lan",
+  "unless": "whitelist|internet goes|wake on lan|what port*|which port*|quel port*|quels port*",
   "examples": {
     "EN": [
       "do I have to leave the PC on for my game server to run if the ports are already open?"

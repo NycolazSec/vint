@@ -1,0 +1,31 @@
+{
+  "id": "dns-answer-truncated",
+  "asks": [
+    "truncated|tronque*",
+    "tcp|dns|dig|udp"
+  ],
+  "unless": "log|message size",
+  "examples": {
+    "EN": [
+      "dig says \"Truncated, retrying in TCP mode\", is my DNS answer corrupted?"
+    ],
+    "FR": [
+      "dig dit « Truncated, retrying in TCP mode », ma réponse DNS est abîmée ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No, nothing is damaged: the answer was too big for one UDP packet, so `dig` asked again over TCP.** The server marks its short answer as cut (the TC flag), and any resolver does the same as `dig`.",
+      "It is common with many records, long TXT records or DNSSEC signatures. What matters is that the second try works: port 53 must be open in **TCP** as well as UDP, on the server and on the way.",
+      "Check it: `dig +tcp TXT example.com @SERVER`. If that one times out, a firewall lets only UDP 53 through: some names will then work and others not."
+    ],
+    "FR": [
+      "**Non, rien n'est abîmé : la réponse était trop grosse pour un paquet UDP, alors `dig` l'a redemandée en TCP.** Le serveur signale que sa réponse courte est coupée (le drapeau TC), et tout résolveur fait comme `dig`.",
+      "C'est courant avec beaucoup d'enregistrements, de longs TXT ou des signatures DNSSEC. Ce qui compte, c'est que le second essai aboutisse : le port 53 doit être ouvert en **TCP** comme en UDP, sur le serveur et sur le chemin.",
+      "Vérifie : `dig +tcp TXT example.com @SERVEUR`. Si cette commande n'a pas de réponse, un pare-feu ne laisse passer que l'UDP 53 : certains noms marcheront et d'autres non."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc7766"
+  ]
+}

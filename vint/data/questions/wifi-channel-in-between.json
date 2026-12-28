@@ -1,0 +1,33 @@
+{
+  "id": "wifi-channel-in-between",
+  "asks": [
+    "channel*|canal|canaux",
+    "2.4*|2,4*|wifi|wi-fi",
+    "1|6|11|between|entre|neighbour*|neighbor*|voisin*|best|meilleur|which|quel|pick*|choisir"
+  ],
+  "unless": "vlan|fiber|fibre|discord|dfs|5 ghz|5ghz|6 ghz|6ghz|width|largeur",
+  "examples": {
+    "EN": [
+      "on 2.4 GHz wifi my neighbours are on channels 1 and 6, is picking channel 4 in between a good idea?"
+    ],
+    "FR": [
+      "en wifi 2,4 GHz mes voisins sont sur les canaux 1 et 6, c'est une bonne idée de prendre le canal 4 entre les deux ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Take 1, 6 or 11, never a channel in between.** With neighbours on 1 and 6, that leaves 11. Channels are only 5 MHz apart, and a Wi-Fi network is about 20 MHz wide: on 4, you overlap both neighbours, and each of them overlaps you.",
+      "Only 1, 6 and 11 leave each other alone. On the *same* channel as a neighbour, the devices at least hear each other and take turns; half a channel away, they only hear noise, and send again.",
+      "- Choose, of the three, the one where the neighbours' signal is weakest, not the one with the fewest names.\n- Keep the width at 20 MHz on 2.4 GHz.\n- Move everything that can to 5 or 6 GHz, where there are many more channels, and walls stop the neighbours."
+    ],
+    "FR": [
+      "**Prends 1, 6 ou 11, jamais un canal entre deux.** Avec des voisins sur 1 et 6, il reste le 11. Les canaux ne sont espacés que de 5 MHz, et un réseau Wi-Fi en occupe environ 20 : sur le 4, tu chevauches tes deux voisins, et chacun d'eux te chevauche.",
+      "Seuls 1, 6 et 11 se laissent tranquilles. Sur le *même* canal qu'un voisin, les appareils s'entendent au moins, et parlent chacun leur tour ; à moitié décalés, ils n'entendent que du bruit, et recommencent.",
+      "- Parmi les trois, choisis celui où le signal des voisins est le plus faible, pas celui qui a le moins de noms.\n- Garde une largeur de 20 MHz en 2,4 GHz.\n- Passe tout ce qui peut l'être en 5 ou 6 GHz : il y a bien plus de canaux, et les murs arrêtent les voisins."
+    ]
+  },
+  "source": [
+    "https://support.apple.com/en-us/102766",
+    "https://openwrt.org/docs/guide-user/network/wifi/basic"
+  ]
+}

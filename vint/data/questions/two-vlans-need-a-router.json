@@ -1,0 +1,33 @@
+{
+  "id": "two-vlans-need-a-router",
+  "asks": [
+    "vlan*",
+    "switch*|commutateur*",
+    "ping*|reach*|communiquer|joindre|talk|parler|atteindre|see each other|se voient",
+    "other vlan|autre vlan|between two vlans|entre deux vlan*|entre les deux vlan*|two vlans|deux vlan|les deux vlan|niveau 2|layer 2|l2"
+  ],
+  "unless": "trunk|same cable|meme cable|only my|only one|juste|seulement|same vlan|meme vlan|opposite|opposes|two switches|deux switchs|deux switch",
+  "examples": {
+    "EN": [
+      "both VLANs exist on my layer 2 switch, but a PC in one cannot ping a PC in the other VLAN, why?"
+    ],
+    "FR": [
+      "les deux VLAN existent sur mon switch de niveau 2, mais un PC ne peut pas ping un PC de l'autre VLAN, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**A layer 2 switch never passes anything from one VLAN to the other: that takes a router.** Keeping them apart is what a VLAN is for.",
+      "1. Each VLAN needs its own range (`192.168.10.0/24`, `192.168.20.0/24`) and a router address in it (`.1` for instance).\n2. The router can be: a router with one link carrying both VLANs (a trunk, \"router on a stick\"), a layer 3 switch with an address in each VLAN and routing turned on, or a firewall.\n3. On each PC, the gateway is the router's address **in its own VLAN**.",
+      "The gateway answers but the other PC does not? Then look, in this order, at: the other PC's gateway, the firewall rules between the VLANs, and the PC's own firewall. Windows does not answer ping by default."
+    ],
+    "FR": [
+      "**Un switch de niveau 2 ne passe jamais rien d'un VLAN à l'autre : il faut un routeur.** Les séparer, c'est justement le rôle d'un VLAN.",
+      "1. Chaque VLAN a besoin de sa propre plage (`192.168.10.0/24`, `192.168.20.0/24`) et d'une adresse de routeur dedans (`.1` par exemple).\n2. Le routeur peut être : un routeur relié par un lien qui porte les deux VLAN (un trunk, « router on a stick »), un switch de niveau 3 avec une adresse dans chaque VLAN et le routage activé, ou un pare-feu.\n3. Sur chaque PC, la passerelle est l'adresse du routeur **dans son propre VLAN**.",
+      "La passerelle répond mais pas l'autre PC ? Regarde alors, dans cet ordre : la passerelle de l'autre PC, les règles de pare-feu entre les VLAN, et le pare-feu du PC lui-même. Windows ne répond pas au ping par défaut."
+    ]
+  },
+  "source": [
+    "https://docs.netgate.com/pfsense/en/latest/vlan/index.html"
+  ]
+}

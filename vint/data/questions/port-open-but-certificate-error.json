@@ -6,7 +6,7 @@
     "443|port|https",
     "browser|navigateur|shouldn't|devrait|see|voir|error|erreur|why|pourquoi"
   ],
-  "unless": "let's encrypt|renew*|renouvel*|forward*|timeout|challenge",
+  "unless": "let's encrypt|renew*|renouvel*|forward*|timeout|challenge|mismatch|not match|correspond*",
   "examples": {
     "EN": [
       "my scan says 443/tcp open but the browser shows a certificate error, shouldn't the scan see it?"

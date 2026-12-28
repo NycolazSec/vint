@@ -1,0 +1,33 @@
+{
+  "id": "phone-with-another-mac",
+  "asks": [
+    "iphone|ipad|android|phone|telephone|laptop|portable|windows",
+    "mac|new device|nouvel appareil",
+    "reserv*|different|random*|private|privee|change*|aleatoire|another|autre|again|encore"
+  ],
+  "unless": "router changes|chaque routeur|broadcast|how do i change|how to change|comment changer|spoof*",
+  "examples": {
+    "EN": [
+      "I reserved an IP for my iPhone but it shows up as a new device with a different MAC, is the reservation broken?"
+    ],
+    "FR": [
+      "j'ai réservé une IP pour mon iPhone mais il revient comme un nouvel appareil avec une autre adresse MAC, la réservation est cassée ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The reservation is fine: the phone shows another MAC address on purpose.** iPhone, Android and Windows use a made-up address on each Wi-Fi network, so that they cannot be followed from place to place. The reservation waits for the old one.",
+      "For your home network only, ask it to keep one:\n- **iPhone, iPad**: Settings → Wi-Fi → (i) next to the network → Private Wi-Fi Address → *Fixed* (or *Off*).\n- **Android**: Wi-Fi → the network → Privacy → *Use device MAC*.\n- **Windows**: Wi-Fi → the network → Random hardware addresses → *Off*.",
+      "Then reserve the address it shows now. \"Forget this network\" can give it a new one. A made-up address is easy to spot: its second character is `2`, `6`, `A` or `E`."
+    ],
+    "FR": [
+      "**La réservation est bonne : c'est le téléphone qui montre exprès une autre adresse MAC.** iPhone, Android et Windows utilisent une adresse inventée sur chaque réseau Wi-Fi, pour ne pas être suivis d'un lieu à l'autre. La réservation attend l'ancienne.",
+      "Pour ton réseau seulement, demande-lui d'en garder une :\n- **iPhone, iPad** : Réglages → Wi-Fi → (i) à côté du réseau → Adresse Wi-Fi privée → *Fixe* (ou *Désactivée*).\n- **Android** : Wi-Fi → le réseau → Confidentialité → *Utiliser l'adresse MAC de l'appareil*.\n- **Windows** : Wi-Fi → le réseau → Adresses matérielles aléatoires → *Désactivé*.",
+      "Réserve ensuite l'adresse qu'il montre maintenant. « Oublier ce réseau » peut lui en donner une nouvelle. Une adresse inventée se reconnaît : son deuxième caractère est `2`, `6`, `A` ou `E`."
+    ]
+  },
+  "source": [
+    "https://support.apple.com/en-us/102509",
+    "https://source.android.com/docs/core/connect/wifi-mac-randomization-behavior"
+  ]
+}

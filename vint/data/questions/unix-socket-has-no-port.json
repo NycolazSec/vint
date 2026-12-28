@@ -1,0 +1,32 @@
+{
+  "id": "unix-socket-has-no-port",
+  "asks": [
+    "*.sock|.sock|unix socket|socket unix|gunicorn.sock|docker.sock|php-fpm.sock",
+    "port|listen*|ecoute*|check|verifier"
+  ],
+  "unless": "expose*|internet|danger*|remote",
+  "examples": {
+    "EN": [
+      "nginx connects to gunicorn through a unix socket, which TCP port is that so I can check it is listening?"
+    ],
+    "FR": [
+      "nginx parle à gunicorn par un socket unix, c'est quel port TCP pour vérifier qu'il écoute ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**None: a Unix socket is a file, not a port.** The two programs talk through that file, on the same machine; nothing of it can be reached from the network.",
+      "To check that someone listens on it:\n```bash\nsudo ss -lxp | grep gunicorn\ncurl --unix-socket /run/gunicorn.sock http://localhost/\n```\nThe first shows the program that holds it, the second really asks a question.",
+      "If nginx answers 502: `No such file or directory` in its log says that gunicorn is not running or writes the file elsewhere; `Permission denied` says that nginx's user may not open the file or its folder."
+    ],
+    "FR": [
+      "**Aucun : un socket Unix est un fichier, pas un port.** Les deux programmes se parlent par ce fichier, sur la même machine ; rien n'en est joignable depuis le réseau.",
+      "Pour vérifier que quelqu'un écoute dessus :\n```bash\nsudo ss -lxp | grep gunicorn\ncurl --unix-socket /run/gunicorn.sock http://localhost/\n```\nLa première commande montre le programme qui le tient, la seconde pose vraiment une question.",
+      "Si nginx répond 502 : `No such file or directory` dans son journal dit que gunicorn ne tourne pas ou écrit le fichier ailleurs ; `Permission denied` dit que l'utilisateur de nginx n'a pas le droit d'ouvrir le fichier ou son dossier."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man7/unix.7.html",
+    "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass"
+  ]
+}

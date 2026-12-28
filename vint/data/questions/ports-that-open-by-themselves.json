@@ -1,0 +1,32 @@
+{
+  "id": "ports-that-open-by-themselves",
+  "asks": [
+    "by itself|by themselves|on their own|on its own|automatically|toutes seules|tout seul|automatiquement|apparai*|appear*",
+    "port|ports|redirection*|forward*",
+    "router|box|routeur"
+  ],
+  "unless": "how do i forward|still need|encore|dhcp|fail2ban",
+  "examples": {
+    "EN": [
+      "port forwards appear on their own in my router when my son turns on his console and disappear later, is that possible?"
+    ],
+    "FR": [
+      "des redirections de ports apparaissent toutes seules dans ma box quand mon fils allume sa console, c'est possible ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes: it is UPnP.** The console asks the router to open the ports it needs, the router does it without asking you, and closes them when the console no longer needs them.",
+      "Handy for games, but *any* device or program in the house can ask for the same, including a camera or a computer with a virus.",
+      "- Look at the list in the router (\"UPnP\" page) from time to time: name of the device, port, address. An entry you cannot explain deserves a closer look at that device.\n- To do without: turn UPnP off, reserve the console's address and forward its ports yourself.\n- In between: some routers allow UPnP for chosen devices only."
+    ],
+    "FR": [
+      "**Oui : c'est l'UPnP.** La console demande à la box d'ouvrir les ports dont elle a besoin, la box le fait sans te demander, et les referme quand la console n'en a plus besoin.",
+      "Pratique pour les jeux, mais *n'importe quel* appareil ou programme de la maison peut demander la même chose, y compris une caméra ou un ordinateur infecté.",
+      "- Regarde de temps en temps la liste dans la box (page « UPnP ») : nom de l'appareil, port, adresse. Une ligne que tu ne peux pas expliquer mérite qu'on regarde cet appareil de près.\n- Pour t'en passer : désactive l'UPnP, réserve l'adresse de la console et redirige ses ports toi-même.\n- Entre les deux : certaines box permettent l'UPnP à des appareils choisis seulement."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc6970"
+  ]
+}

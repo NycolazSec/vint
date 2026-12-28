@@ -5,7 +5,7 @@
     "wifi|wi-fi|network|reseau|ssid",
     "internet|lan|local|isolat*|separat*|access*|acces|devices|appareils|isole*"
   ],
-  "unless": "vlan 10|tag|tagged|untagged|trunk|cast*|chromecast|proxmox|password|mot de passe",
+  "unless": "vlan 10|tag|tagged|untagged|trunk|cast*|chromecast|proxmox|password|mot de passe|each other|entre eux|se voient|se ping*",
   "examples": {
     "EN": [
       "how do I give guests wifi with internet but no access to my local network?"

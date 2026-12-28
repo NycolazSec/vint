@@ -1,0 +1,33 @@
+{
+  "id": "own-domain-fails-from-home",
+  "asks": [
+    "from outside|mobile data|4g|5g|friends|dehors|exterieur|amis|potes|nat loopback|hairpin*",
+    "domain*|domaine|public ip|public address|ip publique|adresse publique|nat loopback|hairpin*",
+    "my own wifi|own wifi|own network|at home|from home|inside|local network|chez moi|maison|reseau local|mon wifi|own house|nat loopback|hairpin*",
+    "times out|timeout|time out|doesn't work|does not work|not work*|can't|cannot|marche pas|fonctionne pas|fails|but not|mais pas|repond pas|nat loopback|hairpin*"
+  ],
+  "unless": "a record|enregistrement a|private address|port checker|test de port|minecraft lan|open the port",
+  "examples": {
+    "EN": [
+      "friends can open my Jellyfin domain from outside, but from my own wifi it times out, why?"
+    ],
+    "FR": [
+      "mes amis ouvrent mon domaine depuis l'extérieur, mais depuis mon wifi à la maison ça ne répond pas, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Your router does not send back inside what comes from inside.** At home, the name gives your public address. The request goes to the router, which should turn it around to the server: this is NAT loopback (or \"hairpinning\"), and many routers do not do it.",
+      "Any of these is enough:\n1. **In the router**, turn on \"NAT loopback\" or \"NAT reflection\", if it is offered.\n2. **A local DNS record** (router, Pi-hole, AdGuard Home): the domain → the server's private address, `192.168.1.20` for instance. At home the name then leads straight to it, and the certificate stays valid.\n3. **For one computer**, the same line in its `hosts` file.",
+      "To be sure that it is this: `https://` with the domain works on mobile data and not on Wi-Fi, while the private address works on Wi-Fi. A phone that uses its own DNS (private DNS, DoH) does not see the local record."
+    ],
+    "FR": [
+      "**Ta box ne renvoie pas à l'intérieur ce qui vient de l'intérieur.** Chez toi, le nom donne ton adresse publique. La demande va à la box, qui devrait lui faire faire demi-tour vers le serveur : c'est le « NAT loopback » (ou « hairpinning »), et beaucoup de box ne le font pas.",
+      "L'un de ces moyens suffit :\n1. **Dans la box**, activer « NAT loopback » ou « boucle NAT », si elle le propose.\n2. **Un enregistrement DNS local** (box, Pi-hole, AdGuard Home) : le domaine → l'adresse privée du serveur, `192.168.1.20` par exemple. Chez toi, le nom y mène alors directement, et le certificat reste valable.\n3. **Pour un seul ordinateur**, la même ligne dans son fichier `hosts`.",
+      "Pour être sûr que c'est cela : le domaine marche en 4G et pas en Wi-Fi, alors que l'adresse privée marche en Wi-Fi. Un téléphone qui utilise son propre DNS (DNS privé, DoH) ne voit pas l'enregistrement local."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc4787#section-6"
+  ]
+}

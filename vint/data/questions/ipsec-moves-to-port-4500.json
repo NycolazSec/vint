@@ -1,0 +1,32 @@
+{
+  "id": "ipsec-moves-to-port-4500",
+  "asks": [
+    "4500",
+    "500|ipsec|ike*|nat-t"
+  ],
+  "unless": "forward*|redirig*|open the|ouvrir|which port*|what port*|quels ports|quel port*",
+  "examples": {
+    "EN": [
+      "my IPsec tunnel starts on UDP 500 then all the traffic moves to UDP 4500, is that a second tunnel?"
+    ],
+    "FR": [
+      "mon tunnel IPsec commence en UDP 500 puis tout passe en UDP 4500, c'est un deuxième tunnel ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No, it is the same tunnel, which found a NAT on its way.** On port 500 the two ends compare the addresses they see. If a router changed one, they move to 4500 and wrap the encrypted packets (ESP) in UDP.",
+      "Without that, it would not pass: ESP has no port numbers, and an address-sharing router does not know which machine to give the answers to.",
+      "What to let through: UDP 500 **and** UDP 4500. ESP itself (protocol 50) only matters when there is no NAT. A small packet every 20 seconds or so keeps the router's entry open: it is normal."
+    ],
+    "FR": [
+      "**Non, c'est le même tunnel, qui a trouvé un NAT sur son chemin.** Sur le port 500, les deux bouts comparent les adresses qu'ils voient. Si un routeur en a changé une, ils passent sur 4500 et enveloppent les paquets chiffrés (ESP) dans de l'UDP.",
+      "Sans cela, rien ne passerait : l'ESP n'a pas de numéros de port, et un routeur qui partage une adresse ne sait pas à quelle machine remettre les réponses.",
+      "Ce qu'il faut laisser passer : UDP 500 **et** UDP 4500. L'ESP lui-même (protocole 50) ne compte que s'il n'y a pas de NAT. Un petit paquet toutes les 20 secondes environ garde l'entrée du routeur ouverte : c'est normal."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc3947",
+    "https://www.rfc-editor.org/rfc/rfc3948"
+  ]
+}

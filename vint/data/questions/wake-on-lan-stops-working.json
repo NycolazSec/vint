@@ -1,0 +1,32 @@
+{
+  "id": "wake-on-lan-stops-working",
+  "asks": [
+    "wake on lan|wake-on-lan|wol|magic packet|paquet magique",
+    "works|work|marche*|stops|only|plus|later|lendemain|next day|other network|autre reseau|internet|subnet|outside|exterieur|distance|remotely|vlan"
+  ],
+  "unless": "what is|c'est quoi|wifi|wi-fi",
+  "examples": {
+    "EN": [
+      "wake on LAN works just after I shut the PC down but not the next morning, when I send the packet to its IP from another network, why?"
+    ],
+    "FR": [
+      "wake on lan marche juste après avoir éteint le PC mais plus le lendemain quand j'envoie le paquet vers son IP depuis un autre réseau, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**A sleeping PC no longer says which network card has its address, and the router forgets it after a few minutes.** Just after the shutdown, the router still remembers the MAC address; the next morning it does not know where to deliver the packet, and drops it.",
+      "Send the packet from inside the PC's own network, to everybody:\n1. **From a machine that is always on there** (router, NAS, Raspberry Pi): `wakeonlan 00:00:5E:00:53:01`. From outside, reach that machine by VPN or SSH first. The most reliable.\n2. Many routers have a \"Wake on LAN\" button of their own.\n3. Or a fixed ARP entry in the router, tying the PC's address to its MAC.",
+      "Do not forward the packet from the internet to the broadcast address: routers refuse it by default, with good reason. If it never works, even from inside: turn on Wake on LAN in the BIOS, and in Windows turn off fast startup."
+    ],
+    "FR": [
+      "**Un PC éteint ne dit plus quelle carte réseau porte son adresse, et le routeur l'oublie au bout de quelques minutes.** Juste après l'arrêt, le routeur se souvient encore de l'adresse MAC ; le lendemain, il ne sait plus à qui remettre le paquet, et le jette.",
+      "Envoie le paquet depuis le réseau du PC, à tout le monde :\n1. **Depuis une machine toujours allumée sur place** (box, NAS, Raspberry Pi) : `wakeonlan 00:00:5E:00:53:01`. De l'extérieur, rejoins d'abord cette machine par VPN ou SSH. C'est le plus fiable.\n2. Beaucoup de box ont leur propre bouton « Wake on LAN ».\n3. Ou une entrée ARP fixe dans le routeur, qui lie l'adresse du PC à sa MAC.",
+      "Ne redirige pas le paquet depuis Internet vers l'adresse de broadcast : les routeurs le refusent par défaut, avec raison. Si cela ne marche jamais, même sur place : active Wake on LAN dans le BIOS, et dans Windows désactive le démarrage rapide."
+    ]
+  },
+  "source": [
+    "https://wiki.wireshark.org/WakeOnLAN",
+    "https://www.rfc-editor.org/rfc/rfc2644"
+  ]
+}

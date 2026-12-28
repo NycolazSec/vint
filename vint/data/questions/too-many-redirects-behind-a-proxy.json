@@ -1,0 +1,31 @@
+{
+  "id": "too-many-redirects-behind-a-proxy",
+  "asks": [
+    "too many redirects|err_too_many_redirects|redirect loop|redirected you too many|trop de redirections|boucle de redirection|redirige trop",
+    "proxy|nginx|cloudflare|https|tls|ssl|caddy|traefik|site|page"
+  ],
+  "examples": {
+    "EN": [
+      "my site gives ERR_TOO_MANY_REDIRECTS since I put it behind a reverse proxy that does HTTPS, why?"
+    ],
+    "FR": [
+      "mon site fait trop de redirections depuis qu'il est derrière un reverse proxy en HTTPS, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The app thinks every visitor comes in plain HTTP, and sends them to HTTPS, again and again.** The proxy receives HTTPS, talks to the app in HTTP, and the app, which forces HTTPS, answers \"go to HTTPS\".",
+      "Tell the app how the visitor came. In the proxy (nginx here; Caddy and Traefik already do it):\n```nginx\nproxy_set_header X-Forwarded-Proto $scheme;\nproxy_set_header Host $host;\n```\nThen tell the app to trust this proxy (\"trusted proxies\", `SECURE_PROXY_SSL_HEADER` in Django, `trust proxy` in Express). Or remove \"force HTTPS\" from the app and leave the redirect to the proxy alone.",
+      "With Cloudflare, the usual cause is the SSL mode \"Flexible\": choose \"Full (strict)\", with a certificate on your server.\n\nCheck without the browser's cache: `curl -sIL https://example.com | grep -i location`."
+    ],
+    "FR": [
+      "**L'application croit que chaque visiteur arrive en HTTP, et le renvoie vers HTTPS, encore et encore.** Le proxy reçoit du HTTPS, parle à l'application en HTTP, et celle-ci, qui force le HTTPS, répond « va en HTTPS ».",
+      "Dis à l'application comment le visiteur est arrivé. Dans le proxy (nginx ici ; Caddy et Traefik le font déjà) :\n```nginx\nproxy_set_header X-Forwarded-Proto $scheme;\nproxy_set_header Host $host;\n```\nPuis dis à l'application de croire ce proxy (« trusted proxies », `SECURE_PROXY_SSL_HEADER` dans Django, `trust proxy` dans Express). Ou enlève « forcer HTTPS » de l'application et laisse la redirection au proxy seul.",
+      "Avec Cloudflare, la cause habituelle est le mode SSL « Flexible » : choisis « Full (strict) », avec un certificat sur ton serveur.\n\nVérifie sans le cache du navigateur : `curl -sIL https://example.com | grep -i location`."
+    ]
+  },
+  "source": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-Proto",
+    "https://developers.cloudflare.com/ssl/troubleshooting/too-many-redirects/"
+  ]
+}

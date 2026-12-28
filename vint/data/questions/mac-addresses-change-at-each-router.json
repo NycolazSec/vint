@@ -1,0 +1,33 @@
+{
+  "id": "mac-addresses-change-at-each-router",
+  "asks": [
+    "mac",
+    "each router|every router|each hop|chaque routeur|chaque saut|a router|un routeur|routers",
+    "change*|changes|same|reste*|stay*|destination|source"
+  ],
+  "unless": "random*|private address|reserv*|mac address table|table mac|vrrp",
+  "examples": {
+    "EN": [
+      "does the MAC address change at each router while the IP stays the same, for the destination too?"
+    ],
+    "FR": [
+      "l'adresse MAC change à chaque routeur mais pas l'IP, c'est vrai aussi pour la MAC de destination ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes, both MAC addresses change at each router; the two IP addresses stay.** The MAC says \"who on this cable\", the IP says \"where in the end\".",
+      "From a PC to a server, through two routers:\n\n| Link | Source MAC | Destination MAC | IP |\n|---|---|---|---|\n| PC → router 1 | PC | router 1 | PC → server |\n| router 1 → router 2 | router 1 | router 2 | PC → server |\n| router 2 → server | router 2 | server | PC → server |",
+      "So the PC never knows the server's MAC address: it asks (ARP) for its gateway's. The one exception for the IP is address translation (NAT): your home router replaces the source IP with its public address.\n\nA switch changes nothing at all: it only reads the destination MAC to choose the port."
+    ],
+    "FR": [
+      "**Oui, les deux adresses MAC changent à chaque routeur ; les deux adresses IP restent.** La MAC dit « qui sur ce câble », l'IP dit « où au bout du compte ».",
+      "D'un PC à un serveur, par deux routeurs :\n\n| Lien | MAC source | MAC destination | IP |\n|---|---|---|---|\n| PC → routeur 1 | PC | routeur 1 | PC → serveur |\n| routeur 1 → routeur 2 | routeur 1 | routeur 2 | PC → serveur |\n| routeur 2 → serveur | routeur 2 | serveur | PC → serveur |",
+      "Le PC ne connaît donc jamais la MAC du serveur : il demande (ARP) celle de sa passerelle. La seule exception pour l'IP est la traduction d'adresses (NAT) : ta box remplace l'IP source par son adresse publique.\n\nUn switch, lui, ne change rien : il lit seulement la MAC de destination pour choisir le port."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1812",
+    "https://www.rfc-editor.org/rfc/rfc826"
+  ]
+}

@@ -7,15 +7,17 @@
     "name or service not known",
     "nodename nor servname provided",
     "echec temporaire dans la resolution du nom",
-    "nom ou service inconnu"
+    "nom ou service inconnu",
+    "dns_probe_finished_nxdomain",
+    "nxdomain"
   ],
   "name": {
     "EN": "Name resolution failed",
     "FR": "Le nom n'a pas pu être traduit en adresse"
   },
   "means": {
-    "EN": "The machine could not turn the name into an address: nothing was sent to the server yet. \"Temporary failure\" says that no DNS server answered; \"not known\" says that one did, and has no such name.",
-    "FR": "La machine n'a pas pu traduire le nom en adresse : rien n'est encore parti vers le serveur. « Temporary failure » dit qu'aucun serveur DNS n'a répondu ; « not known » dit qu'un serveur a répondu, et qu'il ne connaît pas ce nom."
+    "EN": "The machine could not turn the name into an address: nothing was sent to the server yet. \"Temporary failure\" says that no DNS server answered; \"not known\" (or NXDOMAIN) says that one did, and has no such name.",
+    "FR": "La machine n'a pas pu traduire le nom en adresse : rien n'est encore parti vers le serveur. « Temporary failure » dit qu'aucun serveur DNS n'a répondu ; « not known » (ou NXDOMAIN) dit qu'un serveur a répondu, et qu'il ne connaît pas ce nom."
   },
   "rules_out": {
     "EN": "The server itself, its port and its firewall: they were not reached. If a ping to an address, without any name, works, your connection is fine too.",

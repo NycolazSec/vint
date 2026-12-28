@@ -8,7 +8,8 @@
   "unless": "docker|container*|conteneur*|vpn|public*|router and|virtual ip|vrrp|website*|port|ping|repond|replies",
   "examples": {
     "EN": [
-      "my desktop and my server both have 192.168.1.34, is that why my ssh session drops?"
+      "my desktop and my server both have 192.168.1.34, is that why my ssh session drops?",
+      "arp -a shows one address switching between two MACs every few seconds and my printer goes offline, why?"
     ],
     "FR": [
       "mon PC et mon serveur ont la même adresse 192.168.1.34, c'est pour ça que ma session SSH coupe ?"

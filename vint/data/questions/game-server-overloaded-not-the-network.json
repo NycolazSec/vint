@@ -1,0 +1,32 @@
+{
+  "id": "game-server-overloaded-not-the-network",
+  "asks": [
+    "can't keep up|ticks behind|tps|mspt|server overloaded",
+    "server|serveur|minecraft|paper|spigot|lag*|rubberband*|ping|players|joueurs"
+  ],
+  "unless": "how many players|combien de joueurs",
+  "examples": {
+    "EN": [
+      "players rubberband at the same time but their ping is fine, the console says Can't keep up! Is the server overloaded? 84 ticks behind, is it the network?"
+    ],
+    "FR": [
+      "la console Minecraft dit Can't keep up! Is the server overloaded? et tout le monde lag en même temps avec un bon ping, c'est le réseau ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**It is the server's processor, not the network.** Minecraft counts 20 ticks a second, 50 ms each. \"84 ticks behind\" means that it lost about 4 seconds of work. Everybody jumps together, and the ping stays good: the line is fine.",
+      "1. Look for what costs the most: on Paper, `/spark profiler start`, wait for a minute or two of lag, then `/spark profiler stop`. `/mspt` must stay under 50.\n2. In `server.properties`, lower `simulation-distance` first (6 for instance), then `view-distance`.\n3. The usual causes: new land being generated (generate the world in advance), farms full of animals, a plugin, or a machine with a slow single core.",
+      "More memory rarely helps, and a better connection never does. If only *one* player jumps while the others are fine, then look at their line."
+    ],
+    "FR": [
+      "**C'est le processeur du serveur, pas le réseau.** Minecraft compte 20 ticks par seconde, de 50 ms chacun. « 84 ticks behind » veut dire qu'il a perdu environ 4 secondes de travail. Tout le monde saute en même temps et le ping reste bon : la ligne va bien.",
+      "1. Cherche ce qui coûte le plus : sur Paper, `/spark profiler start`, attends une ou deux minutes de lag, puis `/spark profiler stop`. `/mspt` doit rester sous 50.\n2. Dans `server.properties`, baisse d'abord `simulation-distance` (6 par exemple), puis `view-distance`.\n3. Les causes habituelles : du terrain nouveau en cours de création (génère le monde à l'avance), des fermes pleines d'animaux, un plugin, ou une machine dont chaque cœur est lent.",
+      "Plus de mémoire aide rarement, et une meilleure connexion jamais. Si *un seul* joueur saute alors que les autres vont bien, regarde alors sa ligne."
+    ]
+  },
+  "source": [
+    "https://docs.papermc.io/paper/profiling/",
+    "https://minecraft.wiki/w/Server.properties"
+  ]
+}

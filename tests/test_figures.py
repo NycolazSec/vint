@@ -40,6 +40,8 @@ def test_networks(q, lang, words):
 
 @pytest.mark.parametrize("q, lang, words", [
     ("ping -M do -s 1472 10.8.0.10 fails, 1392 works and 1393 fails. what's my path mtu? ipv4", "en", ["1420 bytes"]),
+    ("small pings over the tunnel work but ping -4 -M do -s 1472 10.8.0.1 gives local error: message too long, mtu=1420", "en", ["1392 bytes at most", "1500 bytes"]),
+    ("ping6 dit local error: message too long, mtu=1420, quelle taille je mets ?", "fr", ["1372 octets", "en-tête IPv6"]),
     ("pppoe mtu 1492 what tcp mss should i expect for ipv4 no options", "en", ["1452 bytes"]),
     ("exercice de réseau on doit envoyer 10 000 octets de données en UDP sur IPv4 avec une MTU de 1500 sans fragmentation. combien de datagrammes ?", "fr", ["7 datagrammes", "1168 octets"]),
     ("Une trame ethernet de 1518 octets avec le FCS ça devient combien si je lui ajoute un tag 802.1Q ? faut enlever 4 à la mtu ip ?", "fr", ["1522 octets", "ne change pas"]),

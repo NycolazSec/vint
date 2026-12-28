@@ -1,0 +1,32 @@
+{
+  "id": "certificate-for-a-private-service",
+  "asks": [
+    "certificate|certificat|let's encrypt|letsencrypt|certbot|acme",
+    "only by vpn|over my vpn|over vpn|over the vpn|through my vpn|par vpn|par le vpn|internal|interne|private|prive|not exposed|pas expose|lan only|local only|without opening|sans ouvrir|not public|not reachable|accessible uniquement",
+    "port 80|open|ouvrir|renew*|renouvel*|get|obtenir|avoir|possible|need|oblige"
+  ],
+  "unless": "mismatch|correspond*|warning|which ports|quels ports|ip address|adresse ip|internal ip|expired|expire|vpn certificate|certificat vpn|10.*|192.168*",
+  "examples": {
+    "EN": [
+      "can I renew a Let's Encrypt certificate for a service that is only reachable over my VPN, without opening port 80?"
+    ],
+    "FR": [
+      "je veux renouveler un certificat Let's Encrypt pour un service accessible uniquement par VPN, obligé d'ouvrir le port 80 ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No port to open: prove the name by DNS instead (the DNS-01 challenge).** Let's Encrypt then reads a TXT record, `_acme-challenge.service.example.com`, and never contacts your server.",
+      "1. Own a real domain name. `nas.local` or a bare address cannot do it this way.\n2. Create at your DNS provider a key (API token) limited to that zone.\n3. Give it to a tool that has your provider's plugin: `certbot`, `acme.sh`, `lego`, Caddy or Traefik. It adds the record and renews by itself.",
+      "The name can point to a private address, or exist only in your own DNS. It does become public, though: every certificate goes into public logs. A certificate for `*.example.com`, which also needs DNS-01, keeps the service's name out of them."
+    ],
+    "FR": [
+      "**Aucun port à ouvrir : prouve le nom par le DNS (l'épreuve DNS-01).** Let's Encrypt lit alors un enregistrement TXT, `_acme-challenge.service.example.com`, et ne contacte jamais ton serveur.",
+      "1. Avoir un vrai nom de domaine. `nas.local` ou une simple adresse ne conviennent pas par ce moyen.\n2. Créer chez ton fournisseur DNS une clé (jeton d'API) limitée à cette zone.\n3. La donner à un outil qui a le module de ton fournisseur : `certbot`, `acme.sh`, `lego`, Caddy ou Traefik. Il ajoute l'enregistrement et renouvelle seul.",
+      "Le nom peut désigner une adresse privée, ou n'exister que dans ton propre DNS. Il devient public quand même : chaque certificat est inscrit dans des journaux publics. Un certificat pour `*.example.com`, qui demande aussi DNS-01, évite d'y montrer le nom du service."
+    ]
+  },
+  "source": [
+    "https://letsencrypt.org/docs/challenge-types/"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "capture-shows-only-my-own-traffic",
+  "asks": [
+    "wireshark|tcpdump|capture*|sniff*",
+    "only|just|que|seulement|uniquement",
+    "my own|mes propres|broadcast*|mon trafic|mine",
+    "switch|normal|see|vois|voir|other*|autre*"
+  ],
+  "unless": "cksum|checksum|dhcp|loopback|encrypted|chiffre|wifi|wi-fi|wlan|wireless|sans fil|how do i capture|comment capturer|filter|filtre",
+  "examples": {
+    "EN": [
+      "I plugged my laptop into the switch and wireshark shows only my own packets and broadcasts, is that normal?"
+    ],
+    "FR": [
+      "je branche mon portable sur le switch et wireshark ne montre que mes propres paquets et des broadcasts, c'est normal ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes: a switch sends each packet only to the port of the machine it is for.** On yours arrive your own traffic, and what is for everybody (broadcast, some multicast).",
+      "To see the traffic of another device:\n1. **Port mirroring** on a managed switch (\"SPAN\" at Cisco, \"mirror\" elsewhere): copy that device's port to yours. The usual way.\n2. **Capture on the device itself**, or on the router: `tcpdump -w file.pcap`, then open the file in Wireshark.\n3. **A network tap**, or a small switch that can mirror, placed on the device's cable.",
+      "Wireshark's \"promiscuous\" mode changes nothing here: the packets never reach your card. Only listen on networks you are in charge of, or with a written yes; on an industrial network, prefer the mirror port, which touches nothing."
+    ],
+    "FR": [
+      "**Oui : un switch n'envoie chaque paquet que sur le port de la machine à qui il est destiné.** Sur le tien arrivent ton propre trafic, et ce qui s'adresse à tous (broadcast, une partie du multicast).",
+      "Pour voir le trafic d'un autre appareil :\n1. **La copie de port** sur un switch administrable (« SPAN » chez Cisco, « mirror » ailleurs) : copier le port de cet appareil vers le tien. C'est la façon habituelle.\n2. **Capturer sur l'appareil lui-même**, ou sur le routeur : `tcpdump -w fichier.pcap`, puis ouvrir le fichier dans Wireshark.\n3. **Un boîtier de dérivation** (« tap »), ou un petit switch qui sait copier un port, placé sur le câble de l'appareil.",
+      "Le mode « promiscuous » de Wireshark n'y change rien : les paquets n'arrivent jamais à ta carte. N'écoute que des réseaux dont tu as la charge, ou avec un accord écrit ; sur un réseau industriel, préfère la copie de port, qui ne touche à rien."
+    ]
+  },
+  "source": [
+    "https://wiki.wireshark.org/CaptureSetup/Ethernet"
+  ]
+}

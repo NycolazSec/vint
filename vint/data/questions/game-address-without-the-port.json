@@ -1,0 +1,31 @@
+{
+  "id": "game-address-without-the-port",
+  "asks": [
+    "srv|without the port|without a port|sans le port|sans port|without the number*|without typing the port|sans taper le port|sans le numero",
+    "minecraft|game|jeu|players|joueurs|play*|valheim|friends|amis"
+  ],
+  "unless": "docker|container*|conteneur*|open*|ouvrir|ouvert|tunnel|browser|navigateur",
+  "examples": {
+    "EN": [
+      "my Minecraft server is on port 25582, how do people join with play.example.com without the port? what goes in the SRV record?"
+    ],
+    "FR": [
+      "mon serveur Minecraft est sur le port 25582, comment faire rejoindre avec play.example.com sans le port ? je mets quoi dans l'enregistrement SRV ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**An SRV record holds the port, so nobody types it.** For `play.example.com` leading to `mcbox.example.com`, port 25582:",
+      "| Field | Value |\n|---|---|\n| Service | `_minecraft` |\n| Protocol | `_tcp` |\n| Name | `play` |\n| Priority, weight | `0`, `5` |\n| Port | `25582` |\n| Target | `mcbox.example.com` |\n\nIn one line: `_minecraft._tcp.play.example.com. 3600 IN SRV 0 5 25582 mcbox.example.com.`",
+      "- The target is a name with an A or AAAA record, not an address and not a CNAME.\n- Java Edition reads it; Bedrock does not, nor do web browsers.\n- At Cloudflare, `mcbox` must be \"DNS only\" (grey cloud).\n- Check: `dig SRV _minecraft._tcp.play.example.com +short`. The port still has to be open."
+    ],
+    "FR": [
+      "**Un enregistrement SRV contient le port : plus personne ne le tape.** Pour que `play.example.com` mène à `mcbox.example.com`, port 25582 :",
+      "| Champ | Valeur |\n|---|---|\n| Service | `_minecraft` |\n| Protocole | `_tcp` |\n| Nom | `play` |\n| Priorité, poids | `0`, `5` |\n| Port | `25582` |\n| Cible | `mcbox.example.com` |\n\nEn une ligne : `_minecraft._tcp.play.example.com. 3600 IN SRV 0 5 25582 mcbox.example.com.`",
+      "- La cible est un nom qui a un enregistrement A ou AAAA, pas une adresse ni un CNAME.\n- L'édition Java le lit ; Bedrock non, les navigateurs web non plus.\n- Chez Cloudflare, `mcbox` doit être en « DNS only » (nuage gris).\n- Vérifie : `dig SRV _minecraft._tcp.play.example.com +short`. Le port doit quand même être ouvert."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc2782"
+  ]
+}
