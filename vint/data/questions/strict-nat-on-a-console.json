@@ -1,0 +1,31 @@
+{
+  "id": "strict-nat-on-a-console",
+  "asks": [
+    "strict nat|nat strict|nat type|type de nat|nat type 3|moderate nat|nat modere|nat 3|open nat|nat ouvert",
+    "mean*|what|how|why|fix*|c'est quoi|veut dire|pourquoi|comment|firewall|pare feu|pare-feu|should|serious"
+  ],
+  "examples": {
+    "EN": [
+      "what does strict NAT mean on a console and how do I fix it?"
+    ],
+    "FR": [
+      "ça veut dire quoi NAT strict sur une console, et comment le corriger ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Other players cannot open a connection to your console; it can only call out.** The cause is the router's address translation (NAT), not a firewall on a PC. Two players in \"strict\" cannot play or talk directly.",
+      "From the simplest:\n1. Turn on UPnP in the router, then restart the console: it asks for its ports by itself.\n2. Without UPnP: reserve the console's address in the router, then forward the ports the maker gives for that console.\n3. Two routers in a row? Put the first in bridge mode, or the second as an access point.\n4. Still strict, and the router's WAN address is not the one a \"what is my IP\" site shows? The provider shares it between customers (CGNAT): ask for a public address.",
+      "No need for the DMZ setting: it opens every port of the console for the same result."
+    ],
+    "FR": [
+      "**Les autres joueurs ne peuvent pas ouvrir de connexion vers ta console ; elle peut seulement appeler.** La cause est la traduction d'adresses de la box (NAT), pas le pare-feu d'un PC. Deux joueurs en « strict » ne peuvent ni jouer ni parler directement.",
+      "Du plus simple au plus long :\n1. Active l'UPnP dans la box, puis redémarre la console : elle demande ses ports toute seule.\n2. Sans UPnP : réserve l'adresse de la console dans la box, puis redirige les ports que le fabricant indique pour cette console.\n3. Deux routeurs à la suite ? Mets le premier en mode bridge, ou le second en point d'accès.\n4. Toujours strict, et l'adresse WAN de la box n'est pas celle que montre un site « quelle est mon IP » ? L'opérateur la partage entre ses clients (CGNAT) : demande une adresse publique.",
+      "Pas besoin du réglage DMZ : il ouvre tous les ports de la console pour le même résultat."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc4787",
+    "https://www.rfc-editor.org/rfc/rfc6970"
+  ]
+}

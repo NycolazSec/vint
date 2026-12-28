@@ -1,0 +1,32 @@
+{
+  "id": "fixed-address-or-reservation",
+  "asks": [
+    "fixed ip|static ip|ip fixe|adresse fixe|ip statique|adresse statique|static address",
+    "reservation*|reserv*|static lease|bail statique",
+    "difference|vs|or|ou|better|mieux|which|which one|entre"
+  ],
+  "unless": "public",
+  "examples": {
+    "EN": [
+      "what's the difference between a static IP and a DHCP reservation?"
+    ],
+    "FR": [
+      "c'est quoi la différence entre une IP fixe et une réservation DHCP ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Who decides: the machine, or the router.** Either way the address no longer changes.",
+      "- **Static IP**: typed on the machine, with its mask, gateway and DNS. The router does not know: choose it outside the range it gives out, or it may lend it to someone else.\n- **DHCP reservation**: the machine stays on automatic, and the router always gives it the same address, recognised by its network card (MAC).",
+      "At home, take the reservation: everything is in one place, and the machine still works on other networks. Set it by hand for what must work when the router is down: the router itself, a DNS or DHCP server. A phone with a \"private Wi-Fi address\" changes its MAC, and loses its reservation: turn that off for your network."
+    ],
+    "FR": [
+      "**Celui qui décide : la machine, ou la box.** Dans les deux cas, l'adresse ne change plus.",
+      "- **IP fixe** : saisie sur la machine, avec son masque, sa passerelle et son DNS. La box ne le sait pas : choisis-la hors de la plage qu'elle distribue, sinon elle pourrait la prêter à un autre.\n- **Réservation DHCP** : la machine reste en automatique, et la box lui donne toujours la même adresse, en la reconnaissant à sa carte réseau (MAC).",
+      "Chez toi, prends la réservation : tout est au même endroit, et la machine marche encore sur d'autres réseaux. Règle à la main ce qui doit marcher quand la box est en panne : le routeur lui-même, un serveur DNS ou DHCP. Un téléphone avec une « adresse Wi-Fi privée » change de MAC et perd sa réservation : désactive-la pour ton réseau."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc2131#section-1"
+  ]
+}

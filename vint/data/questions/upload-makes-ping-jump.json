@@ -1,0 +1,32 @@
+{
+  "id": "upload-makes-ping-jump",
+  "asks": [
+    "ping|latency|latence|lag*",
+    "backup*|backs up|upload*|sauvegarde*|envoi*|cloud|sync*|download*|telecharg*|streams|regarde",
+    "jump*|spike*|goes|passe de|passe a|monte*|explose*|600|500|400|300|ms|high|lag"
+  ],
+  "unless": "wifi but|ethernet but|vpn",
+  "examples": {
+    "EN": [
+      "my ping goes from 20 to 600 ms when someone uploads a backup, why?"
+    ],
+    "FR": [
+      "mon ping passe de 25 à 600 ms quand une sauvegarde part dans le cloud, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The upload fills the line, and your game waits in its queue.** The router or the modem keeps packets in line rather than lose them: a full queue of a slow upload lasts hundreds of milliseconds. It is called bufferbloat, and a faster download changes nothing.",
+      "From the simplest:\n1. Limit the backup itself, in its own settings, to about 80% of your upload.\n2. Turn on fair sharing in the router: SQM, \"smart queue\", fq_codel or CAKE, set to 85–95% of the **measured** upload and download. Small packets no longer wait behind big ones.\n3. Without such a setting, give priority (QoS) to the console or the PC, or run backups at night.",
+      "To check: `ping` the router's next hop while the upload runs, before and after."
+    ],
+    "FR": [
+      "**L'envoi remplit la ligne, et ton jeu attend dans sa file.** La box garde les paquets en attente plutôt que de les perdre : quand l'envoi est lent, une file pleine dure des centaines de millisecondes. On appelle cela le « bufferbloat », et un meilleur débit descendant n'y change rien.",
+      "Du plus simple au plus complet :\n1. Limite la sauvegarde elle-même, dans ses réglages, à 80 % environ de ton débit montant.\n2. Active un partage équitable dans le routeur : SQM, « smart queue », fq_codel ou CAKE, réglé à 85–95 % des débits **mesurés**. Les petits paquets n'attendent plus derrière les gros.\n3. Sans ce réglage, donne la priorité (QoS) à la console ou au PC, ou fais les sauvegardes la nuit.",
+      "Pour vérifier : lance un `ping` vers le premier routeur après la box pendant l'envoi, avant et après."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc8290"
+  ]
+}

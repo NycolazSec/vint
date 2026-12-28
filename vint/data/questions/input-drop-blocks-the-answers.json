@@ -1,0 +1,33 @@
+{
+  "id": "input-drop-blocks-the-answers",
+  "asks": [
+    "input",
+    "drop",
+    "iptables|nft*|policy|politique|chain|linux|serveur|server",
+    "answers|replies|responses|reponses|reponse|apt|dns|curl|outgoing|sortent|requetes|requests|internet|nothing works|plus rien"
+  ],
+  "unless": "docker|forward",
+  "examples": {
+    "EN": [
+      "I set the INPUT policy to DROP on my Linux server and now replies to my own requests don't come back, OUTPUT is ACCEPT"
+    ],
+    "FR": [
+      "depuis que j'ai mis la politique INPUT à DROP sur mon serveur Linux, mes requêtes sortent mais les réponses ne reviennent plus, OUTPUT est à ACCEPT"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The answers are incoming packets too: INPUT drops them.** One rule lets back in what belongs to a connection your server opened, and it has to come first:",
+      "```bash\nsudo iptables -I INPUT 1 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT\nsudo iptables -I INPUT 2 -i lo -j ACCEPT\n```\nThe second one is for programs that talk to each other on the machine. With nftables, these two lines go at the top of the `input` chain: `ct state established,related accept` and `iif lo accept`.",
+      "- Before leaving the session, make sure SSH has its own rule: `sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT`.\n- Do the same with `ip6tables`, and accept ICMPv6 there (`-p ipv6-icmp`): IPv6 does not work without it.\n- These rules are gone after a reboot unless you save them (`sudo netfilter-persistent save` on Debian and Ubuntu, package `iptables-persistent`)."
+    ],
+    "FR": [
+      "**Les réponses sont aussi des paquets qui entrent : INPUT les jette.** Une règle laisse revenir ce qui appartient à une connexion ouverte par ton serveur, et elle doit être la première :",
+      "```bash\nsudo iptables -I INPUT 1 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT\nsudo iptables -I INPUT 2 -i lo -j ACCEPT\n```\nLa seconde sert aux programmes de la machine qui se parlent entre eux. Avec nftables, ces deux lignes vont en tête de la chaîne `input` : `ct state established,related accept` et `iif lo accept`.",
+      "- Avant de quitter la session, vérifie que SSH a sa propre règle : `sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT`.\n- Fais de même avec `ip6tables`, et accepte-y l'ICMPv6 (`-p ipv6-icmp`) : l'IPv6 ne marche pas sans lui.\n- Ces règles disparaissent au redémarrage si tu ne les enregistres pas (`sudo netfilter-persistent save` sous Debian et Ubuntu, paquet `iptables-persistent`)."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man8/iptables-extensions.8.html"
+  ]
+}

@@ -6,7 +6,7 @@
     "my own server|mon propre serveur|serveur a la maison|serveur chez moi|local server|lan|nas|at home|chez moi|a la maison|reseau local",
     "wifi|wi-fi|play|jouer|still|encore|toujours|acced*|access*|peux|can"
   ],
-  "unless": "vpn|vps|cloud",
+  "unless": "vpn|vps|cloud|guest*|invite*|empech*|block*",
   "examples": {
     "EN": [
       "if my internet goes down, can I still use my own server at home over wifi?"

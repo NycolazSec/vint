@@ -19,12 +19,15 @@ ASKS = (r"\?|\b(?:hows?|whys?|whats?|which|whos?|when|wheres?|can|could|do|does|
         r"dois|doit|faut|faire|aide|normal|possible|marche|serai\w*|veux|voudrais|sinon|but|mais|cannot|can't|fails?|errors?|erreur|says|dit|refused?|refusee?|pourtant|rien|nothing|times out)\b")
 
 
+END = r"(?!\w|-(?!(?:t-)?(?:il|ils|elle|elles|on|tu|je|ce|nous|vous|moi|le|la|les)\b))"  # "faut-il" and "dois-je" are "faut" and "dois"
+
+
 def _pattern(line):
     """"forward*|port" as a pattern: the words themselves, `*` for any ending. Signs are taken as they are."""
     out = []
     for w in line.split("|"):
         p = re.escape(w).replace(r"\*", r"[\w'-]*")
-        out.append((r"(?<![\w-])" if w[:1].isalnum() else "") + p + (r"(?![\w-])" if w[-1:].isalnum() else ""))
+        out.append((r"(?<![\w-])" if w[:1].isalnum() else "") + p + (END if w[-1:].isalnum() else ""))
     return re.compile("|".join(out))
 
 

@@ -1,0 +1,33 @@
+{
+  "id": "allow-list-and-a-friends-address",
+  "asks": [
+    "allow list|allowlist|whitelist*|liste blanche|allowed ip|allowed his|allowed her|autorise*|allow rule",
+    "friend*|ami|amie|pote|colleague|collegue|his|her|their|home ip",
+    "times out|timeout|no longer|can't|cannot|marche plus|bloque*|stopped|worked",
+    "reboot*|restart*|modem|yesterday|last week|hier|semaine|today|aujourd'hui|box"
+  ],
+  "unless": "minecraft whitelist|username",
+  "examples": {
+    "EN": [
+      "I added my friend's home IP to the allow list last week and it worked, today he times out after rebooting his modem, why?"
+    ],
+    "FR": [
+      "j'ai autorisé l'IP de mon ami la semaine dernière, ça marchait, et depuis qu'il a redémarré sa box il est bloqué, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Their public address changed.** Many providers give another one when the modem starts again; your rule still names the old one, so the firewall drops them without a word: that is the time-out.",
+      "Ask them for the new one (any \"what is my IP\" page), replace the old address in the rule, and remove the old one: it may now belong to a stranger.",
+      "So that it does not come back:\n- a VPN (WireGuard, Tailscale): a key recognises them, wherever they are;\n- or a dynamic DNS name on their side, if your firewall can take names and look them up again.\n- Allowing the provider's whole range lets in thousands of strangers: avoid it."
+    ],
+    "FR": [
+      "**Son adresse publique a changé.** Beaucoup d'opérateurs en donnent une autre quand la box redémarre ; ta règle nomme toujours l'ancienne, et le pare-feu jette ses paquets sans rien dire : d'où le délai dépassé.",
+      "Demande-lui la nouvelle (n'importe quelle page « quelle est mon IP »), remplace l'ancienne dans la règle, et retire l'ancienne : elle est peut-être à un inconnu maintenant.",
+      "Pour que cela ne revienne pas :\n- un VPN (WireGuard, Tailscale) : une clé le reconnaît, où qu'il soit ;\n- ou un nom de DNS dynamique de son côté, si ton pare-feu accepte les noms et les relit.\n- Autoriser toute la plage de l'opérateur laisse entrer des milliers d'inconnus : à éviter."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc2131#section-1"
+  ]
+}

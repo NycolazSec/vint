@@ -1,0 +1,34 @@
+{
+  "id": "port-open-but-certificate-error",
+  "asks": [
+    "certificat*|certificate|tls|ssl",
+    "scan*|nmap|open|ouvert",
+    "443|port|https",
+    "browser|navigateur|shouldn't|devrait|see|voir|error|erreur|why|pourquoi"
+  ],
+  "unless": "let's encrypt|renew*|renouvel*|forward*|timeout|challenge",
+  "examples": {
+    "EN": [
+      "my scan says 443/tcp open but the browser shows a certificate error, shouldn't the scan see it?"
+    ],
+    "FR": [
+      "mon scan dit 443/tcp open mais le navigateur affiche une erreur de certificat, le scan ne devrait pas le voir ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No: \"open\" only says that a program accepts the connection.** The certificate comes afterwards, and it is the browser that judges it: the right name, a date still good, an authority it knows.",
+      "To see what the browser sees:\n```bash\nopenssl s_client -connect 192.168.1.20:443 -servername nas.example.com </dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName\n```\nor `nmap --script ssl-cert -p 443 192.168.1.20`.",
+      "On a local network, the usual cause is a certificate the device made for itself, or an address typed instead of the name written in it. The connection is encrypted all the same; what is missing is the proof of who answers."
+    ],
+    "FR": [
+      "**Non : « open » dit seulement qu'un programme accepte la connexion.** Le certificat vient après, et c'est le navigateur qui le juge : le bon nom, une date encore valable, une autorité qu'il connaît.",
+      "Pour voir ce que voit le navigateur :\n```bash\nopenssl s_client -connect 192.168.1.20:443 -servername nas.example.com </dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName\n```\nou `nmap --script ssl-cert -p 443 192.168.1.20`.",
+      "Sur un réseau local, la cause habituelle est un certificat que l'appareil s'est fait lui-même, ou une adresse tapée au lieu du nom qui y est écrit. La connexion est chiffrée quand même ; ce qui manque, c'est la preuve de qui répond."
+    ]
+  },
+  "source": [
+    "https://nmap.org/book/man-port-scanning-basics.html",
+    "https://www.rfc-editor.org/rfc/rfc9525"
+  ]
+}

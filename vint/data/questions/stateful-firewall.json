@@ -1,0 +1,31 @@
+{
+  "id": "stateful-firewall",
+  "asks": [
+    "stateful|a etats|etat des connexions|unsolicited|established|requests i make|things i request|responses to|reply|replies|reponses|les reponses",
+    "firewall*|pare-feu*|pare feu*",
+    "mean*|what|how|can|remember*|allow*|block*|c'est quoi|comment|veut dire|does|laisse*"
+  ],
+  "unless": "input drop|input a drop|policy|politique input|established,related|iptables -|nft |ufw|stopped|marche plus|passent plus",
+  "examples": {
+    "EN": [
+      "what does stateful mean on a firewall?",
+      "can a firewall allow responses to things I request but block new connections coming in?"
+    ],
+    "FR": [
+      "ça veut dire quoi un pare-feu à états, comment il laisse passer les réponses ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**It remembers the connections that are open, so the answers come back in without a rule.** When your machine opens a connection, the firewall notes both addresses and both ports; a packet that matches is let in, and a new connection from outside is not.",
+      "- That is how \"block everything incoming\" still lets you browse. It works the same for IPv6, without NAT.\n- It does not keep the sites you visit: a line lives as long as the connection, from a few seconds to a few days, then goes.\n- It does not read the contents: a connection you opened to a bad site is let through."
+    ],
+    "FR": [
+      "**Il retient les connexions ouvertes, et les réponses reviennent sans règle.** Quand ta machine ouvre une connexion, le pare-feu note les deux adresses et les deux ports ; un paquet qui y correspond entre, une nouvelle connexion venue de l'extérieur n'entre pas.",
+      "- C'est pourquoi « tout bloquer en entrée » te laisse quand même naviguer. C'est pareil en IPv6, sans NAT.\n- Il ne garde pas les sites que tu visites : une ligne vit aussi longtemps que la connexion, de quelques secondes à quelques jours, puis disparaît.\n- Il ne lit pas le contenu : une connexion que tu as ouverte vers un mauvais site passe."
+    ]
+  },
+  "source": [
+    "https://wiki.nftables.org/wiki-nftables/index.php/Matching_connection_tracking_stateful_metainformation"
+  ]
+}

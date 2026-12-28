@@ -1,0 +1,32 @@
+{
+  "id": "addresses-of-containers-change",
+  "asks": [
+    "docker|container*|conteneur*|compose",
+    "ip|address|adresse|ips",
+    "changed|changes|change*|fixed|static|fixe*|recreat*|recree*|different|another"
+  ],
+  "unless": "172.17*|vpn|overlap*|conflict*|public|macvlan|port|expose|lan|dns server|daemon.json|client|visitor*",
+  "examples": {
+    "EN": [
+      "I recreated my database container and its IP changed, how do I keep a fixed IP in compose?"
+    ],
+    "FR": [
+      "j'ai recréé mon conteneur de base de données et son IP a changé, comment la garder fixe dans compose ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Do not use the address: use the name.** On a Compose network, each service answers to its name in the file, whatever its address: `db:5432`, `redis:6379`. The name follows the container when it is made again.",
+      "```yaml\nservices:\n  web:\n    environment:\n      DATABASE_HOST: db\n  db:\n    image: postgres\n```",
+      "- With `docker run`, names only work on a network you created (`docker network create mynet`, then `--network mynet`), not on the default one.\n- An address can be fixed with `ipv4_address` and a `subnet` you choose. It is only worth it for a program that accepts no name."
+    ],
+    "FR": [
+      "**N'utilise pas l'adresse : utilise le nom.** Sur un réseau Compose, chaque service répond à son nom dans le fichier, quelle que soit son adresse : `db:5432`, `redis:6379`. Le nom suit le conteneur quand il est recréé.",
+      "```yaml\nservices:\n  web:\n    environment:\n      DATABASE_HOST: db\n  db:\n    image: postgres\n```",
+      "- Avec `docker run`, les noms ne marchent que sur un réseau que tu as créé (`docker network create monreseau`, puis `--network monreseau`), pas sur celui par défaut.\n- On peut fixer une adresse avec `ipv4_address` et un `subnet` choisi. Cela ne vaut la peine que pour un programme qui n'accepte pas de nom."
+    ]
+  },
+  "source": [
+    "https://docs.docker.com/compose/how-tos/networking/"
+  ]
+}

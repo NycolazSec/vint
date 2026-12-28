@@ -1,0 +1,33 @@
+{
+  "id": "same-port-in-tcp-and-udp",
+  "asks": [
+    "tcp",
+    "udp",
+    "same port|meme port|same number|meme numero",
+    "can|peut|possible|both|one ip|at the same time|en meme temps|two|deux"
+  ],
+  "unless": "scan|nmap|forward*|redirig*|docker|game|jeu",
+  "examples": {
+    "EN": [
+      "can I use the same port number for TCP and UDP on one address?"
+    ],
+    "FR": [
+      "on peut utiliser le même numéro de port en TCP et en UDP sur une même adresse ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes: they are two separate sets of 65,535 ports.** Port 53 in TCP and port 53 in UDP are two places; two different programs may even hold them.",
+      "DNS uses both (53), and so does a website with HTTP/3 (443 in TCP, 443 in UDP).",
+      "So a firewall rule or a port forward names the protocol: opening 443/tcp does not open 443/udp. To see both: `sudo ss -ltnup`."
+    ],
+    "FR": [
+      "**Oui : ce sont deux séries distinctes de 65 535 ports.** Le port 53 en TCP et le port 53 en UDP sont deux places ; deux programmes différents peuvent même les occuper.",
+      "Le DNS utilise les deux (53), et un site en HTTP/3 aussi (443 en TCP, 443 en UDP).",
+      "Une règle de pare-feu ou une redirection nomme donc le protocole : ouvrir 443/tcp n'ouvre pas 443/udp. Pour voir les deux : `sudo ss -ltnup`."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc6335"
+  ]
+}

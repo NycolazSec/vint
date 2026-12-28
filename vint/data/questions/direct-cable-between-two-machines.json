@@ -1,0 +1,32 @@
+{
+  "id": "direct-cable-between-two-machines",
+  "asks": [
+    "direct*|directly|sans routeur|no router|without a router|without router|sans box|without a switch|sans switch",
+    "cable|cord|ethernet|rj45",
+    "nas|pc|laptop|server|serveur|computer*|ordinateur*|machine*|portable"
+  ],
+  "unless": "vpn|modem|fibre|fiber",
+  "examples": {
+    "EN": [
+      "can I run a cable directly from my laptop to the NAS with no router?"
+    ],
+    "FR": [
+      "je peux brancher un câble directement entre mon PC et mon NAS, sans routeur ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes, with any Ethernet cable.** Current network cards sort out which wire is which; no crossover cable is needed.",
+      "Without a router, nobody gives out addresses. Two ways:\n- set one on each side: `192.168.50.1` and `192.168.50.2`, mask `255.255.255.0`, no gateway;\n- or leave both on automatic: after a minute they take an address in 169.254.x.x, and find each other by name (`nas.local`).",
+      "If the laptop stays on Wi-Fi for the internet, choose a range other than your Wi-Fi's, and leave the gateway empty on the cable. Then open the NAS by its cable address, `\\\\192.168.50.2` or `smb://192.168.50.2`, or the copy goes by Wi-Fi."
+    ],
+    "FR": [
+      "**Oui, avec n'importe quel câble Ethernet.** Les cartes réseau actuelles trouvent seules quel fil est lequel ; pas besoin de câble croisé.",
+      "Sans routeur, personne ne distribue d'adresses. Deux façons :\n- en régler une de chaque côté : `192.168.50.1` et `192.168.50.2`, masque `255.255.255.0`, sans passerelle ;\n- ou laisser les deux en automatique : après une minute, elles prennent une adresse en 169.254.x.x, et se trouvent par leur nom (`nas.local`).",
+      "Si le portable reste en Wi-Fi pour Internet, choisis une autre plage que celle du Wi-Fi, et laisse la passerelle vide sur le câble. Ouvre ensuite le NAS par son adresse du câble, `\\\\192.168.50.2` ou `smb://192.168.50.2`, sinon la copie passe par le Wi-Fi."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc3927"
+  ]
+}

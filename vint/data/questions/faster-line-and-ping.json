@@ -1,0 +1,33 @@
+{
+  "id": "faster-line-and-ping",
+  "asks": [
+    "gigabit|gbps|gb/s|faster internet|faster line|fibre|fiber|more bandwidth|plus de debit|meilleur debit|500|1000|100 meg*|mbps|upgrade*",
+    "ping|latency|latence|lag",
+    "lower|better|reduce*|improve*|baisse*|ameliore*|diminu*|help|change*|faster",
+    "game*|jeu*|gaming|actually|vraiment|will|does|est-ce"
+  ],
+  "unless": "wifi|wi-fi|server upgrade|upload|backup*|cable vs",
+  "examples": {
+    "EN": [
+      "will gigabit instead of 100 Mbps lower my ping in games?"
+    ],
+    "FR": [
+      "passer de 100 Mb/s à 1 Gb/s va améliorer mon ping dans les jeux ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Hardly, if nobody else is using the line.** Ping is the time of the trip, not the width of the road: a game sends a few hundred kilobits a second, and 100 Mb/s are plenty.",
+      "What does lower it:\n- a game server closer to you: light in fibre takes about 1 ms for 100 km, there and back;\n- a cable instead of Wi-Fi;\n- fibre instead of DSL, cable or 4G, whose own delay is higher.",
+      "The faster line helps when someone downloads or sends a backup while you play. A router that shares fairly (SQM, \"smart queue\") does that better."
+    ],
+    "FR": [
+      "**À peine, si personne d'autre n'utilise la ligne.** Le ping est la durée du trajet, pas la largeur de la route : un jeu envoie quelques centaines de kilobits par seconde, et 100 Mb/s suffisent largement.",
+      "Ce qui le fait baisser :\n- un serveur de jeu plus proche : dans la fibre, la lumière met environ 1 ms pour 100 km, aller et retour ;\n- un câble plutôt que le Wi-Fi ;\n- la fibre plutôt que l'ADSL, le câble ou la 4G, dont le délai propre est plus grand.",
+      "La ligne plus rapide aide quand quelqu'un télécharge ou envoie une sauvegarde pendant que tu joues. Un routeur qui partage équitablement (SQM, « smart queue ») le fait mieux."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc8290"
+  ]
+}

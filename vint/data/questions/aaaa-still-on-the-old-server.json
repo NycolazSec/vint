@@ -1,0 +1,33 @@
+{
+  "id": "aaaa-still-on-the-old-server",
+  "asks": [
+    "aaaa",
+    "old|ancien*|previous|still|encore",
+    "new|nouveau*|nouvelle|a record|enregistrement a|a goes",
+    "some|users|possible|certains|visiteurs|people|why|pourquoi|is"
+  ],
+  "examples": {
+    "EN": [
+      "my A record goes to the new server but AAAA still goes to the old one, can some users see the old site?"
+    ],
+    "FR": [
+      "mon enregistrement A pointe vers le nouveau serveur mais AAAA vers l'ancien, certains visiteurs peuvent voir l'ancien site ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes: everyone who has IPv6 goes to the AAAA address first.** Browsers ask for both and prefer IPv6 when it answers; the old server does, so those visitors still see the old site.",
+      "1. Point AAAA to the new server's IPv6 address, or delete the record if that server has none.\n2. Wait for the record's lifetime (TTL): resolvers keep the old answer that long.\n3. Check both: `curl -4I https://example.com` and `curl -6I https://example.com`.",
+      "Keep the old server on until then, or IPv6 visitors get an error instead of the old site."
+    ],
+    "FR": [
+      "**Oui : tous ceux qui ont l'IPv6 vont d'abord à l'adresse AAAA.** Les navigateurs demandent les deux et préfèrent l'IPv6 quand il répond ; l'ancien serveur répond, donc ces visiteurs voient encore l'ancien site.",
+      "1. Fais pointer AAAA vers l'adresse IPv6 du nouveau serveur, ou supprime l'enregistrement si ce serveur n'en a pas.\n2. Attends la durée de vie de l'enregistrement (TTL) : les résolveurs gardent l'ancienne réponse ce temps-là.\n3. Vérifie les deux : `curl -4I https://example.com` et `curl -6I https://example.com`.",
+      "Garde l'ancien serveur allumé jusque-là, sinon les visiteurs en IPv6 auront une erreur au lieu de l'ancien site."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc8305",
+    "https://www.rfc-editor.org/rfc/rfc6724"
+  ]
+}

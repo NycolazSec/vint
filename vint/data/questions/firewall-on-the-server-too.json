@@ -1,0 +1,34 @@
+{
+  "id": "firewall-on-the-server-too",
+  "asks": [
+    "firewall*|pare-feu*|pare feu*",
+    "router|box|routeur|nat",
+    "server|serveur|machine|host|pc",
+    "already|deja|still|also|too|aussi|quand meme|both|les deux|useful|sert|worth|need|besoin"
+  ],
+  "unless": "minecraft|docker|vps|double nat|disable|port forward*|ipv6 only",
+  "examples": {
+    "EN": [
+      "my router already blocks incoming connections, do I still need a firewall on my server?"
+    ],
+    "FR": [
+      "ma box filtre déjà les entrées, est-ce que ça sert de garder le pare-feu du serveur ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes, keep it: the router only guards the front door.** The server's own firewall also covers what the router does not see:",
+      "- the other devices of the house: a guest's phone, a camera, an infected PC are already inside;\n- a port opened by mistake, or by a program through UPnP;\n- IPv6, where each machine has a public address and some routers filter nothing.",
+      "It costs little: refuse everything that comes in, then open what the server offers.\n```bash\nsudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp\nsudo ufw allow 80,443/tcp\nsudo ufw enable\n```\nPut your own network in place of `192.168.1.0/24`. Docker's published ports go past ufw: publish them on `127.0.0.1` when they are not for others."
+    ],
+    "FR": [
+      "**Oui, garde-le : la box ne surveille que la porte d'entrée.** Le pare-feu du serveur couvre aussi ce que la box ne voit pas :",
+      "- les autres appareils de la maison : le téléphone d'un invité, une caméra, un PC infecté sont déjà à l'intérieur ;\n- un port ouvert par erreur, ou par un programme avec l'UPnP ;\n- l'IPv6, où chaque machine a une adresse publique et où certaines box ne filtrent rien.",
+      "Il coûte peu : refuse tout ce qui entre, puis ouvre ce que le serveur offre.\n```bash\nsudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp\nsudo ufw allow 80,443/tcp\nsudo ufw enable\n```\nMets ton propre réseau à la place de `192.168.1.0/24`. Les ports publiés par Docker passent outre ufw : publie-les sur `127.0.0.1` s'ils ne sont pas pour les autres."
+    ]
+  },
+  "source": [
+    "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html",
+    "https://www.rfc-editor.org/rfc/rfc6092"
+  ]
+}

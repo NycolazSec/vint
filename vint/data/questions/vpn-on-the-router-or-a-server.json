@@ -1,0 +1,34 @@
+{
+  "id": "vpn-on-the-router-or-a-server",
+  "asks": [
+    "vpn|wireguard|openvpn",
+    "on the router|on my router|dans la box|sur la box|sur le routeur|sur la box",
+    "or|ou",
+    "pc|server|serveur|raspberry|pi|nas|machine|mini"
+  ],
+  "unless": "port forward*|not working|marche pas",
+  "examples": {
+    "EN": [
+      "should I put the VPN on the router or on my always-on mini PC to reach the whole LAN?"
+    ],
+    "FR": [
+      "vaut-il mieux mettre le VPN sur la box ou sur un Raspberry pour accéder à tout mon réseau ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**On the router if it offers one: fewer pieces to set up.** It is always on, it already has the public address, and every device answers it without a further setting.",
+      "On a machine inside, it works as well, with three things more:\n1. forward the VPN's port to it (WireGuard: 51820, UDP);\n2. turn on forwarding (`net.ipv4.ip_forward=1`);\n3. tell the other devices the way back: a static route in the router (`10.8.0.0/24` through `192.168.1.10`), or address translation (NAT) on that machine.",
+      "Choose the machine when the router has no WireGuard, is slow at it, or no longer gets updates. Either way, set `AllowedIPs` in your phone's profile to the home network, `192.168.1.0/24`."
+    ],
+    "FR": [
+      "**Sur la box ou le routeur s'il le propose : moins de choses à régler.** Il est toujours allumé, il a déjà l'adresse publique, et chaque appareil lui répond sans autre réglage.",
+      "Sur une machine à l'intérieur, cela marche aussi, avec trois choses en plus :\n1. rediriger vers elle le port du VPN (WireGuard : 51820, en UDP) ;\n2. activer le routage (`net.ipv4.ip_forward=1`) ;\n3. indiquer aux autres appareils le chemin du retour : une route statique dans la box (`10.8.0.0/24` par `192.168.1.10`), ou une traduction d'adresses (NAT) sur cette machine.",
+      "Choisis la machine quand la box n'a pas WireGuard, est lente avec, ou ne reçoit plus de mises à jour. Dans les deux cas, mets dans `AllowedIPs`, sur ton téléphone, le réseau de la maison : `192.168.1.0/24`."
+    ]
+  },
+  "source": [
+    "https://www.wireguard.com/quickstart/",
+    "https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html"
+  ]
+}

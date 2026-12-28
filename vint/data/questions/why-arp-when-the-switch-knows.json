@@ -1,0 +1,33 @@
+{
+  "id": "why-arp-when-the-switch-knows",
+  "asks": [
+    "arp",
+    "switch|commutateur",
+    "mac",
+    "why|pourquoi|need|besoin|faut|difference"
+  ],
+  "unless": "poison*|spoof*|flap*",
+  "examples": {
+    "EN": [
+      "if the switch knows the MAC addresses, why do we still need ARP?"
+    ],
+    "FR": [
+      "si le switch connaît les adresses MAC, pourquoi il faut encore ARP ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**They answer two different questions.** ARP, on the sending machine: \"which MAC address has the IP 192.168.1.20?\" The switch: \"behind which port is that MAC address?\"",
+      "The sender has to write the destination's MAC in the frame before it leaves; the switch only reads it. The switch knows no IP addresses, so it could not fill it in.",
+      "In order: the machine asks everyone (ARP, a broadcast), the owner answers with its MAC, the machine keeps it for a few minutes (`ip neigh`), and the switch learns on the way behind which port each one is. For a machine on another network, ARP asks for the gateway's MAC instead."
+    ],
+    "FR": [
+      "**Ils répondent à deux questions différentes.** ARP, sur la machine qui envoie : « quelle adresse MAC a l'IP 192.168.1.20 ? » Le switch : « derrière quel port est cette adresse MAC ? »",
+      "L'expéditeur doit écrire la MAC du destinataire dans la trame avant qu'elle parte ; le switch ne fait que la lire. Il ne connaît pas les adresses IP, il ne pourrait donc pas la remplir.",
+      "Dans l'ordre : la machine demande à tous (ARP, en diffusion), le propriétaire répond avec sa MAC, la machine la garde quelques minutes (`ip neigh`), et le switch apprend au passage derrière quel port est chacun. Pour une machine d'un autre réseau, ARP demande la MAC de la passerelle."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc826"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "device-left-on-the-old-range",
+  "asks": [
+    "new router|new box|changed router|nouvelle box|nouveau routeur|change de box|changed isp|changement de box|now",
+    "printer|imprimante|nas|camera|static*|set manually|fixed|fixe|manuel*",
+    "192.168.*|range|plage|subnet|ip|address|adresse",
+    "can't|cannot|reach*|find|get to|joindre|trouve*|marche plus|acced*|not found|offline"
+  ],
+  "unless": "vpn|vlan|docker|port",
+  "examples": {
+    "EN": [
+      "my new router gives out 192.168.0.x and I can't get to my printer set to 192.168.1.50, why?"
+    ],
+    "FR": [
+      "ma nouvelle box distribue du 192.168.0.x et je ne peux plus joindre mon imprimante fixée en 192.168.1.50, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Your devices moved to another network, and that one stayed behind.** With the mask 255.255.255.0, 192.168.0.x and 192.168.1.x are two networks: your computer sends what is for the other one to the router, which has nobody there.",
+      "Two ways out:\n1. **Change the device**: put it on automatic (DHCP) from its own screen, then reserve its address in the router.\n2. **Change the router**: give it the old range (router at `192.168.1.1`, addresses from `192.168.1.100` to `192.168.1.200` for instance). Everything that was set by hand works again at once.",
+      "If the device has no screen: set your computer by hand to `192.168.1.10`, mask `255.255.255.0`, open `http://192.168.1.50`, change its setting, then put the computer back to automatic."
+    ],
+    "FR": [
+      "**Tes appareils sont passés sur un autre réseau, et celui-là est resté sur l'ancien.** Avec le masque 255.255.255.0, 192.168.0.x et 192.168.1.x sont deux réseaux : ton ordinateur envoie ce qui est pour l'autre à la box, qui n'a personne là-bas.",
+      "Deux solutions :\n1. **Changer l'appareil** : remets-le en automatique (DHCP) depuis son écran, puis réserve son adresse dans la box.\n2. **Changer la box** : donne-lui l'ancienne plage (box en `192.168.1.1`, adresses de `192.168.1.100` à `192.168.1.200` par exemple). Tout ce qui était réglé à la main remarche aussitôt.",
+      "Si l'appareil n'a pas d'écran : règle ton ordinateur à la main sur `192.168.1.10`, masque `255.255.255.0`, ouvre `http://192.168.1.50`, change son réglage, puis remets l'ordinateur en automatique."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1122#section-3.3.1"
+  ]
+}

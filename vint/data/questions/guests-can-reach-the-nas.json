@@ -1,0 +1,32 @@
+{
+  "id": "guests-can-reach-the-nas",
+  "asks": [
+    "guest*|invite*",
+    "nas|server|serveur|printer|imprimante|router page|login page|my devices|mes appareils",
+    "can|open*|reach*|see|access*|acced*|voit|voient|joindre|peuvent|peut",
+    "stop|block*|isolat*|isole*|prevent*|empech*|bloqu*|expect*|normal|shouldn't"
+  ],
+  "examples": {
+    "EN": [
+      "guest wifi can open my NAS login page, how do I stop that without cutting their internet?"
+    ],
+    "FR": [
+      "le wifi invité peut ouvrir la page de mon NAS, comment l'empêcher sans leur couper Internet ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Your guest network is only a second name on the same network.** It has to be a separate one, with a rule that refuses it the way to yours.",
+      "1. In the router, look for \"isolate guests\", \"allow guests to see each other and access my local network\" (to be unticked), or \"AP/client isolation\".\n2. On a router with VLANs: guests in their own VLAN and range, then two firewall rules in this order: refuse guests to `192.168.0.0/16`, `10.0.0.0/8` and `172.16.0.0/12`; allow guests to everything else.\n3. Let them use the router's DNS and DHCP (ports 53 and 67) or nothing will load, and block its administration page.",
+      "A second Wi-Fi access point plugged into the router often ignores the guest setting: put it in the router's VLAN, or use its own isolation.\n\nTo check: from the guest Wi-Fi, `http://` and the NAS's address must time out, and a website must open."
+    ],
+    "FR": [
+      "**Ton réseau invité n'est qu'un second nom sur le même réseau.** Il faut qu'il soit séparé, avec une règle qui lui refuse le chemin vers le tien.",
+      "1. Dans la box, cherche « isoler les invités », « autoriser les invités à accéder au réseau local » (à décocher), ou « isolation des clients ».\n2. Sur un routeur qui gère les VLAN : les invités dans leur propre VLAN et leur propre plage, puis deux règles de pare-feu dans cet ordre : refuser les invités vers `192.168.0.0/16`, `10.0.0.0/8` et `172.16.0.0/12` ; les autoriser vers tout le reste.\n3. Laisse-leur le DNS et le DHCP du routeur (ports 53 et 67), sinon rien ne s'ouvre, et bloque sa page d'administration.",
+      "Une seconde borne Wi-Fi branchée sur la box ignore souvent le réglage invité : place-la dans le bon VLAN, ou active sa propre isolation.\n\nPour vérifier : depuis le Wi-Fi invité, `http://` suivi de l'adresse du NAS doit rester sans réponse, et un site web doit s'ouvrir."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1918#section-3"
+  ]
+}
