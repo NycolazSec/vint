@@ -1,0 +1,34 @@
+{
+  "id": "app-listens-on-localhost-in-its-container",
+  "asks": [
+    "container*|conteneur*|docker",
+    "uvicorn*|fastapi|flask|vite|django|next|node|app|appli|application|program*|programme*",
+    "localhost|127.0.0.1",
+    "connection reset|reset|empty reply|reponse vide|published|publie*|docker exec|from the host|depuis la machine|depuis l'hote"
+  ],
+  "unless": "database|base de donnees|postgres|mysql|redis|host.docker*|ports: 127*|ports: *127*|other container|autre conteneur|same compose|meme compose",
+  "examples": {
+    "EN": [
+      "my app answers inside the container on localhost:8000, but the published port gives connection reset from the host, why?"
+    ],
+    "FR": [
+      "mon application répond dans le conteneur sur localhost:8000, mais le port publié donne connection reset depuis la machine, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The app listens for its own container only.** In a container, `127.0.0.1` is that container: what Docker sends to the published port arrives on its other address, where nobody listens.",
+      "Make the program listen on every address of the container, then publish the port:\n```bash\nuvicorn main:app --host 0.0.0.0 --port 8000\ndocker run -p 127.0.0.1:8000:8000 IMAGE\n```\nThe same setting elsewhere: `flask run --host 0.0.0.0`, `vite --host`, `next start -H 0.0.0.0`.",
+      "`0.0.0.0` inside the container opens nothing to the outside by itself: who gets in is decided by `-p`. With `127.0.0.1:` in front, as above, only this machine does."
+    ],
+    "FR": [
+      "**L'application n'écoute que pour son propre conteneur.** Dans un conteneur, `127.0.0.1` est ce conteneur : ce que Docker envoie au port publié arrive sur son autre adresse, où personne n'écoute.",
+      "Fais écouter le programme sur toutes les adresses du conteneur, puis publie le port :\n```bash\nuvicorn main:app --host 0.0.0.0 --port 8000\ndocker run -p 127.0.0.1:8000:8000 IMAGE\n```\nLe même réglage ailleurs : `flask run --host 0.0.0.0`, `vite --host`, `next start -H 0.0.0.0`.",
+      "`0.0.0.0` dans le conteneur n'ouvre rien vers l'extérieur à lui seul : c'est `-p` qui décide qui entre. Avec `127.0.0.1:` devant, comme ci-dessus, seulement cette machine."
+    ]
+  },
+  "source": [
+    "https://docs.docker.com/engine/network/port-publishing/",
+    "https://uvicorn.dev/settings/"
+  ]
+}

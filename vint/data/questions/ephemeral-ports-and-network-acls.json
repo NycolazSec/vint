@@ -1,0 +1,30 @@
+{
+  "id": "ephemeral-ports-and-network-acls",
+  "asks": [
+    "ephemeral|ephemere*|1024-65535|32768*",
+    "nacl*|network acl*|acl*"
+  ],
+  "examples": {
+    "EN": [
+      "why do AWS network ACLs need the ephemeral ports open, but not security groups?"
+    ],
+    "FR": [
+      "pourquoi il faut ouvrir les ports éphémères dans les network ACL d'AWS et pas dans les groupes de sécurité ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Because a network ACL remembers nothing, and a security group does.** The answer to a visitor leaves for the port *they* opened, a temporary (\"ephemeral\") one, different each time.",
+      "- **Security group**: it follows connections. If the request was allowed in, the answer goes out by itself.\n- **Network ACL**: it looks at each packet alone. The answer needs its own rule: outbound, TCP, ports **1024–65535**, to where the visitors are.",
+      "For a web server in a public subnet: inbound 443, outbound 1024–65535. And if the server itself downloads updates: outbound 443, **inbound** 1024–65535 for the answers. That opens less than it seems, as long as the security group still refuses new connections on those ports."
+    ],
+    "FR": [
+      "**Parce qu'une network ACL ne retient rien, et qu'un groupe de sécurité, si.** La réponse à un visiteur part vers le port que *lui* a ouvert, un port temporaire (« éphémère »), différent à chaque fois.",
+      "- **Groupe de sécurité** : il suit les connexions. Si la demande a pu entrer, la réponse sort toute seule.\n- **Network ACL** : elle regarde chaque paquet séparément. La réponse a besoin de sa propre règle : en sortie, TCP, ports **1024–65535**, vers les visiteurs.",
+      "Pour un serveur web dans un sous-réseau public : en entrée 443, en sortie 1024–65535. Et si le serveur télécharge lui-même des mises à jour : en sortie 443, **en entrée** 1024–65535 pour les réponses. Cela ouvre moins qu'il n'y paraît, tant que le groupe de sécurité refuse les nouvelles connexions sur ces ports."
+    ]
+  },
+  "source": [
+    "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+  ]
+}

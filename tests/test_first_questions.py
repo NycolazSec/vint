@@ -100,6 +100,8 @@ def test_a_machine_that_comes_in_is_asked_about(brain):
 
 # ------------------------------------------------------------------ Docker, the router, names, a VPN
 @pytest.mark.parametrize("q, words", [
+    ("my compose has 9443:443 on 192.168.1.10, what url do I open on my phone?", ["In the browser, if it is a website: `https://192.168.1.10:9443`"]),
+    ("dans compose j'ai mis 8080:80, quelle adresse j'ouvre dans le navigateur ?", ["Dans le navigateur, si c'est un site : `http://localhost:8080`"]),
     ("I did docker run -p 8080:80, can anyone on my network see the site now?", ["**Yes**", "every address of the machine", "-p 127.0.0.1:8080:80"]), ("Docker says 0.0.0.0:8080->80/tcp, can everyone on my wifi hit that?", ["**Yes**"]),
     ("docker run -p 127.0.0.1:8080:80 nginx, can my phone reach it?", ["**No**"]), ("j'ai lancé docker run -p 8080:80, est-ce que mon voisin peut y accéder ?", ["**Oui**"]),
     ("Why is my Docker published port reachable from another machine even though ufw says deny incoming?", ["do not go through ufw", "DOCKER-USER"]), ("how do i publish a container port on localhost only", ["docker run -p 127.0.0.1:8080:80"]),

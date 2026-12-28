@@ -1,0 +1,32 @@
+{
+  "id": "devices-of-one-wifi-cannot-see-each-other",
+  "asks": [
+    "ping|see|reach|find|voir|voient|joindre|communiquer|trouve*",
+    "each other|l'un l'autre|entre eux|se voient|se voir|se ping*|se joindre|the other laptop|l'autre pc",
+    "wifi|wi-fi|ssid|guest*|invite*|hotel|same subnet|meme reseau"
+  ],
+  "unless": "opposite|switches|switchs|vlan 1|trunk|vpn|between two|same address",
+  "examples": {
+    "EN": [
+      "two laptops on the guest wifi can go online but cannot ping each other, is that normal?"
+    ],
+    "FR": [
+      "deux portables sur le wifi invité ont Internet mais ne peuvent pas se ping entre eux, c'est normal ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes: on a guest network, the access point keeps the devices apart on purpose.** The setting is called client isolation, AP isolation or \"guest isolation\". Each device reaches the router and the internet, and no other device.",
+      "On your own Wi-Fi, if it should not be so:\n1. Turn that setting off in the router, for the main network only.\n2. Still nothing? Windows does not answer ping by default: try another way, a shared folder for instance.\n3. One device on 2.4 GHz and the other on 5 GHz, or on two access points, should make no difference; if it does, look for \"isolation between bands\".",
+      "Leave it on for guests, and in a hotel or a café be glad of it."
+    ],
+    "FR": [
+      "**Oui : sur un réseau invité, la borne sépare exprès les appareils.** Le réglage s'appelle isolation des clients, isolation AP ou « isolation des invités ». Chaque appareil joint la box et Internet, et aucun autre appareil.",
+      "Sur ton propre Wi-Fi, si cela ne devrait pas être le cas :\n1. Désactive ce réglage dans la box, pour le réseau principal seulement.\n2. Toujours rien ? Windows ne répond pas au ping par défaut : essaie autrement, un dossier partagé par exemple.\n3. Un appareil en 2,4 GHz et l'autre en 5 GHz, ou sur deux bornes, cela ne devrait rien changer ; si c'est le cas, cherche « isolation entre bandes ».",
+      "Laisse-le actif pour les invités, et sois content de le trouver à l'hôtel ou au café."
+    ]
+  },
+  "source": [
+    "https://openwrt.org/docs/guide-user/network/wifi/basic"
+  ]
+}

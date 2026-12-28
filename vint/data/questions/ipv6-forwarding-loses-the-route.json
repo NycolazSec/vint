@@ -1,0 +1,32 @@
+{
+  "id": "ipv6-forwarding-loses-the-route",
+  "asks": [
+    "ipv6",
+    "forwarding|routage|ip_forward|forward",
+    "default route|route par defaut|router advertisement*|annonces de routeur|accept_ra|gateway|passerelle"
+  ],
+  "unless": "port forward*|redirection de port*|redirig*",
+  "examples": {
+    "EN": [
+      "I turned on IPv6 forwarding on my Linux router and it stopped learning its default route from the provider, is it related?"
+    ],
+    "FR": [
+      "j'ai activé le routage IPv6 sur mon routeur Linux et il n'apprend plus sa route par défaut de l'opérateur, c'est lié ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes. With forwarding on, Linux considers itself a router, and a router does not listen to the announcements of others (Router Advertisements).** The route it had learned lives until its time runs out, then goes: that is why it took a while.",
+      "Tell it to listen anyway, on the side of the provider:\n```bash\necho 'net.ipv6.conf.eth0.accept_ra=2' | sudo tee /etc/sysctl.d/99-ipv6-ra.conf\nsudo sysctl --system\n```\nThe value matters: `1` means \"only if I do not forward\", `2` means \"always\".",
+      "If systemd-networkd runs the network, it handles these announcements itself: put `IPv6AcceptRA=yes` in the interface's `.network` file. Check with `ip -6 route show default`: the line must say `proto ra`. Only accept them on the provider's side, never on the side of your own network."
+    ],
+    "FR": [
+      "**Oui. Quand le routage est actif, Linux se considère comme un routeur, et un routeur n'écoute pas les annonces des autres (Router Advertisements).** La route déjà apprise vit jusqu'à la fin de sa durée, puis disparaît : c'est pour cela qu'il a fallu un moment.",
+      "Dis-lui d'écouter quand même, du côté de l'opérateur :\n```bash\necho 'net.ipv6.conf.eth0.accept_ra=2' | sudo tee /etc/sysctl.d/99-ipv6-ra.conf\nsudo sysctl --system\n```\nLa valeur compte : `1` veut dire « seulement si je ne route pas », `2` veut dire « toujours ».",
+      "Si c'est systemd-networkd qui gère le réseau, il traite ces annonces lui-même : mets `IPv6AcceptRA=yes` dans le fichier `.network` de l'interface. Vérifie avec `ip -6 route show default` : la ligne doit dire `proto ra`. Ne les accepte que du côté de l'opérateur, jamais du côté de ton propre réseau."
+    ]
+  },
+  "source": [
+    "https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html"
+  ]
+}

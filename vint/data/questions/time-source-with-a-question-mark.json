@@ -1,0 +1,31 @@
+{
+  "id": "time-source-with-a-question-mark",
+  "asks": [
+    "chrony*|chronyc",
+    "reach|^?|unreachable|joignable|question mark|point d'interrogation"
+  ],
+  "unless": "allow|configure a server",
+  "examples": {
+    "EN": [
+      "chronyc sources shows ^? in front of my time server and Reach 0, is the clock synchronised?"
+    ],
+    "FR": [
+      "chronyc sources met ^? devant mon serveur de temps et Reach à 0, est-ce que l'horloge est à l'heure ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Not with that server: it has not answered.** `^` means \"a server\", `?` that chrony cannot use it, and Reach 0 that none of the last eight questions got an answer. Right after a start it is normal, for a few minutes.",
+      "What the first signs mean: `^*` the one in use, `^+` a good one held ready, `^-` left aside, `^?` no answer. As long as no line has `^*`, the clock runs on its own.",
+      "1. `chronyc tracking`: \"Leap status: Not synchronised\" confirms it.\n2. Is UDP **123** allowed out, and back in, on the way to that server? `sudo tcpdump -ni any udp port 123` shows whether anything returns.\n3. On the server itself, `allow 192.168.0.0/16` must be in `chrony.conf`: without it, chrony answers no client."
+    ],
+    "FR": [
+      "**Pas avec ce serveur : il n'a pas répondu.** `^` veut dire « un serveur », `?` que chrony ne peut pas l'utiliser, et Reach 0 qu'aucune des huit dernières demandes n'a eu de réponse. Juste après un démarrage, c'est normal pendant quelques minutes.",
+      "Ce que veulent dire les premiers signes : `^*` celui qui est utilisé, `^+` un bon gardé en réserve, `^-` laissé de côté, `^?` pas de réponse. Tant qu'aucune ligne n'a `^*`, l'horloge tourne toute seule.",
+      "1. `chronyc tracking` : « Leap status: Not synchronised » le confirme.\n2. L'UDP **123** est-il autorisé à sortir, et à revenir, sur le chemin de ce serveur ? `sudo tcpdump -ni any udp port 123` montre si quelque chose revient.\n3. Sur le serveur lui-même, `allow 192.168.0.0/16` doit être dans `chrony.conf` : sans cela, chrony ne répond à aucun client."
+    ]
+  },
+  "source": [
+    "https://chrony-project.org/doc/4.6/chronyc.html"
+  ]
+}

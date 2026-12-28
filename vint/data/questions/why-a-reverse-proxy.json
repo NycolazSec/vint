@@ -4,7 +4,7 @@
     "reverse proxy|proxy inverse|reverse-proxy",
     "why|pourquoi|worth|need|interet|sert|avantage*|benefit*|useful|utile|should i"
   ],
-  "unless": "502|504|headers|real ip|websocket|error|erreur|container",
+  "unless": "502|504|headers|real ip|websocket|error|erreur|container|err_*|redirect*|too many|trop de",
   "examples": {
     "EN": [
       "why put a reverse proxy in front of my three small sites at home?"

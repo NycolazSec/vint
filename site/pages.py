@@ -42,14 +42,22 @@ def heading(q):
 
 
 def inline(text):
-    """`code`, **bold** and nothing else: the rest is text, whatever it holds."""
+    """`code`, **bold**, *italic* and nothing else: the rest is text, whatever it holds."""
     codes = []
 
     def keep(m):
         codes.append(f"<code>{html.escape(m[1])}</code>")
         return f"\0{len(codes) - 1}\0"
-    bold = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html.escape(re.sub(r"`([^`]+)`", keep, text.replace("\0", "")), quote=False))
-    return re.sub("\0(\\d+)\0", lambda m: codes[int(m[1])], bold)
+    said = html.escape(re.sub(r"`([^`]+)`", keep, text.replace("\0", "")), quote=False)
+    said = re.sub(r"(?<![\w*])\*(?=[^\s*])([^*]+?)(?<=[^\s*])\*(?![\w*])", r"<em>\1</em>", re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", said))
+    return re.sub("\0(\\d+)\0", lambda m: codes[int(m[1])], said)
+
+
+def table(lines):
+    """"| a | b |" lines, the second one being the rule under the names of the columns."""
+    head, _, *rows = [[inline(c.strip()) for c in x.strip().strip("|").split("|")] for x in lines]
+    return ('<div class="wide" tabindex="0"><table><thead><tr>' + "".join(f"<th>{c}</th>" for c in head) + "</tr></thead><tbody>"
+            + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table></div>")
 
 
 def blocks(text):
@@ -65,7 +73,9 @@ def blocks(text):
             nonlocal kind, items, lines
             if items:
                 out.append(f"<{kind}>" + "".join(f"<li>{inline(x)}</li>" for x in items) + f"</{kind}>")
-            if lines:
+            if len(lines) > 2 and all(x.startswith("|") for x in lines):
+                out.append(table(lines))
+            elif lines:
                 out.append("<p>" + "<br>".join(inline(x) for x in lines) + "</p>")
             kind, items, lines = None, [], []
         for line in part.split("\n"):
@@ -84,7 +94,8 @@ def blocks(text):
 
 def plain(text, most=155):
     """The start of an answer for a search engine: whole words, no marks."""
-    text = re.sub(r"\s+", " ", re.sub(r"```.*?```", " ", text, flags=re.S).replace("**", "").replace("`", "")).strip()
+    text = re.sub(r"^\|.*$", " ", re.sub(r"```.*?```", " ", text, flags=re.S), flags=re.M)
+    text = re.sub(r"\s+", " ", re.sub(r"(?<!\w)\*([^*\s][^*]*)\*(?!\w)", r"\1", text.replace("**", "")).replace("`", "")).strip()
     return text if len(text) <= most else text[:most].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"
 
 
@@ -104,7 +115,7 @@ def content(kind, card, lang):
     w = WORDS[lang]
     if kind == "questions":
         q = card["examples"][lang][0]
-        return heading(q), q, " ".join(card["answer"][lang]), "\n".join(blocks(p) for p in card["answer"][lang])
+        return heading(q), q, "\n".join(card["answer"][lang]), "\n".join(blocks(p) for p in card["answer"][lang])
     name = card["name"][lang]
     if kind == "terms":
         parts = [("", card["what"][lang]), (w["example"], card["example"][lang]), (w["confused"], card["confused"][lang])]

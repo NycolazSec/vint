@@ -95,7 +95,7 @@ def test_a_page_for_each_card_in_both_languages(tmp_path):
     titles = set()
     for p in here:
         text = (tmp_path / p).read_text(encoding="utf-8")
-        assert "<script" not in text and "**" not in text and "```" not in text, p
+        assert "<script" not in text and "**" not in text and "```" not in text and "|---" not in text, p
         for link in re.findall(r'<a [^>]*?href="([^"]+)"', text):
             if not link.startswith("https://"):
                 to = os.path.normpath(os.path.join(os.path.dirname(p), link.split("#")[0]))
@@ -121,4 +121,7 @@ def test_the_text_of_a_card_stays_text():
     assert pages.heading("aws wants a cidr for my ip, is ssh on 10.0.0.1/ip or dns.example ok?") == "AWS wants a CIDR for my IP, is SSH on 10.0.0.1/ip or dns.example ok?"
     assert pages.heading("auth.log shows my ip") == "auth.log shows my IP"
     assert pages.heading("ss on my mac shows its mac addresses") == "ss on my Mac shows its MAC addresses"
+    assert pages.inline("choose *Fixed*, not 2 * 3 * 4 or `*.a.b`") == "choose <em>Fixed</em>, not 2 * 3 * 4 or <code>*.a.b</code>"
+    assert "<th>A</th><th>B</th>" in pages.blocks("| A | B |\n|---|---|\n| `x` | y |") and "<td><code>x</code></td><td>y</td>" in pages.blocks("| A | B |\n|---|---|\n| `x` | y |")
+    assert pages.plain("**Yes**, for `x`:\n| A | B |\n|---|---|\n| 1 | 2 |\nas *they* say.") == "Yes, for x: as they say."
     assert pages.blocks("Two:\n- a\n- b\n```bash\nx <y>\n  z\n```\nend") == '<p>Two:</p>\n<ul><li>a</li><li>b</li></ul>\n<pre tabindex="0"><code>x &lt;y&gt;\n  z</code></pre>\n<p>end</p>'

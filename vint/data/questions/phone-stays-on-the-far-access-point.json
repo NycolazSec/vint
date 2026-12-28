@@ -1,0 +1,34 @@
+{
+  "id": "phone-stays-on-the-far-access-point",
+  "asks": [
+    "access point*|ap|aps|borne*|repeater|repeteur|mesh|satellite",
+    "same ssid|ssid|same name|meme nom|roam*|itinerance|holds on|stays|sticks|reste|accroche*|switch over|bascule*|change*|move*",
+    "phone|laptop|telephone|portable|device|appareil|iphone|android",
+    "far|downstairs|upstairs|etage|weak|faible|disconnect*|other|autre|late|loin|move|closer|proche"
+  ],
+  "unless": "vlan|chromecast|cast|port|new device|mac",
+  "examples": {
+    "EN": [
+      "two access points with the same SSID, my phone holds on to the one downstairs until it almost disconnects upstairs, which setting makes it move?"
+    ],
+    "FR": [
+      "deux bornes avec le même SSID, mon téléphone reste accroché à celle du bas même à l'étage, quel réglage le fait basculer ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The phone decides, not the access point.** It only looks for a better one when the signal gets poor; what you can do is make that moment come earlier.",
+      "1. **Lower the transmit power** of both, on 2.4 GHz above all. At full power, the one downstairs still looks good enough upstairs. This helps most.\n2. Same name, same password, same security on both, and **different channels** (1, 6 or 11 on 2.4 GHz).\n3. If offered: 802.11k and 802.11v (the network suggests a better access point), then 802.11r (a faster change). Try r last: some old devices refuse it.\n4. A minimum signal (\"minimum RSSI\"), about -75 dBm, drops those who hold on too long. Too strict, it cuts calls.",
+      "Two access points too close to each other cause the same trouble: aim for about -65 to -70 dBm where the two meet."
+    ],
+    "FR": [
+      "**C'est le téléphone qui décide, pas la borne.** Il ne cherche mieux que lorsque le signal devient mauvais ; ce que tu peux faire, c'est avancer ce moment.",
+      "1. **Baisse la puissance d'émission** des deux, surtout en 2,4 GHz. À pleine puissance, celle du bas paraît encore assez bonne à l'étage. C'est ce qui aide le plus.\n2. Même nom, même mot de passe, même sécurité sur les deux, et des **canaux différents** (1, 6 ou 11 en 2,4 GHz).\n3. Si c'est proposé : 802.11k et 802.11v (le réseau suggère une meilleure borne), puis 802.11r (un passage plus rapide). Essaie r en dernier : de vieux appareils le refusent.\n4. Un signal minimal (« minimum RSSI »), vers -75 dBm, décroche ceux qui s'accrochent trop longtemps. Trop strict, il coupe les appels.",
+      "Deux bornes trop proches donnent le même souci : vise environ -65 à -70 dBm là où les deux se rejoignent."
+    ]
+  },
+  "source": [
+    "https://support.apple.com/en-us/102002",
+    "https://openwrt.org/docs/guide-user/network/wifi/roaming"
+  ]
+}

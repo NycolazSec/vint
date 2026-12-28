@@ -1,0 +1,31 @@
+{
+  "id": "two-addresses-in-a-slash-31",
+  "asks": [
+    "/31",
+    "formula|formule|lecturer|teacher|prof|professeur|why|pourquoi|how come|minus 2|moins 2|zero"
+  ],
+  "unless": "ping*|valid|valide|route*",
+  "examples": {
+    "EN": [
+      "why does a /31 have two usable addresses when the formula gives zero?"
+    ],
+    "FR": [
+      "pourquoi un /31 a deux adresses utilisables alors que la formule donne zéro ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Because on a link between two machines, no address has to be set aside.** The formula 2ⁿ − 2 removes the network address and the broadcast address. A /31 has two addresses in all, so it would leave none.",
+      "RFC 3021 made an exception for point-to-point links: with only two ends, \"send to everybody\" and \"send to the other one\" are the same thing. Both addresses then go to the two routers, `10.0.0.0/31` and `10.0.0.1/31` for instance.",
+      "It saves half of the addresses compared with a /30, which uses four for two routers. Keep it for links between routers: on an ordinary network with a switch and PCs, it does not fit, and some old devices refuse it.\n\nA /32 is one address alone: a loopback, or a VPN client."
+    ],
+    "FR": [
+      "**Parce que, sur un lien entre deux machines, aucune adresse n'a besoin d'être mise de côté.** La formule 2ⁿ − 2 retire l'adresse du réseau et celle de broadcast. Un /31 n'a que deux adresses en tout : il n'en resterait aucune.",
+      "La RFC 3021 a fait une exception pour les liens point à point : avec deux bouts seulement, « envoyer à tous » et « envoyer à l'autre » sont la même chose. Les deux adresses vont alors aux deux routeurs, `10.0.0.0/31` et `10.0.0.1/31` par exemple.",
+      "On économise la moitié des adresses par rapport à un /30, qui en utilise quatre pour deux routeurs. Garde-le pour les liens entre routeurs : sur un réseau ordinaire avec un switch et des PC, il ne convient pas, et de vieux appareils le refusent.\n\nUn /32 est une adresse seule : une boucle locale, ou un client VPN."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc3021"
+  ]
+}

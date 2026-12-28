@@ -1,0 +1,33 @@
+{
+  "id": "full-duplex-is-both-ways",
+  "asks": [
+    "full duplex|full-duplex",
+    "gigabit|gbit*|gb*|1000|1 g*",
+    "each way|both|at once|each direction|dans chaque sens|en meme temps|500|half of|moitie|les deux sens|simultan*"
+  ],
+  "unless": "mismatch|collision*|forced|force",
+  "examples": {
+    "EN": [
+      "is full duplex gigabit 500 down and 500 up, or a gigabit each way at once?"
+    ],
+    "FR": [
+      "en gigabit full duplex, c'est 500 dans chaque sens ou 1 Gb/s dans les deux sens en même temps ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**1 Gb/s each way, at the same time.** The cable carries both directions together, and neither takes from the other.",
+      "- What a copy really gets is about 940 Mb/s, or 117 MB/s: the rest goes into the headers of each packet.\n- A copy to the NAS and another from it can each run near that speed, if the disks follow.\n- **Wi-Fi is different**: everybody shares one channel and speaks in turn. The speed on the box is for all directions and all devices together.",
+      "To see it: `iperf3 -s` on one machine, `iperf3 -c ADDRESS --bidir` on the other (iperf3 3.7 or later)."
+    ],
+    "FR": [
+      "**1 Gb/s dans chaque sens, en même temps.** Le câble transporte les deux directions ensemble, et aucune ne prend sur l'autre.",
+      "- Une copie obtient en vrai environ 940 Mb/s, soit 117 Mo/s : le reste part dans les en-têtes de chaque paquet.\n- Une copie vers le NAS et une autre depuis le NAS peuvent chacune approcher cette vitesse, si les disques suivent.\n- **Le Wi-Fi est différent** : tout le monde partage un canal et parle chacun son tour. La vitesse écrite sur la boîte vaut pour tous les sens et tous les appareils réunis.",
+      "Pour le voir : `iperf3 -s` sur une machine, `iperf3 -c ADRESSE --bidir` sur l'autre (iperf3 3.7 ou plus récent)."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man8/ethtool.8.html",
+    "https://software.es.net/iperf/invoking.html"
+  ]
+}

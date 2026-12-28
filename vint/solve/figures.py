@@ -332,6 +332,27 @@ def path_mtu(q):
     return _say(q, lines, top + head, "addition", "https://www.rfc-editor.org/rfc/rfc1191")
 
 
+def too_long(q):
+    """"local error: message too long, mtu=1420": the machine itself refused, and says the size its interface takes."""
+    f = q.fold
+    m = re.search(r"\b(?:local error|message too long|sendmsg)\b[^?!]{0,60}\bmtu ?[=:] ?(\d{3,5})\b", f)
+    if not m or not 576 <= (mtu := int(m[1])) <= 9216:
+        return None
+    v6 = bool(re.search(r"\bipv6\b|\bping6?\b -6|\bping6\b", f))
+    head = 48 if v6 else 28
+    asked = re.search(r"-s ?(\d{2,5})\b", f)
+    size = int(asked[1]) if asked and int(asked[1]) + head > mtu else None
+    fits, v = mtu - head, 6 if v6 else 4
+    lines = [q.t(f"**{fits} octets au plus** : {mtu} − {head - 8} (en-tête IPv{v}) − 8 (en-tête ICMP). Donc `ping -M do -s {fits}`.",
+                 f"**{fits} bytes at most**: {mtu} − {head - 8} (IPv{v} header) − 8 (ICMP header). So `ping -M do -s {fits}`."),
+             q.t(f"- Rien n'est parti sur le réseau : c'est ta machine qui refuse, parce que l'interface de sortie a une MTU de {mtu} et que `-M do` interdit de couper le paquet.",
+                 f"- Nothing went out: your own machine refuses, because the interface it would use has an MTU of {mtu} and `-M do` forbids cutting the packet."),
+             size and q.t(f"- Avec `-s {size}`, le paquet ferait {size + head} octets.", f"- With `-s {size}`, the packet would be {size + head} bytes."),
+             q.t("- Pour un tunnel, c'est normal : sa MTU est plus petite, pour laisser la place à son propre en-tête. Les programmes s'y adaptent seuls.",
+                 "- For a tunnel this is expected: its MTU is smaller, to leave room for its own header. Programs adapt to it by themselves.")]
+    return _say(q, lines, fits, "subtraction", "https://man7.org/linux/man-pages/man8/ping.8.html")
+
+
 def mss(q):
     """"pppoe mtu 1492 what tcp mss should i expect": the MTU given is the interface's own."""
     f = q.fold
@@ -567,7 +588,7 @@ def bits_and_bytes(q):
 # read before the other engines, which would take the question for a neighbouring one: fragments for datagrams, a count
 # for the list itself, a missing mask for a DHCP range
 FIRST = (copy_time, bits_and_bytes, pool, udp_datagrams, usable_list, light)
-READERS = (same_network, equal_subnets, networks_of_hosts, one_block, point_to_point, path_mtu, mss, radio, poe_budget, handshake, tagged_frame, reverse_zone)
+READERS = (same_network, equal_subnets, networks_of_hosts, one_block, point_to_point, too_long, path_mtu, mss, radio, poe_budget, handshake, tagged_frame, reverse_zone)
 
 
 def meaning(question, lang):

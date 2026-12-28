@@ -1,0 +1,33 @@
+{
+  "id": "gateway-outside-my-own-network",
+  "asks": [
+    "/32|gateway outside|passerelle hors",
+    "gateway|passerelle",
+    "route|vps|provider|hebergeur|fournisseur|ip route|netplan"
+  ],
+  "unless": "security group|groupe de securite|allowedips|wireguard|on-link instead",
+  "examples": {
+    "EN": [
+      "my VPS has 192.0.2.25/32 with gateway 192.0.2.1, and ip route says Nexthop has invalid gateway, how can a /32 have a gateway?"
+    ],
+    "FR": [
+      "mon VPS a 192.0.2.25/32 avec la passerelle 192.0.2.1, et ip route dit Nexthop has invalid gateway, comment un /32 peut avoir une passerelle ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**By telling the system that the gateway is right there on the cable, although no network says so.** With a /32, your machine knows no neighbour, so it refuses a gateway it believes out of reach. Many hosting providers work this way.",
+      "```bash\nsudo ip route add 192.0.2.1 dev eth0\nsudo ip route add default via 192.0.2.1 dev eth0\n```\nOr in one line: `sudo ip route add default via 192.0.2.1 dev eth0 onlink`.",
+      "To keep it after a restart, with netplan:\n```yaml\nroutes:\n  - to: default\n    via: 192.0.2.1\n    on-link: true\n```\nDo not write `/24` instead of `/32` to get around it: your machine would look for its neighbours on the cable, where the provider does not let them answer. Keep the provider's console open while you change this."
+    ],
+    "FR": [
+      "**En disant au système que la passerelle est bien là, au bout du câble, même si aucun réseau ne le dit.** Avec un /32, ta machine ne connaît aucun voisin : elle refuse donc une passerelle qu'elle croit hors de portée. Beaucoup d'hébergeurs fonctionnent ainsi.",
+      "```bash\nsudo ip route add 192.0.2.1 dev eth0\nsudo ip route add default via 192.0.2.1 dev eth0\n```\nOu en une ligne : `sudo ip route add default via 192.0.2.1 dev eth0 onlink`.",
+      "Pour le garder après un redémarrage, avec netplan :\n```yaml\nroutes:\n  - to: default\n    via: 192.0.2.1\n    on-link: true\n```\nN'écris pas `/24` à la place de `/32` pour contourner : ta machine chercherait ses voisins sur le câble, où l'hébergeur ne les laisse pas répondre. Garde la console de l'hébergeur ouverte pendant ce changement."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man8/ip-route.8.html",
+    "https://netplan.readthedocs.io/en/stable/netplan-yaml/"
+  ]
+}

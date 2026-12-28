@@ -1,0 +1,31 @@
+{
+  "id": "one-or-two-at-signs-in-rsyslog",
+  "asks": [
+    "rsyslog*|syslog",
+    "@|at sign*|arobase*|two at"
+  ],
+  "unless": "which port|quel port|open|ouvrir",
+  "examples": {
+    "EN": [
+      "in rsyslog I saw *.* @192.168.40.10:514 and elsewhere with two @ signs, is it a typo?"
+    ],
+    "FR": [
+      "dans rsyslog j'ai vu *.* @192.168.40.10:514 et ailleurs avec deux @, c'est une faute de frappe ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No: one `@` sends the logs in UDP, two send them in TCP.**",
+      "```\n*.* @192.168.40.10:514     # UDP\n*.* @@192.168.40.10:514    # TCP\n```\nThe receiving server has to listen the same way: `imudp` for the first, `imtcp` for the second.",
+      "Prefer TCP: in UDP, lines are lost without a word when the network is busy or the server restarts. Even in TCP, give rsyslog a queue on disk, so that a stopped log server does not lose what happens meanwhile.\n\nBoth travel in clear, and logs hold names and addresses. Outside your own network, use TLS (port 6514) or a VPN."
+    ],
+    "FR": [
+      "**Non : un seul `@` envoie les journaux en UDP, deux les envoient en TCP.**",
+      "```\n*.* @192.168.40.10:514     # UDP\n*.* @@192.168.40.10:514    # TCP\n```\nLe serveur qui reçoit doit écouter de la même façon : `imudp` pour le premier, `imtcp` pour le second.",
+      "Préfère le TCP : en UDP, des lignes se perdent sans un mot quand le réseau est chargé ou que le serveur redémarre. Même en TCP, donne à rsyslog une file d'attente sur disque, pour qu'un serveur de journaux arrêté ne perde pas ce qui se passe pendant ce temps.\n\nLes deux voyagent en clair, et des journaux contiennent des noms et des adresses. Hors de ton propre réseau, utilise TLS (port 6514) ou un VPN."
+    ]
+  },
+  "source": [
+    "https://www.rsyslog.com/doc/configuration/actions.html"
+  ]
+}

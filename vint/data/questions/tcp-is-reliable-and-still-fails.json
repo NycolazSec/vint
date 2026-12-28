@@ -1,0 +1,32 @@
+{
+  "id": "tcp-is-reliable-and-still-fails",
+  "asks": [
+    "tcp",
+    "guarant*|garanti*|reliable|fiable|reliability",
+    "error*|erreur*|fail*|echou*|still|encore|quand meme"
+  ],
+  "unless": "udp|vs|versus|difference",
+  "examples": {
+    "EN": [
+      "if TCP guarantees delivery, why do applications still get connection errors?"
+    ],
+    "FR": [
+      "TCP garantit que le message arrive, donc pourquoi on a encore des erreurs de connexion dans les applis ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**TCP promises that what arrives is complete and in order, or that you are told it failed. It cannot promise that somebody is there.**",
+      "What it repairs: a lost packet is sent again, a double is thrown away, the order is restored.\n\nWhat it can only report:\n- nobody listens on the port: \"connection refused\";\n- nothing comes back, cable cut or firewall: \"timed out\", after several tries;\n- the program or the machine at the other end restarted: \"connection reset\".",
+      "One more trap: an acknowledgement says that the data reached the other *machine*, not that the program there has read or saved it. If it matters, the application needs its own \"done\" from the other side, and a way to ask again without doing the thing twice."
+    ],
+    "FR": [
+      "**TCP promet que ce qui arrive est complet et dans l'ordre, ou de te dire que cela a échoué. Il ne peut pas promettre que quelqu'un est là.**",
+      "Ce qu'il répare : un paquet perdu est renvoyé, un double est jeté, l'ordre est rétabli.\n\nCe qu'il peut seulement signaler :\n- personne n'écoute sur le port : « connection refused » ;\n- rien ne revient, câble coupé ou pare-feu : « timed out », après plusieurs essais ;\n- le programme ou la machine d'en face a redémarré : « connection reset ».",
+      "Un piège de plus : un accusé de réception dit que les données ont atteint l'autre *machine*, pas que le programme les a lues ou enregistrées. Si c'est important, l'application a besoin de son propre « c'est fait » venu d'en face, et d'un moyen de redemander sans faire la chose deux fois."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc9293"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "network-card-stays-at-100",
+  "asks": [
+    "100 mb*|100mb*|100 meg*|100m|100 mbit*",
+    "gigabit|1000|1 gb*|1gb*|2.5*|2,5*|ethtool",
+    "cable|switch|ethtool|nic|network card|carte reseau|jack|prise murale|link|lien"
+  ],
+  "unless": "ping|game*|jeu*|internet plan|fibre|fiber|forfait|bottleneck|half duplex|collision*|force a|forcer|how do i force",
+  "examples": {
+    "EN": [
+      "my network card and my switch are gigabit but ethtool says Speed: 100Mb/s, where do I start?"
+    ],
+    "FR": [
+      "ma carte réseau et mon switch sont en gigabit mais ethtool dit Speed: 100Mb/s, par où commencer ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**With the cable: one bad wire is enough.** Gigabit uses the eight wires of the cable, 100 Mb/s only four. When one of the other four does not make contact, the two ends agree on 100 and everything seems normal.",
+      "1. Try another short cable, Cat 5e or better, straight from the machine to the switch.\n2. Fine with that one? The fault is in the old cable, a plug or a wall jack: have the jack wired again, the eight wires in order.\n3. Still 100? Another port of the switch, then another machine.\n4. Leave both ends on automatic: gigabit over copper needs that agreement. `sudo ethtool -s eth0 autoneg on` puts it back.",
+      "`ethtool eth0` also says what the other end offers (\"Link partner advertised link modes\"). If 1000 is not in that list, it is the switch's port that is limited or forced. For 2.5 Gb/s, both ends must have it."
+    ],
+    "FR": [
+      "**Par le câble : un seul fil défectueux suffit.** Le gigabit utilise les huit fils du câble, le 100 Mb/s quatre seulement. Quand l'un des quatre autres ne fait pas contact, les deux bouts se mettent d'accord sur 100, et tout a l'air normal.",
+      "1. Essaie un autre câble court, Cat 5e ou mieux, directement de la machine au switch.\n2. Il marche ? Le défaut est dans l'ancien câble, une fiche ou une prise murale : fais recâbler la prise, les huit fils dans l'ordre.\n3. Toujours 100 ? Un autre port du switch, puis une autre machine.\n4. Laisse les deux bouts en automatique : le gigabit sur cuivre a besoin de cet accord. `sudo ethtool -s eth0 autoneg on` le remet.",
+      "`ethtool eth0` dit aussi ce que propose l'autre bout (« Link partner advertised link modes »). Si 1000 n'est pas dans cette liste, c'est le port du switch qui est limité ou forcé. Pour 2,5 Gb/s, les deux bouts doivent l'avoir."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man8/ethtool.8.html",
+    "https://www.ieee802.org/3/ab/"
+  ]
+}

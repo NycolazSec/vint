@@ -1,0 +1,32 @@
+{
+  "id": "web-page-through-ssh",
+  "asks": [
+    "ssh",
+    "bastion|jump*|tunnel*|from there|rebond|through|a travers|via|par ssh",
+    "browser|dashboard|web page|web interface|web ui|navigateur|tableau de bord|interface web|page web"
+  ],
+  "unless": "database|base de donnees|postgres*|mysql|5432|3306|freez*|reverse tunnel",
+  "examples": {
+    "EN": [
+      "I can SSH to a bastion and from there reach a dashboard at 10.14.0.7:8080, can I see it in my own browser without a VPN?"
+    ],
+    "FR": [
+      "j'ai accès en SSH à un bastion qui voit un tableau de bord en 10.14.0.7:8080, je peux l'ouvrir dans mon navigateur sans VPN ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes: SSH can carry that port to your computer.**",
+      "```bash\nssh -N -L 8080:10.14.0.7:8080 you@bastion.example.com\n```\nLeave it running, and open `http://localhost:8080`. What you send goes encrypted to the bastion, which talks to the dashboard for you.",
+      "- The address after `-L 8080:` is as seen **from the bastion**.\n- Port 8080 already used at home? Change the first number only: `-L 9000:10.14.0.7:8080`, then `http://localhost:9000`.\n- Several pages: `ssh -N -D 1080 you@bastion.example.com`, then set the browser's SOCKS proxy to `localhost:1080`.\n- \"administratively prohibited\": the bastion refuses it (`AllowTcpForwarding`); ask its administrator."
+    ],
+    "FR": [
+      "**Oui : SSH peut amener ce port jusqu'à ton ordinateur.**",
+      "```bash\nssh -N -L 8080:10.14.0.7:8080 toi@bastion.example.com\n```\nLaisse la commande tourner, et ouvre `http://localhost:8080`. Ce que tu envoies part chiffré jusqu'au bastion, qui parle au tableau de bord à ta place.",
+      "- L'adresse après `-L 8080:` est celle que voit **le bastion**.\n- Le port 8080 est déjà pris chez toi ? Change seulement le premier nombre : `-L 9000:10.14.0.7:8080`, puis `http://localhost:9000`.\n- Plusieurs pages : `ssh -N -D 1080 toi@bastion.example.com`, puis le proxy SOCKS du navigateur sur `localhost:1080`.\n- « administratively prohibited » : le bastion le refuse (`AllowTcpForwarding`) ; vois avec son administrateur."
+    ]
+  },
+  "source": [
+    "https://man.openbsd.org/ssh#L"
+  ]
+}

@@ -2,10 +2,10 @@
   "id": "docker-random-port",
   "asks": [
     "docker run|-p 80|-p 443|docker",
-    "random*|picked|chose|assigned|aleatoire*|au hasard|a choisi|32768|49153|instead of|high port",
+    "random*|picked|chose|assigned|aleatoire*|au hasard|a choisi|32768|32769|3277*|3278*|49153|49154|instead of|high port",
     "port*"
   ],
-  "unless": "->|expose|ufw|firewall*|conflict|already|deja|localhost",
+  "unless": "expose|ufw|firewall*|conflict|already|deja|localhost",
   "examples": {
     "EN": [
       "docker gave my container a random port, is that normal?"

@@ -1,0 +1,31 @@
+{
+  "id": "hosts-file-has-no-port",
+  "asks": [
+    "hosts file|/etc/hosts|fichier hosts|fichier `hosts`|drivers\\etc\\hosts",
+    "port|:8123|:8080|:3000|:*"
+  ],
+  "unless": "allowed_hosts|how many hosts|combien",
+  "examples": {
+    "EN": [
+      "can I put 192.168.1.19:8123 in /etc/hosts so I can just type a name in the browser?"
+    ],
+    "FR": [
+      "je peux mettre un port dans /etc/hosts, comme 192.168.1.19:8123, pour taper juste un nom ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No: that file gives a name an address, never a port.** A line with `:8123` in it is ignored.",
+      "What works:\n1. `192.168.1.19 hass` in the file, then open `http://hass:8123`, once, as a bookmark.\n2. For no number at all, a reverse proxy on that machine: it listens on port 80 and passes `hass` on to 8123. With Caddy, two lines:\n```\nhttp://hass\nreverse_proxy localhost:8123\n```",
+      "The `hosts` file counts for the computer it is on only. For the whole house, put the name in the router's or Pi-hole's local DNS; phones will find it too."
+    ],
+    "FR": [
+      "**Non : ce fichier donne une adresse à un nom, jamais un port.** Une ligne avec `:8123` dedans est ignorée.",
+      "Ce qui marche :\n1. `192.168.1.19 hass` dans le fichier, puis ouvrir `http://hass:8123`, une fois, et en faire un favori.\n2. Pour ne plus taper de numéro, un reverse proxy sur cette machine : il écoute sur le port 80 et passe `hass` au port 8123. Avec Caddy, deux lignes :\n```\nhttp://hass\nreverse_proxy localhost:8123\n```",
+      "Le fichier `hosts` ne vaut que pour l'ordinateur où il se trouve. Pour toute la maison, mets le nom dans le DNS local de la box ou de Pi-hole ; les téléphones le trouveront aussi."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man5/hosts.5.html"
+  ]
+}

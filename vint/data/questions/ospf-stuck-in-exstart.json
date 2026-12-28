@@ -1,0 +1,31 @@
+{
+  "id": "ospf-stuck-in-exstart",
+  "asks": [
+    "ospf",
+    "exstart|exchange state|etat exchange",
+    "mtu|stuck|stay*|reste*|bloque*|why|pourquoi"
+  ],
+  "examples": {
+    "EN": [
+      "my two OSPF routers stay in EXSTART, one side has MTU 1500 and the other 9000, can that block it?"
+    ],
+    "FR": [
+      "mes deux routeurs OSPF restent en EXSTART, un côté en MTU 1500 et l'autre en 9000, ça peut bloquer ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes, a different MTU stops them exactly there.** In EXSTART and EXCHANGE, each router announces the MTU of its interface in its Database Description packets. The one with the smaller MTU refuses those that announce a larger one, and the exchange starts again forever.",
+      "- **Set the same MTU on both ends**, and on everything between them. Check with a ping that may not be cut: `ping -M do -s 8972 NEIGHBOUR` for 9000, `-s 1472` for 1500.\n- `ip ospf mtu-ignore` (Cisco, FRR) makes the neighbours go to FULL, but large packets may then be lost: keep it for a test.",
+      "Same MTU and still EXSTART? Look for two routers with the same router ID, or a one-way link where unicast does not pass although the Hellos, in multicast, do."
+    ],
+    "FR": [
+      "**Oui, une MTU différente les arrête exactement là.** En EXSTART et EXCHANGE, chaque routeur annonce la MTU de son interface dans ses paquets Database Description. Celui qui a la plus petite refuse ceux qui en annoncent une plus grande, et l'échange recommence sans fin.",
+      "- **Mets la même MTU des deux côtés**, et sur tout ce qui les sépare. Vérifie avec un ping qui ne doit pas être découpé : `ping -M do -s 8972 VOISIN` pour 9000, `-s 1472` pour 1500.\n- `ip ospf mtu-ignore` (Cisco, FRR) fait passer les voisins en FULL, mais de gros paquets peuvent alors se perdre : garde-le pour un essai.",
+      "Même MTU et toujours EXSTART ? Cherche deux routeurs avec le même router ID, ou un lien à sens unique où l'unicast ne passe pas alors que les Hello, en multicast, passent."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc2328#section-10.6"
+  ]
+}

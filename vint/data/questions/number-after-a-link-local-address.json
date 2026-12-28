@@ -1,0 +1,32 @@
+{
+  "id": "number-after-a-link-local-address",
+  "asks": [
+    "link local|link-local|fe80*|lien local",
+    "scope id|scope-id|zone id|zone*|%*|scope",
+    "ping|windows|interface|number|numero|where|ou|what|quoi"
+  ],
+  "unless": "point of|a quoi sert",
+  "examples": {
+    "EN": [
+      "I want to ping my switch on its IPv6 link-local address and Windows wants a scope id, where do I get that number?"
+    ],
+    "FR": [
+      "pour ping mon switch par son adresse IPv6 fe80, Windows veut un scope id, je trouve ce numéro où ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**It is the number of one of your own network cards**, the one the switch is plugged into. Every card has its own fe80 network, so the address alone does not say which way to go.",
+      "- Windows: `Get-NetAdapter` in PowerShell, column `ifIndex`. Then `ping fe80::1%12`.\n- Linux: the name of the card, `ping fe80::1%eth0`.\n- macOS: `ping6 fe80::1%en0`.",
+      "The number after the `%` never leaves your machine: it is not part of the switch's address, and another PC will use another one. The one you see in `ipconfig` after your *own* fe80 address is the right one for that card. Web browsers do not accept it: for the switch's page, use its IPv4 address or a global one."
+    ],
+    "FR": [
+      "**C'est le numéro de l'une de tes propres cartes réseau**, celle où est branché le switch. Chaque carte a son propre réseau fe80 : l'adresse seule ne dit pas par où passer.",
+      "- Windows : `Get-NetAdapter` dans PowerShell, colonne `ifIndex`. Puis `ping fe80::1%12`.\n- Linux : le nom de la carte, `ping fe80::1%eth0`.\n- macOS : `ping6 fe80::1%en0`.",
+      "Le numéro après le `%` ne quitte jamais ta machine : il ne fait pas partie de l'adresse du switch, et un autre PC en utilisera un autre. Celui que tu vois dans `ipconfig` après ta *propre* adresse fe80 est le bon pour cette carte. Les navigateurs ne l'acceptent pas : pour la page du switch, utilise son adresse IPv4 ou une adresse globale."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc4007#section-11"
+  ]
+}

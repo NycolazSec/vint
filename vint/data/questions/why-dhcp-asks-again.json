@@ -1,0 +1,33 @@
+{
+  "id": "why-dhcp-asks-again",
+  "asks": [
+    "dhcp",
+    "request|requete|demande",
+    "offer*|offre*",
+    "why|pourquoi|again|encore|need|besoin"
+  ],
+  "unless": "never|jamais|no offer|pas d'offre|timeout",
+  "examples": {
+    "EN": [
+      "why does a DHCP client send a Request after the server already offered it an address?"
+    ],
+    "FR": [
+      "pourquoi un client DHCP envoie une Request alors que le serveur lui a déjà proposé une adresse dans l'Offer ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Because an offer is only a proposal, and several servers may have made one.** The Request says to everybody which one the client takes.",
+      "1. **Discover**: \"is there a DHCP server?\", sent to all.\n2. **Offer**: each server that hears it proposes an address, and keeps it aside.\n3. **Request**: \"I take the one from *this* server\". It is sent to all as well: the other servers read it and take their offers back.\n4. **ACK**: the server writes the lease down. Only now may the client use the address.",
+      "To renew, halfway through the lease, there is no need to choose any more: Request and ACK are enough, straight to the same server. If the server answers NAK, the client starts again at Discover."
+    ],
+    "FR": [
+      "**Parce qu'une offre n'est qu'une proposition, et que plusieurs serveurs ont pu en faire une.** La Request dit à tout le monde laquelle le client prend.",
+      "1. **Discover** : « y a-t-il un serveur DHCP ? », envoyé à tous.\n2. **Offer** : chaque serveur qui l'entend propose une adresse, et la met de côté.\n3. **Request** : « je prends celle de *ce* serveur ». Elle est envoyée à tous, elle aussi : les autres serveurs la lisent et reprennent leur offre.\n4. **ACK** : le serveur inscrit le bail. Ce n'est qu'à ce moment que le client peut utiliser l'adresse.",
+      "Pour renouveler, à la moitié du bail, il n'y a plus rien à choisir : Request et ACK suffisent, directement avec le même serveur. Si le serveur répond NAK, le client repart au Discover."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc2131#section-3.1"
+  ]
+}

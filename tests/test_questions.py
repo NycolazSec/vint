@@ -76,9 +76,23 @@ def test_a_question_about_something_else_gets_no_card(q):
     ("How do I stop my router from forwarding port 2222 to 22 on my server?", "forward-another-port-to-ssh"),
     ("Can I use another port than 22 for ssh on my server, on my LAN only, without the router forwarding it?", "forward-another-port-to-ssh"),
     ("auth.log says Accepted password for root from 203.0.113.9, should I worry?", "failed-ssh-logins"),
+    ("hosting a valheim dedicated server on a spare pc, what ports do i actually need to forward?", "game-server-computer-stays-on"),
+    ("docker swarm: which port do I open between nodes?", "swarm-port-on-every-node"),
+    ("can I get a let's encrypt certificate for an internal IP address 10.0.0.5?", "certificate-for-a-private-service"),
+    ("my VPN certificate expired, how do I renew it?", "certificate-for-a-private-service"),
+    ("the certificate does not match the name when I open https://shop.example.com, why?", "certificate-is-for-the-name"),
+    ("how do I find the SRV record of my domain's mail server?", "game-address-without-the-port"),
+    ("which 5 GHz channel should I use for wifi?", "wifi-channel-in-between"),
+    ("how do I change the mac address of my laptop?", "phone-with-another-mac"),
+    ("how do I force a network card to 100 Mb/s on a gigabit switch?", "network-card-stays-at-100"),
+    ("wireshark on wifi shows only my own packets, is that normal?", "capture-shows-only-my-own-traffic"),
+    ("which ports do I open for ipsec, 500 and 4500?", "ipsec-moves-to-port-4500"),
+    ("should syslog use udp or tcp?", "one-or-two-at-signs-in-rsyslog"),
+    ("is OSPF exchange authenticated, why should I enable it?", "ospf-stuck-in-exstart"),
+    ("how do I set a default gateway for 192.0.2.25/24 on my vps, ip route says invalid gateway?", "gateway-outside-my-own-network"),
 ])
 def test_the_opposite_question_never_gets_the_card(q, never):
-    """Each was answered with the contrary of what it needs, before a review by Codex."""
+    """Each was answered with the contrary of what it needs, before a review by Codex; the last ones have the words of a card and ask something else."""
     c = faq.found(q, "en")
     assert c is None or c["id"] != never
 
