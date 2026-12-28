@@ -51,7 +51,7 @@ def _in_order(rules):
 
 
 def _ufw(p):
-    out = ["sudo ufw default deny incoming", "sudo ufw default allow outgoing"] if p.refuse_rest else []
+    out = ["sudo ufw default deny incoming"] if p.refuse_rest else []
     limited = {(r.port, r.proto) for r in p.rules if r.allow and r.source}
     for r in p.rules:
         if not r.allow and not r.source and (r.port, r.proto) in limited:
@@ -70,6 +70,8 @@ def _ufw(p):
 # firewalld opens a service by its name as well as by its port, and a fresh zone holds "ssh" (names: config/services)
 FIREWALLD = {22: "ssh", 80: "http", 443: "https", 9090: "cockpit", 21: "ftp", 23: "telnet", 25: "smtp", 3000: "grafana", 3306: "mysql", 3389: "rdp", 5432: "postgresql", 5900: "vnc-server", 6379: "redis", 9200: "elasticsearch", 27017: "mongodb"}
 FRESH = {"ssh": 22, "cockpit": 9090}
+FIREWALLD_TOO = {(53, "tcp"): "dns", (53, "udp"): "dns", (110, "tcp"): "pop3", (143, "tcp"): "imap", (389, "tcp"): "ldap", (445, "tcp"): "samba", (587, "tcp"): "smtp-submission", (636, "tcp"): "ldaps", (993, "tcp"): "imaps", (995, "tcp"): "pop3s",
+                 (123, "udp"): "ntp", (161, "udp"): "snmp", (1194, "udp"): "openvpn", (51820, "udp"): "wireguard", (2049, "tcp"): "nfs", (1883, "tcp"): "mqtt"}
 
 
 def _firewalld(p):
@@ -86,19 +88,19 @@ def _firewalld(p):
             out.append(f"sudo firewall-cmd --permanent --add-port={r.port}/{r.proto}")
         else:
             out.append(f"sudo firewall-cmd --permanent --remove-port={r.port}/{r.proto}")
-            if r.port in FIREWALLD and r.proto == "tcp" and not p.refuse_rest:
-                out.append(f"sudo firewall-cmd --permanent --remove-service={FIREWALLD[r.port]}")
+            name = FIREWALLD.get(r.port) if r.proto == "tcp" else None
+            if (name := name or FIREWALLD_TOO.get((r.port, r.proto))) and not p.refuse_rest and (line := f"sudo firewall-cmd --permanent --remove-service={name}") not in out:
+                out.append(line)
     return out + ["sudo firewall-cmd --reload", "sudo firewall-cmd --list-all"]
 
 
 def _nftables(p):
     if not p.refuse_rest and all(r.allow for r in p.rules):  # to let a port in, the chain that refuses it has to say so
         return [f"sudo nft insert rule inet filter input {_nft(r)}" for r in p.rules] + ["sudo nft list ruleset"]
-    out = ["sudo nft add table inet vint", "sudo nft add chain inet vint input '{ type filter hook input priority 0; policy accept; }'",
-           "sudo nft add rule inet vint input iif lo accept", "sudo nft add rule inet vint input ct state established,related accept"]
-    if p.refuse_rest:
-        out.append("sudo nft add rule inet vint input meta l4proto '{ icmp, ipv6-icmp }' accept")
-    out += [f"sudo nft add rule inet vint input {_nft(r)}" for r in _in_order(p.rules)]
+    out = ["sudo nft add table inet vint", "sudo nft add chain inet vint input '{ type filter hook input priority 0; policy accept; }'"]
+    # in front of what an earlier request left in this chain, the last one put in first, as for iptables
+    lines = ["iif lo accept", "ct state established,related accept"] + (["meta l4proto '{ icmp, ipv6-icmp }' accept"] if p.refuse_rest else []) + [_nft(r) for r in _in_order(p.rules)]
+    out += [f"sudo nft insert rule inet vint input {x}" for x in reversed(lines)]
     if p.refuse_rest:  # last: until this line, nothing is cut
         out.append("sudo nft add chain inet vint input '{ policy drop; }'")
     return out + ["sudo nft list table inet vint"]
@@ -182,9 +184,9 @@ def simulate(tool, text):
             if m := re.search(r"policy (drop|accept);", line):
                 default = False if m[1] == "drop" else default
             elif m := re.search(r"input ip6? saddr (\S+) drop$", line):
-                rules.append((False, 0, "any", m[1]))
+                rules.insert(0 if " insert rule " in line else len(rules), (False, 0, "any", m[1]))
             elif m := re.search(r"input (?:ip6? saddr (\S+) )?(tcp|udp) dport (\d+) (accept|drop)", line):
-                rules.append((m[4] == "accept", int(m[3]), m[2], m[1] or ""))
+                rules.insert(0 if " insert rule " in line else len(rules), (m[4] == "accept", int(m[3]), m[2], m[1] or ""))
         elif tool == "iptables":
             if m := re.search(r"-P INPUT (DROP|ACCEPT)", line):
                 default = m[1] == "ACCEPT"

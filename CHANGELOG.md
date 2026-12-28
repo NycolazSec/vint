@@ -2,6 +2,22 @@
 
 Vint's language model is not released: these are the states of the code.
 
+## Unreleased
+
+- Fixed: a fifth review ran 930 firewall requests, 620 of them the plain sentences of a real
+  need. `What port should I open for SSH only from 10.1.4.9?` went to another reader, which
+  opened it to everyone: it now keeps the address, and never writes a rule wider than what is
+  said. `Which port for WHM?` listed the six ports of its card. `TeamSpeak 3 server` opened
+  port 3, and `teamspeak udp` its TCP port in UDP. Two versions of a system in one sentence
+  are two machines, and the answer says so.
+- Opening a database, Docker or an administration page to everyone is said first, with the
+  reason: `ufw allow docker` gives root to whoever reaches the machine.
+- A service is opened on what it needs, and closed on all it has: `allow cups` leaves out the
+  UDP port of its discovery, `block valheim` closes both ports.
+- `close all but ssh` with ufw no longer touches what goes out. With nftables, a new rule goes
+  ahead of those of an earlier request.
+- Eight more ordinary sentences are answered, such as `open port 30120 for both TCP and UDP`.
+
 ## 3.3.1 - 2026-12-28
 
 - Firewall requests now have two readers (`vint/host/strict.py`). A third review of
