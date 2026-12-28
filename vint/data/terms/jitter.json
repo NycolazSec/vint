@@ -1,0 +1,26 @@
+{
+  "id": "jitter",
+  "says": [
+    "jitter",
+    "gigue",
+    "network jitter",
+    "gigue reseau"
+  ],
+  "name": {
+    "EN": "Jitter",
+    "FR": "Gigue"
+  },
+  "what": {
+    "EN": "How much the latency changes from one packet to the next. Calls and games suffer from it, even when the average is low: the sound is cut, players jump.",
+    "FR": "La variation de la latence d'un paquet à l'autre. Les appels et les jeux en souffrent, même quand la moyenne est basse : le son se hache, les joueurs sautent."
+  },
+  "example": {
+    "EN": "Pings of 20, 21, 95, 20 and 88 ms: the average looks fine, the jitter does not. Wi-Fi and a full line are its usual causes.",
+    "FR": "Des pings de 20, 21, 95, 20 et 88 ms : la moyenne a l'air correcte, pas la gigue. Le Wi-Fi et une ligne pleine en sont les causes habituelles."
+  },
+  "confused": {
+    "EN": "Packet loss, where packets never arrive. A packet that comes too late for a call is dropped all the same, so the two sound alike.",
+    "FR": "La perte de paquets, où ils n'arrivent jamais. Un paquet arrivé trop tard pour un appel est jeté quand même : à l'oreille, les deux se ressemblent."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc3393"
+}

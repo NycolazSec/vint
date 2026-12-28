@@ -1,28 +1,30 @@
 {
   "id": "old-router-as-access-point",
   "asks": [
-    "old router|second router|another router|extra router|vieux routeur|ancien routeur|ancienne box|deuxieme routeur|vieille box|old wireless router|old wifi router|old wi-fi router|spare router",
-    "wifi|wi-fi|extend*|access point|point d'acces|etendre|repeteur|one network|same network|meme reseau|different ip*"
+    "old router|second router|another router|extra router|vieux routeur|ancien routeur|ancienne box|deuxieme routeur|vieille box|old wireless router|old wifi router|old wi-fi router|spare router|two routers|2 routers|deux routeurs|deux box",
+    "wifi|wi-fi|extend*|access point|point d'acces|etendre|repeteur|one network|same network|meme reseau|different ip*|connect*|relier|brancher|link"
   ],
-  "unless": "forward*|vpn|redirig*",
+  "unless": "forward*|vpn|redirig*|isp|modem|double nat|vlan*|ospf|bgp|two sites|deux sites|isolat*|isol*|separ*|guest*|invite*|two networks|deux reseaux",
   "examples": {
     "EN": [
       "how do I use an old router as an access point so everything is on one network?",
-      "can I use an old wireless router as an access point without creating another network?"
+      "can I use an old wireless router as an access point without creating another network?",
+      "how do I connect two routers at home?"
     ],
     "FR": [
-      "comment utiliser un vieux routeur pour étendre le wifi sur le même réseau ?"
+      "comment utiliser un vieux routeur pour étendre le wifi sur le même réseau ?",
+      "comment brancher deux routeurs chez moi ?"
     ]
   },
   "answer": {
     "EN": [
       "**Turn the old router into a simple access point**: today it still routes, and hands out addresses of its own, so you have two networks.",
-      "1. Connect a computer to it alone, and give it a free address of the main network, outside the range the main router hands out (for example `192.168.1.2` if the main one is `192.168.1.1`).\n2. **Turn off its DHCP server**: one network, one DHCP server, the main router's.\n3. Run the cable from the main router to one of its **LAN** ports, not to its WAN port.\n4. Set its Wi-Fi: the same name and password if you want devices to move from one to the other, on another channel.",
+      "1. Connect a computer to it alone, and give it a free address of the main network, outside the range the main router hands out (for example `192.168.1.2` if the main one is `192.168.1.1`).\n2. **Turn off its DHCP server**, and its IPv6 one if it has it: here the main router hands out the addresses.\n3. Run the cable from the main router to one of its **LAN** ports, not to its WAN port.\n4. Set its Wi-Fi: the same name and password if you want devices to move from one to the other, on another channel.",
       "If its menu has an \"access point\" mode, it does all this for you, and tells which port to use. Then reconnect the devices, so that they ask for a new address."
     ],
     "FR": [
       "**Transforme le vieux routeur en simple point d'accès** : pour l'instant il route encore et distribue ses propres adresses, d'où deux réseaux.",
-      "1. Branche un ordinateur sur lui seul, et donne-lui une adresse libre du réseau principal, hors de la plage que distribue la box (par exemple `192.168.1.2` si la box est en `192.168.1.1`).\n2. **Coupe son serveur DHCP** : un réseau, un seul serveur DHCP, celui de la box.\n3. Tire le câble de la box vers un de ses ports **LAN**, pas vers son port WAN.\n4. Règle son Wi-Fi : même nom et même mot de passe si tu veux que les appareils passent de l'un à l'autre, sur un autre canal.",
+      "1. Branche un ordinateur sur lui seul, et donne-lui une adresse libre du réseau principal, hors de la plage que distribue la box (par exemple `192.168.1.2` si la box est en `192.168.1.1`).\n2. **Coupe son serveur DHCP**, et celui d'IPv6 s'il en a un : ici, c'est la box qui distribue les adresses.\n3. Tire le câble de la box vers un de ses ports **LAN**, pas vers son port WAN.\n4. Règle son Wi-Fi : même nom et même mot de passe si tu veux que les appareils passent de l'un à l'autre, sur un autre canal.",
       "Si son menu a un mode « point d'accès », il fait tout cela pour toi, et dit quel port utiliser. Reconnecte ensuite les appareils, pour qu'ils demandent une nouvelle adresse."
     ]
   },

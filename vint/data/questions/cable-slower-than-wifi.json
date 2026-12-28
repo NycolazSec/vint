@@ -1,0 +1,32 @@
+{
+  "id": "cable-slower-than-wifi",
+  "asks": [
+    "ethernet|cable|wired|filaire|rj45",
+    "slow*|lent*|wifi est plus rapide|wi-fi est plus rapide|wifi plus rapide|wi-fi plus rapide|wifi faster|wifi is faster|wi-fi faster|wi-fi is faster",
+    "wifi|wi-fi|wireless|sans fil"
+  ],
+  "unless": "same time|meme temps|wifi slower|wifi is slower|wi-fi slower|wi-fi is slower|wifi est plus lent|wi-fi est plus lent|wifi plus lent|wi-fi plus lent|cable faster|ethernet faster|cable plus rapide|cable est plus rapide|both|les deux|repeater|repeteur|mesh|powerline|cpl",
+  "examples": {
+    "EN": [
+      "why is my ethernet slower than my wifi?"
+    ],
+    "FR": [
+      "pourquoi le câble est plus lent que le Wi-Fi chez moi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The cable has most likely fallen back to 100 Mb/s.** Gigabit needs its eight wires; when one makes no contact, the two ends often settle for 100 Mb/s, and a recent Wi-Fi goes faster than that.",
+      "See the speed of the link:\n- Linux: `ethtool eth0 | grep Speed` (your own interface: `ip -brief link`)\n- Windows (PowerShell): `Get-NetAdapter`, column LinkSpeed\n- macOS: `networksetup -getmedia Ethernet` (`networksetup -listallhardwareports` gives the name)",
+      "**If it says 100**: try another cable, then another port of the router, then without the wall socket or the small switch in between. An old device may also have ports of 100 Mb/s only.\n\n**If it says 1000**: the cable is seldom the cause (`ip -s link` on Linux counts its errors). Compare with the same computer, on the same site, with the Wi-Fi off, and look at the network card's driver."
+    ],
+    "FR": [
+      "**Le câble est très probablement retombé à 100 Mb/s.** Le gigabit a besoin de ses huit fils ; quand l'un ne fait pas contact, les deux bouts se contentent souvent de 100 Mb/s, et un Wi-Fi récent va plus vite que ça.",
+      "Vois la vitesse du lien :\n- Linux : `ethtool eth0 | grep Speed` (ton interface : `ip -brief link`)\n- Windows (PowerShell) : `Get-NetAdapter`, colonne LinkSpeed\n- macOS : `networksetup -getmedia Ethernet` (`networksetup -listallhardwareports` donne le nom)",
+      "**S'il dit 100** : essaie un autre câble, puis un autre port de la box, puis sans la prise murale ni le petit switch entre les deux. Un vieil appareil peut aussi n'avoir que des ports à 100 Mb/s.\n\n**S'il dit 1000** : le câble y est rarement pour quelque chose (`ip -s link` sous Linux compte ses erreurs). Compare avec le même ordinateur, sur le même site, Wi-Fi coupé, et regarde le pilote de la carte réseau."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man8/ethtool.8.html"
+  ]
+}

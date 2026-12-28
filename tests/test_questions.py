@@ -28,7 +28,7 @@ EXAMPLES = [(c["id"], lang, q) for c in CARDS for lang in c["examples"] for q in
 @pytest.mark.parametrize("path", FILES, ids=lambda p: os.path.basename(p)[:-5])
 def test_a_card_is_whole(path):
     c = load(path)
-    assert set(c) - {"unless"} == {"id", "asks", "examples", "answer", "source"}
+    assert set(c) - {"unless", "example_value"} == {"id", "asks", "examples", "answer", "source"}
     assert c["id"] == os.path.basename(path)[:-5] and re.fullmatch(r"[a-z0-9-]+", c["id"])
     assert c["asks"] and all(isinstance(x, str) and x.strip() and "" not in x.split("|") for x in c["asks"]), "a line of words, separated by |"
     langs = set(c["answer"])
@@ -41,6 +41,7 @@ def test_a_card_is_whole(path):
         assert text.count("```") % 2 == 0
         for ip in re.findall(r"(?<![\w.:])\d{1,3}(?:\.\d{1,3}){3}(?![\w.])", text):
             assert ALLOWED.match(ip), f"{ip}: use 192.0.2.10, or a private address"
+    assert all(c.get("example_value", "") in "\n".join(c["answer"][k]) for k in langs), "example_value: a port or an address the answer writes"
     assert c["source"] and all(u.startswith("https://") for u in c["source"]), "an official page"
 
 

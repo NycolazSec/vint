@@ -17,10 +17,16 @@ NEAR = 0.2  # share of what the question says, by weight, that a card has to hav
 LEAST = 0.8  # and how close to the best one the others have to be
 MAX = 420  # letters: a long story holds the words of many cards
 ASKS = (r"\?|\b(?:hows?|whys?|whats?|which|whos?|when|wheres?|can|could|do|does|is|are|should|will|would|must|need|want|help|comment|pourquoi|quel\w*|quoi|que|qui|ou|combien|est-ce|puis-je|peut|peux|peuvent|"
-        r"dois|doit|faut|faire|aide|normal|possible|marche|serai\w*|veux|voudrais|sinon|but|mais|cannot|can't|fails?|errors?|erreur|says|dit|refused?|refusee?|pourtant|rien|nothing|times out|arrive pas|j'ai|i (?:get|got|lose|lost)|perd\w*|disappears?|over and over|keeps|randomly)\b")
+        r"dois|doit|faut|faire|aide|normal|possible|marche|serai\w*|veux|voudrais|sinon|but|mais|cannot|can't|fails?|errors?|erreur|says|dit|refused?|refusee?|pourtant|rien|nothing|times out|arrive pas|j'ai|i (?:get|got|lose|lost)|perd\w*|disappears?|am i|(?:slower|faster) than|vs|versus|over and over|keeps|randomly)\b")
 
 
+# typed as in a search engine, with no question word: "open a port on linux", "scanner mon réseau local"
+SHORT = r"\s*(?:open|block|allow|set|change|restart|install|scan|test|check|configure|enable|disable|flush|find|lower|reduce|host|ouvrir|bloquer|autoriser|mettre|changer|redemarrer|installer|scanner|tester|verifier|configurer|activer|desactiver|vider|trouver|baisser|heberger|securiser|acceder|access|reach|joindre|secure|passer|reduire|relancer|transformer|proteger|protect)\b(?:\s+\S+){1,8}\s*$"
 END = r"(?!\w|-(?!(?:t-)?(?:il|ils|elle|elles|on|tu|je|ce|nous|vous|moi|le|la|les)\b))"  # "faut-il" and "dois-je" are "faut" and "dois"
+
+
+# or the bare words, "imprimante hors ligne", "mail server ports": nobody speaks in them, and nothing is told
+BARE = r"(?!.*\b(?:i|we|you|he|she|it|they|my|the|this|je|j|on|nous|tu|il|elle|ils|mon|ma|mes|le|la|les|ce|cette|was|were|has|had|est|sont|a|an|un|une)\b)\s*[\w.'-]+(?:\s+[\w.'-]+){1,5}\s*$"
 
 
 def _pattern(line):
@@ -66,6 +72,20 @@ def _vocabulary(card, lang):
     return frozenset(_words(" ".join(c["examples"].get(lang, []) + c["answer"][lang] + c["asks"]).replace("|", " ")))
 
 
+ADDRESS = r"\b\d{1,3}(?:\.\d{1,3}){3}\b"
+
+
+def _another_one(f, card):
+    """Whether the question names a port, or an address, other than the one the card takes as its example (`example_value`):
+    asked to open 443 on Debian, nobody wants the command that opens 8080."""
+    given = card.get("example_value")
+    if not given:
+        return False
+    said = {n for m in re.finditer(r"\bports? (?:n(?:umber|umero)? )?((?:\d{1,5}(?:, | and | et | or | ou |/)?)+)", f) for n in re.findall(r"\d+", m[1])}
+    at = set(re.findall(ADDRESS, f))
+    return bool((at if "." in given else said) - {given})
+
+
 def _elsewhere(f, card, lang):
     """Whether most of the question speaks of things the card does not: "20 computers go out through one IP and visit the
     same website" has the words of "two websites on one address", and asks something else."""
@@ -101,14 +121,14 @@ def _flat(question):
 def found(question, lang):
     """The card that answers a question, or None."""
     f = _flat(question)
-    if len(f) > MAX or f.count("\n") > 6 or not re.search(ASKS, f):
+    if len(f) > MAX or f.count("\n") > 6 or not re.search(ASKS, f) and not re.match(SHORT, f) and not re.match(BARE, f):
         return None
     fits = [(len(asks), c) for c, asks, unless in cards() if lang.upper() in c["answer"] and all(p.search(f) for p in asks) and not (unless and unless.search(f))]
     if not fits:
         return None
     most = max(n for n, _ in fits)
     best = [c for n, c in fits if n == most]
-    return best[0] if len(best) == 1 and not _opposite(f, best[0]) and not _elsewhere(f, best[0]["id"], lang.upper()) else None
+    return best[0] if len(best) == 1 and not _opposite(f, best[0]) and not _another_one(f, best[0]) and not _elsewhere(f, best[0]["id"], lang.upper()) else None
 
 
 def answer(question, lang):

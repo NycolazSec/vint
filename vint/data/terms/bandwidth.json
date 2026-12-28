@@ -1,0 +1,26 @@
+{
+  "id": "bandwidth",
+  "says": [
+    "bandwidth",
+    "bande passante",
+    "throughput",
+    "debit"
+  ],
+  "name": {
+    "EN": "Bandwidth",
+    "FR": "Bande passante"
+  },
+  "what": {
+    "EN": "How much data a link can carry per second. It is counted in bits: 100 Mb/s is 12.5 megabytes per second at best. What you really get, the throughput, is always a little lower.",
+    "FR": "La quantité de données qu'un lien peut transporter par seconde. Elle se compte en bits : 100 Mb/s font 12,5 mégaoctets par seconde au mieux. Ce que tu obtiens vraiment, le débit, est toujours un peu plus bas."
+  },
+  "example": {
+    "EN": "A 4K film asks for about 15 to 25 Mb/s: for three at once, count on 75 Mb/s, and some to spare.",
+    "FR": "Un film en 4K demande environ 15 à 25 Mb/s : pour trois en même temps, compte 75 Mb/s, et un peu de marge."
+  },
+  "confused": {
+    "EN": "Latency, which is the time to arrive. More bandwidth does not lower a ping, unless the line was full.",
+    "FR": "La latence, qui est le temps d'arrivée. Plus de bande passante ne baisse pas un ping, sauf si la ligne était pleine."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc5136"
+}

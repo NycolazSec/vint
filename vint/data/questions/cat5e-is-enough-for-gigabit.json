@@ -3,9 +3,9 @@
   "asks": [
     "cat 5e|cat5e|cat 5|cat5|category 5*|categorie 5*",
     "cat 6|cat6|cat 6a|cat6a|gigabit|1 gb*|1000|2.5*|2,5*|replace|remplac*|upgrade",
-    "worth|need*|enough|better|faster|replace|upgrade|should|vaut|besoin|suffi*|remplac*|mieux|changer|faut"
+    "worth|need*|enough|handle|support*|better|faster|replace|upgrade|should|vaut|besoin|suffi*|remplac*|mieux|changer|faut|vs|versus|difference|which|lequel|or|ou"
   ],
-  "unless": "poe|10 gigabit|10 gb*|10gb*|10g|10 gbit*|10gbe|10gbase*|dix gigabit|5 gb*|5gb*",
+  "unless": "shield*|blindage|blinde|colo*|couleur*|prix|price|poe|10 gigabit|10 gb*|10gb*|10g|10 gbit*|10gbe|10gbase*|dix gigabit|5 gb*|5gb*",
   "examples": {
     "EN": [
       "is it worth replacing my 15 metre cat 5e cables with cat 6 to get gigabit?"

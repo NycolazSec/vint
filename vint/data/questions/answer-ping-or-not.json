@@ -1,0 +1,36 @@
+{
+  "id": "answer-ping-or-not",
+  "asks": [
+    "ping*|icmp",
+    "allow|autoris*|enable|activ*|block|bloquer|refuse*|deny|disable|desactiv*|accept*",
+    "ufw|firewalld|firewall|pare-feu|linux|ubuntu|debian|server|serveur",
+    "ping|icmp|echo-request"
+  ],
+  "unless": "outgoing|outbound|sortie|sortant*|redirect*|timestamp*|windows|website|site|page|reply|responds|responding|not respond|repond*|normal|all|tout|everything|idea|idee|good|bad|bonne|mauvaise|icmpv6|ipv6|docker|router|box|should|faut-il|safe*|still|play*|jou*|quand meme|encore",
+  "examples": {
+    "EN": [
+      "how do I allow ping with ufw?",
+      "how do I block ping on my Ubuntu server?"
+    ],
+    "FR": [
+      "comment autoriser le ping avec ufw ?",
+      "comment bloquer le ping sur mon serveur Debian ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**With ufw's own settings, a machine already answers to ping: there is nothing to open.** `ufw allow` has no word for it, since ping has no port: it is ICMP.",
+      "To stop answering, or to answer again:\n- **ufw**: in `/etc/ufw/before.rules`, the line `-A ufw-before-input -p icmp --icmp-type echo-request -j ACCEPT`: put `DROP` in place of `ACCEPT`, or the other way round, then `sudo ufw reload`. That is for IPv4; IPv6 has its own file, `before6.rules`.\n- **firewalld**: `sudo firewall-cmd --permanent --add-icmp-block=echo-request`, or `--remove-icmp-block=echo-request`, then `sudo firewall-cmd --reload`.",
+      "Refusing ping hides very little: a port scan finds the machine anyway, and you lose a simple test. Leave the other ICMP messages alone: big pages stall without them."
+    ],
+    "FR": [
+      "**Avec les réglages d'origine d'ufw, une machine répond déjà au ping : il n'y a rien à ouvrir.** `ufw allow` n'a pas de mot pour lui, car le ping n'a pas de port : c'est de l'ICMP.",
+      "Pour ne plus répondre, ou répondre à nouveau :\n- **ufw** : dans `/etc/ufw/before.rules`, la ligne `-A ufw-before-input -p icmp --icmp-type echo-request -j ACCEPT` : mets `DROP` à la place de `ACCEPT`, ou l'inverse, puis `sudo ufw reload`. C'est pour l'IPv4 ; l'IPv6 a son fichier, `before6.rules`.\n- **firewalld** : `sudo firewall-cmd --permanent --add-icmp-block=echo-request`, ou `--remove-icmp-block=echo-request`, puis `sudo firewall-cmd --reload`.",
+      "Refuser le ping cache très peu de chose : un scan de ports trouve la machine quand même, et tu perds un test simple. Ne touche pas aux autres messages ICMP : sans eux, les grosses pages restent bloquées."
+    ]
+  },
+  "source": [
+    "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html",
+    "https://firewalld.org/documentation/man-pages/firewall-cmd.html"
+  ]
+}

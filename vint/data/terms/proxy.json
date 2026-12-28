@@ -1,0 +1,28 @@
+{
+  "id": "proxy",
+  "says": [
+    "proxy",
+    "proxies",
+    "proxy server",
+    "serveur proxy",
+    "forward proxy",
+    "serveur mandataire"
+  ],
+  "name": {
+    "EN": "Proxy",
+    "FR": "Proxy (serveur mandataire)"
+  },
+  "what": {
+    "EN": "A machine that makes requests in your place: you ask it, it asks the site, and passes the answer on. The site sees the proxy's address, and yours too if the proxy passes it on. A company uses one to filter or to log what goes out.",
+    "FR": "Une machine qui fait les demandes à ta place : tu lui demandes, elle demande au site, et te rend la réponse. Le site voit l'adresse du proxy, et la tienne aussi si le proxy la transmet. Une entreprise s'en sert pour filtrer ou noter ce qui sort."
+  },
+  "example": {
+    "EN": "A browser set to use `proxy.example.com:3128` sends it every page it wants.",
+    "FR": "Un navigateur réglé sur `proxy.example.com:3128` lui envoie chaque page qu'il veut."
+  },
+  "confused": {
+    "EN": "A VPN, which carries the traffic of the whole machine, or the part you choose, and encrypts it. A proxy serves the programs set to use it, and does not always encrypt.",
+    "FR": "Un VPN, qui transporte le trafic de toute la machine, ou la partie que tu choisis, et le chiffre. Un proxy sert les programmes réglés pour l'utiliser, et ne chiffre pas toujours."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc9110"
+}

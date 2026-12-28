@@ -1,0 +1,27 @@
+{
+  "id": "dynamic-dns",
+  "says": [
+    "dynamic dns",
+    "ddns",
+    "dyndns",
+    "dns dynamique",
+    "dyn dns"
+  ],
+  "name": {
+    "EN": "Dynamic DNS (DDNS)",
+    "FR": "DNS dynamique (DDNS)"
+  },
+  "what": {
+    "EN": "A name that follows an address that changes. A small program, often in the router, tells the DNS service your new public address each time, and the name keeps leading to your home.",
+    "FR": "Un nom qui suit une adresse qui change. Un petit programme, souvent dans la box, donne ta nouvelle adresse publique au service DNS à chaque fois, et le nom mène toujours chez toi."
+  },
+  "example": {
+    "EN": "`myhome.example.net` in the settings of your VPN, instead of an address that will be wrong next month.",
+    "FR": "`mamaison.example.net` dans les réglages de ton VPN, au lieu d'une adresse qui sera fausse le mois prochain."
+  },
+  "confused": {
+    "EN": "A way in: it only gives the address. The port still has to be forwarded, and behind CGNAT it changes nothing.",
+    "FR": "Une porte d'entrée : il ne donne que l'adresse. Il faut encore rediriger le port, et derrière un CGNAT il ne change rien."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc2136"
+}

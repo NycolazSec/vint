@@ -1,0 +1,36 @@
+{
+  "id": "https-with-lets-encrypt",
+  "asks": [
+    "https|let's encrypt|lets encrypt|letsencrypt|certbot|ssl certificate|tls certificate|certificat ssl|certificat tls|certificat https",
+    "get|set up|setup|how to|how do i|install*|obtenir|mettre|passer mon|passer en|passer a|passer au|activer|enable|add|avoir|comment|free|gratuit*"
+  ],
+  "unless": "firefox|chrome|safari|edge|browser|navigateur|dns|only mode|timeout*|error|erreur|fail*|echoue*|expire*|renew*|renouvel*|local*|private|prive*|internal|interne|not|pas|but|mais|self-signed|auto-signe|proxy|cloudflare|dns-01|wildcard|port|which|difference",
+  "examples": {
+    "EN": [
+      "how do I get HTTPS on my server?"
+    ],
+    "FR": [
+      "comment passer mon site en HTTPS ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**With a free certificate from Let's Encrypt.** You need a name of your own (`example.com`) that points to the server's public address, and port 80 reachable from the internet, for the usual check. On Debian or Ubuntu:",
+      "- **nginx**: `sudo apt install certbot python3-certbot-nginx`, then `sudo certbot --nginx -d example.com`. For Apache, the same with `apache`.\n- **Caddy**: write the name in its configuration, it asks for the certificate and renews it by itself.",
+      "Open 443 as well: the site goes through it. With certbot, try the renewal without changing anything: `sudo certbot renew --dry-run`.",
+      "**No port 80, or a server that stays private?** The check can go through the DNS instead (DNS-01): it needs access to your domain's records. Let's Encrypt gives no certificate for a name such as `server.local`."
+    ],
+    "FR": [
+      "**Avec un certificat gratuit de Let's Encrypt.** Il te faut un nom à toi (`example.com`) qui pointe vers l'adresse publique du serveur, et le port 80 joignable depuis Internet, pour la vérification habituelle. Sous Debian ou Ubuntu :",
+      "- **nginx** : `sudo apt install certbot python3-certbot-nginx`, puis `sudo certbot --nginx -d example.com`. Pour Apache, pareil avec `apache`.\n- **Caddy** : écris le nom dans sa configuration, il demande le certificat et le renouvelle tout seul.",
+      "Ouvre aussi le 443 : c'est par lui que passe le site. Avec certbot, essaie le renouvellement sans rien changer : `sudo certbot renew --dry-run`.",
+      "**Pas de port 80, ou un serveur qui reste privé ?** La vérification peut passer par le DNS (DNS-01) : il faut pouvoir modifier les enregistrements de ton domaine. Let's Encrypt ne donne pas de certificat pour un nom comme `serveur.local`."
+    ]
+  },
+  "source": [
+    "https://letsencrypt.org/getting-started/",
+    "https://letsencrypt.org/docs/challenge-types/",
+    "https://eff-certbot.readthedocs.io/en/stable/using.html",
+    "https://caddyserver.com/docs/automatic-https"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "ssid",
+  "says": [
+    "ssid",
+    "nom du wifi",
+    "nom du wi-fi",
+    "nom du reseau wifi",
+    "wifi name",
+    "wi-fi name"
+  ],
+  "name": {
+    "EN": "SSID (Wi-Fi network name)",
+    "FR": "SSID (nom du réseau Wi-Fi)"
+  },
+  "what": {
+    "EN": "The name a Wi-Fi network shows in the list of your phone, up to 32 bytes: 32 plain letters, fewer with accents. Several access points may carry the same one: with the same password, your device then goes from one to another by itself.",
+    "FR": "Le nom qu'un réseau Wi-Fi affiche dans la liste de ton téléphone, 32 octets au plus : 32 lettres simples, moins avec des accents. Plusieurs points d'accès peuvent porter le même : avec le même mot de passe, ton appareil passe alors de l'un à l'autre tout seul."
+  },
+  "example": {
+    "EN": "`Home` and `Home-Guest`: two names, often sent by the same box.",
+    "FR": "`Maison` et `Maison-Invites` : deux noms, souvent envoyés par la même box."
+  },
+  "confused": {
+    "EN": "A protection: hiding the name does not hide the network, it can still be seen on the air. The password (WPA2 or WPA3) is what protects.",
+    "FR": "Une protection : cacher le nom ne cache pas le réseau, il se voit toujours dans les ondes. C'est le mot de passe (WPA2 ou WPA3) qui protège."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc5416"
+}

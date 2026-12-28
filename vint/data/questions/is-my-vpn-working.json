@@ -1,0 +1,34 @@
+{
+  "id": "is-my-vpn-working",
+  "asks": [
+    "vpn|wireguard|openvpn",
+    "work*|working|connected|connection|active|marche|fonctionne|actif|connecte|connexion",
+    "check*|know|tell|test*|is my|savoir|verif*|est-ce que|est-il|make sure"
+  ],
+  "unless": "speed|debit|vitesse|not|n't|doesn't|pas|plus|but|mais|slow|lent*|why|pourquoi|how does|how do vpn*|port*|dns|wifi|wi-fi|kill switch|only|seulement",
+  "examples": {
+    "EN": [
+      "how do I check that my VPN is working?",
+      "is my vpn working"
+    ],
+    "FR": [
+      "comment savoir si mon VPN marche ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Look at your public address, with the VPN off and then on.** `dig +short myip.opendns.com @resolver1.opendns.com` prints it. If the VPN is meant to carry all your traffic, the second one is the VPN's.",
+      "- **A VPN to your home** often carries only the home network: the public address does not change, and that is normal. Test it from outside, on mobile data, by opening something that only exists at home, your NAS for example.\n- **WireGuard** says it itself: in `sudo wg show`, \"latest handshake\" is a few minutes old at most while you use it, and both counters of `transfer` go up. Bytes sent and none received: the other side does not answer.",
+      "WireGuard shows no error when it fails: the interface is up even if nobody is at the other end."
+    ],
+    "FR": [
+      "**Regarde ton adresse publique, VPN coupé puis allumé.** `dig +short myip.opendns.com @resolver1.opendns.com` l'affiche. Si le VPN doit porter tout ton trafic, la seconde est celle du VPN.",
+      "- **Un VPN vers chez toi** ne porte souvent que le réseau de la maison : l'adresse publique ne change pas, et c'est normal. Teste-le de l'extérieur, en données mobiles, en ouvrant quelque chose qui n'existe que chez toi, ton NAS par exemple.\n- **WireGuard** le dit lui-même : dans `sudo wg show`, « latest handshake » date de quelques minutes au plus quand tu l'utilises, et les deux compteurs de `transfer` montent. Des octets envoyés et aucun reçu : l'autre côté ne répond pas.",
+      "WireGuard n'affiche pas d'erreur quand il échoue : l'interface est active même si personne n'est à l'autre bout."
+    ]
+  },
+  "source": [
+    "https://www.wireguard.com/quickstart/",
+    "https://man7.org/linux/man-pages/man8/wg.8.html"
+  ]
+}

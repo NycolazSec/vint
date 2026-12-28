@@ -1,0 +1,33 @@
+{
+  "id": "do-i-need-a-firewall",
+  "asks": [
+    "firewall|pare-feu|ufw",
+    "need*|necessary|necessaire|useful|utile|besoin|faut|really|vraiment|should i|dois-je|obligatoire"
+  ],
+  "unless": "which|buy|acheter|quel*|best|meilleur*|minecraft|whitelist|port|ports|vlan*|open*|ouvr*|allow*|autoris*|block*|bloqu*|rule*|regle*|disable*|desactiv*|docker|ipv6|cloud|provider|hebergeur|hardware|materiel|and|et",
+  "examples": {
+    "EN": [
+      "do I need a firewall?",
+      "do I really need a firewall at home?"
+    ],
+    "FR": [
+      "est-ce que j'ai besoin d'un pare-feu ?",
+      "faut-il un pare-feu sur un serveur ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**On a rented server, yes. At home, you already have one: keep it.**",
+      "- **A server with a public address** faces the internet directly: scans reach it within minutes. Let in only what you serve, for example 22, 80 and 443, and refuse the rest. It covers you the day a program starts to listen without your knowing.\n- **At home**, the router normally refuses connections that nobody inside asked for, in IPv4 because of NAT, in IPv6 thanks to its firewall (check that it is on), apart from the ports you forwarded or a device opened by itself (UPnP). The one of your computer protects it from the other devices, and on the Wi-Fi of a hotel or a café.",
+      "**What it does not do**: protect a service that you leave open. If port 443 is open, updates and passwords do the work there, not the firewall."
+    ],
+    "FR": [
+      "**Sur un serveur loué, oui. À la maison, tu en as déjà un : garde-le.**",
+      "- **Un serveur avec une adresse publique** est directement face à Internet : les scans l'atteignent en quelques minutes. Laisse entrer seulement ce que tu sers, par exemple 22, 80 et 443, et refuse le reste. Il te couvre le jour où un programme se met à écouter sans que tu le saches.\n- **À la maison**, la box refuse normalement les connexions que personne n'a demandées de l'intérieur, en IPv4 à cause du NAT, en IPv6 grâce à son pare-feu (vérifie qu'il est actif), sauf sur les ports que tu as redirigés ou qu'un appareil a ouverts tout seul (UPnP). Celui de ton ordinateur le protège des autres appareils, et sur le Wi-Fi d'un hôtel ou d'un café.",
+      "**Ce qu'il ne fait pas** : protéger un service que tu laisses ouvert. Si le port 443 est ouvert, ce sont les mises à jour et les mots de passe qui travaillent là, pas le pare-feu."
+    ]
+  },
+  "source": [
+    "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+  ]
+}

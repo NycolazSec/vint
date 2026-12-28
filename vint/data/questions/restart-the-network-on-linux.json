@@ -1,0 +1,35 @@
+{
+  "id": "restart-the-network-on-linux",
+  "asks": [
+    "restart*|redemarr*|relanc*|reload*|recharg*",
+    "network|networking|reseau|networkmanager|netplan",
+    "ubuntu|debian|linux|fedora|server|serveur|raspberry*"
+  ],
+  "unless": "printer|imprimante|par le reseau|over the network|remotely|a distance|network drive|share|partage|after|apres|docker|every|chaque|lost|perdu*|why|pourquoi|router|box|firewall|pare-feu|gone|disparu*",
+  "examples": {
+    "EN": [
+      "how do I restart the network on Ubuntu?"
+    ],
+    "FR": [
+      "comment redémarrer le réseau sous Debian ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**It depends on what manages the network on that machine:**",
+      "- **netplan** (Ubuntu Server): `sudo netplan apply`\n- **NetworkManager** (Fedora, desktops): `sudo systemctl restart NetworkManager`\n- **ifupdown** (the file `/etc/network/interfaces`, usual on Debian servers): `sudo systemctl restart networking`\n- **systemd-networkd**: `sudo systemctl restart systemd-networkd`",
+      "Not sure which one? `nmcli device` and `networkctl` list the interfaces, and say `unmanaged` for those they leave to another.",
+      "**Over SSH, be careful**: a mistake in the settings cuts you off. With netplan, `sudo netplan try` goes back if you do not confirm, in most cases. Either way, keep the provider's console or a screen at hand."
+    ],
+    "FR": [
+      "**Ça dépend de ce qui gère le réseau sur cette machine :**",
+      "- **netplan** (Ubuntu Server) : `sudo netplan apply`\n- **NetworkManager** (Fedora, postes de bureau) : `sudo systemctl restart NetworkManager`\n- **ifupdown** (le fichier `/etc/network/interfaces`, courant sur les serveurs Debian) : `sudo systemctl restart networking`\n- **systemd-networkd** : `sudo systemctl restart systemd-networkd`",
+      "Tu ne sais pas lequel ? `nmcli device` et `networkctl` listent les interfaces, et disent `unmanaged` pour celles qu'ils laissent à un autre.",
+      "**En SSH, prudence** : une erreur dans les réglages te coupe l'accès. Avec netplan, `sudo netplan try` revient en arrière si tu ne confirmes pas, dans la plupart des cas. De toute façon, garde la console de l'hébergeur ou un écran sous la main."
+    ]
+  },
+  "source": [
+    "https://netplan.readthedocs.io/en/stable/netplan-try/",
+    "https://wiki.debian.org/NetworkConfiguration"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "printer-is-offline",
+  "asks": [
+    "printer|imprimante",
+    "offline|hors ligne|hors-ligne|not found|introuvable|disappear*|disparai*|no longer"
+  ],
+  "unless": "driver*|pilote*|install*|port 9100|scan*|vlan*|guest*|invite*|usb",
+  "examples": {
+    "EN": [
+      "my printer is offline, what can I do?"
+    ],
+    "FR": [
+      "mon imprimante est hors ligne, que faire ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Most often its address changed, and the computer still talks to the old one.** In this order:",
+      "1. Turn the printer off and on, and check on its screen that it is on **the same network** as the computer, not on the guest Wi-Fi.\n2. Read its address on that screen (network menu, or the page it prints), then `ping` it from the computer.\n3. **It answers**: remove the printer from the computer and add it again, by that address. On Windows, also check in the queue that \"Use Printer Offline\" is not ticked.\n4. **It does not answer**: the printer has most likely lost the network. Connect it to the Wi-Fi again; many printers only know the 2.4 GHz one.",
+      "**So that it does not come back**: reserve its address on the router's page (DHCP reservation)."
+    ],
+    "FR": [
+      "**Le plus souvent, son adresse a changé et l'ordinateur parle encore à l'ancienne.** Dans cet ordre :",
+      "1. Éteins et rallume l'imprimante, et vérifie sur son écran qu'elle est sur **le même réseau** que l'ordinateur, pas sur le Wi-Fi invité.\n2. Lis son adresse sur cet écran (menu réseau, ou la page qu'elle imprime), puis fais un `ping` depuis l'ordinateur.\n3. **Elle répond** : retire l'imprimante de l'ordinateur et ajoute-la à nouveau, par cette adresse. Sous Windows, vérifie aussi dans la file d'attente que « Utiliser l'imprimante hors connexion » n'est pas coché.\n4. **Elle ne répond pas** : l'imprimante a très probablement perdu le réseau. Reconnecte-la au Wi-Fi ; beaucoup d'imprimantes ne connaissent que le 2,4 GHz.",
+      "**Pour que ça ne revienne pas** : réserve son adresse sur la page de la box (réservation DHCP)."
+    ]
+  },
+  "source": [
+    "https://support.microsoft.com/en-us/windows/fix-printer-connection-and-printing-problems-in-windows-fb830bff-7702-6349-33cd-9443fe987f73"
+  ]
+}

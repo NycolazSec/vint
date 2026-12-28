@@ -1,0 +1,35 @@
+{
+  "id": "scan-my-own-network",
+  "asks": [
+    "scan|scanner|scanne|scanning",
+    "network|reseau|lan|subnet"
+  ],
+  "unless": "document*|photo*|paper|papier|malware|virus*|why|pourquoi|legal*|illegal|detect*|ids|wifi scan*|printer|imprimante|filtered|vlan*|from outside|de l'exterieur|before|avant|slow|lent*|port 22|virus|someone|quelqu'un|slurm",
+  "examples": {
+    "EN": [
+      "how do I scan my network?"
+    ],
+    "FR": [
+      "comment scanner mon réseau local ?",
+      "scanner mon réseau local"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**First the machines, then their ports.** With `192.168.1.0/24` in place of your own network (`ip -brief address` shows it on Linux):",
+      "- the machines that answer: `nmap -sn 192.168.1.0/24`\n- the ports most often used: `tcpcat 192.168.1.0/24 --top-ports 100`\n- one machine, with what runs behind each port: `nmap -sV 192.168.1.20`",
+      "Paste the result here and ask `What should I fix first?`: I read it on your own machine, nothing is sent anywhere.",
+      "**Only on a network that is yours, or whose owner agreed.** Devices that sleep, such as phones, may be missing. Run the first command with `sudo`: on the local network, nmap then asks by ARP, and a machine that ignores ping still answers that."
+    ],
+    "FR": [
+      "**D'abord les machines, puis leurs ports.** Avec `192.168.1.0/24` à la place de ton réseau (`ip -brief address` le montre sous Linux) :",
+      "- les machines qui répondent : `nmap -sn 192.168.1.0/24`\n- les ports les plus courants : `tcpcat 192.168.1.0/24 --top-ports 100`\n- une machine, avec ce qui tourne derrière chaque port : `nmap -sV 192.168.1.20`",
+      "Colle le résultat ici et demande `Que corriger en premier ?` : je le lis sur ta propre machine, rien n'est envoyé ailleurs.",
+      "**Seulement sur un réseau à toi, ou dont le propriétaire est d'accord.** Les appareils en veille, comme les téléphones, peuvent manquer. Lance la première commande avec `sudo` : sur le réseau local, nmap demande alors par ARP, et une machine qui ignore le ping y répond quand même."
+    ]
+  },
+  "source": [
+    "https://nmap.org/book/man-host-discovery.html",
+    "https://github.com/NycolazSec/tcpcat"
+  ]
+}

@@ -15,7 +15,7 @@ The service of a short follow-up ("c'est risqué ?", "comment je le protège ?")
 import re
 
 from vint.family import fold
-from vint.host import ask, blocked, conf, docker, forward, knowable, listening, look, manage, names, overlap, sockets, subject, tunnel, unread, verdict, wall, wan
+from vint.host import ask, blocked, conf, docker, forward, knowable, listening, look, manage, names, overlap, sockets, spans, subject, tunnel, unread, verdict, wall, wan
 from vint.solve.base import Solution, Statement
 from vint.without import error_of
 
@@ -87,7 +87,7 @@ def answer(question, history=(), lang="fr"):
         return None  # an address with its gateway or its mask: a configuration to check (vint/diag)
     alone = subject.read(q, history, inherit=False)
     subj = subject.read(q, history) if len(f.split()) <= 14 else alone
-    for reader in (_nobody, _proved, _ports_of, _forward, _look, _rules, _setting, _unknowable, _verdict, _protect, _told):
+    for reader in (_nobody, _proved, _ports_of, _forward, _look, _spans, _rules, _setting, _unknowable, _verdict, _protect, _told):
         r = reader(q, f, subj, history, fr)
         if r is not None and reader is _rules and r.status == "clarify" and verdict.asks(q, subj) and verdict.turned(f) == "bad":
             continue  # "ouvrir le port 32400 de plex, c'est risqué ?": an opinion is asked, not a rule
@@ -113,7 +113,8 @@ def _solution(status, statements, **kw):
 # ------------------------------------------------------------------ the ports of a service
 WHICH_PORTS = (r"\b(?:what|which|whats|quels?|quelles?)\b[^.?!]{0,12}\bports?\b[^?!]{0,60}\b(?:forward\w*|open\w*|need\w*|require\w*|ouvr\w*|redirig\w*|faut|besoin)\b"
                r"|\b(?:forward\w*|open\w*|ouvr\w*|redirig\w*)\b[^.?!]{0,30}\b(?:what|which|quels?)\b[^.?!]{0,10}\bports?\b|\bports?\b[^.?!]{0,20}\b(?:to forward|to open|a ouvrir|a rediriger)\b"
-               r"|\b(?:what|which|quels?)\b ports? (?:for|pour|does|do|is|are|utilise)\b[^?!]{0,50}\b(?:servers?|serveurs?|hosting|host|heberg\w+)\b")
+               r"|\b(?:what|which|quels?)\b ports? (?:for|pour|does|do|is|are|utilise)\b[^?!]{0,50}\b(?:servers?|serveurs?|hosting|host|heberg\w+)\b"
+               r"|\bwhat (?:do|should|must) i (?:need to |have to )?(?:open|forward)\b|\b(?:ouvrir|rediriger) quoi\b|\bqu'est-ce que je dois (?:ouvrir|rediriger)\b|\bque dois-je (?:ouvrir|rediriger)\b")
 
 
 # a warning asked for, a client that calls out, a network of one's own, a mode whose ports the card does not hold
@@ -127,7 +128,7 @@ NO_OTHER = re.compile(r"\b(?:and )?(?:no other (?:service|port)s?|nothing else|n
 def _ports_of(q, f, subj, history, fr):
     """"Hosting a Valheim server, which ports do I forward?": the ports of its card, with their protocol, and where to open them."""
     s = subj.one
-    if s is None or s.entry is None or s.said_port or subj.earlier or not re.search(WHICH_PORTS, f) or NOT_A_LIST.search(f) or s.id == "tailscale" or len(subj.services) != 1 or ask.tool(f)[1] or re.search(r"\bclos\w*|\bferm\w*|\bblock\w*|\bbloqu\w*|\bdocker\b|\bcontainers?\b|\bconteneurs?\b", f):
+    if s is None or s.entry is None or s.said_port or subj.earlier or not re.search(WHICH_PORTS, f) or NOT_A_LIST.search(f) or s.id == "tailscale" or re.search(r"\b(?:mail server|e-?mail server|serveur (?:de )?(?:mails?|messagerie))\b", f) or len(subj.services) != 1 or ask.tool(f)[1] or re.search(r"\bclos\w*|\bferm\w*|\bblock\w*|\bbloqu\w*|\bdocker\b|\bcontainers?\b|\bconteneurs?\b", f):
         return None
     e, lang, k = s.entry, "fr" if fr else "en", "FR" if fr else "EN"
     ports = forward.USUAL.get(e["ID"]) or [(p, "tcp") for p in e["Ports"] or []] + [(p, "udp") for p in e["UDP"] or []]
@@ -179,6 +180,18 @@ def _forward(q, f, subj, history, fr):
         return None
     got = forward.lines(q, f, subj, fr)
     return _solution("guided", got, method="port forwarding") if got else None
+
+
+def _spans(q, f, subj, history, fr):
+    """A range of ports, or what goes out: "ufw allow 8000:8100/tcp", "bloque le port 25 en sortie"."""
+    got = spans.lines(q, fr, subj.system)
+    if got is None:
+        return None
+    status, said, cmds = got
+    r = _solution(status, said, value="\n".join(cmds), method="firewall request" if status else "firewall compiler", checked="" if status else "the whole sentence fits")
+    if status:
+        r.missing = ["protocol"]
+    return r
 
 
 def _rules(q, f, subj, history, fr):

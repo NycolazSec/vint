@@ -98,6 +98,7 @@ MEANS = r"\s+(?:means?(?=\s*(?:$|[?.!,]|(?:in|for|here|exactly|please)\b))|(?:ca
 HOW = (r"^(?:(?:so|ok|okay|and|but|hi|hello|alors|et|bonjour|salut),? )*(?:how (?:exactly )?do(?:es)?{link}(?<![\w-])({one})s? (?:actually |really |exactly |even )?works?|(?:explain )?how{link}({one})s? works?"
        r"|comment (?:ca )?(?:marche|marchent|fonctionne|fonctionnent){link}({one})s?|comment{link}({one})s? (?:ca )?(?:marche|marchent|fonctionne|fonctionnent)(?:-t-(?:il|elle)|-(?:ils|elles))?)"
        r"(?: (?:exactly|exactement|actually|please|stp|svp|in (?:simple|plain) (?:words|terms|english)|simplement|concretement|en gros))?\s*[?!.]*$")
+ANOTHER = r"(?:reverse|inverse|mac|web|email|e-mail|mail|link-local|broadcast|multicast|arp|socks5?)"  # a word before that makes it another notion: a reverse proxy is not a proxy
 AGAINST = r"(?:\s+(?:vs\.?|versus|ou|or)\s+|\s*/\s*)"
 
 
@@ -120,7 +121,7 @@ def terms_of(question, lang):
             return list({c["id"]: c for c in (card(x.group()) for x in found)}.values())
         if apart:
             return []  # one side at least is not known: half an answer to "what is the difference"
-    m = re.search(rf"\b{DEFINES}{LINK}(?<![\w-])({one})(?![\w-]){SO_ENDS}", f) or re.search(rf"\b{DEFINES}{LINK}[a-z-]+ ({one})(?![\w-]){SO_ENDS}", f) or re.search(rf"(?<![\w-])({one}){MEANS}", f) or re.fullmatch(rf"(?:(?:a|an|the|un|une|le|la|les|l')\s*)?({one})\s*[?!.]*", f)
+    m = re.search(rf"\b{DEFINES}{LINK}(?<![\w-])({one})(?![\w-]){SO_ENDS}", f) or re.search(rf"\b{DEFINES}{LINK}(?!{ANOTHER}\b)[a-z-]+ ({one})(?![\w-]){SO_ENDS}", f) or re.search(rf"(?<![\w-])({one}){MEANS}", f) or re.fullmatch(rf"(?:(?:a|an|the|un|une|le|la|les|l')\s*)?({one})\s*[?!.]*", f)
     m = m or re.search(HOW.replace("{link}", LINK).replace("{one}", one), f)
     return [card(next(x for x in m.groups() if x))] if m else []
 

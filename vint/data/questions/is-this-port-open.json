@@ -1,0 +1,37 @@
+{
+  "id": "is-this-port-open",
+  "asks": [
+    "check*|test*|tell|see|know|verif*|savoir|voir",
+    "port",
+    "open|opened|ouvert|reachable|joignable"
+  ],
+  "unless": "process|processus|program|programme|udp|docker|container*|conteneur*|safe*|risk*|risque*|danger*|which ports|quels ports|running|tourner|tourne|checker|need*|have to|doit|dise|but|mais|filtered|filtre|why|pourquoi|forward*|redirig*|router|box",
+  "examples": {
+    "EN": [
+      "how do I check if a port is open?",
+      "how can I test whether a port is open on a server?"
+    ],
+    "FR": [
+      "comment tester si un port est ouvert sur un serveur ?",
+      "comment vérifier qu'un port est ouvert ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Try to connect to it from another machine.** For TCP port 443 of `192.0.2.10`:",
+      "- Linux, macOS: `nc -zv 192.0.2.10 443`\n- Windows (PowerShell): `Test-NetConnection 192.0.2.10 -Port 443`\n- With tcpcat: `tcpcat 192.0.2.10 -p 443`",
+      "What the answer means:\n- **connected**: the port is open, and a program answers;\n- **refused**: the packet got an answer, most often because nothing listens on that port (a firewall can refuse too);\n- **nothing, until the time runs out**: a firewall is probably dropping the packet, or no machine has that address.",
+      "To know whether it is open **to the internet**, try from outside, from a phone on mobile data for example: from home, you do not go through the router the same way. On the machine itself, `sudo ss -ltn` (Linux) shows what listens, not what the firewall lets in."
+    ],
+    "FR": [
+      "**Essaie de t'y connecter depuis une autre machine.** Pour le port TCP 443 de `192.0.2.10` :",
+      "- Linux, macOS : `nc -zv 192.0.2.10 443`\n- Windows (PowerShell) : `Test-NetConnection 192.0.2.10 -Port 443`\n- Avec tcpcat : `tcpcat 192.0.2.10 -p 443`",
+      "Ce que dit la réponse :\n- **connecté** : le port est ouvert, et un programme répond ;\n- **refusé** : le paquet a eu une réponse, le plus souvent parce que rien n'écoute sur ce port (un pare-feu peut refuser aussi) ;\n- **rien, jusqu'à la fin du délai** : un pare-feu jette sans doute le paquet, ou aucune machine n'a cette adresse.",
+      "Pour savoir s'il est ouvert **sur Internet**, essaie de l'extérieur, par exemple avec un téléphone en données mobiles : de chez toi, tu ne passes pas par la box de la même façon. Sur la machine elle-même, `sudo ss -ltn` (Linux) montre ce qui écoute, pas ce que le pare-feu laisse entrer."
+    ]
+  },
+  "source": [
+    "https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection",
+    "https://www.rfc-editor.org/rfc/rfc9293"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "am-i-behind-cgnat",
+  "asks": [
+    "cgnat|cg-nat|carrier-grade nat|carrier grade nat",
+    "am i|if i|check*|know|tell|behind|suis-je|je suis|si j*|savoir|verif*|detect*|derriere|chez moi"
+  ],
+  "unless": "set up|setup|configure*|what is|c'est quoi|fix*|solution*|without|sans|contourn*|get around|bypass*|wireguard|host*|heberg*",
+  "examples": {
+    "EN": [
+      "how do I know if I am behind CGNAT?"
+    ],
+    "FR": [
+      "comment savoir si je suis derrière un CGNAT ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Compare two addresses.** The one your router's page gives as its WAN or internet address, and the IPv4 one the internet sees, with any VPN off: `dig -4 +short myip.opendns.com @resolver1.opendns.com`.",
+      "- **The same**: no CGNAT, a forwarded port can work.\n- **Different, and the router's is between `100.64.0.0` and `100.127.255.255`**: CGNAT. That range is set aside for providers.\n- **Different, and the router's is a private one** (`192.168.x.x`, `10.x.x.x`, `172.16` to `172.31`): most often another router stands in front of yours, the provider's box for example. Some providers also use these for their CGNAT.",
+      "Behind CGNAT, a port forward on your router alone receives nothing from the internet in IPv4. Three ways out: ask the provider for a public address of your own (sometimes free), use IPv6 if you have it, or go through a machine outside, with a VPN."
+    ],
+    "FR": [
+      "**Compare deux adresses.** Celle que la page de ta box donne comme adresse WAN ou Internet, et l'adresse IPv4 qu'Internet voit, VPN coupé : `dig -4 +short myip.opendns.com @resolver1.opendns.com`.",
+      "- **La même** : pas de CGNAT, une redirection de port peut marcher.\n- **Différentes, et celle de la box est entre `100.64.0.0` et `100.127.255.255`** : CGNAT. Cette plage est réservée aux opérateurs.\n- **Différentes, et celle de la box est privée** (`192.168.x.x`, `10.x.x.x`, `172.16` à `172.31`) : le plus souvent, un autre routeur se trouve devant le tien, par exemple la box de l'opérateur. Certains opérateurs s'en servent aussi pour leur CGNAT.",
+      "Derrière un CGNAT, une redirection de port sur ta seule box ne reçoit rien d'Internet en IPv4. Trois sorties : demander à l'opérateur une adresse publique à toi (parfois gratuite), passer par l'IPv6 si tu en as, ou par une machine extérieure, avec un VPN."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc6598"
+  ]
+}

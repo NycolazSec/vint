@@ -1,0 +1,32 @@
+{
+  "id": "ports-of-a-mail-server",
+  "asks": [
+    "port|ports",
+    "mail server*|email server*|mailserver*|serveur de mail*|serveur mail*|serveur de messagerie|serveur d'email*|mailcow"
+  ],
+  "unless": "why|pourquoi|work*|marche*|connect*|close*|ferm*|change*|chang*|pop3*|pop|imap*|smtps|submission|scan*|465 or 587|465 ou 587|blocked|bloque*|refused|refuse|safe*|risk*|risque*|danger*|expose*",
+  "examples": {
+    "EN": [
+      "which ports does a mail server need?"
+    ],
+    "FR": [
+      "quels ports ouvrir pour un serveur de mail ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Port 25 to receive mail, and two more for your own mail programs.** All in TCP:",
+      "- **25**: the other mail servers deliver here, from anywhere: open it to everyone.\n- **465**, or 587: your mail programs send through it, with a password, never before the connection is encrypted.\n- **993**: your mail programs read the mailboxes (IMAP over TLS).\n- **443** for a webmail if you have one, and 80 when the certificate is asked for that way.",
+      "Leave 110 and 143 closed: they start without encryption. Before anything else, check that your provider lets port 25 through **on the way out**: many block it, and then you receive mail but can only send through somebody else's relay."
+    ],
+    "FR": [
+      "**Le port 25 pour recevoir, et deux autres pour tes propres logiciels de courrier.** Tous en TCP :",
+      "- **25** : les autres serveurs de courrier livrent ici, de partout : ouvre-le à tous.\n- **465**, ou 587 : tes logiciels envoient par là, avec un mot de passe, jamais avant que la connexion soit chiffrée.\n- **993** : tes logiciels lisent les boîtes (IMAP sur TLS).\n- **443** pour un webmail si tu en as un, et 80 si le certificat se demande de cette façon.",
+      "Laisse 110 et 143 fermés : ils commencent sans chiffrement. Avant tout, vérifie que ton fournisseur laisse passer le port 25 **en sortie** : beaucoup le bloquent, et alors tu reçois, mais tu ne peux envoyer que par le relais d'un autre."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc8314",
+    "https://www.rfc-editor.org/rfc/rfc5321"
+  ]
+}

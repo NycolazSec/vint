@@ -61,7 +61,7 @@ def is_wildcard(s):
 ASK = {"broadcast": r"broadcast|diffusion", "network": r"adresse (?:de |du )?reseau|a quel (?:reseau|sous-reseau)|dans quel (?:reseau|sous-reseau)|quel (?:est le )?(?:reseau|sous-reseau)|network address|(?:what|which) (?:network|subnet)|appartient|belong",
        "first": r"premi(?:er|ere)s?(?: et (?:la |le |les )?derni(?:er|ere)s?)? (?:adresse|ip|machine|hote|utilisable)|first(?: and (?:the )?last)? (?:usable|host|address|ip)", "last": r"derni(?:er|ere)s?(?: et (?:la |le |les )?premi(?:er|ere)s?)? (?:adresse|ip|machine|hote|utilisable)|last(?: and (?:the )?first)? (?:usable|host|address|ip)", "range": r"\bplage|\brange\b", "wildcard": r"masque inverse|masque generique|wildcard|inverse mask",
        "mask": r"\bmasque\b|\bmask\b|netmask", "hosts": r"\bhotes?\b|\bhosts?\b|\bmachines?\b|\bpostes?\b|adresses? (?:ip )?utilisables?|usable|\bequipements?\b|\bdevices?\b|\bordinateurs?\b|\bclients\b",
-       "addresses": r"combien d'adresses|how many (?:ip )?addresses|nombre d'adresses|adresses (?:au total|en tout)|total (?:number of )?addresses", "prefix": r"\ben /(?! ?\d)|\bin /(?! ?\d)|\bprefixe?\b|notation cidr|\bcidr\b|longueur de prefixe|prefix length|\bslash\b"}
+       "addresses": r"combien d'(?:adresses|ips?\b)|how many (?:ip )?addresses|how many ips?\b|nombre d'adresses|adresses (?:au total|en tout)|total (?:number of )?addresses", "prefix": r"\ben /(?! ?\d)|\bin /(?! ?\d)|\bprefixe?\b|notation cidr|\bcidr\b|longueur de prefixe|prefix length|\bslash\b"}
 
 
 ASKING = r"\?|\b(?:quel(?:le)?s?|combien|calcul\w*|donne\w*|trouve\w*|indique\w*|determine\w*|convert\w*|liste\w*|montre\w*|what|which|how|give|find|compute|calculate|list|show|tell)\b"

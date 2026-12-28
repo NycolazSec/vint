@@ -4,6 +4,23 @@ Vint's language model is not released: these are the states of the code.
 
 ## Unreleased
 
+- The questions people ask most now have an answer: 21 new cards (open a port, block an
+  address, is this port open, a fixed address, change the DNS server, start with WireGuard,
+  host a Minecraft server, HTTPS with Let's Encrypt, scan one's own network, a good ping and
+  how to lower it...) and 11 new definitions (latency, jitter, bandwidth, packet loss, PoE...).
+- Typed as in a search engine, `open a port on linux` or `scan my network` is read as a
+  question: no question mark or question word needed.
+- A range of ports, `ufw allow 8000:8100/tcp`, and what goes out, `ufw deny out 25`, are
+  written for each firewall. A range without its protocol is asked about, and a range that
+  holds the port of a database or of remote desktop says so.
+- `ufw allow nginx` opens 80 and 443, and `open jellyfin to the internet` is understood.
+- `what is a firewall` no longer shows how to list the rules of this one.
+- A card that takes a port as its example says so (`example_value`): asked about port 443, it
+  no longer answers with the command for 8080.
+- `how many ips in a /24` is counted like `how many addresses`.
+- A review read the new cards in both languages and ran 268 sentences before they went
+  online: 25 statements were made exact, and 50 questions that share the words of a card and
+  ask something else are now kept apart, each with a test.
 - Fixed: a fifth review ran 930 firewall requests, 620 of them the plain sentences of a real
   need. `What port should I open for SSH only from 10.1.4.9?` went to another reader, which
   opened it to everyone: it now keeps the address, and never writes a rule wider than what is

@@ -5,7 +5,7 @@
     "but|mais|yet|alors que|pourquoi|why|then|alors",
     "ssh|website|site|http*|web|rdp|service|port|connect*|connecter"
   ],
-  "unless": "no route to host|google*|dns|name|nom|8.8.8.8|1.1.1.1|vpn|wireguard|tunnel|doesn't respond to ping|does not respond to ping|no reply to ping|repond pas au ping|can't ping|cannot ping|ms|latency|latence|mtu|unreachable|pas d'internet|no internet|refused|timed out|timeout|permission|from windows|windows|not ping",
+  "unless": "doesn't my server answer|n't answer ping|not answer ping|ne repond pas au ping|no route to host|google*|dns|name|nom|8.8.8.8|1.1.1.1|vpn|wireguard|tunnel|doesn't respond to ping|does not respond to ping|no reply to ping|repond pas au ping|can't ping|cannot ping|ms|latency|latence|mtu|unreachable|pas d'internet|no internet|refused|timed out|timeout|permission|from windows|windows|not ping",
   "examples": {
     "EN": [
       "why can I ping my server but not ssh to it?"

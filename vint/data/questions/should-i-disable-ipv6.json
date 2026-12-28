@@ -1,0 +1,33 @@
+{
+  "id": "should-i-disable-ipv6",
+  "asks": [
+    "ipv6",
+    "disable*|disabling|turning off|turn off|turn it off|desactiv*|coup*|enlever",
+    "should*|need*|better|good|safe*|faut|dois|mieux|utile|worth|idea|idee|security|securite|do i"
+  ],
+  "unless": "firewall|pare-feu|how to disable|how do i disable|comment desactiver|docker|vpn|slow|lent*|leak*|fuite*",
+  "examples": {
+    "EN": [
+      "should I disable IPv6 on my network?"
+    ],
+    "FR": [
+      "est-ce que je dois désactiver l'IPv6 ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No, unless something is broken and you are looking for what.** Turning it off hides the fault instead of fixing it, and Microsoft advises against it on Windows.",
+      "- **\"Every device has a public address\"**: often true, and it does not make it open. The router's IPv6 firewall is what refuses connections from outside: check on its page that it is on.\n- **\"It slows me down\"**: a browser tries both and keeps the one that answers first. When IPv6 is really broken on the line, the thing to repair is the router's setting, or the provider's.",
+      "What does matter: if you filter by address, or if you write firewall rules, write them for IPv6 too. `ufw` writes both at once, as long as `/etc/default/ufw` says `IPV6=yes`; `iptables` does not, and needs `ip6tables` beside it."
+    ],
+    "FR": [
+      "**Non, sauf si quelque chose est en panne et que tu cherches quoi.** Le couper cache le défaut au lieu de le réparer, et Microsoft le déconseille sous Windows.",
+      "- **« Chaque appareil a une adresse publique »** : souvent vrai, et cela ne le rend pas ouvert. C'est le pare-feu IPv6 de la box qui refuse les connexions venues de l'extérieur : vérifie sur sa page qu'il est actif.\n- **« Ça me ralentit »** : un navigateur essaie les deux et garde celui qui répond le premier. Quand l'IPv6 est vraiment en panne sur la ligne, c'est le réglage de la box, ou de l'opérateur, qu'il faut réparer.",
+      "Ce qui compte vraiment : si tu filtres par adresse, ou si tu écris des règles de pare-feu, écris-les aussi pour l'IPv6. `ufw` écrit les deux d'un coup, tant que `/etc/default/ufw` dit `IPV6=yes` ; pas `iptables`, à qui il faut ajouter `ip6tables`."
+    ]
+  },
+  "source": [
+    "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/configure-ipv6-in-windows",
+    "https://www.rfc-editor.org/rfc/rfc8305"
+  ]
+}

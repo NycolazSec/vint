@@ -1,0 +1,27 @@
+{
+  "id": "poe",
+  "says": [
+    "poe",
+    "poe+",
+    "power over ethernet",
+    "alimentation par ethernet",
+    "alimentation par le cable ethernet"
+  ],
+  "name": {
+    "EN": "PoE (Power over Ethernet)",
+    "FR": "PoE (alimentation par Ethernet)"
+  },
+  "what": {
+    "EN": "Electric power sent through the network cable, together with the data. A camera, a phone or a Wi-Fi access point then needs one cable and no plug nearby. The power comes from a PoE switch, or from an injector placed on the cable.",
+    "FR": "Du courant électrique envoyé dans le câble réseau, avec les données. Une caméra, un téléphone ou un point d'accès Wi-Fi n'a alors besoin que d'un câble, sans prise à côté. Le courant vient d'un switch PoE, ou d'un injecteur placé sur le câble."
+  },
+  "example": {
+    "EN": "At the source, 802.3af gives up to 15.4 W per port and 802.3at (PoE+) up to 30 W. Add up your devices: the switch also has a total it cannot pass.",
+    "FR": "À la source, le 802.3af donne jusqu'à 15,4 W par port et le 802.3at (PoE+) jusqu'à 30 W. Additionne tes appareils : le switch a aussi un total qu'il ne peut pas dépasser."
+  },
+  "confused": {
+    "EN": "\"Passive PoE\", which sends its voltage without asking first and can damage a device that does not expect it. The standard kind checks before it powers.",
+    "FR": "Le « PoE passif », qui envoie sa tension sans rien demander et peut abîmer un appareil qui ne l'attend pas. Le PoE normalisé vérifie avant d'alimenter."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc3621"
+}

@@ -7,15 +7,16 @@
     "connect timeout",
     "etimedout",
     "delai de connexion depasse",
-    "connexion expiree"
+    "connexion expiree",
+    "err_connection_timed_out"
   ],
   "name": {
     "EN": "Connection timed out",
     "FR": "Délai de connexion dépassé"
   },
   "means": {
-    "EN": "Nothing came back at all. Usually a firewall that drops in silence (on the server, or at the hosting provider), a wrong address, or a machine that is off.",
-    "FR": "Rien n'est revenu du tout. Le plus souvent un pare-feu qui ignore en silence (sur le serveur, ou chez l'hébergeur), une mauvaise adresse, ou une machine éteinte."
+    "EN": "No answer came back in time. Usually a firewall that drops in silence (on the server, or at the hosting provider), a wrong address, or a machine that is off.",
+    "FR": "Aucune réponse n'est arrivée à temps. Le plus souvent un pare-feu qui ignore en silence (sur le serveur, ou chez l'hébergeur), une mauvaise adresse, ou une machine éteinte."
   },
   "rules_out": {
     "EN": "A service that is merely stopped on a reachable machine: that gives \"connection refused\".",

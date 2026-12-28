@@ -1,0 +1,31 @@
+{
+  "id": "mesh-wifi",
+  "says": [
+    "mesh",
+    "mesh wifi",
+    "mesh wi-fi",
+    "wifi mesh",
+    "wi-fi mesh",
+    "wifi maille",
+    "wi-fi maille",
+    "reseau maille",
+    "mesh network"
+  ],
+  "name": {
+    "EN": "Mesh Wi-Fi",
+    "FR": "Wi-Fi mesh (maillé)"
+  },
+  "what": {
+    "EN": "Several access points that work as one network: the same name everywhere, set up together, each passing the traffic on to the next, by radio or by cable. It covers a home that one router does not reach.",
+    "FR": "Plusieurs points d'accès qui forment un seul réseau : le même nom partout, un réglage commun, et chacun passe le trafic au suivant, par radio ou par câble. Il couvre une maison qu'une seule box n'atteint pas."
+  },
+  "example": {
+    "EN": "Three units, one of them on the router. Placed halfway to the dead spot, a unit helps; placed in the dead spot, it receives as badly as you do.",
+    "FR": "Trois bornes, dont une branchée à la box. Placée à mi-chemin de la zone morte, une borne aide ; placée dans la zone morte, elle reçoit aussi mal que toi."
+  },
+  "confused": {
+    "EN": "A plain repeater, which often has its own name and settings. In both cases, units joined by radio share the air: a cable between them avoids that loss.",
+    "FR": "Un simple répéteur, qui a souvent son nom et ses réglages à lui. Dans les deux cas, des bornes reliées par radio se partagent l'air : un câble entre elles évite cette perte."
+  },
+  "source": "https://www.wi-fi.org/discover-wi-fi/wi-fi-easymesh"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "test-my-speed",
+  "asks": [
+    "speed|bandwidth|debit|vitesse",
+    "test*|measur*|mesur*|check*|verif*",
+    "internet|connection|connexion|line|ligne|network|reseau|lan|wifi|wi-fi|fibre|fiber|home|maison|test de debit|speed test|speedtest"
+  ],
+  "unless": "sync*|adsl|vdsl|usb|cpu|why|pourquoi|slow*|lent*|half|moitie|iperf|iperf3|only|seulement|vpn|disk|disque|but|mais",
+  "examples": {
+    "EN": [
+      "how do I test my internet speed?"
+    ],
+    "FR": [
+      "comment tester le débit de ma connexion Internet ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**With a cable, one computer, and nothing else running.** Over Wi-Fi, the Wi-Fi is often what you measure. A speed test site then gives the line's figure; run it two or three times, at different hours.",
+      "**To tell the Wi-Fi from the line**, measure inside your home, without the internet: `iperf3 -s` on one computer, `iperf3 -c 192.168.1.20` on the other, with the first one's address. If the result is low there too, look inside the home before blaming the line. Stop `iperf3 -s` when you are done: it lets anyone on the network in.",
+      "**Read the unit**: providers sell megabits (Mb/s), downloads show megabytes (MB/s), eight times bigger. 100 Mb/s is 12.5 MB/s at the very best."
+    ],
+    "FR": [
+      "**Avec un câble, un seul ordinateur, et rien d'autre qui tourne.** En Wi-Fi, c'est souvent le Wi-Fi que tu mesures. Un site de test donne ensuite le chiffre de la ligne ; recommence deux ou trois fois, à des heures différentes.",
+      "**Pour séparer le Wi-Fi de la ligne**, mesure à l'intérieur de la maison, sans Internet : `iperf3 -s` sur un ordinateur, `iperf3 -c 192.168.1.20` sur l'autre, avec l'adresse du premier. Si le résultat est faible là aussi, cherche dans la maison avant d'accuser la ligne. Arrête `iperf3 -s` à la fin : il laisse entrer tout le réseau.",
+      "**Lis l'unité** : les opérateurs vendent des mégabits (Mb/s), les téléchargements affichent des mégaoctets (Mo/s), huit fois plus gros. 100 Mb/s, c'est 12,5 Mo/s au mieux."
+    ]
+  },
+  "source": [
+    "https://software.es.net/iperf/invoking.html"
+  ]
+}

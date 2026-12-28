@@ -1,0 +1,34 @@
+{
+  "id": "host-a-minecraft-server",
+  "asks": [
+    "minecraft",
+    "host*|heberg*|set up|setup|create|creer|make|faire|start*|lancer|monter",
+    "server|serveur"
+  ],
+  "unless": "lan|local|reseau local|localhost|on boot|at boot|startup|au demarrage|command*|port|ports|bedrock|lag|tps|overloaded|refused|refuse|timed out|cgnat|whitelist|docker|but|mais|not|pas|already|deja|rent*|louer|ram|which computer|which pc|quel ordinateur|quel pc",
+  "examples": {
+    "EN": [
+      "how do I host a Minecraft server for my friends?"
+    ],
+    "FR": [
+      "comment héberger un serveur Minecraft pour mes amis ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**A computer that stays on, one forwarded port, and your public address.** For the Java edition:",
+      "1. Run the server from Mojang's official page, and accept the EULA in `eula.txt`. On the same computer, join `localhost`: if that works, the server runs. **Before you open it**, put `white-list=true` in `server.properties`, start it again, and add each friend with `/whitelist add NAME`: servers that anyone can join are found by scans.\n2. On the router, reserve that computer's address, then forward **TCP 25565** to it.\n3. On the computer, let the port in: `sudo ufw allow 25565/tcp`, or the question Windows asks at the first start.\n4. Give your friends your **public** address, not `192.168.x.x`.",
+      "**Have a friend test it**: from your own home, the public address does not always work. If nobody can join, look first for CGNAT at your provider: it makes forwarding useless in IPv4.",
+      "Never open the console (RCON, 25575) to the internet."
+    ],
+    "FR": [
+      "**Un ordinateur qui reste allumé, un port redirigé, et ton adresse publique.** Pour l'édition Java :",
+      "1. Lance le serveur depuis la page officielle de Mojang, et accepte la licence dans `eula.txt`. Sur le même ordinateur, rejoins `localhost` : si ça marche, le serveur tourne. **Avant de l'ouvrir**, mets `white-list=true` dans `server.properties`, relance-le, et ajoute chaque ami avec `/whitelist add NOM` : les serveurs ouverts à tous sont trouvés par des scans.\n2. Sur la box, réserve l'adresse de cet ordinateur, puis redirige le **TCP 25565** vers elle.\n3. Sur l'ordinateur, laisse entrer le port : `sudo ufw allow 25565/tcp`, ou la question que Windows pose au premier lancement.\n4. Donne à tes amis ton adresse **publique**, pas `192.168.x.x`.",
+      "**Fais tester par un ami** : de chez toi, l'adresse publique ne marche pas toujours. Si personne n'arrive à entrer, cherche d'abord un CGNAT chez ton opérateur : il rend la redirection inutile en IPv4.",
+      "N'ouvre jamais la console (RCON, 25575) sur Internet."
+    ]
+  },
+  "source": [
+    "https://help.minecraft.net/hc/en-us/articles/360058525452-How-to-Setup-a-Minecraft-Java-Edition-Server"
+  ]
+}

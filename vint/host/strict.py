@@ -85,7 +85,7 @@ WORDS = [(sign, re.compile(rx)) for sign, rx in [
     ("NEITHER", r"ni\b"),
     ("ANYONE", r"(?:every(?:one|body)|any(?:one|body)|any ?where|every ?where|any (?:ip(?: address)?|address|source|machine)|the (?:whole )?world|tout le monde|n'importe (?:qui|ou)|partout|n'importe quelle (?:adresse|ip))\b"),
     ("NOBODY", r"(?:nobody|no ?one|no machine|personne|rien|nothing)\b"),
-    ("WORLD", r"(?:from (?:the )?(?:outside|internet)|depuis (?:l'exterieur|internet|l'internet))\b"),
+    ("WORLD", r"(?:from (?:the )?(?:outside|internet)|to the (?:whole )?(?:internet|world|public)|(?:sur|a) (?:tout )?(?:l')?internet|depuis (?:l'exterieur|internet|l'internet))\b"),
     ("HOME", r"(?:chez (?:moi|nous)|at home|a la maison)\b"),
     ("STOP", r"(?:no longer|stop|arrete(?:r|z)? (?:de |d'))"),
     ("NOT", r"(?:do ?n'?t|do not|never|jamais|not|pas|no)\b"),

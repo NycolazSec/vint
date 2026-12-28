@@ -29,7 +29,7 @@ ufw bloque ssh depuis l'extérieur
 ufw allow 10.0.0.5 access to ssh and https for 10.0.0.6
 ufw for 10.0.0.5 open ssh and for 10.0.0.6 open https
 ufw ouvre ssh seulemment depuis 10.0.0.5
-ufw bloque les ports 1 à 20 en tcp
+ufw bloque les ports 1 à 20
 ufw allow ssh only from my IP and 10.0.0.5
 ufw only allow me to access mysql
 don't enable ufw

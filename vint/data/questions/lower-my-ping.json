@@ -1,0 +1,31 @@
+{
+  "id": "lower-my-ping",
+  "asks": [
+    "ping|latency|latence|lag",
+    "lower*|reduc*|reduire|improve*|baiss*|diminu*|decreas*|ameliorer|fix*"
+  ],
+  "unless": "interval*|bluetooth|audio|disk|disque|mouse|souris|keyboard|clavier|timeout|faster line|plan|forfait|fibre|fiber|why|pourquoi|spike*|loss|perte*|warzone vpn",
+  "examples": {
+    "EN": [
+      "how do I lower my ping?"
+    ],
+    "FR": [
+      "comment baisser mon ping ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Three things work, in this order:**",
+      "1. **A cable instead of Wi-Fi.** The Wi-Fi adds a few milliseconds, and above all sudden jumps.\n2. **Nobody filling the line while you play.** An upload, a backup or a download makes your packets wait in the router: a ping of 20 ms can pass 200. If your router has SQM, or a smart queue (fq_codel, CAKE), turn it on, and set it a little under the real speed of the line.\n3. **A closer server.** Distance cannot be bought back: 1,000 km of fibre costs at least 10 ms there and back.",
+      "**What does little**: a faster plan when the line was not full, another DNS server (it plays no part once the game is connected), or a \"ping booster\". A VPN usually makes it longer; it helps only when the provider takes a bad route."
+    ],
+    "FR": [
+      "**Trois choses marchent, dans cet ordre :**",
+      "1. **Un câble à la place du Wi-Fi.** Le Wi-Fi ajoute quelques millisecondes, et surtout des sauts brusques.\n2. **Personne qui remplit la ligne pendant que tu joues.** Un envoi, une sauvegarde ou un téléchargement fait attendre tes paquets dans la box : un ping de 20 ms peut dépasser 200. Si ton routeur a le SQM, ou une file intelligente (fq_codel, CAKE), active-le, et règle-le un peu sous le vrai débit de la ligne.\n3. **Un serveur plus proche.** La distance ne se rattrape pas : 1 000 km de fibre coûtent au moins 10 ms aller-retour.",
+      "**Ce qui change peu de chose** : un forfait plus rapide si la ligne n'était pas pleine, un autre serveur DNS (il ne sert plus une fois le jeu connecté), ou un « accélérateur de ping ». Un VPN l'allonge en général ; il n'aide que si l'opérateur prend un mauvais chemin."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc8290"
+  ]
+}
