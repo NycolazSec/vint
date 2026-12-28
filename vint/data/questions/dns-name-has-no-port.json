@@ -1,0 +1,33 @@
+{
+  "id": "dns-name-has-no-port",
+  "asks": [
+    "a record|dns record|dns entry|dns name|domain name|enregistrement a|enregistrement dns|entree dns|nom dns|nom de domaine|local dns|dns local",
+    "port|:8123|:8080|:3000|:8096|:8006",
+    "point*|include*|contain*|put|type|typing|without|direct*|straight|mettre|taper|pointer|sans|contenir"
+  ],
+  "unless": "srv|minecraft|game|jeu|players|open|ouvrir|53|853|forward*|blocked|bloque|proxy",
+  "examples": {
+    "EN": [
+      "can a DNS A record point straight to 192.168.1.5:8123 so I don't have to type the port?"
+    ],
+    "FR": [
+      "un enregistrement DNS peut-il pointer vers 192.168.1.5:8123 pour ne pas taper le port ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The port cannot go there: an A record holds an IPv4 address, and nothing else.** The browser then picks the port by itself, 80 for `http` and 443 for `https`.",
+      "To type only a name:\n1. Point the name to the machine: `home.example.com` → `192.168.1.5`.\n2. On that machine, a reverse proxy listens on 80 and 443, and passes to port 8123. With Caddy:\n```\nhttp://home.example.com {\n    reverse_proxy 127.0.0.1:8123\n}\n```",
+      "Or make the program itself listen on 443, if it can and nothing else does. A bookmark that holds the port is the quickest of all. For HTTPS on a private address, the certificate has to be asked for through the DNS (\"DNS challenge\")."
+    ],
+    "FR": [
+      "**Le port n'y a pas sa place : un enregistrement A contient une adresse IPv4, et rien d'autre.** Le navigateur choisit ensuite le port seul, 80 pour `http` et 443 pour `https`.",
+      "Pour ne taper qu'un nom :\n1. Fais pointer le nom vers la machine : `maison.example.com` → `192.168.1.5`.\n2. Sur cette machine, un reverse proxy écoute sur 80 et 443, et passe au port 8123. Avec Caddy :\n```\nhttp://maison.example.com {\n    reverse_proxy 127.0.0.1:8123\n}\n```",
+      "Ou fais écouter le programme lui-même sur 443, s'il le peut et si rien d'autre n'y est. Un favori qui contient le port est le plus rapide de tous. Pour du HTTPS sur une adresse privée, le certificat se demande par le DNS (« DNS challenge »)."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1035#section-3.4.1",
+    "https://caddyserver.com/docs/caddyfile/directives/reverse_proxy"
+  ]
+}

@@ -2,14 +2,15 @@
   "id": "own-domain-fails-from-home",
   "asks": [
     "from outside|mobile data|4g|5g|friends|dehors|exterieur|amis|potes|nat loopback|hairpin*",
-    "domain*|domaine|public ip|public address|ip publique|adresse publique|nat loopback|hairpin*",
-    "my own wifi|own wifi|own network|at home|from home|inside|local network|chez moi|maison|reseau local|mon wifi|own house|nat loopback|hairpin*",
+    "domain*|domaine|public ip|public address|ip publique|adresse publique|nat loopback|hairpin*|hostname|wan ip",
+    "my own wifi|own wifi|own network|at home|from home|inside|local network|chez moi|maison|reseau local|mon wifi|own house|nat loopback|hairpin*|couch|on wifi|on the wifi|en wifi|canape|indoors|inside my house",
     "times out|timeout|time out|doesn't work|does not work|not work*|can't|cannot|marche pas|fonctionne pas|fails|but not|mais pas|repond pas|nat loopback|hairpin*"
   ],
   "unless": "a record|enregistrement a|private address|port checker|test de port|minecraft lan|open the port",
   "examples": {
     "EN": [
-      "friends can open my Jellyfin domain from outside, but from my own wifi it times out, why?"
+      "friends can open my Jellyfin domain from outside, but from my own wifi it times out, why?",
+      "my public hostname works on mobile data but on wifi at home it times out"
     ],
     "FR": [
       "mes amis ouvrent mon domaine depuis l'extérieur, mais depuis mon wifi à la maison ça ne répond pas, pourquoi ?"

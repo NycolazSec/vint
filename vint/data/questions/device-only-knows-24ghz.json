@@ -1,0 +1,33 @@
+{
+  "id": "device-only-knows-24ghz",
+  "asks": [
+    "2.4*|2,4*",
+    "camera*|plug*|prise*|device*|appareil*|doorbell|sonnette|printer|imprimante|ampoule*|bulb*|thermostat|sensor*|capteur*|vacuum|aspirateur|esp32|esp8266",
+    "see|find*|connect*|voit|trouve*|join*|associer|detect*|appear*|marche*|work*|pair*|setup|set up|configurer",
+    "5 ghz|5ghz|only|seulement|uniquement|que du"
+  ],
+  "unless": "which channel|quel canal|slow|lent|interference*|range|portee|far",
+  "examples": {
+    "EN": [
+      "my camera only does 2.4 GHz and can't see the new wifi, the router is on 5 GHz only, what do I change?"
+    ],
+    "FR": [
+      "ma caméra ne marche qu'en 2,4 GHz et ne voit pas mon Wi-Fi en 5 GHz, que changer ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**It cannot see 5 GHz at all: turn on the 2.4 GHz network.** Another channel changes nothing, since 5 GHz channels are all out of its reach.",
+      "1. In the router's Wi-Fi page, turn on the 2.4 GHz radio (called \"2.4 GHz\", \"b/g/n\" or \"IoT network\").\n2. If both radios share one name, that is fine for most devices. If the set-up still fails, give 2.4 GHz a name of its own while you add the device.\n3. Security: WPA2, or WPA2/WPA3 mixed. Many small devices do not know WPA3 alone.",
+      "During the set-up, some apps want the phone on the same 2.4 GHz network too. Once added, the camera talks to your 5 GHz devices without trouble: both radios are the same network."
+    ],
+    "FR": [
+      "**Elle ne voit pas du tout le 5 GHz : active le réseau 2,4 GHz.** Changer de canal n'y fait rien, puisque tous les canaux du 5 GHz sont hors de sa portée.",
+      "1. Dans la page Wi-Fi de la box, active la radio 2,4 GHz (appelée « 2,4 GHz », « b/g/n » ou « réseau IoT »).\n2. Si les deux radios portent le même nom, cela va à la plupart des appareils. Si l'installation échoue encore, donne au 2,4 GHz un nom à part le temps d'ajouter l'appareil.\n3. Sécurité : WPA2, ou WPA2/WPA3 mixte. Beaucoup de petits appareils ne connaissent pas le WPA3 seul.",
+      "Pendant l'installation, certaines applications veulent aussi le téléphone sur ce réseau 2,4 GHz. Une fois ajoutée, la caméra parle sans souci à tes appareils en 5 GHz : les deux radios sont le même réseau."
+    ]
+  },
+  "source": [
+    "https://support.apple.com/en-us/102766"
+  ]
+}

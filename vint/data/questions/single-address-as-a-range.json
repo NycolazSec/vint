@@ -2,15 +2,17 @@
   "id": "single-address-as-a-range",
   "asks": [
     "/32|cidr",
-    "aws|security group|just my|only my|single|my home ip|one ip|seulement mon|une seule|juste mon|groupe de securite"
+    "aws|security group|just my|only my|single|my home ip|one ip|seulement mon|une seule|juste mon|groupe de securite|one machine|that machine|one host|une seule machine|cette machine|just one"
   ],
   "unless": "how many|combien|route*|bgp|wireguard|allowedips|one cidr|ufw|loopback|summar*|aggregat*",
   "examples": {
     "EN": [
-      "aws security group wants a cidr for just my ip, do I add /32?"
+      "aws security group wants a cidr for just my ip, do I add /32?",
+      "does a /32 in a firewall mean just that one machine?"
     ],
     "FR": [
-      "un groupe de sécurité AWS demande un CIDR pour mon IP seulement, je mets /32 ?"
+      "un groupe de sécurité AWS demande un CIDR pour mon IP seulement, je mets /32 ?",
+      "un /32 dans un pare-feu, c'est une seule machine ?"
     ]
   },
   "answer": {

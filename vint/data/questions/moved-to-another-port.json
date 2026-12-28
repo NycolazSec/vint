@@ -1,0 +1,34 @@
+{
+  "id": "moved-to-another-port",
+  "asks": [
+    "moved|changed|change|switched|deplace|passe*|mis",
+    "80|443",
+    "8080|8443|8000|8123|3000|8888|81",
+    "browser|navigateur|http://*|url|address|adresse|automatic*|automatiquement|find|trouve*"
+  ],
+  "unless": "docker*|container*|conteneur*|forward*|redirig*|proxy|firewall|pare-feu|->|ufw|compose",
+  "examples": {
+    "EN": [
+      "I moved my web app from port 80 to 8080, http://192.168.1.9 no longer opens, doesn't the browser find the new port automatically?"
+    ],
+    "FR": [
+      "j'ai passé mon site du port 80 au 8080, le navigateur ne trouve plus http://192.168.1.9, il ne cherche pas le port tout seul ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The browser never searches: with no port in the address, it tries 80 for `http` and 443 for `https`, and nothing else.** So `http://192.168.1.9` still knocks on 80, where nobody is left.",
+      "- Type the port: `http://192.168.1.9:8080`.\n- Or keep the short address: a reverse proxy (Caddy, nginx) listens on 80 and passes to 8080. It also brings HTTPS.\n- Or, on Linux, send 80 to 8080 on the machine itself:\n```bash\nsudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-ports 8080\n```",
+      "The firewall has to follow the move too: a rule that lets 80 in does nothing for 8080."
+    ],
+    "FR": [
+      "**Le navigateur ne cherche jamais : sans port dans l'adresse, il essaie 80 pour `http` et 443 pour `https`, et rien d'autre.** `http://192.168.1.9` frappe donc toujours au 80, où il n'y a plus personne.",
+      "- Tape le port : `http://192.168.1.9:8080`.\n- Ou garde l'adresse courte : un reverse proxy (Caddy, nginx) écoute sur 80 et passe au 8080. Il apporte aussi le HTTPS.\n- Ou, sous Linux, envoie le 80 vers le 8080 sur la machine elle-même :\n```bash\nsudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-ports 8080\n```",
+      "Le pare-feu doit suivre aussi : une règle qui laisse entrer le 80 ne fait rien pour le 8080."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc9110#section-4.2.1",
+    "https://man7.org/linux/man-pages/man8/iptables-extensions.8.html"
+  ]
+}

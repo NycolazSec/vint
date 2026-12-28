@@ -1,0 +1,32 @@
+{
+  "id": "managed-switch-and-routing",
+  "asks": [
+    "managed|manageable|administrable|smart switch|smart managed|l3|layer 3|niveau 3",
+    "switch|commutateur",
+    "route|routes|routing|router|routeur|route*|replace*|remplac*|relier|two networks|deux reseaux"
+  ],
+  "unless": "gateway|passerelle|trunk|wifi|poe",
+  "examples": {
+    "EN": [
+      "can a managed switch replace my router to connect two networks, or does managed only mean configurable?"
+    ],
+    "FR": [
+      "un switch manageable peut-il remplacer mon routeur pour relier deux réseaux ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**\"Managed\" only means that it has settings. To pass from one network to another, it has to be a layer 3 switch.** The data sheet then says \"L3\", \"inter-VLAN routing\" or \"static routing\".",
+      "- **Managed, layer 2**: VLANs, port mirroring, link aggregation, statistics. Between two VLANs, it still needs a router.\n- **Layer 3**: it has an address in each VLAN, and routes between them at full speed.\n- **\"L2+\" or \"L3 lite\"**: often a few static routes, no more. Read the sheet.",
+      "Even layer 3, it does not replace the router towards the internet: it seldom does NAT, PPPoE or a firewall that follows connections."
+    ],
+    "FR": [
+      "**« Manageable » veut seulement dire qu'il a des réglages. Pour passer d'un réseau à un autre, il faut un switch de niveau 3.** La fiche dit alors « L3 », « routage inter-VLAN » ou « routage statique ».",
+      "- **Manageable, niveau 2** : VLAN, copie de port, agrégation de liens, statistiques. Entre deux VLAN, il lui faut toujours un routeur.\n- **Niveau 3** : il a une adresse dans chaque VLAN, et route entre eux à pleine vitesse.\n- **« L2+ » ou « L3 lite »** : souvent quelques routes statiques, pas plus. Lis la fiche.",
+      "Même de niveau 3, il ne remplace pas le routeur vers Internet : il fait rarement le NAT, le PPPoE ou un pare-feu qui suit les connexions."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1812#section-2.2"
+  ]
+}

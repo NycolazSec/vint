@@ -1,0 +1,36 @@
+{
+  "id": "admin-page-through-the-vpn",
+  "asks": [
+    "admin*|management interface|interface d'admin*|admin panel|admin page|dashboard|tableau de bord|settings page",
+    "internet|outside|exterieur|expose*|remote*|a distance|anywhere|open*|ouvrir|ouvert*|443|public",
+    "vpn|tunnel|dangerous|danger*|risk*|risque*|safe|unauthenticated",
+    "or|ou|better|mieux|safe*|should|conseil*|recommend*|prefer*|dangerous|danger*|risk*|risque*|is that|is it|ok"
+  ],
+  "unless": "proxmox|portainer|grafana|pfsense|opnsense|phpmyadmin|home assistant|webmin|cockpit",
+  "examples": {
+    "EN": [
+      "for a server at home, is it better to open the admin page to the internet or to go through my VPN?",
+      "is it dangerous to open port 443 to the internet for an admin panel?"
+    ],
+    "FR": [
+      "pour un serveur à la maison, vaut-il mieux ouvrir l'interface d'admin sur Internet ou passer par mon VPN ?",
+      "ouvrir le port 443 pour ma page d'administration sur Internet, c'est risqué ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**An admin page is better kept behind the VPN, whatever its port.** It gives the whole machine to whoever gets in, and robots try every open one, day and night; behind the VPN, they do not even see it.",
+      "- One port to forward, 51820/udp for WireGuard, and it answers nothing to those without a key.\n- In `AllowedIPs` on your phone or laptop: your home network, `192.168.1.0/24` for instance. Then open the page by its private address, as at home.\n- No VPN on that computer? `ssh -L 8443:localhost:443 user@server`, then `https://localhost:8443`.",
+      "What other people have to open (a website, a game) goes to the internet; what only you manage stays behind. A changed port or a long password helps, but does not make up for a flaw in the page itself."
+    ],
+    "FR": [
+      "**Mieux vaut garder une interface d'admin derrière le VPN, quel que soit son port.** Elle donne toute la machine à qui y entre, et des robots essaient chacune de celles qui sont ouvertes, jour et nuit ; derrière le VPN, ils ne la voient même pas.",
+      "- Un seul port à rediriger, 51820/udp pour WireGuard, et il ne répond rien à ceux qui n'ont pas de clé.\n- Dans `AllowedIPs`, sur ton téléphone ou ton portable : le réseau de la maison, `192.168.1.0/24` par exemple. Ouvre ensuite la page par son adresse privée, comme chez toi.\n- Pas de VPN sur cet ordinateur ? `ssh -L 8443:localhost:443 utilisateur@serveur`, puis `https://localhost:8443`.",
+      "Ce que d'autres doivent ouvrir (un site, un jeu) va sur Internet ; ce que toi seul administres reste derrière. Un port changé ou un long mot de passe aident, mais ne rattrapent pas une faille de la page elle-même."
+    ]
+  },
+  "source": [
+    "https://www.wireguard.com/protocol/",
+    "https://www.cisa.gov/news-events/directives/binding-operational-directive-23-02"
+  ]
+}

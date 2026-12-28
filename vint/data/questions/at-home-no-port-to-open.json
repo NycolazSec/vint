@@ -1,0 +1,32 @@
+{
+  "id": "at-home-no-port-to-open",
+  "asks": [
+    "port|ports|port forward*|redirection*|forward*",
+    "same subnet|same network|same wifi|same wi-fi|same lan|same house|meme reseau|meme wifi|meme wi-fi|on my lan|inside my house|at home|chez moi|a la maison",
+    "need*|have to|must|faut|besoin|dois|necessary|necessaire|oblige*",
+    "my own|access*|watch|reach|play|stream*|tv|tele|acceder|regarder|joindre|jouer|utiliser|use"
+  ],
+  "unless": "internet|outside|exterieur|dehors|vpn|friends|amis|away|remote*|vlan*|host*|heberg*|website|site|serve|ports do",
+  "examples": {
+    "EN": [
+      "do I need to open a port on my router to access my own Jellyfin from the TV on the same network?"
+    ],
+    "FR": [
+      "faut-il ouvrir un port sur la box pour regarder mon Jellyfin depuis la télé, sur le même réseau ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Nothing to open on the router: between two devices of the same network, the traffic never goes out to the internet.** Forwarding a port would only let strangers in.",
+      "If the TV does not find it:\n1. Use the server's private address and port: `http://192.168.1.20:8096`, not `localhost` nor your public address.\n2. The **server's own firewall** has to let your network in: `sudo ufw allow from 192.168.1.0/24 to any port 8096 proto tcp`.\n3. The program has to listen on the network, not only on `127.0.0.1`: `sudo ss -ltnp | grep 8096`.\n4. The TV must not be on the guest Wi-Fi: it is kept apart from your devices."
+    ],
+    "FR": [
+      "**Rien à ouvrir sur la box : entre deux appareils du même réseau, le trafic ne sort jamais sur Internet.** Rediriger un port ne ferait que laisser entrer des inconnus.",
+      "Si la télé ne le trouve pas :\n1. Prends l'adresse privée du serveur et son port : `http://192.168.1.20:8096`, pas `localhost` ni ton adresse publique.\n2. Le **pare-feu du serveur** doit laisser entrer ton réseau : `sudo ufw allow from 192.168.1.0/24 to any port 8096 proto tcp`.\n3. Le programme doit écouter sur le réseau, pas seulement sur `127.0.0.1` : `sudo ss -ltnp | grep 8096`.\n4. La télé ne doit pas être sur le Wi-Fi invité : il est tenu à l'écart de tes appareils."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1122#section-3.3.1",
+    "https://jellyfin.org/docs/general/post-install/networking/"
+  ]
+}

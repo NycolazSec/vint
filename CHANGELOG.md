@@ -11,7 +11,7 @@ Vint's language model is not released: these are the states of the code.
 - A range without some others: `AllowedIPs for everything except 192.168.1.0/24`,
   `exclude 10.1.0.0/16 from 10.0.0.0/8`, in IPv4 and IPv6. The shortest list of
   blocks, computed two ways, and what it changes for WireGuard.
-- 149 questions people often ask, one card each, with its official pages
+- 183 questions people often ask, one card each, with its official pages
   (`vint/data/questions`): two programs on one port, a forwarded port that
   still looks closed, ping that works when SSH does not, port 25 blocked by the
   provider, speakers that vanish behind a VLAN. When none answers, the closest
@@ -39,13 +39,18 @@ Vint's language model is not released: these are the states of the code.
   and where to open them; for a database, why not to.
 - `How do I forward port 25565 to 192.168.1.20?`: the line to write in the router,
   the firewall commands and how to test (`vint/host/forward.py`). A service that has
-  to stay off the internet is not forwarded: a tunnel is given instead.
+  to stay off the internet is not forwarded: a tunnel is given instead. A request
+  to disable, to limit to some addresses or to use SSH's own forwarding never gets
+  these steps, and every port of the question is accounted for.
+- Blocks of addresses (`vint/solve/blocks.py`): the third /26 of a /24, the last /64
+  of an IPv6 prefix, the mask for 500 equal networks, the longest common prefix, an
+  address no machine can have, the largest ping for an MTU.
 - `Should I expose port 5432?`, `expose jellyfin or use a VPN?`: a verdict.
 - `How does NAT work?`, for each word of the glossary.
 - About seventy lines of the service dictionary corrected after a second reading
   (ports, exposure, advice), and thirty-four question cards.
 - Two different ranges that overlap across a VPN, and which machines are lost.
-- 18 more services in the dictionary, taken from tcpcat 1.15.1.
+- 18 more services in the dictionary, taken from tcpcat.
 - Without the model, NumPy and the tokenizer are no longer loaded.
 - Fixed: `-p 127.0.0.1:8000:80` was said to be reachable from other devices;
   a too long IPv6 ping was counted with the IPv4 header; pieces of a name such as

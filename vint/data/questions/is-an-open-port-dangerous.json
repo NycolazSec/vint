@@ -5,7 +5,7 @@
     "danger*|hack*|pirat*|attack*|attaqu*|get in|entrer|rentrer|risk*|risqu*|safe|bad|grave|vulnerab*",
     "can|could|is an|are|do|does|does an|est-ce qu*|peut|peuvent|un port|des ports|les ports|c'est quoi|what|why|pourquoi"
   ],
-  "unless": "which|quels|scan|found|mysql|redis|postgres*|rdp|ssh|smb|vnc|docker|database|base de donnees|what do i do|que faire|close|fermer",
+  "unless": "which|quels|scan|found|mysql|redis|postgres*|rdp|ssh|smb|vnc|docker|database|base de donnees|what do i do|que faire|close|fermer|usb|hub|hdmi|thunderbolt|serial|serie|airport|aeroport",
   "examples": {
     "EN": [
       "can hackers get in through an open port?"
@@ -17,15 +17,15 @@
   "answer": {
     "EN": [
       "**A port is not a hole: what counts is the program that answers behind it.** An open port only means that a program listens there. If nothing listens, there is nothing to enter.",
-      "So the question is about that program:\n\n1. Was it made for strangers? A website, yes; a database, a file share or an admin page, no.\n2. Is it up to date? Known flaws are tried on the whole internet, by programs, within days.\n3. Does it ask for a login, with a password nobody can guess?",
+      "So the question is about that program:\n\n1. Was it made for strangers? A website, yes; a database, a file share or an admin page, no.\n2. Is it up to date? Programs try the best-known flaws on every address they find.\n3. Does it ask for a login, with a password nobody can guess?",
       "Even a normal port such as 80 can let someone in, through an old plugin of the website for instance. And bots will knock at every open port, whatever it is: seeing them in the logs does not mean they got in.",
-      "To know what answers on yours: `sudo ss -lntup` on the machine, or `sudo tcpcat -sV --ai ADDRESS` from another one. Close what you do not use."
+      "To know what answers on yours: `sudo ss -lntup` on the machine, or `sudo tcpcat -sV --ai ADDRESS` from another one (it looks at the usual TCP ports; `-p-` for all of them). Close what you do not use."
     ],
     "FR": [
       "**Un port n'est pas un trou : ce qui compte est le programme qui répond derrière.** Un port ouvert veut seulement dire qu'un programme écoute là. Si rien n'écoute, il n'y a rien où entrer.",
-      "La question porte donc sur ce programme :\n\n1. A-t-il été fait pour des inconnus ? Un site, oui ; une base de données, un partage de fichiers ou une page d'administration, non.\n2. Est-il à jour ? Les failles connues sont essayées sur tout Internet, par des programmes, en quelques jours.\n3. Demande-t-il un mot de passe que personne ne peut deviner ?",
+      "La question porte donc sur ce programme :\n\n1. A-t-il été fait pour des inconnus ? Un site, oui ; une base de données, un partage de fichiers ou une page d'administration, non.\n2. Est-il à jour ? Des programmes essaient les failles les plus connues sur chaque adresse qu'ils trouvent.\n3. Demande-t-il un mot de passe que personne ne peut deviner ?",
       "Même un port normal comme le 80 peut laisser entrer quelqu'un, par une vieille extension du site par exemple. Et des robots frapperont à chaque port ouvert, quel qu'il soit : les voir dans les journaux ne veut pas dire qu'ils sont entrés.",
-      "Pour savoir ce qui répond sur les tiens : `sudo ss -lntup` sur la machine, ou `sudo tcpcat -sV --ai ADRESSE` depuis une autre. Ferme ce qui ne te sert pas."
+      "Pour savoir ce qui répond sur les tiens : `sudo ss -lntup` sur la machine, ou `sudo tcpcat -sV --ai ADRESSE` depuis une autre (il regarde les ports TCP habituels ; `-p-` pour tous). Ferme ce qui ne te sert pas."
     ]
   },
   "source": [

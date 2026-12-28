@@ -3,12 +3,13 @@
   "asks": [
     "full duplex|full-duplex",
     "gigabit|gbit*|gb*|1000|1 g*",
-    "each way|both|at once|each direction|dans chaque sens|en meme temps|500|half of|moitie|les deux sens|simultan*"
+    "each way|both|at once|each direction|dans chaque sens|en meme temps|500|half of|moitie|les deux sens|simultan*|combined|both ends|both directions|total|cumul*"
   ],
   "unless": "mismatch|collision*|forced|force",
   "examples": {
     "EN": [
-      "is full duplex gigabit 500 down and 500 up, or a gigabit each way at once?"
+      "is full duplex gigabit 500 down and 500 up, or a gigabit each way at once?",
+      "my switch says 1 Gbps full duplex, what is the combined rate if both ends send at once?"
     ],
     "FR": [
       "en gigabit full duplex, c'est 500 dans chaque sens ou 1 Gb/s dans les deux sens en même temps ?"

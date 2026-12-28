@@ -1,0 +1,33 @@
+{
+  "id": "port-443-does-not-encrypt",
+  "asks": [
+    "443",
+    "encrypt*|chiffr*|secure|securise*|https|tls",
+    "mean*|necessarily|forcement|always|automatic*|automatiquement|veut dire|toujours|guarantee*|garanti*|make*|rend|rendre|suffi*|enough"
+  ],
+  "unless": "redirect*|redirig*|port 80|vpn|certificate|certificat|open 443 only|proxy",
+  "examples": {
+    "EN": [
+      "does opening port 443 mean that what goes through it is encrypted?"
+    ],
+    "FR": [
+      "ouvrir le port 443, ça veut forcément dire que ce qui passe dedans est chiffré ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The number encrypts nothing: it is the program behind it that does, with TLS and a certificate.** 443 is only where browsers expect a site in `https`.",
+      "- Put a plain web server on 443 and it speaks in clear on 443.\n- The other way round, `https://example.com:8443` is just as encrypted as on 443.\n- Opening the port in the firewall only lets people in; it neither checks nor protects what is said.",
+      "To check: `curl -vI https://example.com` shows `SSL connection using TLSv1.3` and the certificate. If it says \"wrong version number\", the program there does not speak TLS."
+    ],
+    "FR": [
+      "**Le numéro ne chiffre rien : c'est le programme derrière qui le fait, avec TLS et un certificat.** Le 443 est seulement l'endroit où les navigateurs attendent un site en `https`.",
+      "- Mets un serveur web ordinaire sur le 443 et il parle en clair sur le 443.\n- À l'inverse, `https://example.com:8443` est tout aussi chiffré que sur le 443.\n- Ouvrir le port dans le pare-feu laisse seulement entrer ; cela ne vérifie ni ne protège ce qui est dit.",
+      "Pour vérifier : `curl -vI https://example.com` montre `SSL connection using TLSv1.3` et le certificat. S'il répond « wrong version number », le programme n'y parle pas TLS."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc7605#section-7.4",
+    "https://www.rfc-editor.org/rfc/rfc9110#section-4.2.2"
+  ]
+}

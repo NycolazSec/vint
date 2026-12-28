@@ -1,18 +1,20 @@
 {
   "id": "device-left-on-the-old-range",
   "asks": [
-    "new router|new box|changed router|nouvelle box|nouveau routeur|change de box|changed isp|changement de box|now",
+    "new router|new box|changed router|nouvelle box|nouveau routeur|change de box|changed isp|changement de box|now|changer de box|changer box|change box|new isp box|changing router|changing box|changed my router|changed my box|changed the router|change my router",
     "printer|imprimante|nas|camera|static*|set manually|fixed|fixe|manuel*",
     "192.168.*|range|plage|subnet|ip|address|adresse",
-    "can't|cannot|reach*|find|get to|joindre|trouve*|marche plus|acced*|not found|offline"
+    "can't|cannot|reach*|find|get to|joindre|trouve*|marche plus|acced*|not found|offline|changer quoi|change what|what do i change|dois changer|need to change|what should i change|reste en"
   ],
   "unless": "vpn|vlan|docker|port",
   "examples": {
     "EN": [
-      "my new router gives out 192.168.0.x and I can't get to my printer set to 192.168.1.50, why?"
+      "my new router gives out 192.168.0.x and I can't get to my printer set to 192.168.1.50, why?",
+      "I changed my router, what do I change on my NAS that kept its static 192.168.0.25?"
     ],
     "FR": [
-      "ma nouvelle box distribue du 192.168.0.x et je ne peux plus joindre mon imprimante fixée en 192.168.1.50, pourquoi ?"
+      "ma nouvelle box distribue du 192.168.0.x et je ne peux plus joindre mon imprimante fixée en 192.168.1.50, pourquoi ?",
+      "je viens de changer de box et mon NAS est resté en fixe 192.168.0.25, je dois changer quoi ?"
     ]
   },
   "answer": {

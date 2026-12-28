@@ -12,7 +12,8 @@
       "can three web containers all listen on port 80 on the same machine?"
     ],
     "FR": [
-      "trois conteneurs peuvent tous écouter sur le port 80 sur la même machine ?"
+      "trois conteneurs peuvent tous écouter sur le port 80 sur la même machine ?",
+      "deux conteneurs docker peuvent-ils écouter sur le port 80 sur la même machine ?"
     ]
   },
   "answer": {

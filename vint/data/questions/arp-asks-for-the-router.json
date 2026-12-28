@@ -1,0 +1,33 @@
+{
+  "id": "arp-asks-for-the-router",
+  "asks": [
+    "arp",
+    "router|gateway|routeur|passerelle",
+    "remote|another subnet|another network|other network|off my subnet|different subnet|outside|distant*|autre reseau|autre sous-reseau|hors de|internet|leaves|goes off|sort de"
+  ],
+  "unless": "proxy arp|poison*|spoof*|cache full|flap*|switch",
+  "examples": {
+    "EN": [
+      "when a packet leaves my subnet, does my PC ARP for the remote server or for the router?"
+    ],
+    "FR": [
+      "pour joindre un serveur d'un autre réseau, l'ARP demande la MAC du serveur ou celle du routeur ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**For the router.** ARP only works between neighbours, and the remote server is not one: its MAC address would be of no use on your cable.",
+      "1. The PC compares the destination with its own mask: not in my network.\n2. It reads its route: go through the gateway, `192.168.1.1` for instance.\n3. It asks by ARP: \"who has 192.168.1.1?\"\n4. The packet leaves with the **router's** MAC address on the frame and the **server's** IP address inside. The router then does the same towards the next one.",
+      "To see it: `ip neigh` (Linux) or `arp -a` (Windows, macOS) shows the gateway, never the website you just opened. In IPv6, Neighbor Discovery (NDP) replaces ARP, with the same logic."
+    ],
+    "FR": [
+      "**Celle du routeur.** L'ARP ne marche qu'entre voisins, et le serveur distant n'en est pas un : son adresse MAC ne servirait à rien sur ton câble.",
+      "1. Le PC compare la destination avec son masque : pas dans mon réseau.\n2. Il lit sa route : passer par la passerelle, `192.168.1.1` par exemple.\n3. Il demande par ARP : « qui a 192.168.1.1 ? »\n4. Le paquet part avec l'adresse MAC du **routeur** sur la trame et l'adresse IP du **serveur** à l'intérieur. Le routeur fait ensuite de même vers le suivant.",
+      "Pour le voir : `ip neigh` (Linux) ou `arp -a` (Windows, macOS) montre la passerelle, jamais le site que tu viens d'ouvrir. En IPv6, Neighbor Discovery (NDP) remplace l'ARP, avec la même logique."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1122#section-3.3.1",
+    "https://www.rfc-editor.org/rfc/rfc826"
+  ]
+}

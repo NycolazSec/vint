@@ -1,0 +1,33 @@
+{
+  "id": "gateway-is-the-one-that-routes",
+  "asks": [
+    "default gateway|gateway|passerelle",
+    "switch|commutateur",
+    "firewall|router|routeur|pare-feu|pare feu|box",
+    "should|which|or|ou|lequel|laquelle|quelle|est-ce|faut|is it|be"
+  ],
+  "unless": "static ip|two gateways|deux passerelles|svi|unreachable|layer 3|l3|niveau 3|arp",
+  "examples": {
+    "EN": [
+      "should the default gateway be the switch's IP or the firewall's IP? the switch is only layer 2"
+    ],
+    "FR": [
+      "la passerelle par défaut, c'est l'adresse du switch ou celle du pare-feu ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The address of whatever routes: with a layer 2 switch, that is the firewall (or the router).** On each network, the gateway is *its* address in that network, `192.168.10.1` for VLAN 10 for instance.",
+      "A layer 2 switch has an IP address only for its own settings page; it passes frames along and reads no route. Packets sent to it as a gateway go nowhere.",
+      "It would be the switch only if it routes between the VLANs itself (a layer 3 switch, with an address in each one). Traffic between VLANs then no longer passes the firewall, nor its rules."
+    ],
+    "FR": [
+      "**L'adresse de celui qui route : avec un switch de niveau 2, c'est le pare-feu (ou le routeur).** Sur chaque réseau, la passerelle est *son* adresse dans ce réseau, `192.168.10.1` pour le VLAN 10 par exemple.",
+      "Un switch de niveau 2 n'a une adresse IP que pour sa propre page de réglages ; il passe les trames et ne lit aucune route. Les paquets qu'on lui envoie comme à une passerelle ne vont nulle part.",
+      "Ce serait le switch seulement s'il route lui-même entre les VLAN (un switch de niveau 3, avec une adresse dans chacun). Le trafic entre VLAN ne passe alors plus par le pare-feu, ni par ses règles."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1122#section-3.3.1"
+  ]
+}

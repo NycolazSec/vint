@@ -1,0 +1,32 @@
+{
+  "id": "dhcp-on-another-machine",
+  "asks": [
+    "dhcp",
+    "box|router|routeur|isp",
+    "disable*|turn off|turning off|remove|stop|switch off|supprimer|desactiver|couper|arreter|enlever|two dhcp|deux dhcp|both"
+  ],
+  "unless": "error|no address|pas d'adresse|vlan*|relay|relais|snooping|rogue|access point|borne",
+  "examples": {
+    "EN": [
+      "can I turn off the DHCP of my router if another machine on my network does it?"
+    ],
+    "FR": [
+      "je peux désactiver le DHCP de ma box si mon mini PC en fait déjà un ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**You can, and you should: one DHCP server per network.** With two, each device takes the first that answers, and you no longer know which gateway or DNS it gets.",
+      "Before you turn it off, the new one has to give out:\n1. a range on the **same network** as the router (`192.168.1.50` to `192.168.1.200` for instance), which holds none of the addresses set by hand;\n2. the **gateway**: the router's address;\n3. the **DNS**: its own address if it does that too (Pi-hole), else the router's.",
+      "Give that machine a fixed address, typed on it: it cannot ask itself for one. Turn off the router's DHCP, then reconnect one device and look at what it received (`ipconfig /all`, `ip route`).\n\nIf that machine stops, devices keep their address until the lease ends, then get none. Note how to reach the router by hand: `192.168.1.250/24` typed on a PC."
+    ],
+    "FR": [
+      "**Oui, et c'est même mieux : un seul serveur DHCP par réseau.** Avec deux, chaque appareil prend le premier qui répond, et tu ne sais plus quelle passerelle ni quel DNS il reçoit.",
+      "Avant de le couper, le nouveau doit distribuer :\n1. une plage sur le **même réseau** que la box (`192.168.1.50` à `192.168.1.200` par exemple), sans aucune des adresses réglées à la main ;\n2. la **passerelle** : l'adresse de la box ;\n3. le **DNS** : la sienne s'il fait cela aussi (Pi-hole), sinon celle de la box.",
+      "Donne à cette machine une adresse fixe, saisie sur elle : elle ne peut pas s'en demander une. Coupe le DHCP de la box, puis reconnecte un appareil et regarde ce qu'il a reçu (`ipconfig /all`, `ip route`).\n\nSi cette machine s'arrête, les appareils gardent leur adresse jusqu'à la fin du bail, puis n'en ont plus. Note comment joindre la box à la main : `192.168.1.250/24` saisi sur un PC."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc2131#section-3.1"
+  ]
+}

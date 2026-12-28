@@ -5,7 +5,7 @@
     "change|changing|changer|move|moving|other than 22|autre que 22|another port|different port|non-standard|non standard|nonstandard|autre port|from 22|du 22|default port|port par defaut",
     "should|worth|utile|useful|sert|better|safer|security|securite|secure*|dois|faut|mieux|point|interet|good idea|bonne idee|enough|suffi*|help*|stop*|protect*|protege*"
   ],
-  "unless": "how|comment|refused|refuse|timed out|git|cannot|can't|peux pas|marche pas",
+  "unless": "how|comment|refused|refuse|timed out|git|cannot|can't|peux pas|marche pas|password|mot de passe|passphrase|key|cle|user|utilisateur",
   "examples": {
     "EN": [
       "should I change the SSH port from 22 to something else?"
@@ -16,14 +16,14 @@
   },
   "answer": {
     "EN": [
-      "**It makes your logs quieter, not your server safer.** Most bots only try 22, so the noise stops. Anyone who looks at your machine in particular finds the new port with one scan.",
-      "What does protect, in this order:\n\n1. Keys only: `PasswordAuthentication no` in `sshd_config`. No password, nothing to guess.\n2. `PermitRootLogin no`.\n3. If your address does not change, let only it in: `sudo ufw allow from YOUR-ADDRESS to any port 22 proto tcp`. Or SSH through a VPN only.",
-      "If you still want another port, take one below 1024 (only root can open those), open it in the firewall **before**, and keep your present session open until a second one works. Ask me \"change the SSH port to 822\" for the steps."
+      "**It makes your logs quieter, not your server safer.** Most bots only try 22, so there is much less noise. Anyone who looks at your machine in particular finds the new port with one scan.",
+      "What does protect, in this order:\n\n1. Keys only, once yours works: `PasswordAuthentication no` and `KbdInteractiveAuthentication no` in `sshd_config`, then `sudo sshd -T | grep -i authentication` to check. No password, nothing to guess.\n2. `PermitRootLogin no`.\n3. If your address does not change, let only it in: `sudo ufw allow from YOUR-ADDRESS to any port 22 proto tcp`, then remove the wider rule (`sudo ufw status numbered`, `sudo ufw delete NUMBER`), its IPv6 twin included. Or SSH through a VPN only.",
+      "If you still want another port, take one below 1024 (by default on Linux, an ordinary user's program cannot take those), open it in the firewall **before**, and keep your present session open until a second one works. Ask me \"change the SSH port to 822\" for the steps."
     ],
     "FR": [
-      "**Cela calme les journaux, cela ne protège pas le serveur.** La plupart des robots n'essaient que le 22, donc le bruit s'arrête. Mais quiconque s'intéresse à ta machine trouve le nouveau port en un scan.",
-      "Ce qui protège vraiment, dans cet ordre :\n\n1. Des clés seulement : `PasswordAuthentication no` dans `sshd_config`. Pas de mot de passe, rien à deviner.\n2. `PermitRootLogin no`.\n3. Si ton adresse ne change pas, ne laisse entrer qu'elle : `sudo ufw allow from TON-ADRESSE to any port 22 proto tcp`. Ou SSH par un VPN seulement.",
-      "Si tu veux quand même un autre port, prends-en un sous 1024 (seul root peut les ouvrir), ouvre-le dans le pare-feu **avant**, et garde ta session actuelle ouverte jusqu'à ce qu'une seconde marche. Demande-moi « change le port SSH pour 822 » pour les étapes."
+      "**Cela calme les journaux, cela ne protège pas le serveur.** La plupart des robots n'essaient que le 22, il y a donc bien moins de bruit. Mais quiconque s'intéresse à ta machine trouve le nouveau port en un scan.",
+      "Ce qui protège vraiment, dans cet ordre :\n\n1. Des clés seulement, une fois que la tienne marche : `PasswordAuthentication no` et `KbdInteractiveAuthentication no` dans `sshd_config`, puis `sudo sshd -T | grep -i authentication` pour vérifier. Pas de mot de passe, rien à deviner.\n2. `PermitRootLogin no`.\n3. Si ton adresse ne change pas, ne laisse entrer qu'elle : `sudo ufw allow from TON-ADRESSE to any port 22 proto tcp`, puis enlève la règle plus large (`sudo ufw status numbered`, `sudo ufw delete NUMÉRO`), sans oublier sa jumelle IPv6. Ou SSH par un VPN seulement.",
+      "Si tu veux quand même un autre port, prends-en un sous 1024 (par défaut sous Linux, le programme d'un utilisateur ordinaire ne peut pas les prendre), ouvre-le dans le pare-feu **avant**, et garde ta session actuelle ouverte jusqu'à ce qu'une seconde marche. Demande-moi « change le port SSH pour 822 » pour les étapes."
     ]
   },
   "source": [

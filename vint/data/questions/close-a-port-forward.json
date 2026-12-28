@@ -1,0 +1,33 @@
+{
+  "id": "close-a-port-forward",
+  "asks": [
+    "port forward*|port-forward*|forwarding|forwarded|redirection*|redirig*|open port|opened port|port ouvert|ports ouverts|port i opened|port que j'ai ouvert",
+    "disable*|remove|delete|turn off|close|stop|undo|desactiver|supprimer|enlever|fermer|annuler|retirer|couper",
+    "how|comment|what|do i|faut|puis-je|can i|est-ce"
+  ],
+  "unless": "ssh -|tunnel*|agent|x11|docker*|container*|conteneur*|kill|process*|checker|test*|still|toujours|scan|which|quels|ufw|firewalld|iptables|nft*|windows",
+  "examples": {
+    "EN": [
+      "how do I disable port forwarding on my router?",
+      "how do I close a port I opened on my router?"
+    ],
+    "FR": [
+      "comment désactiver une redirection de port sur ma box ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Delete the line where you wrote it, in the router; then check that nothing puts it back.**",
+      "1. Open the router's page (your gateway's address), \"Port forwarding\" or \"NAT\". Delete the rule, or untick it, and save.\n2. Look at UPnP on the same page: programs and consoles can open ports by themselves through it. Turn it off if you do not use it, or remove the entries you do not know.\n3. Restart the router if the port still answers: connections already open may last until then.",
+      "To check, from another network (a phone on mobile data): `nc -vz YOUR-PUBLIC-ADDRESS PORT` has to fail. On the machine, also stop the program if it is no longer of use, and remove its firewall rule (`sudo ufw status numbered`, then `sudo ufw delete NUMBER`)."
+    ],
+    "FR": [
+      "**Supprime la ligne là où tu l'as écrite, dans la box ; puis vérifie que rien ne la remet.**",
+      "1. Ouvre la page de la box (l'adresse de ta passerelle), « Redirection de ports » ou « NAT/PAT ». Supprime la règle, ou décoche-la, et enregistre.\n2. Regarde l'UPnP sur la même page : des programmes et des consoles peuvent ouvrir des ports tout seuls par là. Désactive-le s'il ne te sert pas, ou enlève les entrées que tu ne connais pas.\n3. Redémarre la box si le port répond encore : les connexions déjà ouvertes peuvent durer jusque-là.",
+      "Pour vérifier, depuis un autre réseau (un téléphone en 4G) : `nc -vz TON-ADRESSE-PUBLIQUE PORT` doit échouer. Sur la machine, arrête aussi le programme s'il ne sert plus, et enlève sa règle de pare-feu (`sudo ufw status numbered`, puis `sudo ufw delete NUMÉRO`)."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc6970"
+  ]
+}

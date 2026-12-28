@@ -1,0 +1,34 @@
+{
+  "id": "ping-says-nothing-of-a-port",
+  "asks": [
+    "ping*",
+    "port|443|22|80",
+    "assume*|mean*|prove*|open|ouvert*|veut dire|prouve*|garanti*|guarantee*",
+    "so|does|can i|if|alors|donc|si|est-ce|ca veut|then"
+  ],
+  "unless": "ssh|time out|times out|timeout|refused|can't|cannot|from windows|repond pas|not answer|no reply|scan*|nmap",
+  "examples": {
+    "EN": [
+      "ping works, so can I assume port 443 is open?"
+    ],
+    "FR": [
+      "le ping répond, ça veut dire que le port 443 est ouvert ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**A ping says nothing about any port.** It uses ICMP, which has no port numbers; it only shows that the machine is on and that the way there works.",
+      "To know about 443:\n- `nc -vz example.com 443` (Linux, macOS) or `Test-NetConnection example.com -Port 443` (Windows).\n- `curl -I https://example.com` goes one step further: something answers, and it is a website.",
+      "The reverse is true as well: many servers ignore pings and serve their pages very well."
+    ],
+    "FR": [
+      "**Un ping ne dit rien d'aucun port.** Il passe par ICMP, qui n'a pas de numéros de port ; il montre seulement que la machine est allumée et que le chemin marche.",
+      "Pour savoir ce qu'il en est du 443 :\n- `nc -vz example.com 443` (Linux, macOS) ou `Test-NetConnection example.com -Port 443` (Windows).\n- `curl -I https://example.com` va un pas plus loin : quelque chose répond, et c'est un site.",
+      "L'inverse est vrai aussi : beaucoup de serveurs ignorent les pings et servent très bien leurs pages."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc792",
+    "https://www.rfc-editor.org/rfc/rfc1122#section-3.2.2.6"
+  ]
+}

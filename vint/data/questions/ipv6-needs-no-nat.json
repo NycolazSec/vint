@@ -1,0 +1,33 @@
+{
+  "id": "ipv6-needs-no-nat",
+  "asks": [
+    "ipv6",
+    "nat",
+    "need*|without|sans|besoin|faut|protect*|protege*|safe|secur*|keep|exposed|expose*"
+  ],
+  "unless": "nat64|dns64|cgnat|cg-nat|forward*|redirig*|strict|console|docker|464xlat",
+  "examples": {
+    "EN": [
+      "do I need NAT for IPv6 to keep random people out of my home network?"
+    ],
+    "FR": [
+      "faut-il du NAT en IPv6 pour empêcher les inconnus d'entrer sur mon réseau ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**What keeps people out is the firewall, not NAT.** The rule is the same in IPv4 and IPv6: let the answers back in, refuse what nobody asked for.",
+      "- With IPv6, each device has a public address of its own. That makes it *addressable*, not *open*: the router still refuses new connections from outside. Nearly all home routers do so by default; look for \"IPv6 firewall\" in their settings.\n- To check, from another connection that has IPv6 (a phone's hotspot): `nc -vz -6 YOUR-IPV6-ADDRESS 22` has to fail.\n- Devices change part of their address regularly (privacy extensions), so that a website cannot recognise them by it.",
+      "Do not refuse ICMPv6 altogether: IPv6 needs it to work."
+    ],
+    "FR": [
+      "**Ce qui empêche d'entrer, c'est le pare-feu, pas le NAT.** La règle est la même en IPv4 et en IPv6 : laisser revenir les réponses, refuser ce que personne n'a demandé.",
+      "- En IPv6, chaque appareil a sa propre adresse publique. Il est donc *adressable*, pas *ouvert* : la box refuse toujours les nouvelles connexions venues de l'extérieur. Presque toutes le font par défaut ; cherche « pare-feu IPv6 » dans leurs réglages.\n- Pour vérifier, depuis une autre connexion qui a l'IPv6 (le partage de connexion d'un téléphone) : `nc -vz -6 TON-ADRESSE-IPV6 22` doit échouer.\n- Les appareils changent régulièrement une partie de leur adresse (privacy extensions), pour qu'un site ne les reconnaisse pas à elle.",
+      "Ne refuse pas tout l'ICMPv6 : l'IPv6 en a besoin pour marcher."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc4864#section-4.2",
+    "https://www.rfc-editor.org/rfc/rfc6092"
+  ]
+}
