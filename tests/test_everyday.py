@@ -231,6 +231,16 @@ restart apache ubuntu | restart-a-service-on-linux
 how to restart sshd | restart-a-service-on-linux
 comment partager un dossier sur le réseau | share-a-folder-on-the-network
 share a folder between two computers | share-a-folder-on-the-network
+How can I connect to my server over SSH on port 2222? | connect-with-ssh
+Comment remettre ma box à zéro ? | reset-my-router
+redémarrer box | reset-my-router
+Comment partager un répertoire sur mon réseau local ? | share-a-folder-on-the-network
+restart nginx | restart-a-service-on-linux
+router hacked | is-my-router-hacked
+durcir serveur linux | first-steps-on-a-new-server
+block website | block-a-website
+Can I block a website on Windows? | block-a-website
+How do I secure my fresh ubuntu server? | first-steps-on-a-new-server
 partager des fichiers entre deux pc | share-a-folder-on-the-network
 """
 ELSEWHERE = """
@@ -254,6 +264,32 @@ my ssh key is refused
 how do i reset my password
 is it safe to connect to ssh on public wifi
 should i block tiktok ip addresses
+How do I reset the DNS settings on my router?
+How do I restart my Android TV box?
+Comment réinitialiser le compteur de ma box ?
+Can my router be hacked through Wi-Fi?
+Can an infected phone spread malware through my router?
+Is my Android TV box hacked?
+How do I secure my server backups?
+Comment sécuriser mon serveur FTP ?
+What is secure boot on my server?
+How do I restart my Linux server over SSH?
+How do I reload systemd service files?
+How do I share a folder on Google Drive from Windows?
+How do I share files over Bluetooth on Windows?
+Comment partager un dossier Windows par mail ?
+How do I add an SSH key to my agent?
+How do I add my SSH key to Bitbucket?
+How do I change the VPN port on my router?
+Quel port ouvrir pour le bureau à distance derrière un VPN ?
+What port does the VPN admin page use?
+How do I block ads on a website?
+Comment bloquer les notifications d'un site ?
+How do I block a website from using my camera?
+How do I connect to a database over SSH?
+Comment connecter VS Code à mon serveur en SSH ?
+How do I connect to an SSH server through a jump host?
+How do I set up a VPN on my home TV?
 If my firewall blocks unsolicited inbound connections how does the reply from a website get back to my laptop?
 """
 

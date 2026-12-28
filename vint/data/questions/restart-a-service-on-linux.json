@@ -3,9 +3,9 @@
   "asks": [
     "restart*|redemarr*|relanc*|reload*|recharg*",
     "nginx|apache|apache2|service|docker|ssh|sshd|mysql|mariadb|postgres*|redis|php-fpm|samba|bind9",
-    "how|how to|comment|linux|ubuntu|debian|systemctl|command|commande"
+    "how|how to|comment|linux|ubuntu|debian|systemctl|command|commande|restart nginx|reload nginx|restart apache|redemarrer nginx|recharger nginx|redemarrer apache"
   ],
-  "unless": "after|apres|every|chaque|why|pourquoi|keeps|container*|conteneur*|boot|demarrage|by itself|tout seul|not|pas|but|mais|network|reseau|windows|always|automatically|automatiquement|compose|lose|losing|perdre",
+  "unless": "server over ssh|serveur en ssh|service file*|unit file*|fichier de service|fichiers de service|daemon-reload|after|apres|every|chaque|why|pourquoi|keeps|container*|conteneur*|boot|demarrage|by itself|tout seul|not|pas|but|mais|network|reseau|windows|always|automatically|automatiquement|compose|lose|losing|perdre",
   "examples": {
     "EN": [
       "how do I restart nginx?",
@@ -17,14 +17,14 @@
   },
   "answer": {
     "EN": [
-      "**`sudo systemctl restart nginx`**, with the name of your service in place of `nginx`. `systemctl list-units --type=service` gives the names.",
-      "- **Without cutting the visitors off**: `sudo systemctl reload nginx` reads the settings again and leaves the open connections alone. Not every service knows how.\n- **Check the settings first**, or a mistake leaves the service stopped: `sudo nginx -t` for nginx, `sudo apachectl configtest` for Apache, `sudo sshd -t` for SSH.\n- **Did it start?** `systemctl status nginx`, and its last messages: `sudo journalctl -u nginx -n 50`.",
-      "The SSH service is named `ssh` on Debian and Ubuntu, `sshd` elsewhere. Restarting it does not cut the sessions already open: keep one, and try a new one beside it."
+      "**Check the settings, then `sudo systemctl restart nginx`**, with the name of your service in place of `nginx`. `systemctl list-unit-files --type=service` gives the names.",
+      "- **The check**: `sudo nginx -t` for nginx, `sudo apachectl configtest` for Apache, `sudo sshd -t` for SSH. With a mistake in the settings, a restart leaves the service stopped.\n- **Without cutting the visitors off**: `sudo systemctl reload nginx` reads the settings again and leaves the open connections alone. Not every service knows how.\n- **Did it start?** `systemctl status nginx`, and its last messages: `sudo journalctl -u nginx -n 50`.",
+      "The SSH service is named `ssh` on Debian and Ubuntu, `sshd` on most others. The sessions already open normally stay: keep one, try a new one beside it, and have the console at hand."
     ],
     "FR": [
-      "**`sudo systemctl restart nginx`**, avec le nom de ton service à la place de `nginx`. `systemctl list-units --type=service` donne les noms.",
-      "- **Sans couper les visiteurs** : `sudo systemctl reload nginx` relit les réglages et ne touche pas aux connexions ouvertes. Tous les services ne savent pas le faire.\n- **Vérifie d'abord les réglages**, sinon une erreur laisse le service arrêté : `sudo nginx -t` pour nginx, `sudo apachectl configtest` pour Apache, `sudo sshd -t` pour SSH.\n- **A-t-il démarré ?** `systemctl status nginx`, et ses derniers messages : `sudo journalctl -u nginx -n 50`.",
-      "Le service SSH s'appelle `ssh` sous Debian et Ubuntu, `sshd` ailleurs. Le redémarrer ne coupe pas les sessions déjà ouvertes : gardes-en une, et essaies-en une nouvelle à côté."
+      "**Vérifie les réglages, puis `sudo systemctl restart nginx`**, avec le nom de ton service à la place de `nginx`. `systemctl list-unit-files --type=service` donne les noms.",
+      "- **La vérification** : `sudo nginx -t` pour nginx, `sudo apachectl configtest` pour Apache, `sudo sshd -t` pour SSH. Avec une erreur dans les réglages, un redémarrage laisse le service arrêté.\n- **Sans couper les visiteurs** : `sudo systemctl reload nginx` relit les réglages et ne touche pas aux connexions ouvertes. Tous les services ne savent pas le faire.\n- **A-t-il démarré ?** `systemctl status nginx`, et ses derniers messages : `sudo journalctl -u nginx -n 50`.",
+      "Le service SSH s'appelle `ssh` sous Debian et Ubuntu, `sshd` sur la plupart des autres. Les sessions déjà ouvertes restent normalement : gardes-en une, essaies-en une nouvelle à côté, et garde la console sous la main."
     ]
   },
   "source": [

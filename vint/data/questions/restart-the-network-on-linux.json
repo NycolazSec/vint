@@ -16,16 +16,16 @@
   },
   "answer": {
     "EN": [
-      "**It depends on what manages the network on that machine:**",
+      "**It depends on what manages the network on that machine.** Over SSH, a mistake in the settings cuts you off: keep the provider's console or a screen at hand.",
       "- **netplan** (Ubuntu Server): `sudo netplan apply`\n- **NetworkManager** (Fedora, desktops): `sudo systemctl restart NetworkManager`\n- **ifupdown** (the file `/etc/network/interfaces`, usual on Debian servers): `sudo systemctl restart networking`\n- **systemd-networkd**: `sudo systemctl restart systemd-networkd`",
       "Not sure which one? `nmcli device` and `networkctl` list the interfaces, and say `unmanaged` for those they leave to another.",
-      "**Over SSH, be careful**: a mistake in the settings cuts you off. With netplan, `sudo netplan try` goes back if you do not confirm, in most cases. Either way, keep the provider's console or a screen at hand."
+      "With netplan, prefer `sudo netplan try`: it goes back if you do not confirm, in most cases."
     ],
     "FR": [
-      "**Ça dépend de ce qui gère le réseau sur cette machine :**",
+      "**Ça dépend de ce qui gère le réseau sur cette machine.** En SSH, une erreur dans les réglages te coupe l'accès : garde la console de l'hébergeur ou un écran sous la main.",
       "- **netplan** (Ubuntu Server) : `sudo netplan apply`\n- **NetworkManager** (Fedora, postes de bureau) : `sudo systemctl restart NetworkManager`\n- **ifupdown** (le fichier `/etc/network/interfaces`, courant sur les serveurs Debian) : `sudo systemctl restart networking`\n- **systemd-networkd** : `sudo systemctl restart systemd-networkd`",
       "Tu ne sais pas lequel ? `nmcli device` et `networkctl` listent les interfaces, et disent `unmanaged` pour celles qu'ils laissent à un autre.",
-      "**En SSH, prudence** : une erreur dans les réglages te coupe l'accès. Avec netplan, `sudo netplan try` revient en arrière si tu ne confirmes pas, dans la plupart des cas. De toute façon, garde la console de l'hébergeur ou un écran sous la main."
+      "Avec netplan, préfère `sudo netplan try` : il revient en arrière si tu ne confirmes pas, dans la plupart des cas."
     ]
   },
   "source": [
