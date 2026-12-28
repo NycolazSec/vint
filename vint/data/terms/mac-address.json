@@ -1,0 +1,21 @@
+{
+  "id": "mac-address",
+  "says": [
+    "mac address",
+    "mac addresses",
+    "media access control address"
+  ],
+  "name": {
+    "EN": "MAC address (media access control address)"
+  },
+  "what": {
+    "EN": "An ID for the part of your device that connects to a network, such as its Wi-Fi. It tells devices on the same network which one the data is for. It is not passed on beyond your router. To find it, a device asks who has a certain IP address, and the owner replies with its MAC address. This is called ARP (used with IPv4) or Neighbor Discovery (used with IPv6)."
+  },
+  "example": {
+    "EN": "It looks like `00:00:5E:00:53:01`. To see yours, run `ipconfig /all` on Windows, `ifconfig` on macOS or `ip link` on Linux."
+  },
+  "confused": {
+    "EN": "An IP address. An IP address is like your postal address, used to reach you from anywhere. A MAC address is like a name, used only inside the house. Phones and laptops may use a different MAC address on each Wi-Fi network."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc9542"
+}
