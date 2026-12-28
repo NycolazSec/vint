@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(os.path.dirname(HERE), "vint", "data")
 SITE = "https://nycolazsec.github.io/vint/"
 REPO = "https://github.com/NycolazSec/vint"
+INDEXNOW = "d433376e6b58f57423339df8b240dfd1"  # public by design: this file on the site shows search engines (indexnow.org) that its owner sends them the list
 KINDS = ("questions", "terms", "errors")
 CSP = "default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
 ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 6 40 54'%3E%3Cpath d='M13 26 L17 7 L28.5 17.5 H35.5 L47 7 L51 26 V43 C51 53 42.5 59 32 59 C21.5 59 13 53 13 43 Z' "
@@ -192,4 +193,6 @@ def write(out):
             f.write(text)
     with open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{SITE}{p}</loc></url>\n" for p in ["", *made]) + "</urlset>\n")
+    with open(os.path.join(out, INDEXNOW + ".txt"), "w", encoding="utf-8") as f:
+        f.write(INDEXNOW)
     return len(made)

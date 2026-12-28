@@ -91,6 +91,7 @@ def test_a_page_for_each_card_in_both_languages(tmp_path):
     assert len(here) == made == 2 + sum(pages.written(c, lang) for lang in pages.WORDS for k in pages.KINDS for c in pages.cards(k))
     listed = re.findall(r"<loc>(.+?)</loc>", (tmp_path / "sitemap.xml").read_text(encoding="utf-8"))
     assert sorted(listed) == sorted([pages.SITE] + [pages.SITE + p[:-len("index.html")] for p in here])
+    assert (tmp_path / (pages.INDEXNOW + ".txt")).read_text() == pages.INDEXNOW
     titles = set()
     for p in here:
         text = (tmp_path / p).read_text(encoding="utf-8")
