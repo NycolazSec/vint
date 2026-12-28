@@ -31,6 +31,9 @@ DIAG = SYMPTOM + (r"|\bpourquoi\b|\bque faire|\bcomment (?:je |on |puis-je |peut
                   r"|\bwhy\b|\bfix\b|\bcorrect\b|\bvalid\b|\bis (?:this|it|that|my [\w ]{1,20}) (?:right|ok|okay|fine|normal)\b|\bwhat(?:'s| is) wrong\b")  # or the settings are to be judged
 
 
+SPECIFIC_GATEWAY = r"passerelle|\bgateway\b"
+
+
 def roles(q):
     """Each IPv4 address with what the question calls it: ("gateway"|"dns"|"mask"|"host"|None, ip, prefix).
 
@@ -45,6 +48,8 @@ def roles(q):
             clause = q.fold[last:m.start()]
         found = [(x.end(), role) for role, p in SPECIFIC for x in re.finditer(p, clause)]
         role = max(found)[1] if found else "host" if re.search(HOST, clause) else None
+        if role == "mask" and m.group(2) is None and not m.group(1).startswith("255.") and re.search(r"(?:masque|\bmask|netmask)\W*(?:(?:en|de|of|is|est|a)\W+)?/\s?\d{1,2}(?!\d)", clause):
+            role = None  # "avec un masque /23 est-ce que 192.168.1.250...": the mask is given, this is an address
         if re.search(r"\binterfaces?\s*(?:[\w/.-]+\s*)?[:=]?\s*$", clause):
             role = "host"  # "Routeur Cisco : interface Gi0/0 10.0.0.2/30": the device's own address
         # Carry the DNS label only across an explicit list separator: "DNS 8.8.8.8, 1.1.1.1", "… / 1.1.1.1",
@@ -64,6 +69,8 @@ def roles(q):
         if role is None and m.group(2) and int(m.group(2)) < 31 and re.search(r"\b(?:reseaux?|sous-reseaux?|networks?|subnets?|plages?|ranges?|lans?|blocs?|blocks?|(?:de)?coup(?:e|er|ez|es)|divis\w*|split|cut)\W*(?:(?:en|de|of|is|est)\W*)?$", clause) \
                 and str(N.net_of(m.group(1), int(m.group(2))).network_address) == m.group(1):
             role = "network"  # "le réseau 10.0.0.0/24 est lent": a network, no machine's address
+        if role is None and m.group(2) and int(m.group(2)) < 31 and not re.search(SPECIFIC_GATEWAY, q.fold) and str(N.net_of(m.group(1), int(m.group(2))).network_address) == m.group(1):
+            role = "network"  # "docker created a 172.17.0.0/16", "work pushed 192.168.48.0/20 over the vpn": written as networks are, and no gateway beside
         out.append((role, m.group(1), int(m.group(2)) if m.group(2) else None))
         last = m.end()
     return out

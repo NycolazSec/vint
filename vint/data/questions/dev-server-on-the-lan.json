@@ -1,0 +1,33 @@
+{
+  "id": "dev-server-on-the-lan",
+  "asks": [
+    "localhost|--host|dev server|serveur de dev*|vite|localhost:3000|local server|flask",
+    "phone|telephone|tablet*|another device|other device*|autre appareil|autres appareils|wifi|wi-fi|lan|same network|meme reseau|local network|reseau local|coworker*|colleague*"
+  ],
+  "unless": "docker|container*|conteneur*|internet|outside|exterieur|vpn|ngrok|tunnel|compose",
+  "examples": {
+    "EN": [
+      "how do I open my localhost:3000 site on my phone on the same wifi?",
+      "is it safe to run vite --host on home wifi?"
+    ],
+    "FR": [
+      "comment voir mon site localhost:3000 depuis mon téléphone sur le même wifi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**`localhost` only answers the computer itself.** For other devices, the program has to listen on the network (`0.0.0.0`), and they open the computer's own address.",
+      "1. Start the program with its option for it: `--host` for Vite, `-H 0.0.0.0` for Next.js, `--host 0.0.0.0` for Flask.\n2. Find the computer's address: `ip -4 addr` (Linux), `ipconfig getifaddr en0` (macOS), `ipconfig` (Windows).\n3. On the phone, open `http://192.168.1.20:3000`, with your address and your port.\n4. If nothing answers, the computer's firewall has to let that port in. A guest Wi-Fi often keeps devices apart.",
+      "**What it opens**: every device on that network can then reach the program, and a development server is not made to face strangers. At home, it is usually fine; on a public or shared Wi-Fi, no. Go back to `localhost` when you are done, and never forward that port on the router."
+    ],
+    "FR": [
+      "**`localhost` ne répond qu'à l'ordinateur lui-même.** Pour les autres appareils, le programme doit écouter sur le réseau (`0.0.0.0`), et ils ouvrent l'adresse de l'ordinateur.",
+      "1. Lance le programme avec son option pour cela : `--host` pour Vite, `-H 0.0.0.0` pour Next.js, `--host 0.0.0.0` pour Flask.\n2. Trouve l'adresse de l'ordinateur : `ip -4 addr` (Linux), `ipconfig getifaddr en0` (macOS), `ipconfig` (Windows).\n3. Sur le téléphone, ouvre `http://192.168.1.20:3000`, avec ton adresse et ton port.\n4. Si rien ne répond, le pare-feu de l'ordinateur doit laisser entrer ce port. Un Wi-Fi invité sépare souvent les appareils.",
+      "**Ce que cela ouvre** : tous les appareils de ce réseau peuvent alors joindre le programme, et un serveur de développement n'est pas fait pour des inconnus. Chez toi, cela va en général ; sur un Wi-Fi public ou partagé, non. Reviens à `localhost` une fois fini, et ne redirige jamais ce port sur la box."
+    ]
+  },
+  "source": [
+    "https://vite.dev/config/server-options.html#server-host",
+    "https://man7.org/linux/man-pages/man7/ip.7.html"
+  ]
+}

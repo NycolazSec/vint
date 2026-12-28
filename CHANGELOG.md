@@ -11,10 +11,31 @@ Vint's language model is not released: these are the states of the code.
 - A range without some others: `AllowedIPs for everything except 192.168.1.0/24`,
   `exclude 10.1.0.0/16 from 10.0.0.0/8`, in IPv4 and IPv6. The shortest list of
   blocks, computed two ways, and what it changes for WireGuard.
+- 62 questions people often ask, one card each, with its official pages
+  (`vint/data/questions`): two programs on one port, a forwarded port that
+  still looks closed, ping that works when SSH does not, port 25 blocked by the
+  provider, speakers that vanish behind a VLAN. When none answers, the closest
+  ones are offered. See CONTRIBUTING to add yours.
+- Small sums with every value in the question (`vint/solve/figures.py`): an
+  address inside or outside a DHCP range, equal subnets, two networks in one
+  block, path MTU from a ping, UDP datagrams, PoE budget, SNR, lost dBm, the
+  smallest possible ping over a distance, reverse DNS zones, `180 MB/s` against
+  a 2 Gb/s line.
+- A line of `ss` or `netstat` pasted with a question: who can reach that port,
+  and what it is for. The same for a `[UFW BLOCK]` line of the log: who tried,
+  which number is the port, and the rule to write, or why to leave it blocked.
+- `Which ports do I open for a Valheim server?`: the ports, their protocol,
+  and where to open them; for a database, why not to.
+- Two different ranges that overlap across a VPN, and which machines are lost.
+- 18 more services in the dictionary, taken from tcpcat 1.15.1.
 - Without the model, NumPy and the tokenizer are no longer loaded.
 - Fixed in the page: a password or a token could survive in the title of a
   conversation; an address quoted from a pasted scan became a link in the
   answer; the classic mode failed when there is no model.
+- Fixed: a program listening on `127.0.0.1` was said to be on an address no
+  machine can use; `192.168.1.250` was read as a mask next to a /23; `docker run
+  -p 80:80` was answered as if it opened Docker's own API; `EXPOSE 8080` was
+  answered with port 3000.
 
 ## 3.2.0 - 2026-12-28
 

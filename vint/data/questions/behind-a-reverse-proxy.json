@@ -1,0 +1,33 @@
+{
+  "id": "behind-a-reverse-proxy",
+  "asks": [
+    "reverse proxy|nginx proxy manager|npm|traefik|caddy|proxy inverse",
+    "forward*|open*|expose*|redirig*|ouvr*|port*",
+    "every|each|all|which|only|do i|need|chaque|tous|quels|seulement|faut|dois"
+  ],
+  "unless": "504|502|503|error|erreur|websocket*|forward proxy|npm install|package*",
+  "examples": {
+    "EN": [
+      "which ports do I open if I use nginx proxy manager?",
+      "do I forward every app's port when I have a reverse proxy?"
+    ],
+    "FR": [
+      "avec un reverse proxy, quels ports je dois ouvrir sur la box ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Only 80 and 443, to the machine that runs the proxy.** It receives everything there and passes each request to the right application by the name in the address. The applications' own ports stay closed to the internet.",
+      "- If the proxy runs in Docker, put the applications on the same Docker network and leave their `ports:` out: the proxy reaches them by service name and inside port.\n- Never forward the proxy's admin page (port 81 for Nginx Proxy Manager).\n- Each name has to point to your public address, and what is behind still needs a login of its own.",
+      "Check from outside, on a phone off Wi-Fi: only 80 and 443 should answer."
+    ],
+    "FR": [
+      "**Seulement 80 et 443, vers la machine qui fait tourner le proxy.** Il reçoit tout là, et passe chaque demande à la bonne application d'après le nom de l'adresse. Les ports des applications restent fermés à Internet.",
+      "- Si le proxy tourne dans Docker, mets les applications sur le même réseau Docker et enlève leur `ports:` : le proxy les joint par le nom du service et le port interne.\n- Ne redirige jamais la page d'administration du proxy (port 81 pour Nginx Proxy Manager).\n- Chaque nom doit pointer vers ton adresse publique, et ce qui est derrière a toujours besoin de sa propre connexion.",
+      "Vérifie de l'extérieur, avec un téléphone hors Wi-Fi : seuls 80 et 443 doivent répondre."
+    ]
+  },
+  "source": [
+    "https://nginxproxymanager.com/guide/"
+  ]
+}

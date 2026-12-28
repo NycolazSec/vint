@@ -1,0 +1,34 @@
+{
+  "id": "giving-your-public-address",
+  "asks": [
+    "public ip|ip publique|my ip|mon ip|adresse ip|ip address",
+    "give|gave|share*|know*|has my|with my|donne*|donner|connait|partage*|leak*|send",
+    "friend*|someone|people|stranger*|pote*|ami*|quelqu'un|gens|he|him|they|il|discord|see|voir|hack*|danger*|risk*|risqu*"
+  ],
+  "unless": "allow|autoris*|rule|regle|ufw|firewall rule|can't join|dns|vps",
+  "examples": {
+    "EN": [
+      "is it dangerous to give my public ip to a friend?",
+      "can someone with my public ip see the devices in my house?"
+    ],
+    "FR": [
+      "si je donne mon IP publique à un pote, il peut voir mes appareils ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No, your address alone does not show what is behind it.** Your router answers for the whole house, and refuses what nobody asked for, except the ports you forwarded.",
+      "What it does tell: your provider and a rough area, not your street. What someone could do with it: try your open ports, or flood your connection. Every site you visit already sees this address.",
+      "What matters is what you leave open: check your router's list of forwards, turn off the ones added on their own (UPnP) that you do not need, and look from outside with `tcpcat YOUR_PUBLIC_ADDRESS`. With IPv6, each device has an address of its own: the router's IPv6 firewall has to stay on."
+    ],
+    "FR": [
+      "**Non, ton adresse seule ne montre pas ce qu'il y a derrière.** Ta box répond pour toute la maison, et refuse ce que personne n'a demandé, sauf les ports que tu as redirigés.",
+      "Ce qu'elle dit : ton opérateur et une zone approximative, pas ta rue. Ce que quelqu'un pourrait en faire : essayer tes ports ouverts, ou saturer ta connexion. Chaque site que tu visites voit déjà cette adresse.",
+      "Ce qui compte, c'est ce que tu laisses ouvert : regarde la liste des redirections de ta box, coupe celles ajoutées toutes seules (UPnP) dont tu n'as pas besoin, et vérifie de l'extérieur avec `tcpcat TON_ADRESSE_PUBLIQUE`. En IPv6, chaque appareil a sa propre adresse : le pare-feu IPv6 de la box doit rester allumé."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc3022",
+    "https://www.rfc-editor.org/rfc/rfc6092"
+  ]
+}

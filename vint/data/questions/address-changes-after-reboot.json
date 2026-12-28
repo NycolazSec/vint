@@ -1,0 +1,32 @@
+{
+  "id": "address-changes-after-reboot",
+  "asks": [
+    "new ip|changes|changed|different ip|keeps changing|another ip|change*|nouvelle ip|nouvelle adresse|autre adresse|autre ip",
+    "reboot*|restart*|every time|each time|every day|redemarr*|chaque fois|tous les jours|chaque redemarrage|all the time|breaks",
+    "ip|address|adresse"
+  ],
+  "unless": "public ip|public address|ip publique|adresse publique|docker|container*|conteneur*|vps|mac address|ddns|dyndns|dns",
+  "examples": {
+    "EN": [
+      "my server gets a new ip every time it reboots, how do I keep the same one?"
+    ],
+    "FR": [
+      "mon serveur change d'adresse IP à chaque redémarrage, comment la garder ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Reserve its address in the router.** The router lends addresses (DHCP); a reservation, often called \"static lease\" or \"address reservation\", always gives the same one to that machine, recognised by its MAC address.",
+      "1. Find the MAC address: `ip link` (Linux), `ipconfig /all` (Windows), or the router's list of devices.\n2. On the router's page, in the DHCP or LAN section, tie that MAC address to an address, for example `192.168.1.50`.\n3. Restart the machine, check its address, then point the port forward to it.",
+      "Setting the address on the machine itself works too, with one outside the range the router hands out: otherwise two devices may end up with the same one. On Wi-Fi, turn off the \"random\" or \"private\" MAC address for that network, or the reservation will not be recognised."
+    ],
+    "FR": [
+      "**Réserve son adresse dans la box.** La box prête les adresses (DHCP) ; une réservation, souvent appelée « bail statique », donne toujours la même à cette machine, reconnue à son adresse MAC.",
+      "1. Trouve l'adresse MAC : `ip link` (Linux), `ipconfig /all` (Windows), ou la liste des appareils de la box.\n2. Sur la page de la box, dans la partie DHCP ou réseau local, associe cette adresse MAC à une adresse, par exemple `192.168.1.50`.\n3. Redémarre la machine, vérifie son adresse, puis fais pointer la redirection de port vers elle.",
+      "Fixer l'adresse sur la machine elle-même marche aussi, avec une adresse hors de la plage que distribue la box : sinon deux appareils peuvent finir avec la même. En Wi-Fi, coupe l'adresse MAC « aléatoire » ou « privée » pour ce réseau, sinon la réservation ne sera pas reconnue."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc2131"
+  ]
+}

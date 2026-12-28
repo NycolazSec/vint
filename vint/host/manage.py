@@ -105,6 +105,8 @@ def read(f, ports):
         return None
     if act == "zone" and (ports or re.search(ask.OPEN, f)):
         return None  # something to open in a zone, not the zone of an interface
+    if act == "keep" and ports and re.search(r"\b(?:how (?:to|do i|can i)|comment)\b[^.?!]{0,20}\b(?:open|allow|ouvr\w*|autoris\w*)\b", f) and not re.search(r"\bre-?boot\w*|\brestart\w*|\bredemarr\w*|\breload\w*|\bgone\b|\bdisparu\w*", f):
+        return None  # "how to open 8080 permanently": the rule itself, which is written to stay (vint/host/ask.py)
     if act == "delete" and re.search(r"\b(?:insert\w*|inser\w*|add\w*|ajout\w*|append\w*)\b", f) or act == "keep" and re.search(BRIEFLY, f):
         return None
     n = NUMBER.search(f)

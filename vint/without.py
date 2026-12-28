@@ -33,6 +33,7 @@ INSTEAD = {
           "- `Le port 3306 ouvert sur Internet, c'est risqué ?`\n"
           "- colle le résultat d'un scan, puis `Que corriger en premier ?`\n"
           "- `Mon DNS ne marche pas`"}
+CLOSE = {"en": "**Close to yours, and I do have the answer**:", "fr": "**Proche de la tienne, et là j'ai la réponse** :"}
 HELLO = {
     "en": "Hello! I am Vint, the network and security assistant of tcpcat. I run here without my language model, which is not released yet: I compute, I do not chat.",
     "fr": "Bonjour ! Je suis Vint, l'assistant réseau et sécurité de tcpcat. Je tourne ici sans mon modèle de langue, qui n'est pas encore publié : je calcule, je ne bavarde pas."}
@@ -238,7 +239,9 @@ def answer(question, tools, lang, chat=False, listed=""):
         return HELLO[lang] + "\n\n" + INSTEAD[lang], "chat"
     found = cards(question, tools, fr, listed)
     if not found:
-        return NEEDS_MODEL[lang] + "\n\n" + INSTEAD[lang], "no_answer"
+        from vint import faq
+        close = faq.near(question, lang)
+        return NEEDS_MODEL[lang] + "\n\n" + ((CLOSE[lang] + "\n" + "\n".join(f"- `{x}`" for x in close)) if close else INSTEAD[lang]), "no_answer"
     sources = ", ".join(dict.fromkeys(s for _, s in found))
     return "\n\n".join(t for t, _ in found) + "\n\n" + (f"_Source : {sources}. Sans le modèle, je cite ce que je trouve : je n'explique pas plus._" if fr else
                                                        f"_Source: {sources}. Without the model, I quote what I find and explain no further._"), "sourced"

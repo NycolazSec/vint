@@ -1,0 +1,30 @@
+{
+  "id": "devices-not-found-across-vlans",
+  "asks": [
+    "vlan*|guest network|reseau invite|iot network|subnet*|sous-reseau*|isole*|isolated",
+    "airplay|chromecast|casting|cast|printer*|imprimante*|enceinte*|speaker*|sonos|homekit|bonjour|mdns|avahi",
+    "find*|found|see|sees|show*|discover*|appear*|disappear*|trouve*|voit|voir|vois|apparai*|disparu*|detect*"
+  ],
+  "examples": {
+    "EN": [
+      "since I put my speakers in an IoT VLAN my phone does not find them for AirPlay, but I can ping them"
+    ],
+    "FR": [
+      "depuis que mes enceintes sont dans un VLAN séparé, mon téléphone ne les trouve plus en AirPlay, mais le ping passe"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Finding a device and reaching it are two things.** AirPlay, Chromecast and most printers are found by mDNS (UDP 5353, address 224.0.0.251), and those messages never leave their own network: a router does not pass them on. Ping does get routed, so it works.",
+      "- Turn on the mDNS repeater of the router: depending on the brand it is called mDNS, Bonjour or multicast DNS relay. On a Linux router, Avahi does it with `enable-reflector=yes` in `/etc/avahi/avahi-daemon.conf`.\n- Then allow the phone's network to open connections to the speakers. The other direction depends on the device: some open connections back to the phone.\n- Repeat mDNS only between the two networks that need it: it tells each one the names of the other's devices."
+    ],
+    "FR": [
+      "**Trouver un appareil et le joindre sont deux choses.** AirPlay, Chromecast et la plupart des imprimantes se trouvent par mDNS (UDP 5353, adresse 224.0.0.251), et ces messages ne sortent jamais de leur réseau : un routeur ne les transmet pas. Le ping, lui, est routé, donc il passe.",
+      "- Active le relais mDNS du routeur : selon la marque, il s'appelle mDNS, Bonjour ou relais DNS multicast. Sur un routeur Linux, Avahi le fait avec `enable-reflector=yes` dans `/etc/avahi/avahi-daemon.conf`.\n- Autorise ensuite le réseau du téléphone à ouvrir des connexions vers les enceintes. L'autre sens dépend de l'appareil : certains rouvrent des connexions vers le téléphone.\n- Ne relaie le mDNS qu'entre les deux réseaux qui en ont besoin : il donne à chacun le nom des appareils de l'autre."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc6762",
+    "https://man.archlinux.org/man/avahi-daemon.conf.5.en"
+  ]
+}

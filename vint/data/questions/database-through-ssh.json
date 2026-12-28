@@ -1,0 +1,32 @@
+{
+  "id": "database-through-ssh",
+  "asks": [
+    "postgres*|5432|mysql|mariadb|3306|mongo*|27017|redis|6379|database|base de donnees|bdd",
+    "dbeaver|pgadmin|workbench|laptop|from home|my computer|my pc|remotely|tableplus|depuis mon pc|depuis chez moi|a distance|heidisql|portable",
+    "open*|expose*|connect*|ouvr*|acced*|access*|connecter"
+  ],
+  "unless": "compose|container*|conteneur*|localhost works|refused|timed out|password authentication|slow",
+  "examples": {
+    "EN": [
+      "do I open 5432 to the internet to connect with dbeaver from my laptop?"
+    ],
+    "FR": [
+      "je dois ouvrir 5432 pour me connecter à postgres depuis mon PC avec dbeaver ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No: go through SSH, and keep the database closed.** SSH carries the connection, encrypted, and the database only sees a local one.",
+      "```bash\nssh -L 63333:localhost:5432 user@SERVER\n```\nThen connect your tool to `localhost`, port `63333`, with the database's own user. For MySQL, put 3306 in place of 5432. Many tools, DBeaver among them, have an \"SSH tunnel\" tab that does this for you.",
+      "On the server, check that the database listens on `127.0.0.1` only: `sudo ss -ltnp`. From outside, `tcpcat SERVER -p 5432` must say closed or filtered. If the database runs in Docker, publish it on `127.0.0.1:5432:5432`."
+    ],
+    "FR": [
+      "**Non : passe par SSH, et garde la base fermée.** SSH transporte la connexion, chiffrée, et la base ne voit qu'une connexion locale.",
+      "```bash\nssh -L 63333:localhost:5432 utilisateur@SERVEUR\n```\nConnecte ensuite ton outil à `localhost`, port `63333`, avec l'utilisateur de la base. Pour MySQL, mets 3306 à la place de 5432. Beaucoup d'outils, dont DBeaver, ont un onglet « tunnel SSH » qui le fait pour toi.",
+      "Sur le serveur, vérifie que la base n'écoute que sur `127.0.0.1` : `sudo ss -ltnp`. De l'extérieur, `tcpcat SERVEUR -p 5432` doit dire fermé ou filtré. Si la base tourne dans Docker, publie-la sur `127.0.0.1:5432:5432`."
+    ]
+  },
+  "source": [
+    "https://www.postgresql.org/docs/current/ssh-tunnels.html"
+  ]
+}

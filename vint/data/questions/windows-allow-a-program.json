@@ -1,0 +1,34 @@
+{
+  "id": "windows-allow-a-program",
+  "asks": [
+    "windows",
+    "firewall|pare-feu|defender",
+    "app|program|application|logiciel|programme|exe|.exe",
+    "private|prive*|home network|reseau prive"
+  ],
+  "examples": {
+    "EN": [
+      "how do I allow a program through windows firewall only on private networks?"
+    ],
+    "FR": [
+      "comment autoriser un logiciel dans le pare-feu Windows seulement sur mon réseau privé ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**One rule for that program, limited to the Private profile.** In an administrator PowerShell:",
+      "```powershell\nNew-NetFirewallRule -DisplayName \"My app (private)\" -Direction Inbound -Program \"C:\\Path\\app.exe\" -Profile Private -Action Allow\n```",
+      "Then check two things:\n- your network is seen as Private: `Get-NetConnectionProfile`, column `NetworkCategory`. Otherwise: `Set-NetConnectionProfile -InterfaceAlias \"Wi-Fi\" -NetworkCategory Private` (with the name shown).\n- no older rule allows the program everywhere: `Get-NetFirewallRule -DisplayName \"*app*\" | Select DisplayName, Profile, Action`. Windows adds one when you click \"Allow access\".",
+      "By mouse: Windows Security, Firewall, \"Allow an app through firewall\", and tick **Private** only."
+    ],
+    "FR": [
+      "**Une règle pour ce programme, limitée au profil Privé.** Dans un PowerShell administrateur :",
+      "```powershell\nNew-NetFirewallRule -DisplayName \"Mon logiciel (prive)\" -Direction Inbound -Program \"C:\\Chemin\\logiciel.exe\" -Profile Private -Action Allow\n```",
+      "Vérifie ensuite deux choses :\n- ton réseau est bien vu comme Privé : `Get-NetConnectionProfile`, colonne `NetworkCategory`. Sinon : `Set-NetConnectionProfile -InterfaceAlias \"Wi-Fi\" -NetworkCategory Private` (avec le nom affiché).\n- aucune règle plus ancienne ne l'autorise partout : `Get-NetFirewallRule -DisplayName \"*logiciel*\" | Select DisplayName, Profile, Action`. Windows en ajoute une quand tu cliques sur « Autoriser l'accès ».",
+      "À la souris : Sécurité Windows, Pare-feu, « Autoriser une application via le pare-feu », et coche **Privé** seulement."
+    ]
+  },
+  "source": [
+    "https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule"
+  ]
+}

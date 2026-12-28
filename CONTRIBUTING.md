@@ -6,18 +6,46 @@ Everything here can be tried in a minute, on any system, without a model:
 git clone https://github.com/NycolazSec/vint && cd vint
 python -m venv .venv && .venv/bin/pip install -e . pytest
 .venv/bin/vint "Split 10.0.0.0/24 into 4 networks"
-.venv/bin/python -m pytest -q tests/test_errors.py tests/test_terms.py
+.venv/bin/python -m pytest -q tests/test_errors.py tests/test_terms.py tests/test_questions.py
 ```
 
-Pick what suits you. The first three need no Python.
+Pick what suits you. The first four need no Python.
 
 | What | Where | How long |
 |---|---|---|
 | **Answer a networking question** in your own words | [qa/](qa/) | 10 minutes, from the browser |
+| **Answer a question people often ask** | one JSON file | 15 minutes |
 | **Teach Vint an error message** | one JSON file | 15 minutes |
 | **Explain a notion to Vint** | one JSON file | 15 minutes |
 | **Say what it got wrong** | [an issue](https://github.com/NycolazSec/vint/issues/new) with the question and the answer | 2 minutes |
 | **Fix what it misread** | `vint/solve`, `vint/host`, `vint/diag` | an evening |
+
+## Answer a question people often ask
+
+`Can two programs use the same port?`, `why can I ping my server but not ssh to
+it?`: nothing to calculate, but an answer everyone looks for one day. Vint
+quotes the ones in [`vint/data/questions/`](vint/data/questions), one file each.
+
+1. Copy [`two-programs-one-port.json`](vint/data/questions/two-programs-one-port.json)
+   to `vint/data/questions/<your-question>.json`.
+2. Fill it in:
+
+   | Field | What goes there |
+   |---|---|
+   | `id` | the name of the file |
+   | `asks` | how the question is recognised: two to four lines, each one a list of words separated by `\|`. A question fits when **every** line has one of its words in it, in any order. Small letters, no accents; `forward*` stands for forwarded, forwarding... |
+   | `unless` | (optional) words that make it another question |
+   | `examples` | one or two real ways to ask it |
+   | `answer` | the answer itself first, in **bold**, then what to do, with the command. A list of paragraphs, 1,800 characters at most |
+   | `source` | the official pages it rests on: the RFC, the manual, the project's own documentation |
+
+   `EN` is needed, `FR` is welcome.
+3. Run `.venv/bin/python -m pytest -q tests/test_questions.py`: it checks your
+   file, and that your examples find your card and no other. No test to write.
+4. Try it, in other words than your examples: `.venv/bin/vint "the question"`.
+
+Questions still without an answer are in the
+[open issues](https://github.com/NycolazSec/vint/labels/question%20card).
 
 ## Teach Vint an error message
 
@@ -94,7 +122,7 @@ The whole suite takes about a minute with `pip install pytest-xdist`, then
 - **Answers in [qa/](qa/) are written by people**, without an AI tool or
   machine translation: the model learns from them. See
   [qa/CONTRIBUTING.md](qa/CONTRIBUTING.md).
-- For code, error messages and notions, use the tools you like, but check every fact and
+- For code, question cards, error messages and notions, use the tools you like, but check every fact and
   command against its source, and say in the pull request what you ran.
 - No real addresses, names or keys in an example: `192.0.2.0/24`,
   `198.51.100.0/24` and `203.0.113.0/24` exist for that.

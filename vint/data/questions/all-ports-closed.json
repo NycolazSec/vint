@@ -1,0 +1,32 @@
+{
+  "id": "all-ports-closed",
+  "asks": [
+    "closed",
+    "reset|ignored states|all 1000|1000 ports|all ports|tous les ports",
+    "offline|mean*|down|veut dire|signifie|eteint*|safe|online|en ligne"
+  ],
+  "unless": "filtered",
+  "examples": {
+    "EN": [
+      "nmap says all 1000 ports closed (reset), is the machine offline?"
+    ],
+    "FR": [
+      "nmap dit 1000 closed tcp ports (reset), la machine est éteinte ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No, it is on: a machine that is off answers nothing.** \"Closed (reset)\" means that something sent back a refusal for each port: the address is alive, and no program listens on the ports tested.",
+      "nmap tries the 1,000 most common TCP ports by default, out of 65,535, and no UDP. A service on an unusual port is still possible: `nmap -p- HOST` tries them all, `sudo nmap -sU --top-ports 100 HOST` the usual UDP ones.",
+      "A firewall can also send these refusals itself, so this does not prove that nothing runs on the machine."
+    ],
+    "FR": [
+      "**Non, elle est allumée : une machine éteinte ne répond rien.** « Closed (reset) » veut dire que quelque chose a renvoyé un refus pour chaque port : l'adresse est vivante, et aucun programme n'écoute sur les ports testés.",
+      "nmap essaie par défaut les 1 000 ports TCP les plus courants, sur 65 535, et aucun en UDP. Un service sur un port inhabituel reste possible : `nmap -p- MACHINE` les essaie tous, `sudo nmap -sU --top-ports 100 MACHINE` les plus courants en UDP.",
+      "Un pare-feu peut aussi envoyer ces refus lui-même : cela ne prouve donc pas que rien ne tourne sur la machine."
+    ]
+  },
+  "source": [
+    "https://nmap.org/book/man-port-scanning-basics.html"
+  ]
+}

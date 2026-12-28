@@ -1319,6 +1319,7 @@ function scanOf(text) {
 
 // ================================================================== titles: short, from the user's own words, never from the pasted data
 const TOPICS = [
+  [/^(?:draw|sketch|dessine|trace|schematise)\w*\b/, () => FR ? "Schéma réseau" : "Network diagram"],
   [/\bcve-\d{4}-\d{3,}\b/i, m => m[0].toUpperCase()],
   [/\b(?:dns|resolution de noms?|name resolution|nslookup|dig\b|resolv)/, () => FR ? "Diagnostic DNS" : "DNS diagnosis"],
   [/\bpasserelle|\bgateway\b/, f => (FR ? "Passerelle" : "Gateway") + (/\bipv6\b/.test(f.input) ? " IPv6" : " IPv4") + (/incorrect|mauvais|fausse|wrong|bad|hors du|outside/.test(f.input) ? (FR ? " incorrecte" : " misconfigured") : "")],

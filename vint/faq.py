@@ -1,0 +1,98 @@
+"""Questions people often ask, one card each in vint/data/questions, with the official page each answer rests on.
+
+"Can two programs use the same port?", "why can I ping my server but not ssh to it?": nothing is to be calculated, and
+no service's card says it. A card is found by the words of the question: each line of `asks` has to be there, in any
+order, and none of `unless`. Words and not whole sentences, so that a question put another way finds the same card; when
+two cards fit, the one that asks for more is taken, and when that does not settle it, none is.
+
+The answer is quoted as written. It is found among cards, not worked out: the page says so ("sourced")."""
+import functools
+import math
+import re
+
+from vint.family import fold
+from vint.solve.base import Solution, Statement
+
+NEAR = 0.45  # share of what the question says, by weight, that a card has to have to be offered as close to it
+MAX = 420  # letters: a long story holds the words of many cards
+ASKS = (r"\?|\b(?:hows?|whys?|whats?|which|whos?|when|wheres?|can|could|do|does|is|are|should|will|would|must|need|want|help|comment|pourquoi|quel\w*|quoi|que|qui|ou|combien|est-ce|puis-je|peut|peux|peuvent|"
+        r"dois|doit|faut|faire|aide|normal|possible|marche|serai\w*|veux|voudrais|sinon|but|mais|cannot|can't|fails?|errors?|erreur|says|dit)\b")
+
+
+def _pattern(line):
+    """"forward*|port" as a pattern: the words themselves, `*` for any ending. Signs are taken as they are."""
+    out = []
+    for w in line.split("|"):
+        p = re.escape(w).replace(r"\*", r"[\w'-]*")
+        out.append((r"(?<![\w-])" if w[:1].isalnum() else "") + p + (r"(?![\w-])" if w[-1:].isalnum() else ""))
+    return re.compile("|".join(out))
+
+
+@functools.lru_cache(maxsize=1)
+def cards():
+    from vint.without import _files
+    return [(c, [_pattern(x) for x in c["asks"]], _pattern(c["unless"]) if c.get("unless") else None) for c in _files("questions")]
+
+
+def _words(text):
+    """The words that say what a text is about, cut to five letters: "forwarded" and "forwarding" are one."""
+    from vint.cli import STOP
+    from vint.host import ask, unread
+    return {w[:5] for w in re.findall(r"[a-z][a-z0-9-]{2,}", re.sub(r"[’']", " ", fold(text))) if not (w in STOP or w in ask.FILLER or w in unread.PLAIN or w in SMALL)}
+
+
+SMALL = frozenset("but gets get got put puts wants want says asks mis ran ain isn don doesn didn couldn wouldn aren wasn ideas idea fine thing things mets met mais pas une des".split())
+
+
+@functools.lru_cache(maxsize=None)
+def _vocabulary(card, lang):
+    """The words of a card, those of its questions and of its answer."""
+    c = next(c for c, _, _ in cards() if c["id"] == card)
+    return frozenset(_words(" ".join(c["examples"].get(lang, []) + c["answer"][lang] + c["asks"]).replace("|", " ")))
+
+
+def _elsewhere(f, card, lang):
+    """Whether most of the question speaks of things the card does not: "20 computers go out through one IP and visit the
+    same website" has the words of "two websites on one address", and asks something else."""
+    said = _words(f)
+    left = said - _vocabulary(card, lang)
+    return len(left) >= 4 and 2 * len(left) > len(said)
+
+
+def near(question, lang, most=3):
+    """The questions the cards answer that share most with this one, best first: offered when none answers it."""
+    k, said = lang.upper(), _words(question)
+    if not said:
+        return []
+    known = [(c, _words(" ".join(c["examples"][k] + c["asks"]).replace("|", " "))) for c, _, _ in cards() if c["examples"].get(k) and k in c["answer"]]
+    seen = lambda w: sum(w in v for _, v in known)  # noqa: E731
+    weight = {w: math.log(1 + len(known) / (seen(w) or 1)) for w in said}  # a word no card has weighs as much as the rarest one
+    scored = sorted(((sum(weight[w] for w in said & v), len(said & v), c["examples"][k][0]) for c, v in known), key=lambda x: -x[0])
+    return [q for s, n, q in scored if n >= 2 and s >= NEAR * sum(weight.values())][:most]
+
+
+def found(question, lang):
+    """The card that answers a question, or None."""
+    f = re.sub(r"\s*\|\s*", " ", fold(question).replace("’", "'"))  # "open|filtered": two words
+    if len(f) > MAX or f.count("\n") > 6 or not re.search(ASKS, f):
+        return None
+    fits = [(len(asks), c) for c, asks, unless in cards() if lang.upper() in c["answer"] and all(p.search(f) for p in asks) and not (unless and unless.search(f))]
+    if not fits:
+        return None
+    most = max(n for n, _ in fits)
+    best = [c for n, c in fits if n == most]
+    return best[0] if len(best) == 1 and not _elsewhere(f, best[0]["id"], lang.upper()) else None
+
+
+def answer(question, lang):
+    """The Solution that quotes a card, or None."""
+    c = found(question, lang)
+    if c is None:
+        from vint.solve import figures
+        return figures.meaning(question, lang)
+    fr = lang == "fr"
+    said = [Statement("\n\n".join(c["answer"][lang.upper()]), "RETRIEVED_FACT", c["source"][0]), Statement(("\nSource : " if fr else "\nSource: ") + ", ".join(c["source"]), "RETRIEVED_FACT", c["source"][0])]
+    r = Solution("question", said, method="card", checked="quoted from the card, not worked out", lang=lang, status="sourced")
+    r.reader, r.knowledge, r.ignored = "faq", "", []
+    r.data = {"card": c["id"], "used": []}
+    return r

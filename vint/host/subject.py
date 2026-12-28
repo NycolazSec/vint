@@ -142,10 +142,14 @@ def _names():
     return _CACHE["n"]
 
 
+# "docker run -p 80:80 nginx": the command, not the API that answers on port 2375
+COMMAND = r"(?! (?:run|compose|ps|exec|pull|push|build|logs|inspect|images?|containers?|networks?|volumes?|desktop|start|stop|restart|swarm|stack|hub|file)\b)"
+
+
 def _patterns():
     """[(name, id, compiled)]: several hundred names, more than the re module keeps compiled."""
     if "p" not in _CACHE:
-        _CACHE["p"] = [(name, sid, re.compile(rf"(?<![\w-]){re.escape(name)}(?![\w-])")) for name, sid in _names()]
+        _CACHE["p"] = [(name, sid, re.compile(rf"(?<![\w-]){re.escape(name)}(?![\w-]){COMMAND if name == 'docker' else ''}")) for name, sid in _names()]
     return _CACHE["p"]
 
 

@@ -1,0 +1,31 @@
+{
+  "id": "two-sites-one-address",
+  "asks": [
+    "two|2|several|multiple|many|different|both|deux|plusieurs",
+    "website*|site*|domain*|domaine*",
+    "same|one|single|meme|seule",
+    "ip|address|adresse|443|80|port|server|serveur"
+  ],
+  "unless": "vpn|error|erreur|certificate for|slow",
+  "examples": {
+    "EN": [
+      "can I host two websites on the same public ip with port 443?"
+    ],
+    "FR": [
+      "peut-on héberger deux sites sur la même adresse IP et le port 443 ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes.** One web server listens on ports 80 and 443 and picks the site by the name the browser asks for: the `Host` header, and before it, in HTTPS, the name sent when the connection opens (SNI), which also picks the certificate.",
+      "- Both names point to the same public address in the DNS.\n- One program holds the port: nginx, Caddy, Apache or a reverse proxy, with one block per name (`server_name` in nginx).\n- If the sites run on two machines, forward 80 and 443 to the proxy only, and it passes each request on."
+    ],
+    "FR": [
+      "**Oui.** Un seul serveur web écoute sur les ports 80 et 443 et choisit le site d'après le nom que demande le navigateur : l'en-tête `Host`, et avant lui, en HTTPS, le nom envoyé à l'ouverture de la connexion (SNI), qui choisit aussi le certificat.",
+      "- Les deux noms pointent vers la même adresse publique dans le DNS.\n- Un seul programme tient le port : nginx, Caddy, Apache ou un proxy inverse, avec un bloc par nom (`server_name` dans nginx).\n- Si les sites tournent sur deux machines, redirige 80 et 443 vers le proxy seulement, et il transmet chaque demande."
+    ]
+  },
+  "source": [
+    "https://nginx.org/en/docs/http/configuring_https_servers.html#sni"
+  ]
+}

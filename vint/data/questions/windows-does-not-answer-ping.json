@@ -1,0 +1,33 @@
+{
+  "id": "windows-does-not-answer-ping",
+  "asks": [
+    "windows",
+    "ping*",
+    "can't|cannot|not|n't|pas|no|fails|allow*|enable*|autoris*|activ*|why|pourquoi"
+  ],
+  "unless": "google*|8.8.8.8|1.1.1.1|name|nom|dns|vpn|gateway|passerelle|pas d'internet|no internet",
+  "examples": {
+    "EN": [
+      "why can't I ping my windows pc from linux?",
+      "how do I allow ping on windows"
+    ],
+    "FR": [
+      "pourquoi mon PC Windows ne répond pas au ping ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Windows' firewall most likely drops the ping.** It often blocks incoming pings, above all when the network is set as Public, while letting the PC itself connect outwards: that is why it only works one way.",
+      "On the Windows PC, in an administrator PowerShell, allow ping from the local network only:\n```powershell\nNew-NetFirewallRule -DisplayName \"Allow ping (LAN)\" -Direction Inbound -Protocol ICMPv4 -IcmpType 8 -RemoteAddress LocalSubnet -Action Allow\n```",
+      "If it still fails, check that both addresses are in the same network, and `Get-NetConnectionProfile`: at home, the network should be Private."
+    ],
+    "FR": [
+      "**Le pare-feu de Windows jette sans doute le ping.** Il bloque souvent les pings qui arrivent, surtout quand le réseau est réglé sur Public, alors qu'il laisse le PC se connecter vers l'extérieur : d'où un seul sens qui marche.",
+      "Sur le PC Windows, dans un PowerShell administrateur, autorise le ping depuis le réseau local seulement :\n```powershell\nNew-NetFirewallRule -DisplayName \"Allow ping (LAN)\" -Direction Inbound -Protocol ICMPv4 -IcmpType 8 -RemoteAddress LocalSubnet -Action Allow\n```",
+      "Si cela échoue encore, vérifie que les deux adresses sont dans le même réseau, et `Get-NetConnectionProfile` : chez toi, le réseau doit être Privé."
+    ]
+  },
+  "source": [
+    "https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule"
+  ]
+}

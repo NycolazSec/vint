@@ -47,7 +47,8 @@ def read(f):
     if re.search(r"\bexpose\b", f) and re.search(BETWEEN, f) and not m:
         return "inside", None, None, None, None
     if re.search(EXPOSES, f) and re.search(r"\?|\b(?:does|do|is|est-ce|what|quoi|suffi\w*|enough)\b", f) and not m:
-        return "expose", None, None, None, None
+        n = re.search(r"\bexpose\s+(\d{2,5})\b", f)
+        return "expose", None, n.group(1) if n else None, None, None
     if re.search(WALL, f) and re.search(PUBLISHED, f) and re.search(ANYWAY, f):
         return ("firewall",) + (m.groups() if m else (None, None, None, None))
     if not m and re.search(ONLY_HERE, f) and re.search(r"\b(?:how|comment|command\w*|commande\w*|want|veux|voudrais|can i|puis-je)\b", f) and re.search(r"\bpubli|\bport|\bexpos", f):
@@ -112,10 +113,11 @@ def lines(f, fr):
                 ((f"Dans un fichier Compose : `ports: [\"{p}:{i}/udp\"]`. Sur la box et dans le pare-feu, c'est l'UDP aussi qu'il faut ouvrir." if fr else
                   f"In a Compose file: `ports: [\"{p}:{i}/udp\"]`. On the router and in the firewall, it is UDP too that has to be opened."), "RETRIEVED_FACT", SOURCE), end]
     if kind == "expose":
+        e = port or "3000"
         return [(("**Non** : `EXPOSE` dit sur quel port le conteneur écoute, il ne le publie pas. C'est une note pour qui lance l'image." if fr else
                   "**No**: `EXPOSE` says which port the container listens on, it does not publish it. It is a note for whoever runs the image."), "RETRIEVED_FACT", DOCKERFILE),
-                (("Pour ouvrir le port sur ta machine : `docker run -p 3000:3000 IMAGE`, ou `-p 127.0.0.1:3000:3000` pour elle seule. Le premier nombre est celui de la machine." if fr else
-                  "To open the port on your machine: `docker run -p 3000:3000 IMAGE`, or `-p 127.0.0.1:3000:3000` for that machine alone. The first number is the machine's."), "RETRIEVED_FACT", SOURCE),
+                ((f"Pour ouvrir le port sur ta machine : `docker run -p {e}:{e} IMAGE`, ou `-p 127.0.0.1:{e}:{e}` pour elle seule. Le premier nombre est celui de la machine." if fr else
+                  f"To open the port on your machine: `docker run -p {e}:{e} IMAGE`, or `-p 127.0.0.1:{e}:{e}` for that machine alone. The first number is the machine's."), "RETRIEVED_FACT", SOURCE),
                 (("Source : " if fr else "Source: ") + DOCKERFILE, "RETRIEVED_FACT", DOCKERFILE)]
     if kind == "sides":
         same = p == i

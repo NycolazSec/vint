@@ -1,0 +1,32 @@
+{
+  "id": "route-metric",
+  "asks": [
+    "metric|metrique",
+    "route|default via|ip route|routing|routage|gateway|dev",
+    "mean*|what|how|lower|higher|veut dire|quoi|signifie|sert|change"
+  ],
+  "unless": "ospf|eigrp|bgp|rip|cost|administrative",
+  "examples": {
+    "EN": [
+      "what does metric 100 mean in ip route?"
+    ],
+    "FR": [
+      "dans ip route, metric 100 ça veut dire quoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The route's rank when several lead to the same place: the lowest number wins.** Alone, it changes nothing: with one default route, `metric 100` or `metric 600` are the same.",
+      "Example, a laptop on cable and Wi-Fi: `default via 192.168.1.1 dev enp3s0 metric 100` and `default via 192.168.1.1 dev wlp2s0 metric 600`. Traffic leaves by cable; unplug it, and the Wi-Fi takes over. NetworkManager gives these numbers by itself, lower for cable.",
+      "It only settles ties: a more precise route (`/24` against `default`) wins whatever its metric. To see which one is taken: `ip route get 8.8.8.8`."
+    ],
+    "FR": [
+      "**Le rang de la route quand plusieurs mènent au même endroit : le plus petit nombre gagne.** Seule, elle ne change rien : avec une seule route par défaut, `metric 100` ou `metric 600`, c'est pareil.",
+      "Exemple, un portable en câble et en Wi-Fi : `default via 192.168.1.1 dev enp3s0 metric 100` et `default via 192.168.1.1 dev wlp2s0 metric 600`. Le trafic sort par le câble ; débranche-le, et le Wi-Fi prend le relais. NetworkManager donne ces nombres tout seul, plus petits pour le câble.",
+      "Elle ne départage que les égalités : une route plus précise (`/24` face à `default`) gagne quelle que soit sa métrique. Pour voir laquelle est prise : `ip route get 8.8.8.8`."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man8/ip-route.8.html"
+  ]
+}

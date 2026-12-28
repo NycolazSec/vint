@@ -1,0 +1,33 @@
+{
+  "id": "external-and-internal-port",
+  "asks": [
+    "port|ports",
+    "external|externe|wan port|outside port|exterieur",
+    "internal|interne|lan port|inside port|interieur",
+    "difference|mean*|forward*|redirig*|redirection*|router|box|c'est quoi|which|lequel|nat"
+  ],
+  "unless": "error|erreur|only|dns|ip address*",
+  "examples": {
+    "EN": [
+      "what is the difference between external port and internal port in port forwarding?"
+    ],
+    "FR": [
+      "redirection de ports : c'est quoi la différence entre port externe et port interne ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**External port: the one people outside use. Internal port: the one your machine listens on.** The router receives on the first and passes to the second.",
+      "Example: external 2222, internal 22, to `192.168.1.20`. From outside, `ssh -p 2222 user@YOUR_PUBLIC_ADDRESS` reaches SSH on port 22 of that machine. At home, it is still `ssh user@192.168.1.20`.",
+      "Most of the time both are the same. They differ when two machines offer the same service: one external port each (8081 and 8082), the same internal one (80)."
+    ],
+    "FR": [
+      "**Port externe : celui qu'on utilise de l'extérieur. Port interne : celui sur lequel ta machine écoute.** La box reçoit sur le premier et transmet au second.",
+      "Exemple : externe 2222, interne 22, vers `192.168.1.20`. De l'extérieur, `ssh -p 2222 utilisateur@TON_ADRESSE_PUBLIQUE` arrive sur le SSH, port 22, de cette machine. Chez toi, c'est toujours `ssh utilisateur@192.168.1.20`.",
+      "Le plus souvent, les deux sont les mêmes. Ils diffèrent quand deux machines offrent le même service : un port externe chacune (8081 et 8082), le même port interne (80)."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc3022"
+  ]
+}

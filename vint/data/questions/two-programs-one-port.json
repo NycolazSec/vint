@@ -1,0 +1,33 @@
+{
+  "id": "two-programs-one-port",
+  "asks": [
+    "two|both|2|several|multiple|deux|plusieurs",
+    "app*|program*|service*|process*|application*|logiciel*|appli*|container*|conteneur*",
+    "same|one|meme|seul",
+    "port|ports"
+  ],
+  "unless": "router|box|forward*|redirig*|public|website*|site*|443",
+  "examples": {
+    "EN": [
+      "can two programs use the same port?"
+    ],
+    "FR": [
+      "deux programmes peuvent utiliser le même port ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Not on the same address with the same protocol.** The second one to start gets \"address already in use\". What sets a place apart is the protocol, the address and the port together, so these can live side by side:",
+      "- TCP 53 and UDP 53: two protocols.\n- `127.0.0.1:8080` and `192.168.1.20:8080`: two addresses of the machine. But `0.0.0.0:8080` takes them all.\n- Two containers that listen on 80, published on 8081 and 8082: each container has its own network.",
+      "To see who holds a port: `sudo ss -ltnup 'sport = :8080'`. To share port 80 or 443 between websites, put one reverse proxy in front."
+    ],
+    "FR": [
+      "**Pas sur la même adresse avec le même protocole.** Le second à démarrer reçoit « address already in use ». Ce qui distingue une place, c'est le protocole, l'adresse et le port ensemble ; ceux-ci peuvent donc cohabiter :",
+      "- TCP 53 et UDP 53 : deux protocoles.\n- `127.0.0.1:8080` et `192.168.1.20:8080` : deux adresses de la machine. Mais `0.0.0.0:8080` les prend toutes.\n- Deux conteneurs qui écoutent sur 80, publiés sur 8081 et 8082 : chaque conteneur a son propre réseau.",
+      "Pour voir qui tient un port : `sudo ss -ltnup 'sport = :8080'`. Pour partager le port 80 ou 443 entre des sites, mets un proxy inverse devant."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man2/bind.2.html"
+  ]
+}

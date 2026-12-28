@@ -1,0 +1,32 @@
+{
+  "id": "container-port-not-published",
+  "asks": [
+    "docker ps|docker container ls",
+    "80/tcp|port*",
+    "without|no arrow|only shows|just shows|sans|fleche|arrow|juste|seulement|no 0.0.0.0|not mapped|empty|vide"
+  ],
+  "unless": "->|ufw|firewall*",
+  "examples": {
+    "EN": [
+      "docker ps shows 80/tcp without an arrow, how do I open the site?"
+    ],
+    "FR": [
+      "docker ps affiche 80/tcp sans flèche, comment j'accède au site ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The port is not published**: `80/tcp` alone says which port the image declares, not one that is open on your machine. A published port is shown with an arrow, `0.0.0.0:8080->80/tcp`.",
+      "A published port is set when the container is created, so create it again:\n```bash\ndocker run -d -p 8080:80 IMAGE\n```\nthen open `http://localhost:8080`. In a Compose file: `ports: [\"8080:80\"]`, then `docker compose up -d`.",
+      "For this machine alone: `-p 127.0.0.1:8080:80`. Data kept in the container and not in a volume is lost with it: check before you delete the old one."
+    ],
+    "FR": [
+      "**Le port n'est pas publié** : `80/tcp` tout seul dit quel port l'image déclare, pas un port ouvert sur ta machine. Un port publié s'affiche avec une flèche, `0.0.0.0:8080->80/tcp`.",
+      "Un port se publie à la création du conteneur, il faut donc le recréer :\n```bash\ndocker run -d -p 8080:80 IMAGE\n```\npuis ouvrir `http://localhost:8080`. Dans un fichier Compose : `ports: [\"8080:80\"]`, puis `docker compose up -d`.",
+      "Pour cette machine seulement : `-p 127.0.0.1:8080:80`. Ce qui est gardé dans le conteneur et non dans un volume est perdu avec lui : vérifie avant de supprimer l'ancien."
+    ]
+  },
+  "source": [
+    "https://docs.docker.com/engine/network/port-publishing/"
+  ]
+}

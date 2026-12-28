@@ -1,0 +1,33 @@
+{
+  "id": "port-test-and-certificate",
+  "asks": [
+    "succeeded|connected|open|nc|telnet|reussi*",
+    "443|https|tls|ssl",
+    "cert*|certificate|certificat*|tls|ssl",
+    "good|valid|ok|mean*|working|valide|bon|veut dire|marche"
+  ],
+  "unless": "acme|letsencrypt|let's encrypt|renew*|port 80|expired|expire|localhost",
+  "examples": {
+    "EN": [
+      "nc says 443 succeeded, does it mean the certificate is valid?"
+    ],
+    "FR": [
+      "nc dit succeeded sur le port 443, le certificat est donc bon ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No, it only proves that something accepts TCP connections on 443.** The certificate comes after, in the TLS exchange, which `nc` does not do.",
+      "Check it with a program that does:\n```bash\ncurl -vI https://NAME\nopenssl s_client -connect NAME:443 -servername NAME </dev/null | openssl x509 -noout -subject -issuer -dates\n```",
+      "`curl` checks the three things that count: the name, the dates, and an issuer it trusts. Use the name and not the address: a certificate is nearly always made for a name."
+    ],
+    "FR": [
+      "**Non, cela prouve seulement que quelque chose accepte les connexions TCP sur 443.** Le certificat vient après, dans l'échange TLS, que `nc` ne fait pas.",
+      "Vérifie-le avec un programme qui le fait :\n```bash\ncurl -vI https://NOM\nopenssl s_client -connect NOM:443 -servername NOM </dev/null | openssl x509 -noout -subject -issuer -dates\n```",
+      "`curl` contrôle les trois choses qui comptent : le nom, les dates, et une autorité à laquelle il fait confiance. Utilise le nom et pas l'adresse : un certificat est presque toujours fait pour un nom."
+    ]
+  },
+  "source": [
+    "https://docs.openssl.org/master/man1/openssl-s_client/"
+  ]
+}

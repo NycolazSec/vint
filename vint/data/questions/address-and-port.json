@@ -1,0 +1,32 @@
+{
+  "id": "address-and-port",
+  "asks": [
+    "ip|ip address|adresse ip|address|adresse",
+    "port",
+    "difference|vs|versus"
+  ],
+  "unless": "external|internal|externe|interne|mac|public|private|publique|privee|dynamic|static",
+  "examples": {
+    "EN": [
+      "what is the difference between an ip address and a port?"
+    ],
+    "FR": [
+      "c'est quoi la différence entre une adresse IP et un port ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The address finds the machine, the port finds the program on it.** `192.168.1.20:22` is the program that listens on port 22, SSH as a rule, of the machine `192.168.1.20`.",
+      "One address has 65,535 TCP ports and as many UDP ones, so the same machine can offer a website (443), SSH (22) and a game at the same time. When you open `https://SERVER`, the browser adds `:443` by itself.",
+      "That is why a firewall rule names both: which machines may come (addresses), and to which program (port)."
+    ],
+    "FR": [
+      "**L'adresse trouve la machine, le port trouve le programme dessus.** `192.168.1.20:22`, c'est le programme qui écoute sur le port 22, SSH en général, de la machine `192.168.1.20`.",
+      "Une adresse a 65 535 ports TCP et autant en UDP : la même machine peut donc offrir un site (443), SSH (22) et un jeu en même temps. Quand tu ouvres `https://SERVEUR`, le navigateur ajoute `:443` tout seul.",
+      "C'est pourquoi une règle de pare-feu nomme les deux : quelles machines peuvent venir (adresses), et vers quel programme (port)."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc6335"
+  ]
+}

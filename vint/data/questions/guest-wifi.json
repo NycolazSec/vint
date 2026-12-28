@@ -1,0 +1,32 @@
+{
+  "id": "guest-wifi",
+  "asks": [
+    "guest*|invite*",
+    "wifi|wi-fi|network|reseau|ssid",
+    "internet|lan|local|isolat*|separat*|access*|acces|devices|appareils|isole*"
+  ],
+  "unless": "vlan 10|tag|tagged|untagged|trunk|cast*|chromecast|proxmox|password|mot de passe",
+  "examples": {
+    "EN": [
+      "how do I give guests wifi with internet but no access to my local network?"
+    ],
+    "FR": [
+      "je veux un wifi invité avec Internet mais sans accès à mon réseau local"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Turn on your router's guest network**: this is what it is for. Its devices get addresses apart, go out to the internet, and are refused towards yours.",
+      "1. On the router's Wi-Fi page, enable the guest network, with its own name and password (WPA2 or WPA3).\n2. Look for an option such as \"allow guests to access the local network\" and leave it **off**. If there is one called \"client isolation\", turn it on: guests do not see each other either.\n3. Test it with a phone on that Wi-Fi: a website must open, your NAS and the router's admin page must not. From a laptop, `tcpcat 192.168.1.0/24 --top-ports 20` (with your range) should find nothing.",
+      "Without that option, it takes a router or an access point with VLANs: one for guests, and a rule that refuses it towards private addresses while leaving the internet open. The guests still need DHCP and DNS from the router: allow those two."
+    ],
+    "FR": [
+      "**Active le réseau invité de ta box** : il sert à cela. Ses appareils reçoivent des adresses à part, sortent vers Internet, et sont refusés vers les tiens.",
+      "1. Sur la page Wi-Fi de la box, active le réseau invité, avec son propre nom et son mot de passe (WPA2 ou WPA3).\n2. Cherche une option du genre « autoriser les invités à accéder au réseau local » et laisse-la **désactivée**. S'il y a « isolation des clients », active-la : les invités ne se voient pas non plus entre eux.\n3. Teste avec un téléphone sur ce Wi-Fi : un site doit s'ouvrir, ton NAS et la page d'administration de la box non. Depuis un portable, `tcpcat 192.168.1.0/24 --top-ports 20` (avec ta plage) ne doit rien trouver.",
+      "Sans cette option, il faut un routeur ou un point d'accès avec des VLAN : un pour les invités, et une règle qui le refuse vers les adresses privées en laissant Internet ouvert. Les invités ont quand même besoin du DHCP et du DNS du routeur : autorise ces deux-là."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1918"
+  ]
+}

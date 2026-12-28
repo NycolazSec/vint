@@ -13,7 +13,16 @@
     "port filtre",
     "ports filtres",
     "tcp filtered",
-    "udp filtered"
+    "udp filtered",
+    "filtered mean",
+    "mean filtered",
+    "filtered tcp ports",
+    "filtered udp ports",
+    "filtered in nmap",
+    "ports filtered",
+    "filtered (no-response)",
+    "filtered veut dire",
+    "veut dire filtered"
   ],
   "name": {
     "EN": "A port shown as \"filtered\"",

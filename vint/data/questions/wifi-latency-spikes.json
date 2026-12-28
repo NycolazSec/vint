@@ -1,0 +1,34 @@
+{
+  "id": "wifi-latency-spikes",
+  "asks": [
+    "wifi|wi-fi",
+    "ping|latency|latence|lag*|spike*|ms",
+    "ethernet|cable|wired|router|box|gateway|spike*|pics|monte|jitter|sometimes|de temps en temps"
+  ],
+  "unless": "speed only|mb/s|mbps|calcul*|average|moyenne",
+  "examples": {
+    "EN": [
+      "my ping spikes on wifi but not on ethernet, is it the router?"
+    ],
+    "FR": [
+      "mon ping monte à 300 ms en wifi et pas en câble, ça vient de la box ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Ping the router and the internet at the same time, over Wi-Fi: the first tells on the radio.** In two windows:",
+      "```bash\nping 192.168.1.1\nping 1.1.1.1\n```\n(with your router's address)",
+      "- **Both spike together**: it is the Wi-Fi between you and the router. The cable being steady says the same.\n- **Only the second spikes**: the line or the provider, often while something uploads.\n- **Try again one metre from the router**: if the spikes go away, it is distance or walls; if not, interference, or the computer's own card saving power or looking for networks.",
+      "What helps most: the 5 GHz band, a less crowded channel, no power saving on the Wi-Fi card, and the cable for games and calls."
+    ],
+    "FR": [
+      "**Fais un ping vers la box et vers Internet en même temps, en Wi-Fi : le premier dénonce la radio.** Dans deux fenêtres :",
+      "```bash\nping 192.168.1.1\nping 1.1.1.1\n```\n(avec l'adresse de ta box)",
+      "- **Les deux montent ensemble** : c'est le Wi-Fi entre toi et la box. Le câble stable dit la même chose.\n- **Seul le second monte** : la ligne ou l'opérateur, souvent pendant un envoi de fichiers.\n- **Recommence à un mètre de la box** : si les pics disparaissent, c'est la distance ou les murs ; sinon, des interférences, ou la carte de l'ordinateur qui économise l'énergie ou cherche des réseaux.",
+      "Ce qui aide le plus : la bande des 5 GHz, un canal moins encombré, pas d'économie d'énergie sur la carte Wi-Fi, et le câble pour les jeux et les appels."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man8/ping.8.html"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "two-routers-in-a-row",
+  "asks": [
+    "two routers|2 routers|own router|second router|another router|isp modem|isp router|modem router|deux box|deux routeurs|mon routeur derriere|double nat|my router behind|routeur derriere",
+    "forward*|port*|which one|lequel|redirig*|bridge mode|mode bridge|double nat"
+  ],
+  "unless": "extend|repeater|wifi signal|access point|point d'acces|192.168.0.*|fail over",
+  "examples": {
+    "EN": [
+      "ISP modem router plus my own router, on which one do I forward ports?"
+    ],
+    "FR": [
+      "j'ai mon routeur derrière la box, sur lequel je redirige les ports ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**On both, or better, make one of them stop routing.** With two routers in a row, a connection from the internet meets the first, then the second: each has to pass it on (\"double NAT\").",
+      "Three ways, the cleanest first:\n1. **Bridge mode on the provider's box**: your router gets the public address and is the only place to forward.\n2. **Your router as a simple access point**: the box does everything, you forward there.\n3. **Two forwards**: on the box, the port to your router's address (its WAN address); on your router, the same port to the machine.",
+      "To know whether you are in this case, look at the internet (WAN) address on your router's page: a private one (192.168.x.x, 10.x.x.x) means that another router is in front."
+    ],
+    "FR": [
+      "**Sur les deux, ou mieux, fais en sorte qu'un seul route.** Avec deux routeurs à la suite, une connexion venue d'Internet rencontre le premier, puis le second : chacun doit la transmettre (« double NAT »).",
+      "Trois façons, la plus propre d'abord :\n1. **La box en mode bridge** : ton routeur reçoit l'adresse publique, et c'est le seul endroit où rediriger.\n2. **Ton routeur en simple point d'accès** : la box fait tout, tu rediriges là.\n3. **Deux redirections** : sur la box, le port vers l'adresse de ton routeur (son adresse WAN) ; sur ton routeur, le même port vers la machine.",
+      "Pour savoir si tu es dans ce cas, regarde l'adresse Internet (WAN) sur la page de ton routeur : une adresse privée (192.168.x.x, 10.x.x.x) veut dire qu'un autre routeur est devant."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc3022"
+  ]
+}

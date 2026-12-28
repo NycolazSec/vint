@@ -15,7 +15,7 @@ The service of a short follow-up ("c'est risqué ?", "comment je le protège ?")
 import re
 
 from vint.family import fold
-from vint.host import ask, conf, docker, knowable, listening, look, manage, names, overlap, subject, tunnel, unread, verdict, wall, wan
+from vint.host import ask, blocked, conf, docker, knowable, listening, look, manage, names, overlap, sockets, subject, tunnel, unread, verdict, wall, wan
 from vint.solve.base import Solution, Statement
 from vint.without import error_of
 
@@ -49,13 +49,28 @@ def read(question, history=(), lang="fr"):
     return r
 
 
+def pasted(question, lang="fr"):
+    """A line of ss or netstat (sockets.py), or of a firewall's log (blocked.py), with a question on it, or None. Never raises."""
+    if len(question) > 900:
+        return None
+    try:
+        got = sockets.lines(question, fold(question), lang == "fr") or blocked.lines(question, fold(question), lang == "fr")
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        return None
+    if got is None:
+        return None
+    r = _solution("guided", got, method="pasted line")
+    r.lang, r.reader, r.kind, r.knowledge, r.ignored, r.data = lang, "host", "host", "", [], {"used": []}
+    return r
+
+
 def comes_first(question):
     """Whether a reader of this package has to see the question before the calculations and the troubleshooting do: the
     ranges of two networks, a port mapping and a listening address are written like the settings of one machine."""
     f = fold(question.strip())
     if not f or len(f) > 260 or "\n" in f or re.search(SETTINGS_GIVEN, f):
         return False
-    return overlap.read(f) is not None or listening.read(f) is not None or tunnel.lines(f, True) is not None or (docker.read(f) or ("",))[0] in ("sides", "expose", "inside", "outside", "address", "udp")
+    return overlap.read(f) is not None or overlap.two(f, True) is not None or listening.read(f) is not None or tunnel.lines(f, True) is not None or (docker.read(f) or ("",))[0] in ("sides", "expose", "inside", "outside", "address", "udp")
 
 
 def answer(question, history=(), lang="fr"):
@@ -67,7 +82,7 @@ def answer(question, history=(), lang="fr"):
         return None  # an address with its gateway or its mask: a configuration to check (vint/diag)
     alone = subject.read(q, history, inherit=False)
     subj = subject.read(q, history) if len(f.split()) <= 14 else alone
-    for reader in (_nobody, _proved, _look, _rules, _setting, _unknowable, _verdict, _protect, _told):
+    for reader in (_nobody, _proved, _ports_of, _look, _rules, _setting, _unknowable, _verdict, _protect, _told):
         r = reader(q, f, subj, history, fr)
         if r is not None:
             r.lang, r.reader, r.kind = lang, "host", "host"
@@ -86,6 +101,36 @@ def _solution(status, statements, **kw):
     s = Solution("host", [Statement(*x) if isinstance(x, tuple) else x for x in statements if x], **kw)
     s.status = status
     return s
+
+
+# ------------------------------------------------------------------ the ports of a service
+WHICH_PORTS = (r"\b(?:what|which|whats|quels?|quelles?)\b[^.?!]{0,12}\bports?\b[^?!]{0,60}\b(?:forward\w*|open\w*|need\w*|require\w*|ouvr\w*|redirig\w*|faut|besoin)\b"
+               r"|\b(?:forward\w*|open\w*|ouvr\w*|redirig\w*)\b[^.?!]{0,30}\b(?:what|which|quels?)\b[^.?!]{0,10}\bports?\b|\bports?\b[^.?!]{0,20}\b(?:to forward|to open|a ouvrir|a rediriger)\b")
+
+
+def _ports_of(q, f, subj, history, fr):
+    """"Hosting a Valheim server, which ports do I forward?": the ports of its card, with their protocol, and where to open them."""
+    s = subj.one
+    if s is None or s.entry is None or s.said_port or subj.earlier or not re.search(WHICH_PORTS, f) or len(subj.services) != 1 or ask.tool(f)[1] or re.search(r"\bclos\w*|\bferm\w*|\bblock\w*|\bbloqu\w*|\bdocker\b|\bcontainers?\b|\bconteneurs?\b", f):
+        return None
+    e, lang, k = s.entry, "fr" if fr else "en", "FR" if fr else "EN"
+    ports = [(p, "tcp") for p in e["Ports"] or []] + [(p, "udp") for p in e["UDP"] or []]
+    if not ports or len(ports) > 8:
+        return None
+    name, listed = s.name(lang), ", ".join(f"{p}/{x}" for p, x in ports)
+    away = e["Exposure"] == "private"
+    hint = (e.get("Hint") or {}).get(k) or ""
+    out = [(f"**{name}** : **{listed}**." if fr else f"**{name}**: **{listed}**.", "RETRIEVED_FACT", e["ID"])]
+    if away:
+        out.append(((f"**Mais n'en redirige aucun depuis Internet** : {e['Why'][k]} " if fr else f"**But forward none of them from the internet**: {e['Why'][k]} ") + hint, "RETRIEVED_FACT", e["ID"]))
+    else:
+        rules = "\n".join(f"sudo ufw allow {p}/{x}" for p, x in ports)
+        out.append(((f"1. Sur la box, redirige ces ports, avec ce protocole, vers l'adresse privée de la machine (réserve-la pour qu'elle ne change pas).\n2. Dans le pare-feu de la machine, par exemple avec ufw :\n" if fr else
+                     f"1. On the router, forward these ports, with this protocol, to the machine's private address (reserve it so that it does not change).\n2. In the machine's own firewall, with ufw for instance:\n") + _code(rules.split("\n")), "INFERRED"))
+        out.append(((f"Ce sont les ports par défaut : si tu les as changés dans les réglages, prends les tiens. {hint}" if fr else f"These are the default ports: if you changed them in the settings, use yours. {hint}").strip(), "RETRIEVED_FACT", e["ID"]))
+    r = _solution("guided", out, method="ports of a service")
+    r.data = {"ports": e["ID"]}
+    return r
 
 
 # ------------------------------------------------------------------ firewall rules

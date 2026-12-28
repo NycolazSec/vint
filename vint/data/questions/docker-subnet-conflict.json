@@ -1,0 +1,36 @@
+{
+  "id": "docker-subnet-conflict",
+  "asks": [
+    "docker",
+    "172.17*|172.18*|172.19*|172.2*|subnet|network range|plage|sous-reseau|bridge",
+    "vpn|conflict*|overlap*|conflit*|chevauch*|can't reach|cannot reach|clash*|joindre|joins plus|same range|meme plage",
+    "change*|how|fix*|comment|move|avoid*|modifi*|evit*|corrig*|why|pourquoi"
+  ],
+  "unless": "by name|par leur nom|par son nom",
+  "examples": {
+    "EN": [
+      "docker's 172.17.0.0/16 network conflicts with my work vpn, how do I change it?"
+    ],
+    "FR": [
+      "le réseau 172.17.0.0/16 de docker est en conflit avec mon VPN, comment le changer ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Two routes lead to the same addresses**: your machine now believes 172.17.x.x is Docker's own network, and no longer sends that traffic to the VPN. Give Docker another range.",
+      "In `/etc/docker/daemon.json` (Docker Desktop: Settings, Docker Engine), with a range that neither your home nor the VPN uses, here an example:\n```json\n{\n  \"bip\": \"10.200.0.1/24\",\n  \"default-address-pools\": [{\"base\": \"10.201.0.0/16\", \"size\": 24}]\n}\n```",
+      "`bip` moves the default network, `default-address-pools` the ones Docker creates later. Then `sudo systemctl restart docker`, which stops the running containers. Networks that already exist keep their range: delete and create them again (`docker compose down`, then `up -d`).",
+      "Check with `ip route`: the ranges of the VPN must no longer point to `docker0` or `br-…`."
+    ],
+    "FR": [
+      "**Deux routes mènent aux mêmes adresses** : ta machine croit maintenant que 172.17.x.x est le réseau de Docker, et n'envoie plus ce trafic au VPN. Donne une autre plage à Docker.",
+      "Dans `/etc/docker/daemon.json` (Docker Desktop : Settings, Docker Engine), avec une plage que ni chez toi ni le VPN n'utilisent, ici un exemple :\n```json\n{\n  \"bip\": \"10.200.0.1/24\",\n  \"default-address-pools\": [{\"base\": \"10.201.0.0/16\", \"size\": 24}]\n}\n```",
+      "`bip` déplace le réseau par défaut, `default-address-pools` ceux que Docker créera ensuite. Puis `sudo systemctl restart docker`, qui arrête les conteneurs en cours. Les réseaux déjà créés gardent leur plage : supprime-les et recrée-les (`docker compose down`, puis `up -d`).",
+      "Vérifie avec `ip route` : les plages du VPN ne doivent plus pointer vers `docker0` ou `br-…`."
+    ]
+  },
+  "source": [
+    "https://docs.docker.com/engine/network/drivers/bridge/",
+    "https://docs.docker.com/engine/network/"
+  ]
+}

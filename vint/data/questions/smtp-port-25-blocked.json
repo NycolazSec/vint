@@ -1,0 +1,34 @@
+{
+  "id": "smtp-port-25-blocked",
+  "asks": [
+    "25",
+    "smtp|mail*|email*|e-mail*|postfix|courriel*|port 25 sortant|outgoing port 25|outbound port 25|port 25 outbound",
+    "timeout|times out|timed out|block*|outgoing|outbound|can't send|cannot send|sortant|bloque*|delai|marche pas|not working"
+  ],
+  "unless": "incoming|receive|recevoir",
+  "examples": {
+    "EN": [
+      "outgoing smtp on port 25 times out on my vps, why?"
+    ],
+    "FR": [
+      "le port 25 sortant est bloqué sur mon VPS, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Most likely your hosting provider blocks it**, to hold back spam: many do so by default on new servers, and your own firewall has nothing to do with it. Amazon EC2 and Hetzner Cloud say so in their documentation.",
+      "To check: `nc -vz -w 5 SOME_MAIL_SERVER 25`, then the same with 587. If 587 connects and 25 does not, it is that block.",
+      "- **To send mail from your applications**, go through a mail service on port 587, with a login: it is the port made for that, and rarely blocked.\n- **To run a mail server**, ask the provider to open port 25; most want a reason, some want an older account. You will also need a reverse DNS name, SPF, DKIM and DMARC, or your messages land in spam."
+    ],
+    "FR": [
+      "**Ton hébergeur le bloque très probablement**, pour freiner les courriels indésirables : beaucoup le font par défaut sur les nouveaux serveurs, et ton propre pare-feu n'y est pour rien. Amazon EC2 et Hetzner Cloud le disent dans leur documentation.",
+      "Pour vérifier : `nc -vz -w 5 UN_SERVEUR_DE_COURRIEL 25`, puis la même chose avec 587. Si 587 se connecte et 25 non, c'est ce blocage.",
+      "- **Pour envoyer du courriel depuis tes applications**, passe par un service d'envoi sur le port 587, avec un identifiant : c'est le port fait pour cela, et il est rarement bloqué.\n- **Pour tenir un serveur de courriel**, demande à l'hébergeur d'ouvrir le port 25 ; la plupart veulent une raison, certains un compte plus ancien. Il faudra aussi un nom inverse (reverse DNS), SPF, DKIM et DMARC, sinon tes messages finissent dans les indésirables."
+    ]
+  },
+  "source": [
+    "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-resource-limits.html",
+    "https://docs.hetzner.com/cloud/servers/faq/",
+    "https://www.rfc-editor.org/rfc/rfc6409"
+  ]
+}

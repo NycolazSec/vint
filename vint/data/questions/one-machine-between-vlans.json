@@ -1,0 +1,35 @@
+{
+  "id": "one-machine-between-vlans",
+  "asks": [
+    "vlan*",
+    "only|just|single|juste|seulement|uniquement|que mon|one",
+    "access*|reach*|allow*|autoris*|acced*|joindre",
+    "pc|machine|host|device|computer|ordinateur|appareil|poste"
+  ],
+  "unless": "trunk|tagged|untagged|cast*|cisco|access-list|acl",
+  "examples": {
+    "EN": [
+      "how do I allow only my pc on vlan 10 to reach vlan 20?"
+    ],
+    "FR": [
+      "VLAN 10 et VLAN 20 : comment autoriser juste mon PC à accéder au VLAN 20 ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**On the router that joins the two VLANs, three rules in this order.** The switch keeps them apart; whoever routes between them decides what passes.",
+      "1. Allow what belongs to connections already accepted (the replies).\n2. Allow your PC's address, alone, to VLAN 20.\n3. Refuse the rest between the two, both ways.",
+      "With nftables, on a Linux router whose interfaces are `vlan10` and `vlan20`, in the chain that filters `forward`:\n```\nct state established,related accept\niifname \"vlan10\" oifname \"vlan20\" ip saddr 192.168.10.50 accept\niifname \"vlan10\" oifname \"vlan20\" drop\niifname \"vlan20\" oifname \"vlan10\" drop\n```",
+      "Give the PC a fixed address (a reservation in the DHCP), since the rule rests on it. An address can be borrowed by another machine of VLAN 10: for something sensitive, add a login or a VPN. Then test from the PC, and from another machine of VLAN 10 that must fail."
+    ],
+    "FR": [
+      "**Sur le routeur qui relie les deux VLAN, trois règles dans cet ordre.** Le switch les sépare ; celui qui route entre eux décide de ce qui passe.",
+      "1. Autorise ce qui appartient à des connexions déjà acceptées (les réponses).\n2. Autorise l'adresse de ton PC, elle seule, vers le VLAN 20.\n3. Refuse le reste entre les deux, dans les deux sens.",
+      "Avec nftables, sur un routeur Linux dont les interfaces sont `vlan10` et `vlan20`, dans la chaîne qui filtre `forward` :\n```\nct state established,related accept\niifname \"vlan10\" oifname \"vlan20\" ip saddr 192.168.10.50 accept\niifname \"vlan10\" oifname \"vlan20\" drop\niifname \"vlan20\" oifname \"vlan10\" drop\n```",
+      "Donne une adresse fixe au PC (une réservation dans le DHCP), puisque la règle repose dessus. Une autre machine du VLAN 10 peut emprunter son adresse : pour quelque chose de sensible, ajoute un mot de passe ou un VPN. Teste ensuite depuis le PC, puis depuis une autre machine du VLAN 10, qui doit échouer."
+    ]
+  },
+  "source": [
+    "https://wiki.nftables.org/wiki-nftables/index.php/Quick_reference-nftables_in_10_minutes"
+  ]
+}
