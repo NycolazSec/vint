@@ -3,7 +3,7 @@
   "asks": [
     "fresh|new|brand new|just got|neuf|nouveau|nouvel|just rented|viens de louer|viens de prendre",
     "vps|server|serveur|ubuntu|debian",
-    "port*|firewall|pare-feu|secure|securis*|lock*"
+    "port*|firewall|pare-feu|lock*"
   ],
   "unless": "game|minecraft|forward*|redirig*|windows|mail|smtp|outgoing|times out|timeout|error|timed out|refused",
   "examples": {

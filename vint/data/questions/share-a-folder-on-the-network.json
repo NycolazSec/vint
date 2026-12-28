@@ -1,0 +1,36 @@
+{
+  "id": "share-a-folder-on-the-network",
+  "asks": [
+    "share|sharing|partager|partage",
+    "folder*|file|files|dossier*|fichier*|directory",
+    "network|reseau|computers|ordinateurs|two pc*|deux pc|pc|lan|home|maison|windows|mac|linux"
+  ],
+  "unless": "internet|outside|exterieur|error|erreur|denied|refuse*|not|pas|but|mais|why|pourquoi|slow|lent*|docker|vpn|port|ports|safe*|vlan*|disappear*|see",
+  "examples": {
+    "EN": [
+      "how do I share a folder on my home network?"
+    ],
+    "FR": [
+      "comment partager un dossier sur le réseau ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**With the sharing built into the system (SMB): Windows, macOS and Linux all speak it.**",
+      "- **Windows**: right-click the folder, Properties, Sharing. The network has to be set to \"Private\".\n- **macOS**: System Settings, General, Sharing, File Sharing, then add the folder. For a Windows computer, turn on SMB for the account in the options.\n- **Linux**: `sudo apt install samba`, a block for the folder in `/etc/samba/smb.conf`, then `sudo smbpasswd -a NAME` and `sudo systemctl restart smbd`.",
+      "**From the other computer**: `\\\\192.168.1.20\\NAME` in the Windows file explorer, `smb://192.168.1.20` in the Finder (Go, Connect to Server) or in the Linux file manager.",
+      "Give access to named accounts with a password, not to everyone. And **never open port 445 to the internet**: from outside, go through a VPN."
+    ],
+    "FR": [
+      "**Avec le partage intégré au système (SMB) : Windows, macOS et Linux le parlent tous.**",
+      "- **Windows** : clic droit sur le dossier, Propriétés, Partage. Le réseau doit être réglé sur « Privé ».\n- **macOS** : Réglages Système, Général, Partage, Partage de fichiers, puis ajoute le dossier. Pour un ordinateur Windows, active SMB pour le compte dans les options.\n- **Linux** : `sudo apt install samba`, un bloc pour le dossier dans `/etc/samba/smb.conf`, puis `sudo smbpasswd -a NOM` et `sudo systemctl restart smbd`.",
+      "**Depuis l'autre ordinateur** : `\\\\192.168.1.20\\NOM` dans l'explorateur de Windows, `smb://192.168.1.20` dans le Finder (Aller, Se connecter au serveur) ou dans le gestionnaire de fichiers de Linux.",
+      "Donne l'accès à des comptes nommés avec un mot de passe, pas à tout le monde. Et **n'ouvre jamais le port 445 sur Internet** : de l'extérieur, passe par un VPN."
+    ]
+  },
+  "source": [
+    "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/file-sharing-over-a-network-in-windows",
+    "https://support.apple.com/guide/mac-help/set-up-file-sharing-on-mac-mh17131/mac",
+    "https://ubuntu.com/server/docs/how-to/samba/file-server/"
+  ]
+}

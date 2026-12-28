@@ -199,3 +199,70 @@ def test_dropped_or_refused_as_it_was_said(q, command):
 def test_the_warning_comes_before_the_command_that_cuts_the_access(q):
     text = page(q)[1]
     assert text.index("you cut yourself off") < text.index("```")
+
+
+# ------------------------------------------------------------------ servers, routers and VPNs: the second series
+SECOND = """
+how to connect to ssh | connect-with-ssh
+connect to a server with ssh | connect-with-ssh
+comment me connecter à mon VPS en ssh ? | connect-with-ssh
+how do I ssh into my raspberry pi? | connect-with-ssh
+how do i copy my ssh key to the server | put-my-ssh-key-on-a-server
+generate ssh key | put-my-ssh-key-on-a-server
+ajouter ma clé ssh au serveur | put-my-ssh-key-on-a-server
+how do i block a website | block-a-website
+comment bloquer un site | block-a-website
+bloquer youtube sur ma box | block-a-website
+how do i reset my router | reset-my-router
+factory reset router | reset-my-router
+comment redémarrer ma box ? | reset-my-router
+is my router hacked | is-my-router-hacked
+ma box est-elle piratée ? | is-my-router-hacked
+which vpn port should i open | which-port-for-a-vpn
+vpn port | which-port-for-a-vpn
+quel port utilise un vpn ? | which-port-for-a-vpn
+how do i set up a vpn at home | a-vpn-at-home
+installer un vpn chez moi | a-vpn-at-home
+how do i protect my server | first-steps-on-a-new-server
+comment sécuriser mon serveur | first-steps-on-a-new-server
+secure a new vps | first-steps-on-a-new-server
+comment redémarrer nginx | restart-a-service-on-linux
+restart apache ubuntu | restart-a-service-on-linux
+how to restart sshd | restart-a-service-on-linux
+comment partager un dossier sur le réseau | share-a-folder-on-the-network
+share a folder between two computers | share-a-folder-on-the-network
+partager des fichiers entre deux pc | share-a-folder-on-the-network
+"""
+ELSEWHERE = """
+how do i connect to the ssh port 2222 only from my vpn
+how do i allow ssh from my office only
+why can't i connect with ssh to my server
+how do i block an ip address on my server
+why is this site blocked at work
+my router restarts every night, why
+is my minecraft server hacked
+does my vpn need port 443 only
+which port does wireguard use
+how do i secure mysql on my server
+how do i secure ssh
+nginx does not restart after an update
+how do i restart a docker container
+can people on the internet see my shared folder
+how do i share my internet connection
+how do i disable password login in ssh
+my ssh key is refused
+how do i reset my password
+is it safe to connect to ssh on public wifi
+should i block tiktok ip addresses
+If my firewall blocks unsolicited inbound connections how does the reply from a website get back to my laptop?
+"""
+
+
+@pytest.mark.parametrize("q,card", _pairs(SECOND))
+def test_servers_routers_and_vpns(q, card):
+    assert (c := faq.found(q, "en")) and c["id"] == card
+
+
+@pytest.mark.parametrize("q", ELSEWHERE.strip().splitlines())
+def test_the_second_series_does_not_answer_for_another_question(q):
+    assert (c := faq.found(q, "en")) is None or c["id"] not in {card for _, card in _pairs(SECOND)}
