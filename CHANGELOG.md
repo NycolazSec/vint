@@ -32,7 +32,7 @@ Vint's language model is not released: these are the states of the code.
   subnet, how long a full upload queue makes everyone wait, whether 24 cameras fit
   on one link, which inside port a forwarded range reaches, both ends of a /30, how
   long an old DNS answer can stay, minutes of downtime for 99.9 %. Each one says
-  nothing when a number of the question is left over.
+  nothing when a number of the question is left over, or a word it does not know.
 - Fixed: `MTU 1500, no options, TCP header 20 bytes` gave 1440 instead of 1460; a
   machine's own address, written again by `ip route get`, was read as a second
   machine; a long question could be answered by "the model's files are missing"

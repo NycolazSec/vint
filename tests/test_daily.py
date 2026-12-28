@@ -1,6 +1,7 @@
 """Sums of vint/solve/daily.py: each value checked against another way of counting, and no answer when a number is left over."""
 import ipaddress
 import random
+import re
 import statistics
 
 import pytest
@@ -178,3 +179,31 @@ def test_a_condition_is_not_passed_over(q, never):
     ("MTU 1500, TCP header length is 32 bytes, what is the maximum TCP payload?", "en", "**1448 bytes of data**")])
 def test_the_value_with_its_condition(q, lang, has):
     assert has in (text(q, lang) or ""), text(q, lang)
+
+
+# the second round, on 1,550 questions: a list of forbidden words is never complete, so every word has to be known
+@pytest.mark.parametrize("q", [
+    "An SLA permits 0.1% downtime per day. How many seconds can I be down?",
+    "Ports 1000-1009 forward to 4000-4009 for TCP only. Where does UDP port 1002 arrive?",
+    "With the router at .1 can I set .254 as the broadcast address on 192.168.2.0/24?",
+    "Quelles adresses pour un lien entre 2 routeurs dans 224.0.1.0/30 ?",
+    "8 caméras à 8 Mb/s chacune sur un lien de 100 Mb/s, ça passe si chaque flux est dupliqué sur ce lien ?",
+    "I want 4 equal subnets from 192.168.12.0/24, biggest possible while keeping enough space for one more subnet of the same size.",
+    "Combien de /28 dans chaque /27 de 10.0.0.0/26 et quel est le dernier dans chacun ?",
+    "MTU 1500 en IPv6 avec une extension de routage de 24 octets, combien de données TCP ?",
+    "IPv4 MTU 1500, TCP data offset 8, IHL 6, how many bytes of TCP data fit?",
+    "Pourquoi ping -s 1472 passe en fragments alors que la MTU du chemin est inférieure à 1500 ?",
+    "1.5 MB queued on a .5 megabit upload, how much latency?",
+    "Ports 1000-1009 forwarded to 8000-8009 in reverse order, where does 1002 go?",
+    "A 10 Mb/s FIFO has 5 MB queued behind my packet. What delay do those bytes add to my packet?",
+    "I can still see TTL 64 on received IP packets. How much longer can a packet travel?",
+    "What is the shortest form of fe80:0:0:0:0:0:0:1%eth0 keeping the interface name?",
+    "14 devices in total with the gateway included, smallest IPv4 subnet?",
+    "Quelle est la 2e adresse utilisable de 10.22.0.0/28 en partant de la fin ?",
+    "Sur 192.168.10.0/29 si je ne réserve aucune adresse à la passerelle, combien reste-t-il d'adresses utilisables ?",
+    "Shortest form of 2001:0db8:0000:0000:0000:0000:0000:0001/129?",
+    "What is the median of 3 pings: <1 ms, <1 ms, 9 ms?"])
+def test_a_word_it_does_not_know_stops_it(q):
+    from vint.solve import daily
+    from vint.solve.figures import _read, mss
+    assert _read(daily.READERS + (mss,), q, "fr" if re.search(r"[éèêàç]|\b(?:pour|dans|de)\b", q) else "en") is None

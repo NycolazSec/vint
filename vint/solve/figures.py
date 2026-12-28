@@ -404,7 +404,7 @@ def mss(q):
     f = q.fold
     m = re.search(r"\bmtu\b\D{0,12}(\d{3,5})\b|\b(\d{3,5})\b[^.?!\d]{0,8}\bmtu\b", f)
     said = r"\bmss\b|\btcp\b[^?]*\b(?:data|payload|donnees|utiles?)\b|\b(?:data|payload|donnees)\b[^?]*\btcp\b"
-    if not m or not re.search(said, f) or not re.search(ASKED, f) or re.search(r"\b(?:tunnel|gre|vxlan|wireguard|ipsec|openvpn|mpls|clamp\w*|sackok|timestamps? (?:on|enabled|actives?))\b", f):
+    if not m or not re.search(said, f) or not re.search(ASKED, f) or re.search(r"\b(?:tunnel|gre|vxlan|wireguard|ipsec|openvpn|mpls|clamp\w*|extension\w*|ihl|offset|vlan|q-?in-?q|sackok|timestamps? (?:on|enabled|actives?))\b", f):
         return None
     mtu = int(m.group(1) or m.group(2))
     if len(re.findall(r"(?<![\w.])\d{3,5}(?![\w.])", f)) != 1 or not 576 <= mtu <= 9216:

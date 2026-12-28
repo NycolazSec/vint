@@ -1,14 +1,16 @@
 """Sums people meet while they set up a network: the tenth usable address, what a full queue adds to a ping, whether
 24 cameras fit on one link, which inner port a range of forwards leads to, how long an old DNS answer stays.
 
-Each reader answers only when every number of the question has been used and no word adds a condition ("except",
-"already taken", "two links"), and returns None otherwise: what is passed over is how a right sum becomes the answer to
-another question."""
+Each reader answers only when every number of the question has been used and every word of it is one it knows (WORDS):
+"in reverse order", "with the gateway included", "each stream is sent twice" change the sum, and a list of the words that
+do can never be complete. What is passed over is how a right sum becomes the answer to another question."""
+import functools
 import ipaddress
 import math
 import re
 from fractions import Fraction
 
+from vint.family import fold
 from vint.solve.figures import _given, _hosts, _n, _say
 from vint.solve.netcalc import IP6, usable
 from vint.solve.num import duration, in_unit, number, quantities
@@ -20,6 +22,67 @@ ADDRESS = r"\d{1,3}(?:\.\d{1,3}){3}(?: ?/ ?\d{1,2})?"
 # what the plain sum does not count: something left out, taken, shared, or there twice
 MORE = re.compile(r"\b(?:already|deja|except\w*|exclu\w*|sauf|hors|hormis|a part|apart from|other than|but|mais|reserv\w*|taken|occup\w*|pris|prise|prises|in use|used by|utilisee? par|instead|au lieu|plutot|"
                   r"without|sans|unless|besides|en plus|free|libres?|both|another|second|two|three|four|deux|trois|quatre|half|moitie|split\w*|across|share\w*|partag\w*|reparti\w*|(?<=\S )(?:if my|si mon|si ma|si le|si la))\b")
+
+
+COMMON = """a an the my our your this that these it its is are was be does do did can could will would should i we you me us what whats which how much many long
+to of in on at for from with and or by as please thanks thank hi hello hey ok so then need want give get tell know say says one ones if just exactly theory
+un une le la les des du de d l avec mon ma mes notre nos ton ta ce cette ces c est sont etre je j nous on il elle y a ai au aux en dans pour par sur et ou qui que qu quel quelle quels quelles lequel laquelle
+combien comment comme si s donc peut peux puis veux voudrais faut dois doit stp svp merci bonjour bonsoir salut fais fait faire donne donner moi me m te ca t sous bien alors theorie aimerais savoir"""
+WORDS = {
+    "nth_address": """assign usable valid available assignable host address ip adresse hote utilisable valide disponible router gateway server machine device network subnet block lab sheet
+        attribuer attribue routeur passerelle serveur reseau sous bloc plage range""",
+    "queue_delay": """router box has have upload uplink link line connection queued queue buffered buffer waiting backlog ahead before packet extra more added add latency delay wait lag unit decimal megabyte megabit gigabit already
+        file attente tampon devant lien ligne connexion envoi montant retard latence delai ajoute paquet routeur unite decimale plus temps pendant when while""",
+    "pings": "ping mean average median result time value moyenne mediane temps resultat valeur mesure latency latence compute calcule calcul",
+    "streams_fit": """camera stream video recorder nvr nas each single link port uplink line connection network fit handle enough suffice saturate too much ethernet gigabit through over ok go all together at once
+        flux enregistreur vers chacun chacune seul lien ligne connexion reseau passe passent tient tiennent suffit suffisant suffisante sature trop pas meme temps ensemble tout toute tous toutes total not""",
+    "port_of_a_range": """router box map maps mapped forward forwarded forwards go goes sent redirect redirected external internal outside inside port range arrive land order same tcp udp where number public private game server machine
+        mappe redirige redirigee envoie externe interne exterieur interieur plage va vont arrive sort meme ordre numero routeur serveur vers tombe""",
+    "ttl_left": """dns resolver record cache cached old new address ip still give gives show shows return returns answer say ttl changed change ago but authoritative authority expire until when keep more left domain name
+        resolveur enregistrement ancien ancienne nouveau nouvelle adresse encore toujours renvoie donne affiche montre autorite mais change il y a depuis temps garder jusqu quand reste expire domaine nom minute min normalement""",
+    "link_addresses": """link between router address ip side each interface use put give assign point end two set both connect network subnet
+        lien liaison entre routeur adresse chaque cote interface mettre utiliser attribuer point bout extremite deux reseau relier prendre""",
+    "gateway_choice": """gateway router box have must always end be use take pick choose set network lan address ip required
+        passerelle routeur forcement toujours finir terminer finit prendre utiliser mettre choisir reseau adresse oblige obligatoire obligatoirement""",
+    "one_six": """ipv address short shortest shorten compress compressed abbreviate form way write writing valid canonical rule first group tie equal equality network prefix subnet belong belongs correct
+        adresse court courte plus forme ecriture ecrire abrege abregee compresser compresse simplifier simplifie valide canonique regle suivant premier groupe cas egalite reseau prefixe appartient notation""",
+    "room_and_gateway": """machine host pc computer laptop device phone camera subnet network ipv ipv4 smallest minimum min size mask prefix plus gateway router box room wifi office home fit hold holds
+        poste appareil ordinateur telephone hote reseau sous plus petit petite taille masque prefixe passerelle routeur minimal minimale bureau maison tenir""",
+    "after_the_gateway": """reserve first last usable address ip gateway router box left remain remaining use used device machine pc computer host keep give take still there have network
+        premiere derniere utilisable adresse passerelle routeur reste restent rester prend prends garde poste appareil machine ordinateur hote reseau encore disponible""",
+    "uptime": """uptime availability available sla target downtime down offline allow allowed mean means represent minute hour second day week month year yearly annual annually daily monthly weekly unavailable server site website service little small time per each host hosting
+        disponibilite disponible objectif indisponibilite indisponible coupure arret panne represente permet autorise minute heure seconde jour semaine mois an annee annuel annuelle serveur petit petite hebergement hebergeur temps cela hors ligne max maximum""",
+    "last_of_many": "subnet network block fit make split into last first there out get prefix sous reseau bloc dernier derniere premier faire tenir decouper dedans",
+    "equal_and_biggest": """equal even identical same size sized subnet network block part out biggest largest possible fit make split lab
+        egaux egal egale egales identique meme taille reseau sous bloc plus grand grande gros grosse possible decouper couper faire labo""",
+    "why_1472": """why ping pass passes work works go goes through but not limit mtu size maximum max biggest largest fragment fragmented fragmentation set needs must packet byte windows linux only up f l s m c do
+        pourquoi passe marche fonctionne mais n pas limite taille maximale plus grand grande doit etre fragmente paquet octet windows linux seulement parametre df jusqu""",
+}
+WORDS = {k: {fold(w) for w in (COMMON + " " + v).split()} for k, v in WORDS.items()}
+
+
+def _known(q, name):
+    """Whether every word of the question is one this reader reads: another may change the sum."""
+    f = q.fold
+    for v in quantities(q.text, q.lang):
+        f = f[:v.start] + " " * (v.end - v.start) + f[v.end:]
+    f = re.sub(r"[0-9a-f]*:[0-9a-f:]+(?![a-z])|\b[\w-]+(?:\.[\w-]+)+\b|\d+(?:st|nd|rd|th|e|eme|er|ere)?s?\b|\b(?:mega|giga|kilo)?(?:bits?|bytes?|octets?)\b", " ", f)
+    if re.search(r"[<>≤≥±~]", q.text):
+        return False  # a bound is no value
+    return all(w in WORDS[name] or w.rstrip("s") in WORDS[name] for w in re.findall(r"[^\W\d_]+", f))
+
+
+def _strict(reader):
+    @functools.wraps(reader)
+    def read(q):
+        got = reader(q)
+        return got if got is not None and _known(q, reader.__name__) else None
+    return read
+
+
+def _plain(net):
+    """Whether the machines of a home or an office can have these addresses."""
+    return not (net.is_multicast or net.is_loopback or net.is_reserved or net.is_unspecified)
 
 
 def _bare(f, short=False):
@@ -41,6 +104,8 @@ def nth_address(q):
     if not g or not m or len(g[0]) != 1 or g[0][0][1] is None or not g[0][0][1] <= 30 or MORE.search(f) or _left(_bare(asked)):
         return None  # "10th" is no number of its own here
     n, net = int(m[1]), ipaddress.ip_network(f"{g[0][0][0]}/{g[0][0][1]}", strict=False)
+    if not _plain(net):
+        return None
     if not 1 <= n <= usable(net.prefixlen):
         return _say(q, [q.t(f"**Il n'y en a pas** : {net} n'a que {_n(usable(net.prefixlen), q)} adresses pour des machines.", f"**There is none**: {net} only has {_n(usable(net.prefixlen), q)} addresses for machines.")], None, "ipaddress")
     return _say(q, [f"**{net[n]}**", q.t(f"- La première est {net[1]} ({net[0]} désigne le réseau) : la {n}e est donc {net[0]} + {n}.", f"- The first one is {net[1]} ({net[0]} names the network), so number {n} is {net[0]} + {n}."),
@@ -50,7 +115,7 @@ def nth_address(q):
 def queue_delay(q):
     """"5 megabytes queued ahead on a 20 megabit upload, how much extra latency": 40 Mb / 20 Mb/s = 2 s."""
     f = q.fold
-    m = re.search(r"\b(\d+(?:[.,]\d+)?) ?(mega|giga|kilo)?bits? (?:upload|download|link|line|connection|uplink)\b", f)
+    m = re.search(r"(?<![\d.,])\b(\d+(?:[.,]\d+)?) ?(mega|giga|kilo)?bits? (?:upload|download|link|line|connection|uplink)\b", f)
     x = quantities(q.text, q.lang)
     d, r = [v for v in x if v.dim == "data" and not (m and m.start() <= v.start < m.end())], [v for v in x if v.dim == "rate"]
     if not re.search(r"\b(?:queued|waiting|ahead|backlog|buffered|en attente|devant|in (?:the|its|my|a) (?:queue|buffer)|dans (?:la file|le tampon|sa file))\b", f) or MORE.search(f) or re.search(r"\b(?:each|chacune?|chaque|per|par|empty|vide|capacity|capacite|up to|jusqu'a|size|taille|max\w*)\b", f):
@@ -127,7 +192,7 @@ def port_of_a_range(q):
     if len(got) != 2 or not re.search(r"\bports?\b", f) or not re.search(r"\b(?:which|what|where|quel|ou|lequel)\b", f):
         return None
     rest = _left(f, *[m.span() for m in got])
-    if len(rest) != 1 or MORE.search(f):
+    if len(rest) != 1 or MORE.search(f) or "tcp" in f and "udp" in f:
         return None
     (a, b), (c, d), x = map(int, got[0].groups()), map(int, got[1].groups()), int(rest[0])
     if not (0 < a < b < 65536 and 0 < c < d < 65536 and b - a == d - c) or max(a, c) <= min(b, d):
@@ -166,6 +231,8 @@ def link_addresses(q):
     if MORE.search(re.sub(r"\b(?:between|entre|link|lien|liaison)(?: (?:the|my|mes|les|le|la|de|of))? (?:two|deux)\b", " ", f)) or re.search(r"\b(?:other|autre|far|remote|en face|broadcast|diffusion|my side is|mon cote est)\b", f) or any(x != "2" for x in _left(_bare(f))):
         return None
     net = ipaddress.ip_network(f"{g[0][0][0]}/{g[0][0][1]}", strict=False)
+    if not _plain(net):
+        return None
     a, b = list(net.hosts())
     return _say(q, [q.t(f"**{a} d'un côté, {b} de l'autre**, avec le masque {net.netmask} des deux.", f"**{a} on one side, {b} on the other**, with the mask {net.netmask} on both."),
                     q.t(f"- {net} va de {net[0]} (le réseau) à {net[-1]} (la diffusion) : il reste ces deux-là.", f"- {net} goes from {net[0]} (the network) to {net[-1]} (the broadcast): these two are left.") if net.prefixlen == 30 else
@@ -184,7 +251,7 @@ def gateway_choice(q):
     if int(m[1]) > 255:
         return None
     want = ipaddress.ip_address(str(net[0]).rsplit(".", 1)[0] + "." + m[1])
-    if want not in net or want in (net[0], net[-1]):
+    if want not in net or want in (net[0], net[-1]) or not _plain(net):
         return None
     return _say(q, [q.t(f"**Oui, {want} convient** : n'importe quelle adresse de {net[1]} à {net[-2]} peut être la passerelle. Le .1 et le .254 ne sont que des habitudes.", f"**Yes, {want} is fine**: any address from {net[1]} to {net[-2]} can be the gateway. The .1 and the .254 are only habits."),
                     q.t("- Donne-la au routeur, sors-la de la plage du DHCP, et fais-la annoncer par lui comme passerelle.", "- Give it to the router, keep it out of the DHCP range, and have DHCP hand it out as the gateway."),
@@ -204,7 +271,7 @@ def one_six(q):
     p = re.findall(r"(?<![\w:])/ ?(\d{1,3})\b|(?<=[0-9a-f:])/(\d{1,3})\b", f)
     p = [int(x or y) for x, y in p]
     block = len(p) == 1 and re.search(r"\b(?:network|prefix\w*|reseau|prefixe|subnet)\b", f)
-    if len(p) > 1 or MORE.search(f):
+    if len(p) > 1 or p and p[0] > 128 or re.search(rf"{re.escape(got[0])}\s?%", f) or MORE.search(f):
         return None
     if not block and re.search(r"\b(?:short\w*|compress\w*|court\w*|abreg\w*|simplif\w*|canonical|canonique)\b", f):
         zeros = max((len(z) for z in re.findall(r"(?:0(?: |$))+", " ".join(str(int(x, 16)) if int(x, 16) else "0" for x in a.exploded.split(":")) + " ")), default=0) // 2
@@ -249,6 +316,8 @@ def after_the_gateway(q):
     if not re.search(r"\b(?:reserv\w*|keep|give|gard\w*|donn\w*|used?|prend\w*|takes?)\b[^.?!]{0,50}\b(?:gateway|passerelle|router|routeur|box)\b|\b(?:gateway|passerelle|router|routeur|box)\b[^.?!]{0,30}\b(?:takes?|uses?|prend|utilise)\b", f) or not re.search(r"\b(?:combien|how many)\b", f) or not re.search(r"\b(?:rest\w*|left|remain\w*)\b", f):
         return None
     net = ipaddress.ip_network(f"{g[0][0][0]}/{g[0][0][1]}", strict=False)
+    if not _plain(net):
+        return None
     n = usable(net.prefixlen)
     last = bool(re.search(r"\b(?:last|derniere)\b", f))
     ends = (net[1], net[-3]) if last else (net[2], net[-2])
@@ -274,6 +343,8 @@ def uptime(q):
         return None  # a duration that was measured, or two periods
     whole = t[0].value if t else Fraction(spans[said.pop()] * 86400) if said else None
     p = _num(m[1])
+    if re.match(r"\s*(?:of |de |d')?(?:down\w*|unavail\w*|outages?|coupures?|pannes?|arrets?|indispo\w*)\b", f[m.end():]) or p < 50:
+        return None  # already the share of time lost
     if whole is None or not 0 < p < 100 or whole < 60:
         return None
     down = whole * (100 - p) / 100
@@ -292,6 +363,8 @@ def last_of_many(q):
     m = re.search(r"\b(?:how many|combien de) ?/ ?(\d{1,2})s?\b", f)
     if not g or not m or len(g[0]) != 1 or g[0][0][1] is None or not re.search(r"\b(?:last|dernier|derniere)\b", f) or MORE.search(f) or _left(_bare(re.sub(r"(/ ?\d{1,2})s\b", r"\1 ", f))):
         return None
+    if len(re.findall(r"/ ?\d{1,2}(?!\d)", f)) != 2:
+        return None  # "how many /28 in each /27 of this /26"
     base, p = ipaddress.ip_network(f"{g[0][0][0]}/{g[0][0][1]}", strict=False), int(m[1])
     if not base.prefixlen < p <= 32:
         return None
@@ -336,4 +409,4 @@ def why_1472(q):
                     q.t("- En TCP sans option, il reste 1500 − 20 − 20 = 1460 octets de données par paquet.", "- In TCP without options, 1500 − 20 − 20 = 1460 bytes of data are left in each packet.")], 1500, "addition", "https://www.rfc-editor.org/rfc/rfc792")
 
 
-READERS = (nth_address, queue_delay, pings, streams_fit, port_of_a_range, ttl_left, link_addresses, gateway_choice, one_six, room_and_gateway, after_the_gateway, uptime, last_of_many, equal_and_biggest, why_1472)
+READERS = tuple(map(_strict, (nth_address, queue_delay, pings, streams_fit, port_of_a_range, ttl_left, link_addresses, gateway_choice, one_six, room_and_gateway, after_the_gateway, uptime, last_of_many, equal_and_biggest, why_1472)))
