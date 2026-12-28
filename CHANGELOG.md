@@ -38,8 +38,12 @@ Vint's language model is not released: these are the states of the code.
   machine; a long question could be answered by "the model's files are missing"
   when nobody had asked for that model.
 - Fixed: `allow everyone but 192.0.2.9 to ssh` let that address in instead of
-  keeping it out, when the service came after the exception. What follows "but" is
-  now never let in; a sentence that can be read two ways is asked again.
+  keeping it out, when the service came after the exception. A second reader then
+  wrote 341 requests: 269 got commands, 81 of them did something else than asked
+  ("nobody but", "don't", "from outside", two services with two addresses, `open
+  ssh and udp port 51820`...). The 18 causes are fixed, one test each
+  (`tests/test_ask_direction.py`). A sentence that can be read two ways is asked
+  again, and no service or address you name can be missing from the rules.
 - Everyday sums (`vint/solve/sums.py`): milliseconds per tick, upload for 16
   players, disk space for cameras, packet loss, availability, ports in a range,
   when a cached DNS answer or a lease ends, the MTU left inside a tunnel, which
