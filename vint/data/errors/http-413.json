@@ -1,0 +1,27 @@
+{
+  "id": "http-413",
+  "says": [
+    "413 request entity too large",
+    "413 payload too large",
+    "413 content too large",
+    "http 413",
+    "error 413"
+  ],
+  "name": {
+    "EN": "413 Content Too Large (Request Entity Too Large)"
+  },
+  "means": {
+    "EN": "An HTTP server refused the request because its body exceeded a size it accepts. A front server such as nginx may reject the upload before it reaches the application; nginx defaults to a 1 MB request-body limit. The application behind it may enforce its own limit too."
+  },
+  "rules_out": {
+    "EN": "A failure to establish any HTTP contact with a server: a server returned a response. The status does not prove which server rejected the body or that the application received it."
+  },
+  "check": {
+    "EN": [
+      "For an upload, compare the file size with the documented limit: `wc -c < FILE` (the full HTTP body may be larger than the file).",
+      "If you administer nginx, inspect the configuration locally: `sudo nginx -T 2>&1 | grep -E '^[[:space:]]*client_max_body_size'`. Check the effective http, server or location setting; do not share the full configuration.",
+      "Check the upstream application's request and upload limits and logs for the same request. Alter a limit only if appropriate for the intended upload and available resources."
+    ]
+  },
+  "source": "https://nginx.org/en/docs/http/ngx_http_core_module.html#client_max_body_size"
+}
