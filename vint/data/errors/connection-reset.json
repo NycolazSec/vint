@@ -1,0 +1,23 @@
+{
+  "id": "connection-reset",
+  "says": [
+    "connection reset by peer",
+    "econnreset"
+  ],
+  "name": {
+    "EN": "Connection reset by peer"
+  },
+  "means": {
+    "EN": "During a receive failure, the TCP connection was open and then ended abruptly with a reset (RST). The service may have crashed, restarted or aborted the connection after hitting a limit, or a proxy or firewall on the path may have reset it."
+  },
+  "rules_out": {
+    "EN": "For a receive failure, this is not an initial connection refusal or simply a silent read timeout. The message does not identify who sent the reset or why."
+  },
+  "check": {
+    "EN": [
+      "Start with the service log at the time of the failure; on a systemd host: `journalctl -u SERVICE --since 'YYYY-MM-DD HH:MM:SS'`",
+      "Look for process exits, restarts or resource-limit errors; if a reverse proxy is present, compare its error log at the same time."
+    ]
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc9293#section-3.5.2"
+}
