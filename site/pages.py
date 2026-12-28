@@ -182,7 +182,7 @@ def page(kind, card, lang):
     title, asked, start, answer = content(kind, card, lang)
     source = card["source"] if isinstance(card["source"], list) else [card["source"]]
     up, file = "../" * path.count("/"), card.get("file") or REPO + "/edit/main/vint/data/" + kind + "/" + card["id"] + ".json"
-    body = (f"<h1>{re.sub(r'[Pp]eut-on', r'<span>\g<0></span>', html.escape(title))}</h1>\n<article>\n{answer}\n</article>\n"
+    body = (f"<h1>{html.escape(title).replace('peut-on', '<span>peut-on</span>')}</h1>\n<article>\n{answer}\n</article>\n"
             f'<p class="go"><a class="main" href="{up}">{w["ask"]}</a><a href="{up}#q={quote(asked)}">{w["try"]}</a></p>\n'
             f"<h2>{w['sources']}</h2>\n<ul class=\"src\">" + "".join(f'<li><a href="{html.escape(s)}" rel="noopener">{html.escape(re.sub(r"^https?://(www[.])?", "", s))}</a></li>' for s in source) + "</ul>\n"
             f'<p class="fix"><a href="{file}">{w["fix"]}</a></p>')
