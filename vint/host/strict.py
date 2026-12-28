@@ -18,15 +18,20 @@ WALLS = (r"(?:(?:the |le |mon |my )?(?:ufw|iptables|nftables|nft|firewalld|firew
 
 # why, or for whom, when it limits nothing: "so my friends can join my minecraft server"
 PURPOSE = re.compile(r"\b(?:so(?: that)?|pour que|afin que) (?:my |our |the |mes |nos |les |des )?(?:friends?|players?|people|amis?|potes?|copains|joueurs|gens) (?:can|could|puissent|peuvent) (?:join|play|connect|come|rejoindre|jouer|se connecter|venir)\b"
-                     r"(?:(?!\b(?:but|not|only|except|and|mais|pas|sauf|seulement|uniquement|et)\b)[^,.;!?\d])*(?=[,.;!?]|\s*$)")
+                     r"(?:(?!\b(?:but|not|only|except|and|from|via|over|through|home|this|mais|pas|sauf|seulement|uniquement|et|depuis|par|chez|maison|cette|ce)\b)[^,.;!?\d])*(?=[,.;!?]|\s*$)")
+SYSTEM = r"(?:debian|ubuntu|linux|centos|rhel|fedora|raspbian|proxmox|rocky(?: linux)?|alma(?: linux|linux)?|arch(?: linux)?)(?: \d+(?:\.\d+)?)?"
 # said around a request, and no part of it; each is whole, never a word at a time
 FRAMES = [
     (rf"\b(?:with|using|via|on|in|avec|sous|sur|dans|en utilisant|for|pour) {WALLS}(?![\w-])", " "),
-    (r"\b(?:on|sur|sous) (?:my |mon |un |a )?(?:debian|ubuntu|linux|centos|rhel|fedora|raspbian|proxmox)(?: \d+(?:\.\d+)?)?\b", " "),
+    (rf"\b(?:on|sur) (?:my |the |this |mon |le |ce |un |a |an )?{SYSTEM} (?=(?:web ?server|server|vps|nas|box|pi)\b)", " on my "),
+    (rf"\b(serveur|vps|nas) {SYSTEM}\b", r"\1"),
+    (rf"\b(?:on|sur|sous) (?:my |mon |un |a |an )?{SYSTEM}\b", " "),
+    (r"\b(?:permanently|for good|definitivement|(?:de (?:facon|maniere) )?permanente?)\b", " "),
+    (r"\bports? web (?=(?:80|443)\b)|\bweb ports? (?=(?:80|443)\b)", "ports "),
     (r"\b(?:on|sur) (?:my |the |this |mon |le |ce |un |a )(?:web ?server|serveur web|server|serveur|vps|nas|box|pi|raspberry pi)\b(?! *\d| (?:ip|address|adresse|is|est|only|seulement))", " "),
     (r"\binto (?:my |the |this )(?:server|vps|nas|box|pi|raspberry pi)\b", " "),
     (r"\b(?:please|pls|thanks|thank you|merci(?: d'avance)?|stp|svp|s'il (?:te|vous) plait)\b", " "),
-    (r"\bweb traffic (?=(?:on|to) (?:ports? )?\d)", " "),
+    (r"\bweb traffic (?=(?:on|to) (?:ports? )?(?:80|443)\b(?!\s*(?:,|and|&)\s*(?!(?:80|443)\b)\d))", " "),
     (r"(?<=, )(?:comment|how (?:do i|to|can i))\b", " "),
     (rf"(?<=commande ){WALLS} (?=pour\b)|(?<=command ){WALLS} (?=to\b)", " "),
     (rf"\b{WALLS} (?=rules?\b|comm?ands?\b|regles?\b|commandes?\b)", " "),
@@ -39,7 +44,7 @@ START = re.compile(
     r"|(?:(?:give|show|write)(?: me)? )?(?:the |a )?(?:rules?|comm?ands?) (?:for (?:my|the|this) (?:server|vps|machine)(?= *[:,])|to\b|for\b|that\b)"
     r"|comment(?: (?:faire pour|je peux|puis-je|on peut|je fais pour))?\b|(?:quelles? (?:est la |sont les )?)?(?:commandes?|regles?) pour\b"
     r"|(?:donne|montre|ecris)(?:[- ]moi)? (?:la |les |une )?(?:commandes?|regles?) pour\b"
-    r"|je (?:veux|voudrais|souhaite|dois|cherche a)(?: maintenant)?(?: que tu)?(?= (?:tout |que tu )?(?:\w*(?:er|ir|re|es)|STOP|NOT)\b)|(?:tu peux|peux-tu|il faut)\b|que tu\b)[\s,:!]*")
+    r"|je (?:veux|voudrais|souhaite|dois|cherche a)(?: maintenant)?(?: que tu)?(?= (?:tout |que tu )?(?:\w*(?:er|ir|re|es)|STOP|NOT)\b)|(?:(?:est-ce que )?tu peux|peux-tu|pourrais-tu|il faut)\b|que tu\b)[\s,:!]*")
 START_WALL = re.compile(rf"^[\s,.:;]*{WALLS}(?![\w-])[\s,.:]*")
 END_WALL = re.compile(rf"[\s,(]*{WALLS}(?![\w-])[\s,.:;!?)]*$")
 
@@ -88,7 +93,8 @@ WORDS = [(sign, re.compile(rx)) for sign, rx in [
     ("PASS", r"(?:through|passer)\b"),
     ("OPEN", r"(?:open(?:ing)?|allow(?:ing)?|let(?:ting|s)?|accept(?:ing|e|er|es|ez)?|permit(?:s|ting)?|unblock(?:ing)?|ouvr(?:e|es|ez|ir)|autoris(?:e|es|ez|er)|laiss(?:e|es|ez|er)|permet(?:s|tre)?|debloqu(?:e|es|ez|er)|gard(?:e|er|ez) l'acces)\b"),
     ("SHUT", r"(?:clos(?:e|ing)|block(?:ing)?|den(?:y|ying)|drop(?:ping)?|reject(?:ing)?|refuse|shut|ferm(?:e|es|ez|er)|bloqu(?:e|es|ez|er)|interdi(?:s|t|re|sez)|refus(?:e|es|ez|er)|coup(?:e|es|ez|er))\b"),
-    ("LIMIT", r"(?:limit(?:e|es|ez|er)?|restrict|restrein(?:s|dre)|reserv(?:e|es|ez|er))\b"),
+    ("LIMIT", r"(?:limit(?:e|es|ez|er)?|restrict|restrein(?:s|dre))\b"),
+    ("RESERVE", r"reserv(?:e|es|ez|er)\b"),
     ("KEEP", r"(?:keep|leave|i want|je veux(?: que)?|veux(?: que)?|want)\b"),
     ("AWAY", r"(?:away from|out of)\b"),
     ("MAY", r"(?:may|can|should|must|peut|peuvent|doit|doivent|puisse)\b"),
@@ -101,7 +107,8 @@ WORDS = [(sign, re.compile(rx)) for sign, rx in [
     ("IF_NOT", r"unless it (?:comes|is) from\b"),
     ("IN", r"in\b"),
     ("ALL", r"(?:all|tous)\b"),
-    ("FROM", r"(?:coming from|comes from|from|venant de|depuis|for|pour|de)\b"),
+    ("FROM", r"(?:coming from|comes from|from|(?:venant|en provenance) (?:de |d')|depuis|for|pour)(?:\b|(?<= )|(?<='))"),
+    ("OF", r"(?:de |d'|of )"),
     ("AT", r"(?:a|au|aux)(?= )"),
     ("TO", r"to(?= )"),
     ("ON", r"(?:on|sur)\b"),
@@ -113,25 +120,46 @@ PORTS = [re.compile(x) for x in (  # each one read alone, so that a protocol nev
     rf"(?:the |le |les )?(?:ports? )?{PROTO}(?: ports?| (?:on|sur) (?:the |le )?port)? {N}(?:{LIST}{N}(?! ?(?:/|in |en |over )?{PROTO}\b))*(?! ?{PROTO}\b)",
     rf"(?:the |le |les )?ports? {PROTO} {N}(?:{LIST}{N}(?! ?(?:/|in |en |over )?{PROTO}\b))*(?! ?{PROTO}\b)",
     rf"(?:the |le |les )?(?:ports? )?\d{{1,5}}\s*/\s*{PROTO}\b(?:\s*/\s*{PROTO}\b)?",
-    rf"(?:the |le |les )?(?:ports? )?\d{{1,5}}(?:{LIST}\d{{1,5}})* (?:in|en|over) {PROTO}(?: (?:and|et) {PROTO})?\b(?! ?(?:port |le port )?\d)",
+    rf"(?:the |le |les )?(?:ports? )?\d{{1,5}}(?:{LIST}\d{{1,5}})* (?:in|en|over|for|pour) {PROTO}(?: (?:and|et) {PROTO})?\b(?! ?(?:port |le port )?\d)",
     rf"(?:the |le |les )?(?:ports? )?\d{{1,5}} (?:both )?{PROTO}(?: (?:and|et) {PROTO})?\b(?! ?(?:port |le port )?\d)",
     rf"(?:the |le |les )?ports? {N}",
     rf"(?:le )?{N}")]
 SOURCE = re.compile(rf"(?:(?:the |my |mon |le |la |l')?(?:ip address|address|adresse ip|adresse|ip|network|subnet|reseau|sous-reseau|lan) )?({A})")
-FAMILY = r"(?:the |le |la |my |mon |port )?"
+FAMILY = r"(?:the |le |la |my |mon )?(?:(?:inbound|incoming) )?(?:port )?"
+# the first port of their card is what people mean by these; any other service with several ports is asked about
+FIRST = {"http-alt", "smtp-submission", "mssql", "mongodb", "elasticsearch", "rabbitmq", "sip", "global-catalog", "minecraft-bedrock", "radius", "stun-turn", "xmpp", "irc", "jellyfin", "docker-swarm", "winbox", "unifi", "dhcp",
+         "telnet", "vnc", "snmp", "rtsp", "etcd", "cassandra", "influxdb", "emby", "qdrant", "coap", "x11"}
+
+
+class Several(str):
+    """What stopped the reading: a name that stands for several ports."""
+
+
+def _several(name, sid, number):
+    """The ports a name stands for, when no one of them can be chosen: "valheim (2456/udp, 2457/udp)"."""
+    e = sub.dictionary().get(sid) or {}
+    tcp, udp = e.get("Ports") or [], e.get("UDP") or []
+    if name in sub.OF_ITS_OWN:
+        return ""
+    if number:  # on another port than its own, in which protocol?
+        return f"{name} ({number}/tcp, {number}/udp)" if int(number) not in tcp + udp and tcp and udp and tcp[0] in udp else ""
+    if sid in FIRST or name == "quic" or len(set(tcp + udp)) < 2:
+        return f"{name} (443/udp, 853/udp)" if name == "quic" else ""
+    return f"{name} (" + ", ".join([f"{p}/tcp" for p in tcp] + [f"{p}/udp" for p in udp]) + ")"
 
 
 def _service(text, at):
-    """(end, piece) of the service or the ports named at this place, or None."""
+    """(end, piece, its ports when they are several to choose from) of what is named at this place, or None."""
     for rx in PORTS:
         if m := rx.match(text, at):
-            return m.end(), m.group(0)
+            return m.end(), m.group(0), ""
     lead = re.compile(FAMILY).match(text, at).end()
     for start in dict.fromkeys((at, lead)):
-        for name, _, rx in sub._patterns():
+        for name, sid, rx in sub._patterns():
             if text.startswith(name, start) and (m := rx.match(text, start)):
-                more = re.compile(r"(?: (?:server|service|port|serveur))?(?: (?:is |est )?(?:on|sur) (?:port |le port )?(\d{2,5})(?!\s*/|[\w.:-]))?").match(text, m.end())
-                return more.end(), text[start:more.end()]
+                more = re.compile(r"(?: (?:server|service|port|serveur))?(?: (?:is |est )?(?:on|sur) (?:port |le port )?(\d{2,5})(?!\s*/|[\w.:-]))?(?P<proto> (?:tcp|udp)\b)?").match(text, m.end())
+                end = re.compile(r"(?: (?:traffic|connections|access|trafic))?").match(text, more.end()).end()
+                return end, text[start:more.end()], "" if more["proto"] else _several(name, sid, more.group(1))
     return None
 
 
@@ -148,12 +176,16 @@ def _signs(f, lan):
             at = m.end()
             continue
         if m := re.compile(ask.MY_LAN).match(f, at):
+            if m.group(0) not in f[:at] and any(v == (lan,) for _, v in out):
+                return [], m.group(0)  # "my home network and my office network": two, and one example for both
             out.append(("A", (lan,)))
             at = m.end()
             continue
         hit = next(((sign, m) for sign, rx in WORDS if (m := rx.match(f, at)) and m.end() > at), None)
         named = _service(f, at)
         if named and (hit is None or hit[0] in ("", "ALL", "FROM", "TO", "AT") and named[0] > hit[1].end()):
+            if named[2]:
+                return [], Several(named[2])
             found = ask._ports(named[1])
             if not found:
                 return [], named[1]
@@ -183,8 +215,10 @@ def _tidy(row):
             sign = "BUT"  # "everyone but 10.0.0.5"; anywhere else, "but" only joins
         if sign in ("SHUT", "OPEN") and out and (out[-1][0] == "BE" or out[-1][0] == "S" and len(out) > 1 and out[-2][0] in ("OPEN", "KEEP") and after not in ("S", "A", "FROM", "ANYONE", "REST", "ONLY")):
             sign += "_NOW"  # "laisse le 3306 ferme": a state, once the accent is gone
+        if sign == "OF" and after in ("ANYONE", "NOBODY"):
+            sign = "FROM"  # "le port 22 de 10.0.0.5" is a port of that machine, not a client: OF stays, and no row holds it
         if sign == "AT":
-            sign = "FROM" if after in ("A", "ANYONE", "OTHERS", "NOBODY", "NOBODY_ELSE") else "TO"  # "interdis ssh a 10.0.0.5"
+            sign = "TO" if after == "A" and any(x[0] in ("LIMIT", "RESERVE") for x in out) else "FROM" if after in ("A", "ANYONE", "OTHERS", "NOBODY", "NOBODY_ELSE") else "TO"  # "interdis ssh a 10.0.0.5"
         if sign == "TO" and after in ("ANYONE", "ALL", "OTHERS", "NOBODY"):
             sign = "FROM"
         if sign == "IN" and after in ("ON", "TO", ",", "", "AND"):
@@ -200,6 +234,8 @@ def _tidy(row):
         if sign == "S" and done and (joined[-1] == "NEITHER" and len(done) > 1 and done[-2][0] == "S" or len(done) > 1 and joined[-1] in ("AND", ",") and done[-2][0] == "S"):
             done.pop()
             done[-1] = ("S", done[-1][1] + v)
+        elif sign == "S" and len(done) > 1 and joined == ["S", "FROM"] and {p for p, _ in done[-2][1]} == {p for p, _ in v}:
+            done.pop()  # "port 1194 en udp pour openvpn": the port, then what it is for
         elif sign == "A" and len(done) > 1 and joined[-1] in ("AND", ",") and done[-2][0] == "A":
             done.pop()
             done[-1] = ("A", done[-1][1] + v)
@@ -218,7 +254,7 @@ MEANS = {
     "close": """SHUT S; SHUT S FROM ANYONE; SHUT ANYONE S; SHUT ANYONE FROM S; SHUT FROM ANYONE S; NOT OPEN S; STOP OPEN S; NOT OPEN PASS S; NOT OPEN S PASS; NOT OPEN ANYONE S; OPEN NOBODY S; OPEN NOBODY PASS S; OPEN S FROM NOBODY;
         NOBODY MAY S; S MAY BE SHUT_NOW; S NOT MAY BE OPEN; S NOT MAY BE OPEN_NOW; NOT KEEP S OPEN; NOT KEEP S OPEN_NOW; STOP KEEP S BE OPEN_NOW; NOT KEEP S BE OPEN_NOW; OPEN S SHUT_NOW; KEEP S SHUT_NOW; KEEP S BE SHUT_NOW;
         OPEN NEITHER S; STOP KEEP S OPEN_NOW; STOP KEEP S OPEN""",
-    "only": """OPEN S ONLY FROM A; OPEN S FROM A ONLY; ONLY OPEN S FROM A; OPEN ONLY A S; ONLY OPEN A S; ONLY A MAY S; A ONLY MAY S; S ONLY FROM A; LIMIT S TO A; LIMIT S FROM A; SHUT S BUT FROM A; SHUT S BUT A;
+    "only": """OPEN S ONLY FROM A; OPEN S FROM A ONLY; ONLY OPEN S FROM A; OPEN ONLY A S; ONLY OPEN A S; ONLY A MAY S; A ONLY MAY S; S ONLY FROM A; LIMIT S TO A; RESERVE S TO A; RESERVE S FROM A; SHUT S BUT FROM A; SHUT S BUT A;
         SHUT S FROM ANYONE BUT A; SHUT S FROM ANYONE BUT FROM A; SHUT ANYONE BUT A S; SHUT ANYONE BUT A FROM S; NOT OPEN ANYONE BUT A S; OPEN NOBODY BUT A S; NOBODY BUT A MAY S; NOBODY MAY S BUT A; NOBODY MAY S BUT FROM A;
         OPEN S FROM NOBODY BUT A; OPEN S FROM NOBODY BUT FROM A; S MAY ONLY BE OPEN_NOW FROM A; S MAY BE OPEN_NOW ONLY FROM A; S MAY ONLY BE OPEN FROM A; S MAY BE OPEN ONLY FROM A; OPEN S PASS ONLY FROM A""",
     "except": """OPEN S FROM ANYONE BUT A; OPEN S FROM ANYONE BUT FROM A; OPEN S FROM ANYONE BUT_NOT FROM A; OPEN ANYONE BUT A S; OPEN S BUT FROM A; OPEN S BUT A; OPEN S BUT_NOT FROM A; OPEN S , BUT_NOT FROM A; OPEN S , BUT FROM A;
@@ -295,9 +331,27 @@ def _meaning(way):
             rules |= _rules(kind, services, places)
             rest = rest or kind in ("alone", "alone_from")
         last = (kind, services, places)
-    if not rules or any((not ok, p, k, a) in rules for ok, p, k, a in rules) or aside & {p for _, p, _, _ in rules}:
-        return None
+    if not rules or any((not ok, p, k, a) in rules for ok, p, k, a in rules) or aside & {p for _, p, _, _ in rules} or rest and aside:
+        return None  # said both ways; or "close all but http, not ssh": closed with the rest, or left alone?
+    if any(ok and not no and a and b and p in (q, q or p) and l in (k, "any") and _inside(a, b) for ok, p, k, a in rules for no, q, l, b in rules):
+        return None  # let in from an address of a network that is refused: which of the two wins depends on the order
     return frozenset(rules), rest, frozenset(aside)
+
+
+def _inside(a, b):
+    a, b = ipaddress.ip_network(a, strict=False), ipaddress.ip_network(b, strict=False)
+    return a.version == b.version and a.subnet_of(b)
+
+
+def _targets(f):
+    """The firewalls and the machines a request names, when they are more than one: commands are written for one."""
+    linux, windows = r"\b(ufw|iptables|nft|firewalld|firewall-cmd)", r"\bwindows\b|\bnetsh\b|\bpowershell\b"
+    walls = sorted({"firewalld" if m == "firewall-cmd" else m for m in re.findall(linux, f)} | ({"windows"} if re.search(windows, f) else set()))
+    systems = sorted(set(re.findall(r"\b(debian|ubuntu|centos|rhel|fedora|raspbian|proxmox|rocky|alma|arch|macos)", f)))
+    if "windows" in walls and (systems or re.search(r"\blinux\b", f)):
+        walls.append(systems[0] if systems else "linux")
+    machines = sorted(set(re.findall(r"\b(?:on|sur|into) (?:my|the|this|mon|ma|le|la|ce|un|a) (?:\w+ )?(server|serveur|vps|nas|box|pi|laptop|desktop|pc|homelab|machine)\b", f)))
+    return next((", ".join(x) for x in (walls, systems, machines) if len(x) > 1), "")
 
 
 def _net(a):
@@ -343,6 +397,8 @@ def meanings(question):
 
 def doubt(question, policy):
     """"" when this reader finds the rules of the policy and no others; what to ask about otherwise."""
+    if more := _targets(fold(question)):
+        return more
     found, words = meanings(question)
     if len(found) != 1:
         return words
