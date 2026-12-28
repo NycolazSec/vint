@@ -43,6 +43,9 @@ Vint's language model is not released: these are the states of the code.
 - Fixed in the page: a password or a token could survive in the title of a
   conversation; an address quoted from a pasted scan became a link in the
   answer; the classic mode failed when there is no model.
+- Fixed: "jellyfin port 8096 open to the internet, is that ok?" was read as a scan of
+  one line; it now gets a yes or a no. And "Minecraft port 25575" was judged as the
+  game, when that port is its remote console.
 - Fixed: a program listening on `127.0.0.1` was said to be on an address no
   machine can use; `192.168.1.250` was read as a mask next to a /23; `docker run
   -p 80:80` was answered as if it opened Docker's own API; `EXPOSE 8080` was

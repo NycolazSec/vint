@@ -64,12 +64,17 @@ def pasted(question, lang="fr"):
     return r
 
 
+ONE_PORT = re.compile(r"\bport \d{2,5} (?:is |est )?(?:open|ouvert)\b")
+
+
 def comes_first(question):
     """Whether a reader of this package has to see the question before the calculations and the troubleshooting do: the
     ranges of two networks, a port mapping and a listening address are written like the settings of one machine."""
     f = fold(question.strip())
     if not f or len(f) > 260 or "\n" in f or re.search(SETTINGS_GIVEN, f):
         return False
+    if ONE_PORT.search(f) and len(re.findall(r"\d{2,}", f)) == 1:
+        return verdict.asks(question, subject.read(question, inherit=False))  # "jellyfin port 8096 open to the internet, is that ok?" is no scan of one line
     return overlap.read(f) is not None or overlap.two(f, True) is not None or listening.read(f) is not None or tunnel.lines(f, True) is not None or (docker.read(f) or ("",))[0] in ("sides", "expose", "inside", "outside", "address", "udp")
 
 
