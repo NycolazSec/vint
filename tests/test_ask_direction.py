@@ -106,3 +106,29 @@ def test_done_as_asked(q, must, never):
 def test_from_outside_gives_the_two_choices():
     r = host.answer("ufw block ssh from outside", lang="en")
     assert r.status == "clarify" and "allow 22 only from 192.168.1.0/24" in r.text and "close 22" in r.text
+
+
+@pytest.mark.parametrize("q", [
+    "ufw : ni 10.0.0.5 ni 10.0.0.6 ne doivent accéder à ssh", "ufw: neither 10.0.0.5 nor 10.0.0.6 may reach ssh", "ufw : aucune machine sauf 10.0.0.5 ne doit accéder à ssh",
+    "ufw: 10.0.0.5 may reach ssh, 10.0.0.6 may not", "ufw : 10.0.0.5 peut accéder à ssh, 10.0.0.6 ne doit pas",
+    "ufw: 10.0.0.5 can only use ssh", "ufw : 10.0.0.5 ne doit accéder qu'à ssh", "ufw: allow 10.0.0.5 only to ssh", "ufw: allow only ssh from 10.0.0.5", "ufw: let my lan use only ssh",
+    "let 10.0.0.5 use ssh but only ssh, ufw", "ufw: on port 22 allow 10.0.0.5 and deny 10.0.0.6", "ufw : ouvre 22 mais ferme-le pour 10.0.0.5",
+    "ufw: allow web traffic, ssh only from 10.0.0.5", "ufw: open the ssh port to 10.0.0.5 but the web to all",
+    "ufw: ssh is open to 10.0.0.5, I want it closed", "ufw : mysql est ouvert, ferme-le et ouvre redis"])
+def test_asked_again_third_round(q):
+    """Sentences written by hand after 3.3.0: each one got commands that did something else."""
+    assert commands(q) is None
+    assert host.answer(q, lang="en").status == "clarify"
+
+
+@pytest.mark.parametrize("q, must, never", [
+    ("ufw : nul ne peut accéder à mysql", ["deny 3306/tcp"], ["allow"]),
+    ("ufw : rien ne doit accéder à mysql sauf 10.0.0.5", ["allow from 10.0.0.5 to any port 3306", "delete allow 3306/tcp"], ["default deny"]),
+    ("ufw: only 10.0.0.5 can use ssh", ["allow from 10.0.0.5 to any port 22", "delete allow 22/tcp"], ["default deny"]),
+    ("ufw : n'autorise que 10.0.0.5 sur ssh", ["allow from 10.0.0.5 to any port 22", "delete allow 22/tcp"], ["default deny"]),
+    ("ufw: block 10.0.0.5", ["deny from 10.0.0.5"], ["allow"]),
+    ("ufw: allow ssh on my web server", ["allow 22/tcp"], ["deny", "80", "443"]),
+    ("ufw: allow web traffic on 80 and 443", ["allow 80/tcp", "allow 443/tcp"], ["deny"])])
+def test_done_as_asked_third_round(q, must, never):
+    said = commands(q)
+    assert said and all(x in said for x in must) and not any(re.search(rf"(?<!delete ){re.escape(x)}", said) for x in never), said

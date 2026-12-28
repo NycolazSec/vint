@@ -2,6 +2,14 @@
 
 Vint's language model is not released: these are the states of the code.
 
+## Unreleased
+
+- Fixed: about 240 more firewall sentences, written by hand after 3.3.0, showed nine
+  forms still misread. `ni A ni B ne doivent accéder à ssh` let both in; `A may reach
+  ssh, B may not` refused both; `A can only use ssh` limited who may use ssh, not
+  what A may do; `allow web traffic, ssh only from A` forgot the web; `ssh on my web
+  server` opened port 80 too. What can be read two ways is now asked again.
+
 ## 3.3.0 - 2026-12-28
 
 - **Vint in your browser**: https://nycolazsec.github.io/vint/. The local page and
