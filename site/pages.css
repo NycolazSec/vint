@@ -32,3 +32,5 @@ th, td { text-align: left; padding: 8px 18px 8px 0; border-bottom: 1px solid var
 th { color: var(--text-2); font-weight: 600; }
 .all span { float: right; color: var(--text-2); font-size: 15px; margin-left: 12px; }
 h1 span { white-space: nowrap; }
+footer p { flex-basis: 100%; margin: 0 0 4px; color: var(--text-2); font-size: 15px; }
+footer p a { color: var(--link); text-decoration: underline; padding: 0; }

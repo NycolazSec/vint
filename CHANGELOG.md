@@ -22,6 +22,7 @@ Vint's language model is not released: these are the states of the code.
 - A page for each of 181 services with a usual port, from FTP to Minecraft: whether
   it may be open to the internet, why, and the command that opens it, limits it or
   avoids opening it (`site/ports.py`): https://nycolazsec.github.io/vint/ports/.
+- Each page ends with the words, services and questions it is close to.
 - Small sums with every value in the question (`vint/solve/figures.py`): an
   address inside or outside a DHCP range, equal subnets, two networks in one
   block, path MTU from a ping, UDP datagrams, PoE budget, SNR, lost dBm, the
