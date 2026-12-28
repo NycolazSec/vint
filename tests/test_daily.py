@@ -118,7 +118,6 @@ def test_the_address_after_but_is_kept_out(q):
 
 
 @pytest.mark.parametrize("q", ["block ssh for everyone but 192.168.50.7 with ufw", "block everyone but 192.168.50.7 from ssh with ufw", "don't let anyone but 192.168.50.7 ssh in, ufw",
-                               "allow nothing but ssh from 192.168.50.7 with ufw",
                                "How do I write a ufw rule that lets only 192.168.50.7 ssh into this box assuming incoming is already default deny and there are no other allows?"])
 def test_the_only_one_let_in(q):
     said = rules(q)
@@ -126,7 +125,7 @@ def test_the_only_one_let_in(q):
 
 
 @pytest.mark.parametrize("q", ["limit ssh for everyone but 192.168.50.7 with ufw", "ufw allow except 192.168.50.7 port 22", "allow all but 192.168.50.7 on port 22 with ufw",
-                               "allow 192.168.50.0/24 but not 192.168.50.7 to port 22, ufw", "ufw: allow 443 assuming incoming is already default deny and SSH is on 2222"])
+                               "allow 192.168.50.0/24 but not 192.168.50.7 to port 22, ufw", "allow nothing but ssh from 192.168.50.7 with ufw", "ufw: allow 443 assuming incoming is already default deny and SSH is on 2222"])
 def test_asked_again_when_it_can_be_read_two_ways(q):
     assert rules(q) is None
 

@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass, field
 
 from vint.family import fold
+from vint.host import strict
 from vint.host import subject as sub
 
 TOOLS = [("ufw", r"\bufw\b"), ("firewalld", r"\bfirewalld\b|\bfirewall-cmd\b"), ("nftables", r"\bnft(?:ables)?\b"), ("iptables", r"\biptables\b"),
@@ -386,7 +387,9 @@ def read(question, subject, lang="en"):
         plain = sub.OWN_PORT.sub(" ", ADDRESS.sub(" ", rest))
         words = left_over(plain)
         if not words and not re.search(VERB, plain) and not others and len(places) == (1 if source else 0):
-            return Policy([Rule(True, ssh, "tcp", source.group(1) if source else "", "SSH")], refuse_rest=True, tool=t, said_tool=said, ssh=ssh)
+            p = Policy([Rule(True, ssh, "tcp", source.group(1) if source else "", "SSH")], refuse_rest=True, tool=t, said_tool=said, ssh=ssh)
+            again = strict.doubt_turning_on(question, p)
+            return Unclear([again], tool=t) if again else p
         if not re.search(VERB, plain):
             return Unclear(words or [x.group(0) for x in ADDRESS.finditer(told)] or [str(p) for p in sorted(others)], tool=t)
     clauses, unknown = [], []
@@ -568,6 +571,8 @@ def read(question, subject, lang="en"):
     if not p.rules:
         return None
     p.untouched = [s for s in p.untouched if s.port not in {r.port for r in p.rules}]
+    if words := strict.doubt(question, p):
+        return Unclear([words], tool=t)  # a second reader, which passes over nothing, does not find these very rules
     p.ssh = next((r.port for r in p.rules if r.name in ("SSH", "OpenSSH")), 0)
     p.lockout = locks_out(p)
     return p

@@ -4,6 +4,13 @@ Vint's language model is not released: these are the states of the code.
 
 ## Unreleased
 
+- Firewall requests now have two readers (`vint/host/strict.py`). A third review of
+  722 requests, made to be hard, got commands for 458 of them, and 165 were wrong:
+  `allow ssh if mysql is blocked` opened both. The first reader passes over the words it
+  thinks change nothing, and no list of such words is ever right. The second one stops at
+  any word it does not know and at any turn that is not written down with its meaning.
+  Commands are given only when both find the same rules; otherwise the request is
+  asked again. The 27 forms of that review are all asked again now.
 - Fixed: about 240 more firewall sentences, written by hand after 3.3.0, showed nine
   forms still misread. `ni A ni B ne doivent accéder à ssh` let both in; `A may reach
   ssh, B may not` refused both; `A can only use ssh` limited who may use ssh, not

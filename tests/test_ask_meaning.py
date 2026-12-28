@@ -240,4 +240,4 @@ def test_two_requests_in_one_sentence(seed):
         x = got(q, fr)
         assert x is None or x == (first | second, False), (q, x, first | second)
         answered, asked = answered + (x is not None), asked + 1
-    assert answered > asked * 0.6
+    assert answered > asked * 0.5  # both readers have to find the same rules; what only one of them reads is asked again
