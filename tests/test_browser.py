@@ -138,3 +138,11 @@ def test_the_page_of_a_port_says_what_vint_answers(lang):
             continue  # a question card answers, which says more: no port to forward at all in most homes
         end = json.loads(browser.request("POST", "/api/chat", json.dumps({"question": asked, "model": "auto", "lang": lang.lower()}))[2].decode().splitlines()[-1])
         assert verdict in "\n".join(s.get("text", "") for s in end["segs"]), asked
+
+
+def test_a_page_leads_to_the_words_it_uses():
+    import pages
+    near = pages.neighbours("EN")
+    assert (("terms", "vlan"), "VLAN (virtual LAN)") in near["questions", "guests-can-reach-the-nas"]
+    assert any(t == ("ports", "5432-postgresql") for t, _ in near["ports", "6379-redis"])  # another database
+    assert all(page not in [t for t, _ in found] for page, found in near.items())

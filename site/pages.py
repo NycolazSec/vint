@@ -25,10 +25,12 @@ ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1
 WORDS = {
     "EN": {"code": "en", "all": "Questions", "title": "Network questions, answered with their sources", "lead": "Short answers about addresses, ports, firewalls, DNS, Wi-Fi, VPN and Docker. For anything else, ask Vint: it computes subnets, firewall rules and scans in your browser, and sends nothing.",
            "questions": "Questions people ask", "terms": "Words", "errors": "Error messages", "term": "{}: what it is", "error": "{}: what it means and what to check", "example": "Example", "confused": "Not to be confused with",
-           "means": "What it means", "rules_out": "What it rules out", "check": "What to check", "sources": "Sources", "ask": "Ask your own question", "try": "Open this one in Vint", "fix": "Something wrong? Correct this page", "other": "Français", "ports": "Ports", "ports_title": "Network ports: which ones may be open to the internet?", "ports_lead": "What usually listens on each port, whether it may be reached from the internet, and the command that opens it, limits it or avoids opening it.", "code_at": "Source code"},
+           "means": "What it means", "rules_out": "What it rules out", "check": "What to check", "sources": "Sources", "ask": "Ask your own question", "try": "Open this one in Vint", "fix": "Something wrong? Correct this page", "other": "Français", "ports": "Ports", "ports_title": "Network ports: which ones may be open to the internet?", "ports_lead": "What usually listens on each port, whether it may be reached from the internet, and the command that opens it, limits it or avoids opening it.", "code_at": "Source code", "also": "See also",
+           "invite": "Vint is free, open source and made in public. If this page helped, [a star]({repo}) helps others find it; if a question is missing, [add it]({repo}/blob/main/CONTRIBUTING.md): one small file, no programming."},
     "FR": {"code": "fr", "all": "Questions", "title": "Questions de réseau, avec leurs sources", "lead": "Des réponses courtes sur les adresses, les ports, les pare-feu, le DNS, le Wi-Fi, le VPN et Docker. Pour le reste, demande à Vint : il calcule sous-réseaux, règles de pare-feu et scans dans ton navigateur, et n'envoie rien.",
            "questions": "Les questions qu'on se pose", "terms": "Les mots", "errors": "Les messages d'erreur", "term": "{} : définition", "error": "{} : ce que ça veut dire et quoi vérifier", "example": "Exemple", "confused": "À ne pas confondre avec",
-           "means": "Ce que ça veut dire", "rules_out": "Ce que ça écarte", "check": "Ce qu'il faut vérifier", "sources": "Sources", "ask": "Poser ta question", "try": "Ouvrir celle-ci dans Vint", "fix": "Une erreur ? Corrige cette page", "other": "English", "ports": "Ports", "ports_title": "Ports réseau : lesquels peut-on ouvrir sur Internet ?", "ports_lead": "Ce qui écoute d'habitude sur chaque port, s'il peut être joint depuis Internet, et la commande qui l'ouvre, le limite ou évite de l'ouvrir.", "code_at": "Code source"},
+           "means": "Ce que ça veut dire", "rules_out": "Ce que ça écarte", "check": "Ce qu'il faut vérifier", "sources": "Sources", "ask": "Poser ta question", "try": "Ouvrir celle-ci dans Vint", "fix": "Une erreur ? Corrige cette page", "other": "English", "ports": "Ports", "ports_title": "Ports réseau : lesquels peut-on ouvrir sur Internet ?", "ports_lead": "Ce qui écoute d'habitude sur chaque port, s'il peut être joint depuis Internet, et la commande qui l'ouvre, le limite ou évite de l'ouvrir.", "code_at": "Code source", "also": "Voir aussi",
+           "invite": "Vint est gratuit, libre et fait en public. Si cette page a servi, [une étoile]({repo}) aide d'autres à le trouver ; s'il manque une question, [l'ajouter]({repo}/blob/main/CONTRIBUTING.md) demande un petit fichier, sans programmer."},
 }
 
 NAMES = {w.lower(): w for w in "IP IPs IPv4 IPv6 AWS DNS DHCP VPN NAT TCP UDP SSH TV NAS PC VLAN ISP HTTP HTTPS SQL SMTP API VPS VM MTU CIDR WAN LAN DMZ UPnP CGNAT ARP Wi-Fi WireGuard Docker Tailscale Cloudflare Minecraft Plex Jellyfin Raspberry Linux Ubuntu VirtualBox Portainer Redis Postgres DBeaver Windows Ethernet Mac".split()}
@@ -171,13 +173,13 @@ def frame(lang, path, title, about, body, other, alone=False):
 <main>
 {body}
 </main>
-<footer><a href="{up}">{w['ask']}</a><a href="{REPO}">{w['code_at']} (AGPL-3.0)</a></footer>
+<footer><p>{inline(w['invite'].format(repo=REPO))}</p><a href="{up}">{w['ask']}</a><a href="{REPO}">{w['code_at']} (AGPL-3.0)</a></footer>
 </body>
 </html>
 """
 
 
-def page(kind, card, lang):
+def page(kind, card, lang, near=()):
     w, path = WORDS[lang], where(lang, kind, card["id"])
     title, asked, start, answer = content(kind, card, lang)
     source = card["source"] if isinstance(card["source"], list) else [card["source"]]
@@ -186,8 +188,34 @@ def page(kind, card, lang):
             f'<p class="go"><a class="main" href="{up}">{w["ask"]}</a><a href="{up}#q={quote(asked)}">{w["try"]}</a></p>\n'
             f"<h2>{w['sources']}</h2>\n<ul class=\"src\">" + "".join(f'<li><a href="{html.escape(s)}" rel="noopener">{html.escape(re.sub(r"^https?://(www[.])?", "", s))}</a></li>' for s in source) + "</ul>\n"
             f'<p class="fix"><a href="{file}">{w["fix"]}</a></p>')
+    if near:
+        body += f"\n<h2>{w['also']}</h2>\n<ul class=\"src\">" + "".join(f'<li><a href="{up}{where(lang, *t)}">{html.escape(name)}</a></li>' for t, name in near) + "</ul>"
     to = "FR" if lang == "EN" else "EN"
     return frame(lang, path, title, plain(start), body, where(to, kind, card["id"]) if written(card, to) else where(to, kind), alone=not written(card, to))
+
+
+def neighbours(lang, most=4):
+    """{page: [(page, its name)]}: the words and the services a text names, the rarest first, and the questions that name them."""
+    texts = {(k, c["id"]): re.sub(r"<[^>]+>", " ", content(k, c, lang)[3]) for k in ("questions", "terms", "errors") for c in cards(k) if written(c, lang)}
+    names, group, out = {}, {}, {}
+    for c in cards("terms"):
+        if written(c, lang) and c["id"] != "port":  # nearly every page says "port"
+            names["terms", c["id"]] = (c["name"][lang], re.compile(r"(?<![\w-])(?:" + "|".join(map(re.escape, c["says"])) + r")(?![\w-])", re.I))
+    for c in cards("ports"):
+        name = c["name"][lang]
+        names["ports", c["id"]] = (f"{name}, port {ports.main(c['service'][0])[0]}", re.compile(r"(?<![\w-])" + re.escape(re.sub(r" \(.*", "", name)) + r"(?![\w-])"))
+        group.setdefault(c["service"][0]["Category"], []).append(("ports", c["id"]))
+    says = {page: {t for t, (_, rx) in names.items() if rx.search(text)} for page, text in texts.items()}
+    rare = {t: sum(t in s for s in says.values()) for t in names}
+    title = {(k, c["id"]): content(k, c, lang)[0] for k in ("questions", "errors") for c in cards(k) if written(c, lang)} | {t: name for t, (name, _) in names.items()}
+    for page in [*texts, *names]:
+        near = sorted(says.get(page, set()) - {page}, key=lambda t: (rare[t], t))[:most]
+        near += sorted((q for q in texts if q[0] == "questions" and page in says[q] and q != page), key=lambda q: (len(says[q]), q))[:most]
+        if page[0] == "ports":
+            row = next(g for g in group.values() if page in g)
+            near += sorted((p for p in row if p != page), key=lambda p: abs(row.index(p) - row.index(page)))[:most]
+        out[page] = [(t, title[t]) for t in near if t in title]
+    return out
 
 
 def index(lang, kind=""):
@@ -211,9 +239,10 @@ def write(out):
     made = {}
     for lang in WORDS:
         made[where(lang)], made[where(lang, "ports")] = index(lang), index(lang, "ports")
+        near = neighbours(lang)
         for kind in KINDS:
             for card in filter(lambda c: written(c, lang), cards(kind)):
-                made[where(lang, kind, card["id"])] = page(kind, card, lang)
+                made[where(lang, kind, card["id"])] = page(kind, card, lang, near.get((kind, card["id"]), ()))
     for path, text in made.items():
         os.makedirs(os.path.join(out, path))
         with open(os.path.join(out, path, "index.html"), "w", encoding="utf-8") as f:
