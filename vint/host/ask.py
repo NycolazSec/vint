@@ -30,6 +30,7 @@ ME = (r"\b(?:for|from|to|pour|depuis|que|qu'a|a|only|seulement|allow|let|autoris
       r"|\b(?:from|depuis|only|by|par) (?:my|mon|ma|mes|our|notre) (?:own |propre |other |autre |home |main )?(?:pc|computer|laptop|phone|telephone|ordinateur|portable|desktop|tablet\w*|mac|macbook|iphone|server|serveur|nas|vps|raspberry(?: pi)?|vm|machine|device|appareil|workstation|poste)\b"
       r"|\b(?:pour|for|de) (?:my|mon|ma|mes|our|notre) (?:own |propre |other |autre |home |main )?(?:pc|computer|laptop|phone|telephone|ordinateur|portable|desktop|tablet\w*|mac|macbook|iphone|workstation|poste)\b")
 SPAN = r"(?:\d{1,3}\.){3}\d{1,3}\s*(?:-|–|\.{2,}|\ba\b|\bto\b|\bthrough\b|\bau\b|\bjusqu'a\b)\s*(?:\d{1,3}\.){0,3}\d{1,3}\b"  # from one address to another
+TO_THE_WORLD = re.compile(r"\bto the (?:whole )?(?:internet|world|public)\b|\b(?:sur|a) (?:tout )?(?:l')?internet\b")
 # "from my laptop at 10.0.0.5": the address is what counts
 AT_THIS_ADDRESS = re.compile(r"\b(?:my|the|our|mon|ma|le|la|notre) (?:own |work |home )?(?:pc|computer|laptop|phone|desktop|workstation|machine|ordinateur|portable|telephone|poste)(?: (?:at|a|with (?:the )?(?:ip|address)|which is|qui est|avec l'(?:ip|adresse)))? ?\(?(?=\d{1,3}(?:\.\d{1,3}){3}(?![\w.]))")
 AGAIN = r"\b(?:that|this|the same|same|ce|le meme|ledit|this same|ce meme) (?:port|service)s?\b|\bon it\b|\b(?:celui-ci|celui-la|dessus)\b"  # the port of the clause before
@@ -328,6 +329,7 @@ def _protocols(text, found):
 OPENED = {"ipp": "tcp", "ldap": "tcp", "ipmi": "udp"}
 # products closed on all their ports at once: with one left open, they still answer
 WHOLE = {"minecraft-bedrock", "vnc", "elasticsearch", "mongodb", "rabbitmq", "jellyfin", "emby", "qdrant", "cassandra", "influxdb", "etcd", "irc", "xmpp", "sip", "stun-turn", "winbox", "unifi", "mssql", "valheim", "teamspeak"}
+WEB = {"nginx", "apache", "lighttpd", "litespeed", "iis"}  # a web server: 443, and 80 that sends to it
 TOGETHER = {"valheim", "teamspeak"}  # opened on all of them too: the game, or the voice, needs each
 
 
@@ -352,7 +354,9 @@ def _ports(text, closing=None):
         # nothing said of it: a service that answers on both (DNS) is let in, or refused, on both
         kinds = said.get(s.port) or ([OPENED[s.id]] if both and s.id in OPENED and not closing else [s.proto, "udp" if s.proto == "tcp" else "tcp"] if both else [s.proto])
         has = {"tcp": s.entry["Ports"] or [], "udp": s.entry["UDP"] or []} if s.entry and not s.said_port and not s.own_proto else {"tcp": [], "udp": []}
-        if (closing and s.id in WHOLE or s.id in TOGETHER) and any(has.values()):
+        if s.id in WEB and not s.said_port and s.port == 80 and s.port not in said:
+            each = [(80, "tcp"), (443, "tcp")]
+        elif (closing and s.id in WHOLE or s.id in TOGETHER) and any(has.values()):
             each = [(p, k) for k in has for p in has[k] if k in kinds or s.port not in said]
         else:  # "teamspeak udp": its UDP port, not the TCP one in UDP
             each = [(has[k][0] if has[k] and s.port not in has[k] else s.port, k) for k in kinds]
@@ -391,6 +395,8 @@ def read(question, subject, lang="en"):
     if _ports(elsewhere := ON_THE_WEB_SERVER.sub(" ", f)):
         f = elsewhere  # "allow ssh on my web server": where, not what
     f = AT_THIS_ADDRESS.sub(" ", f)
+    if not re.search(f"{SHUT}|{NEGATED}|{LIMIT}|{ONLY}|{EXCEPT}", f):
+        f = TO_THE_WORLD.sub(" from anywhere ", f)
     t, said = tool(f, subject.system)
     named = said or bool(re.search(WALL, f))
     if re.search(LOOKS, f) or re.search(OPINION, f) or re.search(LOGIN, f) or not named and (re.search(BROKEN, f) or re.search(ROUTER, f)):

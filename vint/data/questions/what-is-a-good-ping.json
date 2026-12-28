@@ -1,0 +1,36 @@
+{
+  "id": "what-is-a-good-ping",
+  "asks": [
+    "ping|latency|latence",
+    "good|normal|acceptable|bad|high|bon|bonne|correct*|mauvais*|eleve*|haut",
+    "what*|how much|how high|quel*|c'est quoi|combien|is|est-ce"
+  ],
+  "unless": "wifi|wi-fi|spike*|jump*|upload*|why|pourquoi|loss|perte*|jitter|gigue|but|mais|lower|reduce|baisser|block*|bloqu*|icmp|console|overloaded|server says|with a|avec un|and|et",
+  "examples": {
+    "EN": [
+      "what is a good ping for online games?",
+      "what is a good ping"
+    ],
+    "FR": [
+      "c'est quoi un bon ping pour jouer en ligne ?",
+      "quel est un ping normal ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Under 50 ms is comfortable for nearly everything, fast games included.** As a rule of thumb, for the time there and back:",
+      "- **under 30 ms**: you will not feel it;\n- **30 to 60 ms**: fine, a slight disadvantage in shooting games;\n- **60 to 100 ms**: playable, you feel it in fast games;\n- **over 150 ms**: every action answers late.",
+      "**For a call**, the recommendation is to stay under 150 ms one way, so about 300 ms on a ping. The web and films care much less.",
+      "**Distance sets the floor**: light in a fibre covers about 200 km per millisecond, so a server 5,000 km away cannot answer in under 50 ms. And a steady 60 ms plays better than a ping that jumps between 20 and 120."
+    ],
+    "FR": [
+      "**Sous 50 ms, c'est confortable pour presque tout, jeux rapides compris.** À la louche, pour l'aller-retour :",
+      "- **moins de 30 ms** : tu ne le sens pas ;\n- **30 à 60 ms** : très bien, un léger désavantage dans les jeux de tir ;\n- **60 à 100 ms** : jouable, ça se sent dans les jeux rapides ;\n- **plus de 150 ms** : chaque action répond en retard.",
+      "**Pour un appel**, la recommandation est de rester sous 150 ms à l'aller, donc environ 300 ms au ping. Le web et les films s'en soucient bien moins.",
+      "**La distance fixe le minimum** : la lumière fait environ 200 km par milliseconde dans une fibre, donc un serveur à 5 000 km ne peut pas répondre en moins de 50 ms. Et 60 ms stables valent mieux qu'un ping qui saute entre 20 et 120."
+    ]
+  },
+  "source": [
+    "https://www.itu.int/rec/T-REC-G.114"
+  ]
+}

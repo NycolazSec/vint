@@ -1,17 +1,19 @@
 {
   "id": "old-router-as-access-point",
   "asks": [
-    "old router|second router|another router|extra router|vieux routeur|ancien routeur|ancienne box|deuxieme routeur|vieille box|old wireless router|old wifi router|old wi-fi router|spare router",
-    "wifi|wi-fi|extend*|access point|point d'acces|etendre|repeteur|one network|same network|meme reseau|different ip*"
+    "old router|second router|another router|extra router|vieux routeur|ancien routeur|ancienne box|deuxieme routeur|vieille box|old wireless router|old wifi router|old wi-fi router|spare router|two routers|2 routers|deux routeurs|deux box",
+    "wifi|wi-fi|extend*|access point|point d'acces|etendre|repeteur|one network|same network|meme reseau|different ip*|connect*|relier|brancher|link"
   ],
-  "unless": "forward*|vpn|redirig*",
+  "unless": "forward*|vpn|redirig*|isp|modem|double nat|vlan*|ospf|bgp|two sites|deux sites",
   "examples": {
     "EN": [
       "how do I use an old router as an access point so everything is on one network?",
-      "can I use an old wireless router as an access point without creating another network?"
+      "can I use an old wireless router as an access point without creating another network?",
+      "how do I connect two routers at home?"
     ],
     "FR": [
-      "comment utiliser un vieux routeur pour étendre le wifi sur le même réseau ?"
+      "comment utiliser un vieux routeur pour étendre le wifi sur le même réseau ?",
+      "comment brancher deux routeurs chez moi ?"
     ]
   },
   "answer": {

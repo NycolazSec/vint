@@ -1,0 +1,30 @@
+{
+  "id": "latency",
+  "says": [
+    "latency",
+    "latence",
+    "network latency",
+    "latence reseau",
+    "round-trip time",
+    "round trip time",
+    "rtt",
+    "temps d'aller-retour"
+  ],
+  "name": {
+    "EN": "Latency",
+    "FR": "Latence"
+  },
+  "what": {
+    "EN": "The time a packet takes to arrive. `ping` measures it there and back, in milliseconds. It depends on the distance, on the devices on the way, and on the queues where packets wait when a link is full.",
+    "FR": "Le temps qu'un paquet met à arriver. `ping` le mesure à l'aller-retour, en millisecondes. Il dépend de la distance, des équipements sur le chemin, et des files où les paquets attendent quand un lien est plein."
+  },
+  "example": {
+    "EN": "`time=18 ms` in the output of `ping`: 18 milliseconds to go to the server and come back.",
+    "FR": "`time=18 ms` dans la sortie de `ping` : 18 millisecondes pour aller au serveur et revenir."
+  },
+  "confused": {
+    "EN": "Bandwidth, which is how much passes per second. A satellite link can carry a lot and still answer late.",
+    "FR": "La bande passante, qui est la quantité qui passe par seconde. Une liaison par satellite peut transporter beaucoup et répondre quand même en retard."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc2681"
+}

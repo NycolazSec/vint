@@ -7,7 +7,8 @@
     "connect timeout",
     "etimedout",
     "delai de connexion depasse",
-    "connexion expiree"
+    "connexion expiree",
+    "err_connection_timed_out"
   ],
   "name": {
     "EN": "Connection timed out",

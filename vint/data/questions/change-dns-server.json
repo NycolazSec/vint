@@ -1,0 +1,36 @@
+{
+  "id": "change-dns-server",
+  "asks": [
+    "chang*|set|use|switch|mettre|utiliser|configur*|modifi*",
+    "dns",
+    "how*|comment|windows|mac|macos|linux|router|box|computer|pc|ordinateur"
+  ],
+  "unless": "record*|enregistrement*|domain*|domaine*|registrar|cache|flush*|vider|ttl|propagat*|docker|container*|conteneur*|vpn|pihole|pi-hole|adguard|leak*|fuite*|hour*|heure*|old|ancien*|why|pourquoi|still|toujours|but|mais|nameserver*",
+  "examples": {
+    "EN": [
+      "how do I change the DNS server on Windows 11?",
+      "how to change dns on my computer"
+    ],
+    "FR": [
+      "comment changer de DNS ?",
+      "comment changer de serveur DNS sur mon PC ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**On the router if you can: every device at home then follows.** Its page, under DHCP or LAN, has a field for the DNS servers. The devices take the change when they renew their address, or when you turn their Wi-Fi off and on. Some provider boxes do not allow it: then do it on each device.",
+      "- **Windows 11**: Settings, Network & internet, your connection, then Edit next to \"DNS server assignment\".\n- **macOS**: System Settings, Network, your connection, Details, DNS.\n- **Linux with NetworkManager**: `nmcli connection modify \"NAME\" ipv4.dns \"192.0.2.53 192.0.2.54\" ipv4.ignore-auto-dns yes`, then `nmcli connection up \"NAME\"`. `nmcli connection` gives the name; put the addresses of the service you chose.",
+      "Put two addresses **of the same service**. The second is not a mere spare: devices may ask either one, so a filter on the first only would let half of it through. `nslookup example.com` then shows, in its first lines, the server that answered. If the network has IPv6, change its DNS servers too."
+    ],
+    "FR": [
+      "**Sur la box si tu peux : tous les appareils de la maison suivent.** Sa page, rubrique DHCP ou réseau local, a un champ pour les serveurs DNS. Les appareils prennent le changement en renouvelant leur adresse, ou quand tu coupes et remets leur Wi-Fi. Certaines box d'opérateur ne le permettent pas : fais-le alors sur chaque appareil.",
+      "- **Windows 11** : Paramètres, Réseau et Internet, ta connexion, puis Modifier à côté de « Attribution du serveur DNS ».\n- **macOS** : Réglages Système, Réseau, ta connexion, Détails, DNS.\n- **Linux avec NetworkManager** : `nmcli connection modify \"NOM\" ipv4.dns \"192.0.2.53 192.0.2.54\" ipv4.ignore-auto-dns yes`, puis `nmcli connection up \"NOM\"`. `nmcli connection` donne le nom ; mets les adresses du service que tu as choisi.",
+      "Mets deux adresses **du même service**. La seconde n'est pas une simple roue de secours : les appareils peuvent demander à l'une ou à l'autre, et un filtre posé sur la première seule laisserait passer la moitié. `nslookup example.com` montre ensuite, dans ses premières lignes, le serveur qui a répondu. Si le réseau a de l'IPv6, change aussi ses serveurs DNS."
+    ]
+  },
+  "source": [
+    "https://support.microsoft.com/en-us/windows/essential-network-settings-and-tasks-in-windows-f21a9bbc-c582-55cd-35e0-73431160a1b9",
+    "https://support.apple.com/guide/mac-help/change-dns-settings-on-mac-mh14127/mac",
+    "https://networkmanager.dev/docs/api/latest/nm-settings-nmcli.html"
+  ]
+}

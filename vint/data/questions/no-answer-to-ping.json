@@ -6,7 +6,7 @@
     "respond*|repl*|answer*|repond*|reponse|ignore*|fails|blocked|bloque*",
     "not|n't|pas|no|normal|ignore*|fails|blocked|bloque*"
   ],
-  "unless": "but not|mais pas me|name not found|dns|unreachable|ssh|google*|8.8.8.8|1.1.1.1|vpn|wireguard|tunnel|name resolution|windows|loss|perte|perd*|gateway|passerelle|router|box|traceroute|nobody|down|panne|marche plus|works anymore|icmpv6|icmp en ipv6|icmp on ipv6|ipv6|block all|bloquer tout|blocking all|passe mais|ok mais|ok but",
+  "unless": "but not|mais pas me|name not found|dns|unreachable|ssh|google*|8.8.8.8|1.1.1.1|vpn|wireguard|tunnel|name resolution|windows|loss|perte|perd*|gateway|passerelle|router|box|traceroute|nobody|down|panne|marche plus|works anymore|icmpv6|icmp en ipv6|icmp on ipv6|ipv6|block all|bloquer tout|blocking all|passe mais|ok mais|ok but|bloquer le ping|block ping|blocking ping|autoriser le ping|allow ping",
   "examples": {
     "EN": [
       "my website works but the server does not respond to ping, is that normal?"

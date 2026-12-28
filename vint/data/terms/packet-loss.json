@@ -1,0 +1,27 @@
+{
+  "id": "packet-loss",
+  "says": [
+    "packet loss",
+    "perte de paquets",
+    "pertes de paquets",
+    "lost packets",
+    "paquets perdus"
+  ],
+  "name": {
+    "EN": "Packet loss",
+    "FR": "Perte de paquets"
+  },
+  "what": {
+    "EN": "Packets that leave and never arrive. A web page or a file only slows down, because TCP sends again what is missing. A call or a game over UDP hears and sees the hole.",
+    "FR": "Des paquets qui partent et n'arrivent jamais. Une page web ou un fichier ralentit seulement, car TCP renvoie ce qui manque. Un appel ou un jeu en UDP entend et voit le trou."
+  },
+  "example": {
+    "EN": "`ping -c 100 192.168.1.1`: loss as far as your own router comes from the Wi-Fi or the cable, not from the provider.",
+    "FR": "`ping -c 100 192.168.1.1` : une perte jusqu'à ta propre box vient du Wi-Fi ou du câble, pas de l'opérateur."
+  },
+  "confused": {
+    "EN": "Loss shown at one step of a `traceroute` or `mtr` and not after it: that router answers little, it drops nothing of yours.",
+    "FR": "Une perte affichée à une étape de `traceroute` ou `mtr` et pas après : ce routeur répond peu, il ne jette rien de ce qui est à toi."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc7680"
+}

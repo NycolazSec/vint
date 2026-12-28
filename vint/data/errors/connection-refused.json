@@ -3,7 +3,8 @@
   "says": [
     "connection refused",
     "connexion refusee",
-    "econnrefused"
+    "econnrefused",
+    "err_connection_refused"
   ],
   "name": {
     "EN": "Connection refused",

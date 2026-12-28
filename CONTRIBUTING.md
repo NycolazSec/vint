@@ -35,6 +35,7 @@ quotes the ones in [`vint/data/questions/`](vint/data/questions), one file each.
    | `id` | the name of the file |
    | `asks` | how the question is recognised: two to four lines, each one a list of words separated by `\|`. A question fits when **every** line has one of its words in it, in any order. Small letters, no accents; `forward*` stands for forwarded, forwarding... |
    | `unless` | (optional) words that make it another question |
+   | `example_value` | (optional) the port or the address your commands take as an example, `"8080"`. When the question names another one, the card stays silent |
    | `examples` | one or two real ways to ask it |
    | `answer` | the answer itself first, in **bold**, then what to do, with the command. A list of paragraphs, 1,800 characters at most |
    | `source` | the official pages it rests on: the RFC, the manual, the project's own documentation |

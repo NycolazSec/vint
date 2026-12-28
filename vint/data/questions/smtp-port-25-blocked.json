@@ -5,7 +5,7 @@
     "smtp|mail*|email*|e-mail*|postfix|courriel*|port 25 sortant|outgoing port 25|outbound port 25|port 25 outbound",
     "timeout|times out|timed out|block*|outgoing|outbound|can't send|cannot send|sortant|bloque*|delai|marche pas|not working"
   ],
-  "unless": "incoming|receive|recevoir",
+  "unless": "incoming|receive|recevoir|ufw|iptables|nftables|firewalld|windows firewall|pare-feu windows",
   "examples": {
     "EN": [
       "outgoing smtp on port 25 times out on my vps, why?"

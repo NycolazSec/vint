@@ -1,0 +1,39 @@
+{
+  "id": "fixed-address-on-linux",
+  "asks": [
+    "static|fixed|fixe|statique",
+    "ip|address|adresse",
+    "ubuntu|debian|linux|fedora|netplan|raspberry*|nmcli|networkmanager",
+    "how*|comment|set*|give|mettre|configur*|assign*|donner|put"
+  ],
+  "unless": "docker|container*|conteneur*|public*|or|ou|versus|vs|wireguard|vpn|but|mais|lost|perdu|gateway|passerelle",
+  "examples": {
+    "EN": [
+      "how do I set a static IP on Ubuntu?"
+    ],
+    "FR": [
+      "comment mettre une adresse IP fixe sur Debian ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**First choice: reserve the address in the router**, by the machine's MAC address. Nothing changes on the machine, and the router will not give that address to another. Otherwise, on the machine itself:",
+      "**Ubuntu Server** (netplan), in the file of `/etc/netplan/`:\n```yaml\nnetwork:\n  version: 2\n  ethernets:\n    eth0:\n      dhcp4: false\n      addresses: [192.168.1.50/24]\n      routes:\n        - to: default\n          via: 192.168.1.1\n      nameservers:\n        addresses: [192.168.1.1]\n```\nThen `sudo netplan try`: without your confirmation, it goes back to the old settings by itself.",
+      "**NetworkManager** (Fedora, desktops): `nmcli connection modify \"NAME\" ipv4.method manual ipv4.addresses 192.168.1.50/24 ipv4.gateway 192.168.1.1 ipv4.dns 192.168.1.1`, then `nmcli connection up \"NAME\"`.",
+      "**Debian without a desktop**, in `/etc/network/interfaces`:\n```text\nauto eth0\niface eth0 inet static\n    address 192.168.1.50/24\n    gateway 192.168.1.1\n```",
+      "Put your own interface name (`ip -brief link`), and an address **outside the range the router hands out**: otherwise two devices may end up with the same one."
+    ],
+    "FR": [
+      "**Premier choix : réserver l'adresse dans la box**, avec l'adresse MAC de la machine. Rien ne change sur la machine, et la box ne donnera pas cette adresse à une autre. Sinon, sur la machine elle-même :",
+      "**Ubuntu Server** (netplan), dans le fichier de `/etc/netplan/` :\n```yaml\nnetwork:\n  version: 2\n  ethernets:\n    eth0:\n      dhcp4: false\n      addresses: [192.168.1.50/24]\n      routes:\n        - to: default\n          via: 192.168.1.1\n      nameservers:\n        addresses: [192.168.1.1]\n```\nPuis `sudo netplan try` : sans ta confirmation, il revient tout seul aux anciens réglages.",
+      "**NetworkManager** (Fedora, postes de bureau) : `nmcli connection modify \"NOM\" ipv4.method manual ipv4.addresses 192.168.1.50/24 ipv4.gateway 192.168.1.1 ipv4.dns 192.168.1.1`, puis `nmcli connection up \"NOM\"`.",
+      "**Debian sans bureau**, dans `/etc/network/interfaces` :\n```text\nauto eth0\niface eth0 inet static\n    address 192.168.1.50/24\n    gateway 192.168.1.1\n```",
+      "Mets le nom de ton interface (`ip -brief link`), et une adresse **hors de la plage que la box distribue** : sinon deux appareils peuvent se retrouver avec la même."
+    ]
+  },
+  "source": [
+    "https://netplan.readthedocs.io/en/stable/netplan-yaml/",
+    "https://netplan.readthedocs.io/en/stable/netplan-try/",
+    "https://wiki.debian.org/NetworkConfiguration"
+  ]
+}

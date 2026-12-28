@@ -45,7 +45,7 @@ def _listener(f, s, h, q):
 
 
 def _open_ports(f, s, h, q):
-    if s is not None and s.said_port or not re.search(r"\b(?:quels?|liste\w*|voir|savoir|connaitre|afficher|which|what|list|see|show|find)\b[^.?!]{0,30}\bports?\b[^.?!]{0,30}\b(?:ouverts?|en ecoute|ecoutent|exposes?|open|listening|exposed)\b|\bports? (?:ouverts?|open)\b[^.?!]{0,20}\b(?:sur|on) (?:ma|mon|my)\b", f):
+    if s is not None and s.said_port or not re.search(r"\b(?:quels?|liste\w*|voir|savoir|connaitre|afficher|which|what|list|see|show|find)\b[^.?!]{0,30}\bports?\b[^.?!]{0,30}\b(?:ouverts?|en ecoute|ecoutent|exposes?|open|listening|exposed)\b|\bports? (?:ouverts?|open)\b[^.?!]{0,20}\b(?:sur|on) (?:ma|mon|my)\b|\b(?:see|show|list|find|check|voir|lister|liste\w*|trouver|afficher|affiche\w*)\b[^.?!]{0,20}\b(?:(?:open|listening) ports|ports (?:ouverts|en ecoute))\b", f):
         return None
     if re.search(r"\b(?:devrai\w*|doit|doivent|faut|should|must|laisser|normal\w*|grave)\b", f):
         return None
@@ -104,11 +104,11 @@ def _devices(f, s, h, q):
 def _address(f, s, h, q):
     if re.search(r"\b(?:which|what|quels?)\b[^.?!]{0,15}\bdns(?: servers?)?\b[^.?!]{0,40}\b(?:ask\w*|us(?:e|es|ing)|query\w*|interroge\w*|utilise\w*)\b", f) and re.search(r"\b(?:my|mon|ma|i|je|j'|this|ce|cette)\b", f):
         return View("dns", ("Le serveur DNS que ta machine utilise", "The DNS server your machine uses"), {"linux": ["resolvectl status"], "macos": ["scutil --dns | grep nameserver"], "windows": ["Get-DnsClientServerAddress"]})
-    if re.search(r"\b(?:quelle est|c'est quoi|connaitre|trouver|voir|savoir|what(?:'s| is)|find|see|know|check)\b[^.?!]{0,20}\b(?:mon|ma|my)\b[^.?!]{0,12}\b(?:(?:adresse )?ip|address)\b", f):
+    if re.search(r"\b(?:quelle est|c'est quoi|connaitre|trouver|voir|savoir|what(?:'s| is)|find|see|know|check)\b[^.?!]{0,20}\b(?:mon|ma|my)\b[^.?!]{0,12}\b(?:(?:adresse )?ip|address)\b", f) and not re.search(r"\b(?:my|mon|ma) (?:\w+ )?(?:router|box|routeur|gateway|passerelle)\b", f):
         public = re.search(r"\bpubli\w+\b", f)
         return View("address", ("Ton adresse publique, vue d'Internet" if public else "L'adresse de ta machine sur ton réseau", "Your public address, as the Internet sees it" if public else "Your machine's address on your network"),
                     {"any": ["dig +short myip.opendns.com @resolver1.opendns.com"]} if public else {"linux": ["ip -brief address"], "macos": ["ipconfig getifaddr en0"], "windows": ["ipconfig"]})
-    if re.search(r"\b(?:quel(?:le)?|connaitre|trouver|voir|savoir|what|find|which|see)\b[^.?!]{0,30}\b(?:passerelle|gateway|adresse de (?:ma |la )?box|router'?s? (?:ip|address))\b", f) and re.search(r"\b(?:ma|mon|my|la box)\b", f):
+    if re.search(r"\b(?:quel(?:le)?|connaitre|trouver|voir|savoir|what|find|which|see)\b[^.?!]{0,30}\b(?:passerelle|gateway|adresse (?:ip )?de (?:ma |la )?(?:box|routeur)|(?:ip|address) of (?:my|the) router|router'?s? (?:ip|address))\b", f) and re.search(r"\b(?:ma|mon|my|la box|the)\b", f):
         return View("gateway", ("L'adresse de ta box (la passerelle)", "The address of your router (the gateway)"), {"linux": ["ip route show default"], "macos": ["route -n get default"], "windows": ["Get-NetRoute -DestinationPrefix 0.0.0.0/0"]})
     if re.search(r"\b(?:quels?|connaitre|voir|savoir|which|what|see|find)\b[^.?!]{0,20}\b(?:serveurs? )?dns\b[^.?!]{0,20}\b(?:j'utilise|utilise mon|mon pc|ma machine|i use|am i using|my (?:pc|computer|machine)|(?:is|does) my [^.?!]{0,20}(?:ask\w*|us(?:e|ing)|query\w*))\b", f):
         return View("dns", ("Le serveur DNS que ta machine utilise", "The DNS server your machine uses"), {"linux": ["resolvectl status"], "macos": ["scutil --dns | grep nameserver"], "windows": ["Get-DnsClientServerAddress"]})
@@ -141,6 +141,8 @@ def _attempts(f, s, h, q):
 
 
 def _rules(f, s, h, q):
+    if re.fullmatch(r"\W*(?:what(?:'s| is| are)|c'est quoi|qu'est-ce qu\w*(?: est)?(?: c'est)?|explain|explique\w*)(?: (?:a|an|the|un|une|le|les))? (?:firewalls?|pare-?feux?)\W*", f):
+        return None  # the word itself, not the rules of this machine
     if (not re.search(r"\b(?:voir|lister|afficher|connaitre|verifier|savoir|etat|see|list|show|check|status|is|does|tell)\b[^.?!]{0,40}\b(?:pare-?feu|firewall|ufw|firewalld|iptables|nftables)\b", f) or re.search(r"\b(?:configur\w+|activer|enable|desactiver|disable|installer|install)\b", f)
             or re.search(r"\b(?:ouvr\w+|ferm\w+|bloqu\w+|autoris\w+|allow\w*|block\w*|open|close)\b", f) and not re.search(r"\b(?:si|if|whether|quels?|which|ce que|what|is|does)\b", f)):
         return None

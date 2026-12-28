@@ -1,0 +1,28 @@
+{
+  "id": "ip-address",
+  "says": [
+    "ip address",
+    "ip addresses",
+    "adresse ip",
+    "adresses ip",
+    "ipv4 address",
+    "adresse ipv4"
+  ],
+  "name": {
+    "EN": "IP address",
+    "FR": "Adresse IP"
+  },
+  "what": {
+    "EN": "The number that says where a machine is on a network, so that packets find it. In IPv4, four numbers from 0 to 255. One part names the network, the rest names the machine in it.",
+    "FR": "Le numéro qui dit où se trouve une machine sur un réseau, pour que les paquets la trouvent. En IPv4, quatre nombres de 0 à 255. Une partie désigne le réseau, le reste désigne la machine dedans."
+  },
+  "example": {
+    "EN": "`192.168.1.20` in your home, and one public address for the whole home on the internet.",
+    "FR": "`192.168.1.20` chez toi, et une seule adresse publique pour toute la maison sur Internet."
+  },
+  "confused": {
+    "EN": "The MAC address, which belongs to the network card and stays inside the local network. The IP address changes with the network you join.",
+    "FR": "L'adresse MAC, qui appartient à la carte réseau et ne sort pas du réseau local. L'adresse IP change avec le réseau que tu rejoins."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc791"
+}
