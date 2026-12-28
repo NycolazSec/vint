@@ -18,12 +18,12 @@
   "answer": {
     "EN": [
       "**Because in a game, late is worse than lost.** When a packet is missing, TCP holds back everything after it until the lost one is sent again; the game would freeze, then jump.",
-      "- With UDP, the next position, 20 or 30 ms later, replaces the lost one: nobody notices.\n- What must arrive (a shot, a purchase, the chat) is numbered and sent again by the game itself, without holding up the rest.\n- Voice and video calls do the same, and so does HTTP/3 (QUIC, over UDP): it sends again, but one missing piece only delays its own stream.",
+      "- With UDP, the next position, 20 or 30 ms later for instance, replaces the lost one: a single loss is seldom seen.\n- What must arrive (a shot, a purchase, the chat) is numbered and sent again by the game itself, without holding up the rest.\n- Voice and video calls do the same, and so does HTTP/3 (QUIC, over UDP): it sends again, but a lost packet only holds up the streams that had a piece in it, not all of them.",
       "Not all of them: turn-based games and Minecraft Java use TCP and are fine with it."
     ],
     "FR": [
       "**Parce que dans un jeu, en retard est pire que perdu.** Quand un paquet manque, TCP retient tout ce qui suit jusqu'à ce que le perdu soit renvoyé ; le jeu se figerait, puis sauterait.",
-      "- Avec UDP, la position suivante, 20 ou 30 ms plus tard, remplace la perdue : personne ne le voit.\n- Ce qui doit arriver (un tir, un achat, le chat) est numéroté et renvoyé par le jeu lui-même, sans retenir le reste.\n- Les appels audio et vidéo font pareil, et HTTP/3 aussi (QUIC, sur UDP) : il renvoie, mais un morceau manquant ne retarde que son propre flux.",
+      "- Avec UDP, la position suivante, 20 ou 30 ms plus tard par exemple, remplace la perdue : une seule perte se voit rarement.\n- Ce qui doit arriver (un tir, un achat, le chat) est numéroté et renvoyé par le jeu lui-même, sans retenir le reste.\n- Les appels audio et vidéo font pareil, et HTTP/3 aussi (QUIC, sur UDP) : il renvoie, mais un paquet perdu ne retient que les flux qui y avaient un morceau, pas tous les autres.",
       "Pas tous : les jeux au tour par tour et Minecraft Java utilisent TCP, et cela leur va."
     ]
   },

@@ -6,7 +6,7 @@
     "vpn|tunnel|dangerous|danger*|risk*|risque*|safe|unauthenticated",
     "or|ou|better|mieux|safe*|should|conseil*|recommend*|prefer*|dangerous|danger*|risk*|risque*|is that|is it|ok"
   ],
-  "unless": "proxmox|portainer|grafana|pfsense|opnsense|phpmyadmin|home assistant|webmin|cockpit",
+  "unless": "proxmox|portainer|grafana|pfsense|opnsense|phpmyadmin|home assistant|webmin|cockpit|vpn users|untrusted|utilisateurs du vpn|utilisateurs vpn|vpn clients|clients vpn|guests|invites",
   "examples": {
     "EN": [
       "for a server at home, is it better to open the admin page to the internet or to go through my VPN?",
@@ -20,12 +20,12 @@
   "answer": {
     "EN": [
       "**An admin page is better kept behind the VPN, whatever its port.** It gives the whole machine to whoever gets in, and robots try every open one, day and night; behind the VPN, they do not even see it.",
-      "- One port to forward, 51820/udp for WireGuard, and it answers nothing to those without a key.\n- In `AllowedIPs` on your phone or laptop: your home network, `192.168.1.0/24` for instance. Then open the page by its private address, as at home.\n- No VPN on that computer? `ssh -L 8443:localhost:443 user@server`, then `https://localhost:8443`.",
+      "- One port to forward, 51820/udp for WireGuard, and it answers nothing to those without a key.\n- In `AllowedIPs` on your phone or laptop: your home network, `192.168.1.0/24` for instance. Then open the page by its private address, as at home. That line only says what your device sends into the tunnel: if others use the same VPN, a firewall rule on the server has to say who may reach the page.\n- No VPN on that computer? `ssh -L 8443:localhost:443 user@server`, then `https://localhost:8443`. The browser will warn that the certificate is for another name: expected here, since you asked for `localhost`.",
       "What other people have to open (a website, a game) goes to the internet; what only you manage stays behind. A changed port or a long password helps, but does not make up for a flaw in the page itself."
     ],
     "FR": [
       "**Mieux vaut garder une interface d'admin derrière le VPN, quel que soit son port.** Elle donne toute la machine à qui y entre, et des robots essaient chacune de celles qui sont ouvertes, jour et nuit ; derrière le VPN, ils ne la voient même pas.",
-      "- Un seul port à rediriger, 51820/udp pour WireGuard, et il ne répond rien à ceux qui n'ont pas de clé.\n- Dans `AllowedIPs`, sur ton téléphone ou ton portable : le réseau de la maison, `192.168.1.0/24` par exemple. Ouvre ensuite la page par son adresse privée, comme chez toi.\n- Pas de VPN sur cet ordinateur ? `ssh -L 8443:localhost:443 utilisateur@serveur`, puis `https://localhost:8443`.",
+      "- Un seul port à rediriger, 51820/udp pour WireGuard, et il ne répond rien à ceux qui n'ont pas de clé.\n- Dans `AllowedIPs`, sur ton téléphone ou ton portable : le réseau de la maison, `192.168.1.0/24` par exemple. Ouvre ensuite la page par son adresse privée, comme chez toi. Cette ligne dit seulement ce que ton appareil envoie dans le tunnel : si d'autres utilisent le même VPN, c'est une règle de pare-feu sur le serveur qui dit qui peut atteindre la page.\n- Pas de VPN sur cet ordinateur ? `ssh -L 8443:localhost:443 utilisateur@serveur`, puis `https://localhost:8443`. Le navigateur dira que le certificat est pour un autre nom : normal ici, puisque tu as demandé `localhost`.",
       "Ce que d'autres doivent ouvrir (un site, un jeu) va sur Internet ; ce que toi seul administres reste derrière. Un port changé ou un long mot de passe aident, mais ne rattrapent pas une faille de la page elle-même."
     ]
   },

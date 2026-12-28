@@ -6,7 +6,7 @@
     "server|serveur|machine|pc|computer|raspberry|nas",
     "nothing|rien|refused|not|doesn't|works|marche*|pas|empty|same|pareil"
   ],
-  "unless": "docker*|container*|conteneur*|ssh|tunnel|vm|wsl|127*|proxy|compose|between",
+  "unless": "docker*|container*|conteneur*|ssh|tunnel|vm|wsl|127*|proxy|compose|between|remote desktop|rdp|vnc|bureau a distance|teamviewer|anydesk",
   "examples": {
     "EN": [
       "the site works on the server with curl http://localhost:8000 but the same address on my laptop gives nothing, isn't localhost the server?"
@@ -17,13 +17,13 @@
   },
   "answer": {
     "EN": [
-      "**`localhost` is always the machine you type it on.** On the laptop, `http://localhost:8000` looks for the site on the laptop.",
-      "1. Use the server's address: `http://192.168.1.20:8000` (`hostname -I` on the server gives it).\n2. Still nothing? On the server, `sudo ss -ltnp | grep 8000`: with `127.0.0.1:8000`, the program only listens for itself. Start it on `0.0.0.0` (often an option such as `--host 0.0.0.0`).\n3. Then let the port in through the server's firewall, for your network only: `sudo ufw allow from 192.168.1.0/24 to any port 8000 proto tcp`.",
+      "**`localhost` is always the machine the browser runs on.** On the laptop, `http://localhost:8000` looks for the site on the laptop. (Through a remote desktop, the browser runs on the other end: there, it is the server.)",
+      "1. Use the server's address: `http://192.168.1.20:8000` (`hostname -I` on the server gives it).\n2. Still nothing? On the server, `sudo ss -ltnp | grep 8000`: with `127.0.0.1:8000`, the program only listens for itself. Start it on the server's own address, or on `0.0.0.0` (often `--host 0.0.0.0`), which means every network card, so check first that the firewall is on: `sudo ufw status`.\n3. Then let the port in through the server's firewall, for your network only: `sudo ufw allow from 192.168.1.0/24 to any port 8000 proto tcp`.",
       "If it is only for you, no need to open anything: `ssh -L 8000:localhost:8000 user@192.168.1.20`, and `http://localhost:8000` on the laptop really does show the server's site."
     ],
     "FR": [
-      "**`localhost` désigne toujours la machine sur laquelle on le tape.** Sur le portable, `http://localhost:8000` cherche le site sur le portable.",
-      "1. Prends l'adresse du serveur : `http://192.168.1.20:8000` (`hostname -I` sur le serveur la donne).\n2. Toujours rien ? Sur le serveur, `sudo ss -ltnp | grep 8000` : avec `127.0.0.1:8000`, le programme n'écoute que pour lui-même. Lance-le sur `0.0.0.0` (souvent une option comme `--host 0.0.0.0`).\n3. Laisse ensuite entrer ce port dans le pare-feu du serveur, pour ton réseau seulement : `sudo ufw allow from 192.168.1.0/24 to any port 8000 proto tcp`.",
+      "**`localhost` désigne toujours la machine où tourne le navigateur.** Sur le portable, `http://localhost:8000` cherche le site sur le portable. (Par un bureau à distance, le navigateur tourne à l'autre bout : là, c'est le serveur.)",
+      "1. Prends l'adresse du serveur : `http://192.168.1.20:8000` (`hostname -I` sur le serveur la donne).\n2. Toujours rien ? Sur le serveur, `sudo ss -ltnp | grep 8000` : avec `127.0.0.1:8000`, le programme n'écoute que pour lui-même. Lance-le sur l'adresse du serveur, ou sur `0.0.0.0` (souvent `--host 0.0.0.0`), qui veut dire toutes les cartes réseau : vérifie d'abord que le pare-feu est actif, `sudo ufw status`.\n3. Laisse ensuite entrer ce port dans le pare-feu du serveur, pour ton réseau seulement : `sudo ufw allow from 192.168.1.0/24 to any port 8000 proto tcp`.",
       "Si c'est pour toi seul, rien à ouvrir : `ssh -L 8000:localhost:8000 utilisateur@192.168.1.20`, et `http://localhost:8000` sur le portable montre bien le site du serveur."
     ]
   },

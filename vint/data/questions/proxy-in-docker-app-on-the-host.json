@@ -1,0 +1,34 @@
+{
+  "id": "proxy-in-docker-app-on-the-host",
+  "asks": [
+    "nginx|caddy|traefik|apache|haproxy|proxy",
+    "docker|container*|conteneur*",
+    "upstream|502|bad gateway|connection refused|connexion refusee",
+    "127.0.0.1*|localhost*|http://127.0.0.1*|http://localhost*"
+  ],
+  "examples": {
+    "EN": [
+      "since I put nginx in docker I get 502 Bad Gateway, connection refused while connecting to upstream http://127.0.0.1:3000/, my app runs on the host"
+    ],
+    "FR": [
+      "depuis que nginx est dans docker j'ai 502 Bad Gateway, connection refused vers upstream http://127.0.0.1:3000/, mon application tourne sur l'hôte"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**In a container (on Docker's usual network), `127.0.0.1` is the container itself: nginx looks for your app inside its own box.** Nothing listens there on 3000, hence the refusal.",
+      "**The app runs on the host:**\n1. In the Compose file of nginx:\n```yaml\nextra_hosts:\n  - \"host.docker.internal:host-gateway\"\n```\n2. In nginx: `proxy_pass http://host.docker.internal:3000;`\n3. The app must listen on more than `127.0.0.1`: on Docker's address on the host (`172.17.0.1` most often, `ip -br address` shows it), or on `0.0.0.0` with port 3000 closed in the firewall to everyone else.",
+      "**The app is in a container too**: put both in the same Compose network and use its name, `proxy_pass http://app:3000;`, with the port it listens on inside.\n\nThen `docker compose up -d`, and `docker compose exec nginx nginx -t` checks the file."
+    ],
+    "FR": [
+      "**Dans un conteneur (sur le réseau habituel de Docker), `127.0.0.1` est le conteneur lui-même : nginx cherche ton application dans sa propre boîte.** Rien n'y écoute sur 3000, d'où le refus.",
+      "**L'application tourne sur l'hôte :**\n1. Dans le fichier Compose de nginx :\n```yaml\nextra_hosts:\n  - \"host.docker.internal:host-gateway\"\n```\n2. Dans nginx : `proxy_pass http://host.docker.internal:3000;`\n3. L'application doit écouter ailleurs que sur `127.0.0.1` : sur l'adresse de Docker sur l'hôte (`172.17.0.1` le plus souvent, `ip -br address` la montre), ou sur `0.0.0.0` avec le port 3000 fermé à tous les autres dans le pare-feu.",
+      "**L'application est aussi dans un conteneur** : mets les deux dans le même réseau Compose et utilise son nom, `proxy_pass http://app:3000;`, avec le port où elle écoute à l'intérieur.\n\nPuis `docker compose up -d`, et `docker compose exec nginx nginx -t` vérifie le fichier."
+    ]
+  },
+  "source": [
+    "https://docs.docker.com/reference/compose-file/services/",
+    "https://docs.docker.com/engine/network/"
+  ],
+  "unless": "two different containers|both in containers|both containers|same compose|app container|deux conteneurs|meme compose|two containers|another container|other container|autre conteneur|host mode|host network*|mode host|network_mode|reseau host|reseau de l'hote|--network host|--net=host"
+}

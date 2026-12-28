@@ -6,7 +6,7 @@
     "server|serveur|machine|host|pc",
     "already|deja|still|also|too|aussi|quand meme|both|les deux|useful|sert|worth|need|besoin"
   ],
-  "unless": "minecraft|docker|vps|double nat|disable|port forward*|ipv6 only",
+  "unless": "minecraft|docker|vps|double nat|disable|port forward*|ipv6 only|forward*|redirig*|redirection*",
   "examples": {
     "EN": [
       "my router already blocks incoming connections, do I still need a firewall on my server?"

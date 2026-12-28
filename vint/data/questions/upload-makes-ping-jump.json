@@ -1,7 +1,7 @@
 {
   "id": "upload-makes-ping-jump",
   "asks": [
-    "ping|latency|latence|lag*",
+    "ping|latency|latence|lag*|in game|en jeu|ms in",
     "backup*|backs up|upload*|sauvegarde*|envoi*|cloud|sync*|download*|telecharg*|streams|regarde",
     "jump*|spike*|goes|passe de|passe a|monte*|explose*|600|500|400|300|ms|high|lag"
   ],
@@ -9,7 +9,8 @@
   "examples": {
     "EN": [
       "my ping goes from 20 to 600 ms when someone uploads a backup, why?",
-      "the ping in my game jumps when my wife backs up her photos, though we have gigabit, what is going on?"
+      "the ping in my game jumps when my wife backs up her photos, though we have gigabit, what is going on?",
+      "I get 12 ms in game, and it jumps to 600 as soon as someone starts uploading photos, why?"
     ],
     "FR": [
       "mon ping passe de 25 à 600 ms quand une sauvegarde part dans le cloud, pourquoi ?"

@@ -6,7 +6,7 @@
     "bottom|below|above|after|before|order|at the end|end of|en bas|en dessous|au-dessus|au dessus|apres|avant|ordre|a la fin",
     "zero|0|never|counter*|why|jamais|pourquoi|compteur*|not work*|marche pas|ignored|matter*|compte|importe"
   ],
-  "unless": "docker*|fail2ban|established|outgoing|answers|replies|ufw|reboot*",
+  "unless": "docker*|fail2ban|established|outgoing|answers|replies|ufw|reboot*|drop below*|drop is below|drop after|drop en dessous|drop sous|drop apres|drop under*|below an accept|below my accept|below the accept|sous un accept|apres un accept|after an accept|after my accept|after the accept|drop counter|compteur drop|compteur du drop|counter of my drop|zero below accept|below accept|apres accept|after accept|sous accept",
   "examples": {
     "EN": [
       "I added an allow rule for 8443 at the bottom of my iptables INPUT chain, below a DROP, and its counter stays at zero, why?"
@@ -18,12 +18,12 @@
   "answer": {
     "EN": [
       "**The order decides: the first rule that matches wins, and yours comes after the one that drops everything.** No packet ever gets to it, hence the zero.",
-      "```bash\nsudo iptables -L INPUT -n -v --line-numbers       # find the number of the DROP\nsudo iptables -I INPUT 4 -p tcp --dport 8443 -j ACCEPT   # put yours in its place, if the DROP is number 4\n```\nThen delete the useless one at the bottom: `sudo iptables -D INPUT NUMBER`.",
+      "```bash\nsudo iptables -L INPUT -n -v --line-numbers       # find the number of the DROP\nsudo iptables -I INPUT 4 -p tcp --dport 8443 -j ACCEPT   # put yours in its place, if the DROP is number 4\n```\nThe insertion moves every number after it by one: list again, then delete the useless one at the bottom, `sudo iptables -D INPUT NUMBER`.",
       "- `-A` adds at the end, `-I` inserts at the number you give (or first).\n- A clean setup has no DROP rule at the end but a policy: `sudo iptables -P INPUT DROP`. New rules added with `-A` then always work. Make sure SSH is allowed before you set it.\n- In nftables it is the same: `nft insert rule` or `position`, and `policy drop` on the chain."
     ],
     "FR": [
       "**C'est l'ordre qui décide : la première règle qui correspond l'emporte, et la tienne vient après celle qui jette tout.** Aucun paquet n'arrive jamais jusqu'à elle, d'où le zéro.",
-      "```bash\nsudo iptables -L INPUT -n -v --line-numbers       # trouve le numéro du DROP\nsudo iptables -I INPUT 4 -p tcp --dport 8443 -j ACCEPT   # mets la tienne à sa place, si le DROP est le numéro 4\n```\nSupprime ensuite celle du bas, inutile : `sudo iptables -D INPUT NUMÉRO`.",
+      "```bash\nsudo iptables -L INPUT -n -v --line-numbers       # trouve le numéro du DROP\nsudo iptables -I INPUT 4 -p tcp --dport 8443 -j ACCEPT   # mets la tienne à sa place, si le DROP est le numéro 4\n```\nL'insertion décale d'un rang tous les numéros suivants : liste de nouveau, puis supprime celle du bas, inutile, `sudo iptables -D INPUT NUMÉRO`.",
       "- `-A` ajoute à la fin, `-I` insère au numéro donné (ou en premier).\n- Un réglage propre n'a pas de règle DROP à la fin mais une politique : `sudo iptables -P INPUT DROP`. Les règles ajoutées avec `-A` marchent alors toujours. Vérifie que SSH est autorisé avant de la mettre.\n- Dans nftables c'est pareil : `nft insert rule` ou `position`, et `policy drop` sur la chaîne."
     ]
   },

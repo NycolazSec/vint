@@ -6,7 +6,7 @@
     "assume*|mean*|prove*|open|ouvert*|veut dire|prouve*|garanti*|guarantee*",
     "so|does|can i|if|alors|donc|si|est-ce|ca veut|then"
   ],
-  "unless": "ssh|time out|times out|timeout|refused|can't|cannot|from windows|repond pas|not answer|no reply|scan*|nmap",
+  "unless": "ssh|time out|times out|timeout|refused|can't|cannot|from windows|repond pas|not answer|no reply|scan*|nmap|tcp ping*|tcping|psping|hping*|paping|nping|ping tcp|tcp syn ping",
   "examples": {
     "EN": [
       "ping works, so can I assume port 443 is open?"
@@ -17,12 +17,12 @@
   },
   "answer": {
     "EN": [
-      "**A ping says nothing about any port.** It uses ICMP, which has no port numbers; it only shows that the machine is on and that the way there works.",
+      "**An ordinary ping says nothing about any port.** It uses ICMP, which has no port numbers; it only shows that the machine is on and that the way there works.",
       "To know about 443:\n- `nc -vz example.com 443` (Linux, macOS) or `Test-NetConnection example.com -Port 443` (Windows).\n- `curl -I https://example.com` goes one step further: something answers, and it is a website.",
       "The reverse is true as well: many servers ignore pings and serve their pages very well."
     ],
     "FR": [
-      "**Un ping ne dit rien d'aucun port.** Il passe par ICMP, qui n'a pas de numéros de port ; il montre seulement que la machine est allumée et que le chemin marche.",
+      "**Un ping ordinaire ne dit rien d'aucun port.** Il passe par ICMP, qui n'a pas de numéros de port ; il montre seulement que la machine est allumée et que le chemin marche.",
       "Pour savoir ce qu'il en est du 443 :\n- `nc -vz example.com 443` (Linux, macOS) ou `Test-NetConnection example.com -Port 443` (Windows).\n- `curl -I https://example.com` va un pas plus loin : quelque chose répond, et c'est un site.",
       "L'inverse est vrai aussi : beaucoup de serveurs ignorent les pings et servent très bien leurs pages."
     ]

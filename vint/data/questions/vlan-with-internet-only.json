@@ -1,0 +1,34 @@
+{
+  "id": "vlan-with-internet-only",
+  "asks": [
+    "vlan*",
+    "smart plug*|iot|camera*|smart*|prises connectees|objets connectes|domotique|guest*|invites|tv",
+    "internet",
+    "without|but not|and not|sans|mais pas|not my|keep*|empech*|block*|bloqu*|still"
+  ],
+  "unless": "dhcp|no internet|pas d'internet|lost|perdu|useless|inutile|worth|block internet|block the internet|no access to the internet|bloquer internet|bloquer l'internet|couper internet|without internet|sans internet|keep lan|garder le lan|keep the lan|cut off from the internet|from the internet",
+  "examples": {
+    "EN": [
+      "if I put my smart plugs in a separate VLAN, can they still get internet without being able to talk to my laptop?"
+    ],
+    "FR": [
+      "si je mets mes prises connectées dans un VLAN à part, peuvent-elles avoir Internet sans pouvoir parler à mon portable ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes, that is exactly what it is for: the router decides, with two rules in this order.**",
+      "On the router's interface of that VLAN:\n1. **refuse**: from the plugs' network to every private network (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), and to the router's own settings page;\n2. **allow**: from the plugs' network to everywhere else, so the internet.\n\nBefore them, let through what the plugs ask the router itself: DNS (port 53) and DHCP (67 and 68 in UDP).\n\nIf your home has **IPv6**, write the same pair for it: refuse towards your own prefix (the one your provider gives you) and `fc00::/7`, then allow the rest. Otherwise the plugs reach your PCs that way.",
+      "- From your laptop to the plugs, add an allow rule on *your* side if you want to control them locally: the answers come back by themselves.\n- An application that finds the plugs by shouting on the network (mDNS) no longer sees them from another VLAN. Many go through the maker's cloud and do not care; for the others, the router's mDNS repeater.\n- It takes a router that knows VLANs. With an ordinary box, the guest network does nearly the same."
+    ],
+    "FR": [
+      "**Oui, c'est exactement à cela qu'il sert : le routeur décide, avec deux règles dans cet ordre.**",
+      "Sur l'interface du routeur dans ce VLAN :\n1. **refuser** : du réseau des prises vers tous les réseaux privés (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), et vers la page de réglages du routeur ;\n2. **autoriser** : du réseau des prises vers tout le reste, donc Internet.\n\nAvant elles, laisse passer ce que les prises demandent au routeur lui-même : le DNS (port 53) et le DHCP (67 et 68 en UDP).\n\nSi tu as l'**IPv6** à la maison, écris la même paire pour lui : refuser vers ton propre préfixe (celui que donne ton opérateur) et `fc00::/7`, puis autoriser le reste. Sinon les prises atteignent tes PC par là.",
+      "- De ton portable vers les prises, ajoute une règle d'autorisation de *ton* côté si tu veux les commander sur place : les réponses reviennent seules.\n- Une application qui trouve les prises en criant sur le réseau (mDNS) ne les voit plus depuis un autre VLAN. Beaucoup passent par le nuage du fabricant et s'en moquent ; pour les autres, le répéteur mDNS du routeur.\n- Il faut un routeur qui connaît les VLAN. Avec une box ordinaire, le réseau invité fait presque la même chose."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc8520#section-1",
+    "https://www.rfc-editor.org/rfc/rfc1918#section-3"
+  ]
+}

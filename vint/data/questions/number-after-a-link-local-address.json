@@ -1,17 +1,19 @@
 {
   "id": "number-after-a-link-local-address",
   "asks": [
-    "link local|link-local|fe80*|lien local",
+    "link local|link-local|fe80*|lien local|ipv6 address*|adresses ipv6|adresse ipv6",
     "scope id|scope-id|zone id|zone*|%*|scope",
     "ping|windows|interface|number|numero|where|ou|what|quoi"
   ],
   "unless": "point of|a quoi sert",
   "examples": {
     "EN": [
-      "I want to ping my switch on its IPv6 link-local address and Windows wants a scope id, where do I get that number?"
+      "I want to ping my switch on its IPv6 link-local address and Windows wants a scope id, where do I get that number?",
+      "why do some IPv6 addresses have a % and the interface name at the end?"
     ],
     "FR": [
-      "pour ping mon switch par son adresse IPv6 fe80, Windows veut un scope id, je trouve ce numéro où ?"
+      "pour ping mon switch par son adresse IPv6 fe80, Windows veut un scope id, je trouve ce numéro où ?",
+      "pourquoi certaines adresses IPv6 finissent par % et le nom de l'interface ?"
     ]
   },
   "answer": {

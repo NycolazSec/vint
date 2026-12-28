@@ -1,0 +1,33 @@
+{
+  "id": "refused-or-timed-out",
+  "asks": [
+    "refused|refusee*|refus",
+    "timed out|timeout|time out|delai*|expire*",
+    "difference|vs|versus|yesterday|hier|now|instead|before|avant|maintenant|both|mean*|veut dire|alors que"
+  ],
+  "unless": "docker|upstream|dns|502|504",
+  "examples": {
+    "EN": [
+      "ssh says Connection timed out while yesterday it said Connection refused, what is the difference?"
+    ],
+    "FR": [
+      "ssh dit Connection timed out alors qu'hier c'était Connection refused, c'est quoi la différence concrètement ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Refused: a \"no\" came back. Timed out: nothing came back.** The first most often means that the machine is on and that nothing listens on that port; the second leaves everything open.",
+      "| | What happened | Where to look |\n|---|---|---|\n| **Connection refused** | a refusal came back at once | the program: stopped, on another port, or listening on `127.0.0.1` only |\n| **Connection timed out** | silence, for a minute or two | the machine is off or overloaded, the address has changed, or a firewall drops the packets |",
+      "Going from refused to timed out points **before** the program: the machine is down or has another address, or a firewall was turned on. Start with `ping`, then the address in the router's list, then the screen or console of the machine.\n\nA firewall that *rejects* also gives \"refused\", without the machine having any part in it."
+    ],
+    "FR": [
+      "**Refused : un « non » est revenu. Timed out : rien n'est revenu.** Le premier veut dire le plus souvent que la machine est allumée et que rien n'écoute sur ce port ; le second laisse tout possible.",
+      "| | Ce qui s'est passé | Où regarder |\n|---|---|---|\n| **Connection refused** | un refus est revenu tout de suite | le programme : arrêté, sur un autre port, ou n'écoute que sur `127.0.0.1` |\n| **Connection timed out** | le silence, une minute ou deux | la machine est éteinte ou débordée, l'adresse a changé, ou un pare-feu jette les paquets |",
+      "Passer de refused à timed out fait regarder **avant** le programme : la machine est tombée ou a une autre adresse, ou un pare-feu a été activé. Commence par `ping`, puis l'adresse dans la liste de la box, puis l'écran ou la console de la machine.\n\nUn pare-feu qui *rejette* donne aussi « refused », sans que la machine y soit pour rien."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc9293#section-3.10.7.1",
+    "https://man7.org/linux/man-pages/man2/connect.2.html"
+  ]
+}

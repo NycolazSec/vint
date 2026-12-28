@@ -1,0 +1,33 @@
+{
+  "id": "cat5e-is-enough-for-gigabit",
+  "asks": [
+    "cat 5e|cat5e|cat 5|cat5|category 5*|categorie 5*",
+    "cat 6|cat6|cat 6a|cat6a|gigabit|1 gb*|1000|2.5*|2,5*|replace|remplac*|upgrade",
+    "worth|need*|enough|better|faster|replace|upgrade|should|vaut|besoin|suffi*|remplac*|mieux|changer|faut"
+  ],
+  "unless": "poe|10 gigabit|10 gb*|10gb*|10g|10 gbit*|10gbe|10gbase*|dix gigabit|5 gb*|5gb*",
+  "examples": {
+    "EN": [
+      "is it worth replacing my 15 metre cat 5e cables with cat 6 to get gigabit?"
+    ],
+    "FR": [
+      "ça vaut le coup de remplacer mes câbles cat 5e de 15 mètres par du cat 6 pour avoir du gigabit ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**For 1 Gb/s, cat 5e is enough, up to 100 metres.** At 15 metres you will see no difference with cat 6.",
+      "- It also carries 2.5 Gb/s over that length: this speed was made for the cables already in the walls.\n- **Cat 6** is worth it for 5 or 10 Gb/s (10 Gb/s up to about 55 m; cat 6a for 100 m), or when you pull a new cable: the price of the cable is nothing beside the work.\n- If a link stays at 100 Mb/s, it is seldom the category. Check that both ports know 1 Gb/s and are set to \"auto\", then change that one cable: 1 Gb/s needs its four pairs, 100 Mb/s only two.",
+      "To see what a link really does: `ethtool eth0 | grep Speed` on Linux, `Get-NetAdapter` on Windows."
+    ],
+    "FR": [
+      "**Pour 1 Gb/s, le cat 5e suffit, jusqu'à 100 mètres.** À 15 mètres, tu ne verras aucune différence avec du cat 6.",
+      "- Il porte aussi 2,5 Gb/s sur cette longueur : cette vitesse a été faite pour les câbles déjà posés dans les murs.\n- Le **cat 6** se justifie pour 5 ou 10 Gb/s (10 Gb/s jusqu'à environ 55 m ; le cat 6a pour 100 m), ou quand tu tires un nouveau câble : son prix n'est rien à côté du travail.\n- Si un lien reste à 100 Mb/s, c'est rarement la catégorie. Vérifie que les deux ports connaissent 1 Gb/s et sont réglés sur « auto », puis change ce câble-là : il faut ses quatre paires pour 1 Gb/s, deux seulement pour 100 Mb/s.",
+      "Pour voir ce que fait vraiment un lien : `ethtool eth0 | grep Speed` sous Linux, `Get-NetAdapter` sous Windows."
+    ]
+  },
+  "source": [
+    "https://www.ieee802.org/3/ab/",
+    "https://www.ieee802.org/3/bz/"
+  ]
+}

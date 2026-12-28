@@ -1,0 +1,32 @@
+{
+  "id": "127-is-this-machine",
+  "asks": [
+    "127.0.0.1",
+    "address|adresse|what is|c'est quoi",
+    "router|box|computer|ordinateur|my pc|mon pc|my machine|ma machine"
+  ],
+  "unless": "docker|refus*|listen*|ecoute*|bind*|0.0.0.0|localhost|port|connect*|gateway|dns|ping|works|marche",
+  "examples": {
+    "EN": [
+      "is 127.0.0.1 the address of my computer or of my router?"
+    ],
+    "FR": [
+      "127.0.0.1, c'est l'adresse de mon ordinateur ou celle de ma box ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Of your computer, but only for itself.** Every machine calls itself `127.0.0.1`: typed on your PC it means your PC, typed on your phone it means your phone. Nobody else can reach you with it.",
+      "The two addresses you may be looking for:\n- **Your computer, seen by the others at home**: something like `192.168.1.20`. Windows: `ipconfig`, line \"IPv4 Address\". macOS: *System Settings → Network*, the connection in use, \"Details\". Linux: `ip -br address`.\n- **Your router**: the \"default gateway\", often `192.168.1.1` or `192.168.1.254`. Windows: `ipconfig`, line \"Default Gateway\". macOS: `route -n get default`, line \"gateway\". Linux: `ip -4 route show default`.",
+      "`127.0.0.1` is of use when a program runs on the machine in front of you: `http://127.0.0.1:8080` opens it."
+    ],
+    "FR": [
+      "**De ton ordinateur, mais seulement pour lui-même.** Chaque machine s'appelle elle-même `127.0.0.1` : tapé sur ton PC, cela veut dire ton PC ; tapé sur ton téléphone, ton téléphone. Personne d'autre ne peut te joindre avec.",
+      "Les deux adresses que tu cherches peut-être :\n- **Ton ordinateur, vu par les autres à la maison** : quelque chose comme `192.168.1.20`. Windows : `ipconfig`, ligne « Adresse IPv4 ». macOS : *Réglages Système → Réseau*, la connexion utilisée, « Détails ». Linux : `ip -br address`.\n- **Ta box** : la « passerelle par défaut », souvent `192.168.1.1` ou `192.168.1.254`. Windows : `ipconfig`, ligne « Passerelle par défaut ». macOS : `route -n get default`, ligne « gateway ». Linux : `ip -4 route show default`.",
+      "`127.0.0.1` sert quand un programme tourne sur la machine devant toi : `http://127.0.0.1:8080` l'ouvre."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1122#section-3.2.1.3"
+  ]
+}

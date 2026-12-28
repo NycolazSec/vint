@@ -1,0 +1,34 @@
+{
+  "id": "qos-where-the-queue-is",
+  "asks": [
+    "qos|traffic shaping|priorit*|sqm|file d'attente",
+    "switch*|commutateur*",
+    "router|routeur|box|firewall|pare-feu",
+    "upload|internet|bottleneck|goulot|montant|line|ligne|wan"
+  ],
+  "unless": "voice vlan|dscp values|switch is the bottleneck|goulot est le switch|bottleneck is the switch|le switch est le goulot|switch is full|switch est plein",
+  "examples": {
+    "EN": [
+      "should I put QoS on the switch or on the router if the bottleneck is my internet upload?"
+    ],
+    "FR": [
+      "QoS sur le switch ou sur le routeur, si ce qui bloque est mon débit montant vers Internet ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Where the queue builds up: priorities do nothing elsewhere. When it is the upload to the internet that is full, that is the router.** The switch, with room to spare, never has to choose.",
+      "1. On the router, turn on SQM or \"smart queue\" (`cake`, or a rate limit with `fq_codel` under it) on the internet side.\n2. Set its rate a little **under** your real upload, 85 to 95 %. The queue then forms in your router, which handles it well, and not in the modem, which does not.\n3. Test: ping a site while something uploads. It should hardly move.",
+      "The switch's priorities are of use when one of its own links is full: several machines writing to one NAS, or a phone system on a loaded link between two switches."
+    ],
+    "FR": [
+      "**Là où la file se forme : ailleurs, les priorités ne font rien. Quand c'est l'envoi vers Internet qui est plein, c'est le routeur.** Le switch, qui a de la marge, n'a jamais à choisir.",
+      "1. Sur le routeur, active SQM ou « smart queue » (`cake`, ou une limite de débit avec `fq_codel` dessous) côté Internet.\n2. Règle son débit un peu **en dessous** de ton vrai débit montant, 85 à 95 %. La file se forme alors dans ton routeur, qui la gère bien, et non dans le modem, qui la gère mal.\n3. Teste : un ping vers un site pendant un envoi. Il ne devrait presque pas bouger.",
+      "Les priorités du switch servent quand un de ses propres liens est plein : plusieurs machines qui écrivent sur un même NAS, ou la téléphonie sur un lien chargé entre deux switches."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc7567",
+    "https://www.rfc-editor.org/rfc/rfc8290"
+  ]
+}

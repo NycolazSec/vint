@@ -1,0 +1,33 @@
+{
+  "id": "ufw-first-rule-wins",
+  "asks": [
+    "ufw",
+    "deny*|reject|refuse*|bloqu*",
+    "allow*|autoris*",
+    "why|pourquoi|locked out|order|ordre|then|puis|first|before|avant|numbered|still|toujours|quand meme|priority|priorite"
+  ],
+  "unless": "docker*|default deny|outgoing|deny incoming|allow anywhere then|allow anywhere puis|allow then deny|allow puis deny|allow first|allow d'abord|then deny|puis deny|allow above|allow au-dessus",
+  "examples": {
+    "EN": [
+      "ufw status numbered shows [1] 22/tcp DENY Anywhere then [2] 22/tcp ALLOW 192.168.1.0/24, why am I locked out from the LAN?"
+    ],
+    "FR": [
+      "dans ufw la règle 1 est DENY sur le 22 et la règle 2 ALLOW depuis 192.168.1.0/24, pourquoi suis-je bloqué ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**ufw stops at the first rule that matches. When a DENY for Anywhere stands above, the ALLOW below it is never read**, since your LAN is part of \"Anywhere\".",
+      "Put the precise rule before the general one (from the machine's own screen, or a session still open):\n```bash\nsudo ufw status numbered\nsudo ufw insert 1 allow from 192.168.1.0/24 to any port 22 proto tcp\n```\nThen see whether the DENY is of any use:\n```bash\nsudo ufw status verbose\n```\nIf it says `Default: deny (incoming)`, what no rule allows is refused already. Before you delete the DENY, read the rules below it: an `ALLOW Anywhere` on the same port, silent until now, would open it to all. Then list again, since the insertion moved the numbers, and `sudo ufw delete NUMBER`.",
+      "`ufw allow` adds at the end; `ufw insert 1` puts first. Before you change anything about SSH, keep a second session open."
+    ],
+    "FR": [
+      "**ufw s'arrête à la première règle qui correspond. Quand un DENY pour Anywhere est au-dessus, l'ALLOW placé dessous n'est jamais lu**, puisque ton réseau fait partie de « Anywhere ».",
+      "Mets la règle précise avant la règle générale (depuis l'écran de la machine, ou une session encore ouverte) :\n```bash\nsudo ufw status numbered\nsudo ufw insert 1 allow from 192.168.1.0/24 to any port 22 proto tcp\n```\nRegarde ensuite si le DENY sert à quelque chose :\n```bash\nsudo ufw status verbose\n```\nS'il dit `Default: deny (incoming)`, ce qu'aucune règle n'autorise est déjà refusé. Avant de supprimer le DENY, lis les règles placées dessous : un `ALLOW Anywhere` sur le même port, muet jusque-là, l'ouvrirait à tous. Liste ensuite de nouveau, car l'insertion a décalé les numéros, et `sudo ufw delete NUMÉRO`.",
+      "`ufw allow` ajoute à la fin ; `ufw insert 1` met en tête. Avant de toucher à ce qui concerne SSH, garde une deuxième session ouverte."
+    ]
+  },
+  "source": [
+    "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html"
+  ]
+}

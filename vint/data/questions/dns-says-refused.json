@@ -1,0 +1,34 @@
+{
+  "id": "dns-says-refused",
+  "asks": [
+    "status: refused|refused",
+    "dig|nslookup|dns|port 53",
+    "vlan*|subnet|network|reseau|clients|guest*|invite*|other|autre|depuis|from"
+  ],
+  "unless": "connection refused|connexion refusee|ssh|http*|econnrefused|axfr|ixfr|zone transfer*|transfert de zone|transfer*|update|nsupdate",
+  "examples": {
+    "EN": [
+      "dig @192.168.1.2 server.example.com returns status: REFUSED from the guest VLAN, but it answers from the main one, port 53 is open, why?"
+    ],
+    "FR": [
+      "dig @192.168.1.2 serveur.example.com renvoie status: REFUSED depuis le VLAN invités, alors que ça répond depuis le principal, le port 53 est ouvert, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The DNS server got the question and refused it by its own rules.** The network and the firewall are fine: a REFUSED is an answer. When the same question works from another network, the usual cause is its list of allowed clients, which leaves this one out; its log says so.",
+      "If the range is indeed missing from that list, add it, `192.168.20.0/24` for instance:\n- **BIND**: `allow-query { localhost; 192.168.1.0/24; 192.168.20.0/24; };`, and the same in `allow-recursion`.\n- **Unbound**: `access-control: 192.168.20.0/24 allow`.\n- **dnsmasq and Pi-hole** set to local requests only stay silent instead: the question then times out, with no REFUSED.",
+      "Reload the server, then ask again from the guest VLAN. Never open recursion to the whole internet: your server would be used to attack others."
+    ],
+    "FR": [
+      "**Le serveur DNS a reçu la question et l'a refusée selon ses propres règles.** Le réseau et le pare-feu vont bien : un REFUSED est une réponse. Quand la même question marche depuis un autre réseau, la cause habituelle est sa liste de clients autorisés, qui laisse celui-ci de côté ; son journal le dit.",
+      "Si la plage manque bien dans cette liste, ajoute-la, `192.168.20.0/24` par exemple :\n- **BIND** : `allow-query { localhost; 192.168.1.0/24; 192.168.20.0/24; };`, et la même chose dans `allow-recursion`.\n- **Unbound** : `access-control: 192.168.20.0/24 allow`.\n- **dnsmasq et Pi-hole**, réglés sur les demandes locales seulement, se taisent au lieu de refuser : la question expire, sans REFUSED.",
+      "Recharge le serveur, puis redemande depuis le VLAN invités. N'ouvre jamais la récursion à tout Internet : ton serveur servirait à en attaquer d'autres."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1035#section-4.1.1",
+    "https://www.rfc-editor.org/rfc/rfc5358",
+    "https://unbound.docs.nlnetlabs.nl/en/latest/manpages/unbound.conf.html"
+  ]
+}

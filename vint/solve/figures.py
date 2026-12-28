@@ -202,6 +202,39 @@ def one_block(q):
     return _say(q, lines, str(k), "ipaddress", checked="recomputed on the bits")
 
 
+def block_of_range(q):
+    """"need one cidr that matches 192.168.10.32 through 192.168.10.63 inclusive": the blocks of a range, one or several."""
+    f = q.fold
+    ip = r"(\d{1,3}(?:\.\d{1,3}){3})"
+    m = re.search(rf"{ip}(?!/|\d) ?(?:through|thru|to|up to|-|–|a|au|jusqu'a) ?(?:the )?(?:{ip}|\.(\d{{1,3}})\b)(?!/|\d)", f)
+    if not m or not re.search(r"\b(?:cidr|block|prefix|bloc|prefixe|notation|masque|mask)s?\b", f) or re.search(r"\b(?:dhcp|pool|allow\w*|autoris\w*|bloqu\w*|block (?:access|traffic)|firewall|pare-feu|exclu\w*|without|sans|except|sauf|free|libres?)\b", f):
+        return None
+    if len(re.findall(ip, f)) != (2 if m[2] else 1) or re.search(r"(?<![\w.])\.\d{1,3}\b", f[:m.start()] + " " + f[m.end():]):
+        return None  # "and .128 to .191": a second range
+    try:
+        a = ipaddress.ip_address(m[1])
+        b = ipaddress.ip_address(m[2] or m[1].rsplit(".", 1)[0] + "." + m[3])
+    except ValueError:
+        return None
+    if b < a:
+        return None
+    nets = list(ipaddress.summarize_address_range(a, b))
+    count = int(b) - int(a) + 1
+    assert sum(n.num_addresses for n in nets) == count
+    if len(nets) == 1:
+        n = nets[0]
+        return _say(q, [f"**{n}**", q.t(f"- De {a} à {b}, bornes comprises : {_n(count, q)} adresses = 2^{32 - n.prefixlen}, et la première est un multiple de {_n(count, q)}. Le bloc tombe donc juste.",
+                                        f"- From {a} to {b}, both included: {_n(count, q)} addresses = 2^{32 - n.prefixlen}, and the first one is a multiple of {_n(count, q)}. So the block fits exactly.")], str(n), "ipaddress")
+    if len(nets) > 24:
+        return None
+    k = nets[0]
+    while b not in k:
+        k = k.supernet()
+    return _say(q, [q.t(f"**Un seul bloc ne suffit pas** : il en faut {len(nets)}, et aucun de moins.", f"**One block cannot do it**: it takes {len(nets)}, and no fewer."), "- " + ", ".join(map(str, nets)) + ".",
+                    q.t(f"- {_n(count, q)} adresses de {a} à {b}. Le plus petit bloc unique qui les contient toutes est {k}, avec {_n(k.num_addresses - count, q)} de trop.",
+                        f"- {_n(count, q)} addresses from {a} to {b}. The smallest single block that holds them all is {k}, with {_n(k.num_addresses - count, q)} too many.")], [str(n) for n in nets], "ipaddress")
+
+
 def usable_list(q):
     """"what are the usable ips in 172.16.0.8/30": the addresses themselves when they are few, the range otherwise."""
     f = q.fold
@@ -244,6 +277,17 @@ def pool(q):
     if int(b) <= int(a) or int(b) - int(a) > 65535 or not a.is_private:
         return None
     size, rest = int(b) - int(a) + 1, f[:m.start()] + " " + f[m.end():]
+    hole = re.search(r"\b(?:exclu\w*|except|minus|less|without|remov\w*|taking out|leaving out|retir\w*|enlev\w*|sauf|moins|sans)\b[^.?!]{0,20}?(?<![\d.])((?:\d{1,3}\.){0,3})\.?(\d{1,3}) ?(?:-|–|to|through|a|au|et|and) ?((?:\d{1,3}\.){0,3})\.?(\d{1,3})(?![\d.]\d)", rest)
+    if hole and re.search(r"\b(?:how many|combien|left|reste\w*)\b", f):
+        try:
+            x, y = (ipaddress.ip_address((h if h.count(".") == 3 else f"{a}".rsplit(".", 1)[0] + ".") + n) for h, n in (hole.group(1, 2), hole.group(3, 4)))
+        except ValueError:
+            return None
+        if not a <= x <= y <= b or re.search(r"\d", re.sub(r"\b\d+(?= ?(?:h|hours?|heures?)\b)", " ", rest[:hole.start()] + rest[hole.end():])):
+            return None
+        out, left = int(y) - int(x) + 1, size - (int(y) - int(x) + 1)
+        return _say(q, [q.t(f"**{_n(left, q)} adresses** : {_n(size, q)} − {_n(out, q)}.", f"**{_n(left, q)} addresses**: {_n(size, q)} − {_n(out, q)}."),
+                        q.t(f"- De {a} à {b}, bornes comprises : {_n(size, q)}. De {x} à {y}, bornes comprises : {_n(out, q)}.", f"- From {a} to {b}, both ends included: {_n(size, q)}. From {x} to {y}, both ends included: {_n(out, q)}.")], left, "subtraction")
     others = [ipaddress.ip_address(x) for x in re.findall(rf"(?<![\d./])({ONE})(?![\d./])", rest) if all(int(y) < 256 for y in x.split("."))]
     if len(others) == 1 and re.search(r"\b(?:can i|could i|je peux|puis-je|ok to|okay|safe|set|use|mettre|give|donner|fixe\w*|static|statique|assign)\b", rest):
         x = others[0]
@@ -312,23 +356,25 @@ def point_to_point(q):
 def path_mtu(q):
     """"ping -M do -s 1472 fails, 1392 works and 1393 fails": the path's MTU is the size that passes plus the headers."""
     f = q.fold
-    if not re.search(r"\bmtu\b", f) or not re.search(r"\bping\b|-m do|\bpayload\b|-l \d", f) or not re.search(ASKED, f):
+    if not re.search(r"\bmtu\b", f) or not re.search(r"\bping\b|-m do|\bpayload\b|-l \d", f) or not re.search(ASKED + r"|\b(?:deduite?|deduced?)\b", f):
         return None
-    good = [int(x) for x in re.findall(r"\b(\d{3,5})\b(?: (?:bytes?|octets?))? (?:works?|passes?|ok|goes through|gets? through|replies|passe\w*|marche\w*|fonctionne\w*|repond\w*)\b", f)]
+    f = re.sub(r"\b((?:passe\w*|works?|marche\w*)) (?:mais|but) (?:pas )?(\d{3,5}) (?:non|pas|not|no|doesn't|does not)\b", r"\1 mais \2 echoue", f)
+    good = [int(x) for x in re.findall(r"\b(\d{3,5})\b(?: (?:bytes?|octets?))?(?: (?:of data|de donnees|of payload))? (?:works?|passes?|ok|goes through|gets? through|replies|passe\w*|marche\w*|fonctionne\w*|repond\w*)\b", f)]
     bad = [int(x) for x in re.findall(r"\b(\d{3,5})\b(?: (?:bytes?|octets?))?(?: \d{1,3}(?:\.\d{1,3}){3})? (?:fails?|does(?:n't| not)|don't|echoue\w*|ne (?:passe|marche|fonctionne)|is too)\b", f)]
     if not good or not bad:
         return None
     top, low = max(good), min(bad)
     if top >= low:
         return None
-    v6 = "ipv6" in f
+    v6 = bool(re.search(r"\bipv6\b|\bping6\b|\bping\b[^?!]* -6\b", f))
     head = 48 if v6 else 28
     exact = low == top + 1
+    seg = top + head - (60 if v6 else 40)
     lines = [q.t(f"**{top + head} octets**" + ("" if exact else f" au moins, et moins de {low + head}") + f" : {top} de données + 8 d'en-tête ICMP + {head - 8} d'en-tête IPv{6 if v6 else 4}.",
                  f"**{top + head} bytes**" + ("" if exact else f" at least, and less than {low + head}") + f": {top} of data + 8 of ICMP header + {head - 8} of IPv{6 if v6 else 4} header."),
-             q.t(f"- C'est la taille du plus grand paquet IP qui passe sans être coupé, dans ce sens et par ce chemin.\n- Pour TCP, le segment le plus grand (MSS) est alors de {top + head - (60 if v6 else 40)} octets.",
-                 f"- That is the largest IP packet that gets through unfragmented, in this direction and on this path.\n- For TCP, the largest segment (MSS) is then {top + head - (60 if v6 else 40)} bytes."),
-             "" if exact else q.t(f"Essaie entre {top} et {low} pour trouver la valeur exacte.", f"Try sizes between {top} and {low} to find the exact value.")]
+             q.t(f"- C'est la taille du plus grand paquet IP qui passe sans être coupé, dans ce sens et par ce chemin.\n- Pour TCP, le segment le plus grand (MSS) est alors " + (f"de {seg} octets." if exact else f"entre {seg} et {seg + low - top - 1} octets."),
+                 f"- That is the largest IP packet that gets through unfragmented, in this direction and on this path.\n- For TCP, the largest segment (MSS) is then " + (f"{seg} bytes." if exact else f"between {seg} and {seg + low - top - 1} bytes.")),
+             "" if exact else q.t(f"- Essaie entre {top} et {low} pour trouver la valeur exacte, deux fois chaque taille : un paquet perdu par hasard ressemble à un paquet trop gros.", f"- Try sizes between {top} and {low} to find the exact value, each of them twice: a packet lost by chance looks like one that is too big.")]
     return _say(q, lines, top + head, "addition", "https://www.rfc-editor.org/rfc/rfc1191")
 
 
@@ -357,13 +403,21 @@ def mss(q):
     """"pppoe mtu 1492 what tcp mss should i expect": the MTU given is the interface's own."""
     f = q.fold
     m = re.search(r"\bmtu\b\D{0,12}(\d{3,5})\b|\b(\d{3,5})\b[^.?!\d]{0,8}\bmtu\b", f)
-    if not m or not re.search(r"\bmss\b", f) or not re.search(ASKED, f) or re.search(r"\b(?:tunnel|gre|vxlan|wireguard|ipsec|openvpn|mpls|clamp\w*|sackok|timestamps? (?:on|enabled|actives?))\b", f):
+    said = r"\bmss\b|\btcp\b[^?]*\b(?:data|payload|donnees|utiles?)\b|\b(?:data|payload|donnees)\b[^?]*\btcp\b"
+    if not m or not re.search(said, f) or not re.search(ASKED, f) or re.search(r"\b(?:tunnel|gre|vxlan|wireguard|ipsec|openvpn|mpls|clamp\w*|sackok|timestamps? (?:on|enabled|actives?))\b", f):
         return None
     mtu = int(m.group(1) or m.group(2))
     if len(re.findall(r"(?<![\w.])\d{3,5}(?![\w.])", f)) != 1 or not 576 <= mtu <= 9216:
         return None
     v6 = "ipv6" in f
     v = mtu - (60 if v6 else 40)
+    options = re.search(r"\b(\d{1,2})[ -]?(?:bytes?|octets?)[^.?!]{0,20}\boptions?\b|\boptions?\b[^.?!\d]{0,20}(\d{1,2}) ?(?:bytes?|octets?)", f)
+    if options or re.search(r"\b(?<!no )(?<!without )(?<!without any )(?<!sans )(?<!aucune )options?\b", f):
+        o = int(options[1] or options[2]) if options else 0
+        if not 0 < o <= 40 or o % 4 or "mss" in f or re.search(r"\bip(?:v4)? options?\b|\boptions? ip(?:v4)?\b", f):
+            return None
+        return _say(q, [q.t(f"**{v - o} octets de données** : {mtu} − {40 if v6 else 20} (en-tête IPv{6 if v6 else 4}) − 20 (en-tête TCP) − {o} (options).", f"**{v - o} bytes of data**: {mtu} − {40 if v6 else 20} (IPv{6 if v6 else 4} header) − 20 (TCP header) − {o} (options)."),
+                        q.t(f"- Le MSS annoncé, lui, reste {v} : il ne compte pas les options.", f"- The MSS announced stays {v}: it does not count the options.")], v - o, "subtraction", "https://www.rfc-editor.org/rfc/rfc9293#section-3.7.1")
     lines = [q.t(f"**{v} octets** : {mtu} − {40 if v6 else 20} (en-tête IPv{6 if v6 else 4}) − 20 (en-tête TCP).", f"**{v} bytes**: {mtu} − {40 if v6 else 20} (IPv{6 if v6 else 4} header) − 20 (TCP header)."),
              q.t("- Les options TCP, comme les horodatages (12 octets), se prennent sur cette place : le MSS annoncé ne change pas, chaque segment porte un peu moins de données.",
                  "- TCP options, such as timestamps (12 bytes), are taken out of that room: the MSS announced does not change, each segment carries a little less data."),
@@ -539,14 +593,26 @@ def reverse_zone(q):
 def copy_time(q):
     """"How long to copy a 45 GB backup over my 100 megabit link": the link's name is its rate."""
     f = q.fold
-    if not re.search(r"\b(?:how long|combien de temps|how much time|en combien)\b", f):
+    if not re.search(r"\b(?:how long|combien de temps|how much time|en combien|how many (?:minutes|hours)|combien (?:de |d')(?:minutes|heures))\b", f):
         return None
+    unit = re.search(r"\b1 ?[gmt](?:o|b)\b ?(?:=|is|fait|vaut) ?[^?.]*", f)  # "1 Go = 10^9 octets": the unit, said again
+    f = f.replace(unit[0], " ") if unit else f
     r = re.search(r"\b(\d+(?:[.,]\d+)?) ?(mega|giga)(?:bits?)?\b(?!oct|byte)(?: (?:link|connection|line|port|network|lan|switch|fibre|fiber|connexion|lien|ligne|reseau|internet|upload|download|ethernet|cable))", f)
     r = r or re.search(r"\b()(giga)bit\b(?! ?(?:s|/|per))", f) if not re.search(r"\d ?(?:mega|giga)bit|\bgbe\b", f) else r  # "over gigabit": 1 Gb/s
     d = [x for x in quantities(q.text, q.lang) if x.dim == "data" and not (r and r.start() <= x.start < r.end())]
-    if not r or len(d) != 1 or any(x.dim == "rate" for x in quantities(q.text, q.lang)):
+    d = [x for x in d if not re.match(r"\s*(?:=|is|fait|vaut)", q.text[x.end:])] if len(d) > 1 else d
+    v = [x for x in quantities(q.text, q.lang) if x.dim == "rate"]
+    if unit and not r and len(v) == 1 and v[0].unit.endswith(("b/s", "bps", "bit/s")) and len(d) >= 1 and re.search(r"\b(?:minutes|hours|heures)\b", f):
+        rate, r = v[0].value, True
+        own = re.match(r"1 ?[gmt](?:o|b)\b ?(?:=|is|fait|vaut) ?(?:[\d\s^*x×.,]|puissance|(?:to the )?power(?: of)?)*(?:octets?|bytes?|[mk](?:o|b)|bits?)?", unit[0])
+        d = [x for x in d if not unit.start() <= x.start < unit.start() + own.end()]
+        if len(d) != 1:
+            return None  # "10 GB and 20 GB": which one?
+    elif not r or len(d) != 1 or v:
         return None
-    rate = Fraction((r.group(1) or "1").replace(",", ".")) * (10 ** 6 if r.group(2) == "mega" else 10 ** 9)
+    else:
+        rate = None
+    rate = rate or Fraction((r.group(1) or "1").replace(",", ".")) * (10 ** 6 if r.group(2) == "mega" else 10 ** 9)
     s = d[0].value / rate
     real = s / Fraction(94, 100)
     real = Fraction(-(-real // 60) * 60) if real > 600 else real  # to the minute
@@ -589,7 +655,7 @@ def bits_and_bytes(q):
 # read before the other engines, which would take the question for a neighbouring one: fragments for datagrams, a count
 # for the list itself, a missing mask for a DHCP range
 FIRST = (copy_time, bits_and_bytes, pool, udp_datagrams, usable_list, light)
-READERS = (same_network, equal_subnets, networks_of_hosts, one_block, point_to_point, too_long, path_mtu, mss, radio, poe_budget, handshake, tagged_frame, reverse_zone)
+READERS = (same_network, equal_subnets, networks_of_hosts, one_block, block_of_range, point_to_point, too_long, path_mtu, mss, radio, poe_budget, handshake, tagged_frame, reverse_zone)
 
 
 def meaning(question, lang):

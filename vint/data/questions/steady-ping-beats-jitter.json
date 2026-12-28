@@ -1,0 +1,36 @@
+{
+  "id": "steady-ping-beats-jitter",
+  "asks": [
+    "jitter|gigue|unstable ping|ping instable|varies|varie",
+    "steady|stable|constant*|regular|regulier",
+    "better|worse|best|prefer*|mieux|pire|prefer*|vaut",
+    "ping|ms|latency|latence"
+  ],
+  "examples": {
+    "EN": [
+      "is 20 ms ping with 15 ms jitter worse for gaming than a steady 35 ms?"
+    ],
+    "FR": [
+      "pour jouer, 20 ms de ping avec 15 ms de gigue, c'est pire que 35 ms stable ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Between the two, most often the steady one, as long as the averages are close (35 ms against 20 ± 15, for instance).** A game copes well with a delay that does not change: it predicts and compensates. It copes badly with one that jumps, because each surprise shows as a stutter or a shot that does not count.",
+      "With 20 ms ± 15, many packets take nearly as long as the steady 35. Many games keep a short reserve to smooth that out, and what they gain on the average they lose there. How much depends on the game: when the difference in ping is large, the low one wins.",
+      "Where jitter comes from, the most common first:\n1. Wi-Fi: try a cable, that is nearly always the biggest gain.\n2. Someone sending files: the queue in the router fills up.\n3. The provider or the way to the server: `mtr` run for a few minutes shows from which hop it starts.",
+      "If packets are being lost as well, look at that first."
+    ],
+    "FR": [
+      "**Entre les deux, le plus souvent le stable, tant que les moyennes sont proches (35 ms contre 20 ± 15, par exemple).** Un jeu s'accommode bien d'un délai qui ne change pas : il prédit et compense. Il s'accommode mal d'un délai qui saute, car chaque surprise se voit : une saccade, un tir qui ne compte pas.",
+      "Avec 20 ms ± 15, beaucoup de paquets mettent presque autant que les 35 stables. Beaucoup de jeux gardent une courte réserve pour lisser cela, et perdent là ce qu'ils gagnent sur la moyenne. Tout dépend du jeu : quand l'écart de ping est grand, c'est le plus bas qui l'emporte.",
+      "D'où vient la gigue, du plus courant au plus rare :\n1. Le Wi-Fi : essaie un câble, c'est presque toujours le plus gros gain.\n2. Quelqu'un qui envoie des fichiers : la file de la box se remplit.\n3. Le fournisseur ou le chemin vers le serveur : `mtr` pendant quelques minutes montre à partir de quel saut elle commence.",
+      "Si des paquets se perdent aussi, regarde cela d'abord."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc3393",
+    "https://www.rfc-editor.org/rfc/rfc3550#section-6.4.1"
+  ],
+  "unless": "100 ms|120 ms|150 ms|200 ms|1 ms|2 ms|3 ms|150ms|100ms|200ms"
+}

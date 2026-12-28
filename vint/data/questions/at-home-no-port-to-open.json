@@ -6,7 +6,7 @@
     "need*|have to|must|faut|besoin|dois|necessary|necessaire|oblige*",
     "my own|access*|watch|reach|play|stream*|tv|tele|acceder|regarder|joindre|jouer|utiliser|use"
   ],
-  "unless": "internet|outside|exterieur|dehors|vpn|friends|amis|away|remote*|vlan*|host*|heberg*|website|site|serve|ports do",
+  "unless": "internet|outside|exterieur|dehors|vpn|friends|amis|away|remote*|vlan*|host*|heberg*|website|site|serve|ports do|4g|5g|mobile data|cellular|donnees mobiles|hotspot|work|bureau|holiday|vacances",
   "examples": {
     "EN": [
       "do I need to open a port on my router to access my own Jellyfin from the TV on the same network?"

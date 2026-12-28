@@ -1,0 +1,34 @@
+{
+  "id": "localhost-tries-ipv6-first",
+  "asks": [
+    "::1",
+    "127.0.0.1",
+    "localhost",
+    "why|pourquoi|refus*|c'est quoi|what|fails|directly|direct"
+  ],
+  "unless": "same as|docker|allow|works on ::1|marche sur ::1|127.0.0.1 is refused|127.0.0.1 est refuse|127.0.0.1 refused|127.0.0.1 fails|127.0.0.1 echoue|but 127.0.0.1|mais 127.0.0.1|mais pas 127.0.0.1|but not 127.0.0.1|not on 127.0.0.1|pas sur 127.0.0.1",
+  "examples": {
+    "EN": [
+      "curl http://localhost:8000 tries ::1 and is refused, curl http://127.0.0.1:8000 answers at once, why?"
+    ],
+    "FR": [
+      "curl http://localhost:8000 essaie ::1 et se fait refuser, curl http://127.0.0.1:8000 répond tout de suite, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**`localhost` has two addresses, and your program only listens on one.** The name gives `::1` (IPv6) and `127.0.0.1` (IPv4); most tools try IPv6 first. Your program listens in IPv4 only: refused on the first, answered on the second.",
+      "Nothing is broken. To be rid of it, one of these:\n- type `127.0.0.1` in your settings and scripts, it is the clearest;\n- make the program listen on both, one line for each address: `127.0.0.1:8000` and `[::1]:8000`. (Not `[::]:8000`, which would open it to the other machines too);\n- `curl -4` for a single try.",
+      "To see it: `sudo ss -ltnp | grep 8000`. `127.0.0.1:8000` is IPv4 only; `[::1]:8000` is IPv6, this machine only; `[::]:8000` is every address of the machine.\n\nSome programs (older Node.js scripts, database clients) stop at the first refusal instead of trying the other: that is the usual cause of `ECONNREFUSED ::1:5432`."
+    ],
+    "FR": [
+      "**`localhost` a deux adresses, et ton programme n'écoute que sur une.** Le nom donne `::1` (IPv6) et `127.0.0.1` (IPv4) ; la plupart des outils essaient l'IPv6 d'abord. Ton programme n'écoute qu'en IPv4 : refusé sur la première, réponse sur la seconde.",
+      "Rien n'est cassé. Pour t'en débarrasser, au choix :\n- tape `127.0.0.1` dans tes réglages et tes scripts, c'est le plus clair ;\n- fais écouter le programme sur les deux, une ligne par adresse : `127.0.0.1:8000` et `[::1]:8000`. (Pas `[::]:8000`, qui l'ouvrirait aussi aux autres machines) ;\n- `curl -4` pour un seul essai.",
+      "Pour le voir : `sudo ss -ltnp | grep 8000`. `127.0.0.1:8000` : IPv4 seulement ; `[::1]:8000` : IPv6, cette machine seulement ; `[::]:8000` : toutes les adresses de la machine.\n\nCertains programmes (vieux scripts Node.js, clients de bases de données) s'arrêtent au premier refus au lieu d'essayer l'autre : c'est la cause habituelle de `ECONNREFUSED ::1:5432`."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc6724",
+    "https://www.rfc-editor.org/rfc/rfc8305"
+  ]
+}

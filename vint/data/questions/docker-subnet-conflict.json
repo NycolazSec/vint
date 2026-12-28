@@ -3,8 +3,8 @@
   "asks": [
     "docker",
     "172.17*|172.18*|172.19*|172.2*|subnet|network range|plage|sous-reseau|bridge",
-    "vpn|conflict*|overlap*|conflit*|chevauch*|can't reach|cannot reach|clash*|joindre|joins plus|same range|meme plage",
-    "change*|how|fix*|comment|move|avoid*|modifi*|evit*|corrig*|why|pourquoi"
+    "vpn|conflict*|overlap*|conflit*|chevauch*|can't reach|cannot reach|clash*|joindre|joins plus|same range|meme plage|perds l'acces|perd l'acces|lose access|lost access|losing access|bureau|office",
+    "change*|how|fix*|comment|move|avoid*|modifi*|evit*|corrig*|why|pourquoi|perds|lose|lost|losing"
   ],
   "unless": "how much|how many|combien|by name|par leur nom|par son nom",
   "examples": {
@@ -12,7 +12,8 @@
       "docker's 172.17.0.0/16 network conflicts with my work vpn, how do I change it?"
     ],
     "FR": [
-      "le réseau 172.17.0.0/16 de docker est en conflit avec mon VPN, comment le changer ?"
+      "le réseau 172.17.0.0/16 de docker est en conflit avec mon VPN, comment le changer ?",
+      "quand je lance mes conteneurs docker je perds l'accès au réseau du bureau en 172.18.0.0/16, pourquoi ?"
     ]
   },
   "answer": {

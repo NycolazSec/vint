@@ -1,0 +1,34 @@
+{
+  "id": "closed-is-not-blocked",
+  "asks": [
+    "closed|ferme|fermes",
+    "scan*|nmap|*/tcp|tcpcat",
+    "firewall*|pare-feu*|pare feu*|blocked|bloque*",
+    "mean*|does|is|why|veut dire|signifie|est-ce|pourquoi"
+  ],
+  "unless": "udp|filtered|filtre*|forward*|redirig*|still closed|toujours ferme|port checker",
+  "examples": {
+    "EN": [
+      "a scan of my own server shows 443/tcp open and 8443/tcp closed, does that mean the second one is blocked by the firewall?"
+    ],
+    "FR": [
+      "un scan de mon propre serveur indique 443/tcp open et 8443/tcp closed, ça veut dire que le deuxième est bloqué par le pare-feu ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Usually the opposite: \"closed\" means that a refusal came back, \"nobody here\".** No firewall dropped the question; most often, no program listens on that port.",
+      "- **open**: a program answers.\n- **closed**: a refusal comes back (RST), from the machine most of the time.\n- **filtered**: no answer, or an ICMP error. *That* is the usual sign of a firewall.",
+      "If a program should be there, look on the server: `sudo ss -ltnp | grep 8443`. No line: it is stopped, or set to another port. A line with `127.0.0.1:8443`: it listens for the machine itself only.\n\nA firewall can also send that same refusal itself (in iptables, `REJECT --reject-with tcp-reset`): from outside, the two look alike, and only the look on the server settles it."
+    ],
+    "FR": [
+      "**En général, c'est l'inverse : « closed » veut dire qu'un refus est revenu, « personne ici ».** Aucun pare-feu n'a jeté la question ; le plus souvent, aucun programme n'écoute sur ce port.",
+      "- **open** : un programme répond.\n- **closed** : un refus revient (RST), de la machine la plupart du temps.\n- **filtered** : aucune réponse, ou une erreur ICMP. *C'est cela*, le signe habituel d'un pare-feu.",
+      "Si un programme devrait s'y trouver, regarde sur le serveur : `sudo ss -ltnp | grep 8443`. Aucune ligne : il est arrêté, ou réglé sur un autre port. Une ligne avec `127.0.0.1:8443` : il n'écoute que pour la machine elle-même.\n\nUn pare-feu peut aussi envoyer lui-même ce refus (dans iptables, `REJECT --reject-with tcp-reset`) : de l'extérieur, les deux se ressemblent, et seul le coup d'œil sur le serveur tranche."
+    ]
+  },
+  "source": [
+    "https://nmap.org/book/man-port-scanning-basics.html",
+    "https://www.rfc-editor.org/rfc/rfc9293#section-3.10.7.1"
+  ]
+}

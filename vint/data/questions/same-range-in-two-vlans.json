@@ -5,7 +5,7 @@
     "same subnet|same range|same network|same ip range|same addresses|meme plage|meme sous-reseau|meme reseau|meme adressage|memes adresses",
     "two|both|deux|2|several|plusieurs"
   ],
-  "unless": "trunk|switches|switchs|ping*|reach*|same vlan|meme vlan|dhcp|talk|communiquer",
+  "unless": "trunk|switches|switchs|ping*|reach*|same vlan|meme vlan|dhcp|talk|communiquer|one vlan|single vlan|un seul vlan|un vlan|in a vlan|dans un vlan|two pcs|deux pc|two devices|deux appareils",
   "examples": {
     "EN": [
       "can I use the same subnet on two VLANs if I never route between them?"

@@ -1,0 +1,35 @@
+{
+  "id": "dmz-host-does-not-isolate",
+  "asks": [
+    "dmz",
+    "isolat*|isole*|separat*|separe*|protect*|protege*|a l'abri|apart",
+    "box|router|routeur|home|maison|function|option|setting|fonction|really|vraiment"
+  ],
+  "examples": {
+    "EN": [
+      "does the DMZ host option of a home router really isolate the server from the rest of my network?"
+    ],
+    "FR": [
+      "la fonction hôte DMZ d'une box isole-t-elle vraiment le serveur du reste de mon réseau ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The \"DMZ host\" option of a home router does the reverse: it sends that machine everything that no other forward takes, and leaves it in the middle of your network.** The word is borrowed: a real DMZ is a separate network with a firewall on each side.",
+      "So if the server is taken over, the attacker is already on the same network as your PCs and your NAS.",
+      "What to do instead:\n1. Turn the option off, and forward only the ports the service needs. (If your router offers a DMZ with a network and rules of its own, that one does isolate: see 2.)\n2. To really isolate the server: a VLAN of its own, or a router that has a \"DMZ\" *zone*, with three rules: internet → server on those ports, your network → server, and **nothing** from the server to your network.\n3. Without VLANs, the box's guest network is sometimes enough, if it lets you forward a port to it.",
+      "The option has one honest use: a second router of yours, which then receives everything and filters it."
+    ],
+    "FR": [
+      "**L'option « DMZ » d'une box fait l'inverse : elle envoie à cette machine tout ce qu'aucune autre redirection ne prend, et la laisse au milieu de ton réseau.** Le mot est emprunté : une vraie DMZ est un réseau à part, avec un pare-feu de chaque côté.",
+      "Si le serveur est piraté, l'attaquant est donc déjà sur le même réseau que tes PC et ton NAS.",
+      "À faire à la place :\n1. Coupe l'option, et ne redirige que les ports dont le service a besoin. (Si ton routeur propose une DMZ avec un réseau et des règles à elle, celle-là isole bien : voir 2.)\n2. Pour vraiment isoler le serveur : un VLAN à lui, ou un routeur qui a une *zone* DMZ, avec trois règles : Internet → serveur sur ces ports, ton réseau → serveur, et **rien** du serveur vers ton réseau.\n3. Sans VLAN, le réseau invité de la box suffit parfois, si elle permet d'y rediriger un port.",
+      "L'option a un seul usage honnête : un deuxième routeur à toi, qui reçoit alors tout et filtre."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc2979",
+    "https://docs.netgate.com/pfsense/en/latest/firewall/best-practices.html"
+  ],
+  "unless": "interface|separate dmz|dmz separee|dmz a part|dmz zone|zone dmz|dmz network|reseau dmz|dmz vlan|vlan dmz|pfsense|opnsense"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "same-name-on-two-access-points",
+  "asks": [
+    "same name|same ssid|same wifi name|meme nom|meme ssid|same wi-fi name|same wifi|same wi-fi",
+    "same password|meme mot de passe|access point*|borne*|router and|routeurs|two routers|repeater|repeteur",
+    "by themselves|automatically|roam*|switch*|move*|tout seul*|automatiquement|bascul*|passer|passent|change*"
+  ],
+  "unless": "stays|sticks|holds on|reste accroche|vlan|subnet|disconnect*",
+  "examples": {
+    "EN": [
+      "if I use the same Wi-Fi name and the same password on my two access points, will devices move from one to the other by themselves?"
+    ],
+    "FR": [
+      "si je mets le même nom de Wi-Fi et le même mot de passe sur mes deux bornes, les appareils vont-ils passer de l'une à l'autre tout seuls ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**They will, on three conditions: the same name, the same password and the same security (WPA2 or WPA3) on both.** The device then sees one network with two doors, and picks one.",
+      "- **It decides when**, not the access points, and many wait until the signal is really poor. A cut of a second is normal during the move.\n- **Different channels**: 1 and 11 in 2.4 GHz for instance, so that they do not disturb each other.\n- **One network behind**: both access points on the same switch or router, and only one DHCP server. If the second one is a router, set it to access point mode, else the address changes at each move and everything is cut.\n- **Lower the transmit power** if devices hold on to the far one.",
+      "802.11k, v and r help the device choose and shorten the cut, when both ends support them. A mesh system does all this by itself."
+    ],
+    "FR": [
+      "**Oui, à trois conditions : le même nom, le même mot de passe et la même sécurité (WPA2 ou WPA3) sur les deux.** L'appareil voit alors un seul réseau avec deux portes, et en choisit une.",
+      "- **C'est lui qui décide quand**, pas les bornes, et beaucoup attendent que le signal soit vraiment mauvais. Une coupure d'une seconde est normale au passage.\n- **Des canaux différents** : 1 et 11 en 2,4 GHz par exemple, pour qu'elles ne se gênent pas.\n- **Un seul réseau derrière** : les deux bornes sur le même switch ou la même box, et un seul serveur DHCP. Si la deuxième est un routeur, mets-la en mode point d'accès, sinon l'adresse change à chaque passage et tout est coupé.\n- **Baisse la puissance d'émission** si les appareils restent accrochés à la plus lointaine.",
+      "802.11k, v et r aident l'appareil à choisir et raccourcissent la coupure, quand les deux côtés les connaissent. Un système mesh fait tout cela seul."
+    ]
+  },
+  "source": [
+    "https://support.apple.com/en-us/102002",
+    "https://openwrt.org/docs/guide-user/network/wifi/roaming"
+  ]
+}

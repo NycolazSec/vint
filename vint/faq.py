@@ -13,10 +13,11 @@ import re
 from vint.family import fold
 from vint.solve.base import Solution, Statement
 
-NEAR = 0.45  # share of what the question says, by weight, that a card has to have to be offered as close to it
+NEAR = 0.2  # share of what the question says, by weight, that a card has to have to be offered as close to it; half when it meets all its lines but one
+LEAST = 0.8  # and how close to the best one the others have to be
 MAX = 420  # letters: a long story holds the words of many cards
 ASKS = (r"\?|\b(?:hows?|whys?|whats?|which|whos?|when|wheres?|can|could|do|does|is|are|should|will|would|must|need|want|help|comment|pourquoi|quel\w*|quoi|que|qui|ou|combien|est-ce|puis-je|peut|peux|peuvent|"
-        r"dois|doit|faut|faire|aide|normal|possible|marche|serai\w*|veux|voudrais|sinon|but|mais|cannot|can't|fails?|errors?|erreur|says|dit|refused?|refusee?|pourtant|rien|nothing|times out)\b")
+        r"dois|doit|faut|faire|aide|normal|possible|marche|serai\w*|veux|voudrais|sinon|but|mais|cannot|can't|fails?|errors?|erreur|says|dit|refused?|refusee?|pourtant|rien|nothing|times out|arrive pas|j'ai|i (?:get|got|lose|lost)|perd\w*|disappears?|over and over|keeps|randomly)\b")
 
 
 END = r"(?!\w|-(?!(?:t-)?(?:il|ils|elle|elles|on|tu|je|ce|nous|vous|moi|le|la|les)\b))"  # "faut-il" and "dois-je" are "faut" and "dois"
@@ -74,20 +75,32 @@ def _elsewhere(f, card, lang):
 
 
 def near(question, lang, most=3):
-    """The questions the cards answer that share most with this one, best first: offered when none answers it."""
-    k, said = lang.upper(), _words(question)
+    """The questions the cards answer that are closest to this one, best first: offered when none answers it.
+
+    Two signs: the share of its words a card has, the rare ones counting more, and how many of the card's lines (`asks`)
+    are met. All but one is the usual case of a question put another way."""
+    k, said, f = lang.upper(), _words(question), _flat(question)
     if not said:
         return []
-    known = [(c, _words(" ".join(c["examples"][k] + c["asks"]).replace("|", " "))) for c, _, _ in cards() if c["examples"].get(k) and k in c["answer"]]
-    seen = lambda w: sum(w in v for _, v in known)  # noqa: E731
+    known = [(c, asks, _words(" ".join(c["examples"][k] + c["asks"]).replace("|", " "))) for c, asks, _ in cards() if c["examples"].get(k) and k in c["answer"]]
+    seen = lambda w: sum(w in v for *_, v in known)  # noqa: E731
     weight = {w: math.log(1 + len(known) / (seen(w) or 1)) for w in said}  # a word no card has weighs as much as the rarest one
-    scored = sorted(((sum(weight[w] for w in said & v), len(said & v), c["examples"][k][0]) for c, v in known), key=lambda x: -x[0])
-    return [q for s, n, q in scored if n >= 2 and s >= NEAR * sum(weight.values())][:most]
+    total, scored = sum(weight.values()), []
+    for c, asks, v in known:
+        share, met = sum(weight[w] for w in said & v) / total, sum(1 for p in asks if p.search(f))
+        if share >= (NEAR / 2 if met >= len(asks) - 1 else NEAR) and (len(said & v) >= 2 or met >= len(asks) - 1):
+            scored.append((share + met / len(asks), max(c["examples"][k], key=lambda e: len(said & _words(e)))))  # said the closest way
+    scored.sort(key=lambda x: -x[0])
+    return [q for s, q in scored if s >= LEAST * scored[0][0]][:most]
+
+
+def _flat(question):
+    return re.sub(r"\s*\|\s*", " ", fold(question).replace("’", "'"))  # "open|filtered": two words
 
 
 def found(question, lang):
     """The card that answers a question, or None."""
-    f = re.sub(r"\s*\|\s*", " ", fold(question).replace("’", "'"))  # "open|filtered": two words
+    f = _flat(question)
     if len(f) > MAX or f.count("\n") > 6 or not re.search(ASKS, f):
         return None
     fits = [(len(asks), c) for c, asks, unless in cards() if lang.upper() in c["answer"] and all(p.search(f) for p in asks) and not (unless and unless.search(f))]

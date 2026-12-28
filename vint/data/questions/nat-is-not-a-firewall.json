@@ -1,0 +1,33 @@
+{
+  "id": "nat-is-not-a-firewall",
+  "asks": [
+    "nat",
+    "firewall*|pare-feu*|pare feu*",
+    "enough|same|role*|replace*|instead|as a|difference|suffit|suffi*|remplace*|pareil|meme|comme|roles"
+  ],
+  "unless": "ipv6|nft*|iptables|docker*|forward*|redirig*|masquerade|rules|regles|chain",
+  "examples": {
+    "EN": [
+      "is my router's NAT enough as a firewall, or do they really do two different jobs?"
+    ],
+    "FR": [
+      "le NAT de ma box suffit-il comme pare-feu, ou ont-ils vraiment des rôles différents ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Two jobs. NAT rewrites addresses so that a house shares one; the firewall decides what may pass.** NAT stops strangers only as a side effect: a packet that matches no entry of its table has nobody to go to. As long as an entry is open, some routers let others than the one you called come in by it.",
+      "What NAT alone does not do:\n- **Refuse** by address, by port or by device: that is a rule, so the firewall.\n- Protect in **IPv6**, where there is usually no NAT.\n- Watch what **goes out**, or what happens between two devices of the house.\n- Cover a port you forwarded, or one a program opened by UPnP.",
+      "Most home routers do both. Check on its page that the firewall is on, turn UPnP off if nothing needs it, and keep each machine's own firewall."
+    ],
+    "FR": [
+      "**Deux rôles. Le NAT réécrit les adresses pour que la maison en partage une seule ; le pare-feu décide ce qui peut passer.** Le NAT n'arrête les inconnus que par effet de bord : un paquet qui ne correspond à aucune ligne de sa table n'a personne à qui aller. Tant qu'une ligne est ouverte, certaines box laissent d'autres que celui que tu as appelé entrer par là.",
+      "Ce que le NAT seul ne fait pas :\n- **Refuser** selon l'adresse, le port ou l'appareil : c'est une règle, donc le pare-feu.\n- Protéger en **IPv6**, où il n'y a en général pas de NAT.\n- Surveiller ce qui **sort**, ou ce qui se passe entre deux appareils de la maison.\n- Couvrir un port que tu as redirigé, ou qu'un programme a ouvert par UPnP.",
+      "La plupart des box font les deux. Vérifie sur sa page que le pare-feu est actif, coupe l'UPnP si rien n'en a besoin, et garde le pare-feu de chaque machine."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc4864#section-2.2",
+    "https://www.rfc-editor.org/rfc/rfc2663"
+  ]
+}

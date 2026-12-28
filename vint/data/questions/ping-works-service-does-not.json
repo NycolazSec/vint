@@ -2,7 +2,7 @@
   "id": "ping-works-service-does-not",
   "asks": [
     "ping*",
-    "but|mais|yet|alors que|pourquoi|why",
+    "but|mais|yet|alors que|pourquoi|why|then|alors",
     "ssh|website|site|http*|web|rdp|service|port|connect*|connecter"
   ],
   "unless": "no route to host|google*|dns|name|nom|8.8.8.8|1.1.1.1|vpn|wireguard|tunnel|doesn't respond to ping|does not respond to ping|no reply to ping|repond pas au ping|can't ping|cannot ping|ms|latency|latence|mtu|unreachable|pas d'internet|no internet|refused|timed out|timeout|permission|from windows|windows|not ping",
@@ -11,7 +11,8 @@
       "why can I ping my server but not ssh to it?"
     ],
     "FR": [
-      "pourquoi je peux ping mon serveur mais pas me connecter en ssh ?"
+      "pourquoi je peux ping mon serveur mais pas me connecter en ssh ?",
+      "le ping vers 192.168.1.8 passe mais http://192.168.1.8:8080 ne répond pas depuis le salon, pourquoi ?"
     ]
   },
   "answer": {

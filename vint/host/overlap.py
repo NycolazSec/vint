@@ -12,6 +12,7 @@ WANTS = r"\?|\b(?:how|comment|way|moyen|solution|without|sans|can'?t|cannot|not|
 
 def read(f):
     """The range named, "" when it is not, None when the message says something else."""
+    f = re.sub(r"\b(192\.168\.\d{1,3}|10\.\d{1,3}\.\d{1,3}|172\.\d{1,3}\.\d{1,3})\.x(?:/24)?\b", r"\1.0/24", f)  # "both houses use 192.168.1.x"
     said = re.findall(NET, f)
     nets = set(said)
     twice = len(said) > 1 and len(nets) == 1 and re.search(r"\b(?:also|too|aussi|egalement|pareil)\b", f)  # "at my parents it's also 192.168.1.0/24"

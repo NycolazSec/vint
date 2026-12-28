@@ -239,6 +239,8 @@ def _relation(q):
             return r
         # one rate for several sizes: the total
         if goal == "time" and many == ["data"] and "rate" in single and re.search(r"\bet\b|\band\b|puis|then|total", f):
+            if re.search(r"\b1 ?[kmgt]i?(?:o|b)\b ?(?:=|is|fait|vaut)", f):
+                return None  # "1 GB = 10^9 bytes" says what the unit is worth: nothing more to send
             total = sum(dims["data"])
             v = total / single["rate"]
             return S("transfer", lang, f"({' + '.join(best_data(x, lang) for x in dims['data'])}) / {best_rate(single['rate'], lang)} = **{show('time', v, q)}**", value=v, method="size = rate × time")

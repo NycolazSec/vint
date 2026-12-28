@@ -1,0 +1,31 @@
+{
+  "id": "https-on-a-port-that-speaks-http",
+  "asks": [
+    "err_ssl_protocol_error|ssl_error_rx_record_too_long|ssl protocol error|erreur de protocole ssl",
+    "http*|port|:8080|:8000|:3000|:8096|:8123"
+  ],
+  "examples": {
+    "EN": [
+      "I typed https to open my interface on port 8080 and I get ERR_SSL_PROTOCOL_ERROR, in http on the same port it works"
+    ],
+    "FR": [
+      "j'ai mis https pour ouvrir mon interface sur le port 8080 et j'ai ERR_SSL_PROTOCOL_ERROR, en http sur le même port ça marche"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Most often, the program on that port only speaks HTTP.** The browser starts an encrypted conversation, gets plain text back, and gives up. Typing `https` does not turn encryption on: the program has to do it. To be sure: `curl -I http://192.168.1.20:8080` answers with a line `HTTP/1.1`. If it does not, the cause is elsewhere (the program's certificate, or its TLS settings).",
+      "- **Now, at home**: `http://192.168.1.20:8080`, with `http` and the port typed in full.\n- **Properly**, if the program has an HTTPS setting: it nearly always uses **another port** (8443, 9443…).\n- **Properly, for several programs**: a reverse proxy (Caddy, nginx, Traefik) holds the certificate on 443 and speaks HTTP to `127.0.0.1:8080`.",
+      "On your own network, plain HTTP lets anyone on the Wi-Fi read the password you type. Never open that port to the internet."
+    ],
+    "FR": [
+      "**Le plus souvent, le programme sur ce port ne parle que HTTP.** Le navigateur commence une conversation chiffrée, reçoit du texte en clair, et abandonne. Taper `https` n'active pas le chiffrement : c'est au programme de le faire. Pour en être sûr : `curl -I http://192.168.1.20:8080` répond par une ligne `HTTP/1.1`. Sinon, la cause est ailleurs (le certificat du programme, ou ses réglages TLS).",
+      "- **Tout de suite, à la maison** : `http://192.168.1.20:8080`, en tapant `http` et le port.\n- **Proprement**, si le programme a un réglage HTTPS : il utilise presque toujours **un autre port** (8443, 9443…).\n- **Proprement, pour plusieurs programmes** : un proxy inverse (Caddy, nginx, Traefik) tient le certificat sur 443 et parle HTTP à `127.0.0.1:8080`.",
+      "Sur ton propre réseau, HTTP en clair laisse n'importe qui sur le Wi-Fi lire le mot de passe que tu tapes. N'ouvre jamais ce port sur Internet."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc9110#section-4.2.2"
+  ],
+  "unless": "port 443|on 443|sur 443|le 443|:443|works in firefox|marche sous firefox|works in chrome|marche sous chrome|works in another browser|marche dans un autre"
+}

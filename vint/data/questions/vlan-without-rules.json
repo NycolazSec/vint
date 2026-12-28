@@ -6,7 +6,7 @@
     "point|sert|sers|useless|inutile|worth|interet|why|pourquoi|bother",
     "rout*|communi*|each other|entre eux|rules|regles|talk|firewall|pare-feu"
   ],
-  "unless": "airplay|cast|chromecast|mdns|how do i|comment",
+  "unless": "airplay|cast|chromecast|mdns|how do i|comment|same vlan|meme vlan|within a vlan|inside the vlan|dans un meme|in one vlan|dans un vlan|in a vlan|in the vlan|despite|malgre",
   "examples": {
     "EN": [
       "what is the point of a VLAN for my cameras if my router lets all the VLANs talk to each other anyway?"
@@ -19,12 +19,12 @@
     "EN": [
       "**On its own, not much: a VLAN separates, and it is the router's rules that protect.** It gives you the place to write them, which a single network does not have.",
       "What to write, in this order:\n1. Let the cameras reach the router's DHCP, and its time server (NTP) if it has one.\n2. Allow your own network to open connections to the cameras (or only the recorder to do so).\n3. Refuse the cameras any new connection to your other networks.\n4. Refuse them the internet too, unless you use the maker's app.",
-      "To check, from a device plugged into the cameras' VLAN: a ping to your NAS has to fail, while you still see the pictures from your PC. Even without rules, one thing already changes: broadcasts from one VLAN no longer reach the other."
+      "To check, from a device plugged into the cameras' VLAN: your NAS must not answer, neither to a ping nor on its ports (`nc -vz 192.168.1.20 445`), while you still see the pictures from your PC. These rules act *between* VLANs: two devices of the same one talk without passing through the router. Even without rules, one thing already changes: broadcasts from one VLAN no longer reach the other."
     ],
     "FR": [
       "**Seul, à pas grand-chose : un VLAN sépare, et ce sont les règles du routeur qui protègent.** Il donne l'endroit où les écrire, ce qu'un réseau unique n'a pas.",
       "Ce qu'il faut écrire, dans cet ordre :\n1. Laisse aux caméras le DHCP du routeur, et son serveur de temps (NTP) s'il en a un.\n2. Autorise ton réseau à ouvrir des connexions vers les caméras (ou seulement l'enregistreur).\n3. Refuse aux caméras toute nouvelle connexion vers tes autres réseaux.\n4. Refuse-leur aussi Internet, sauf si tu utilises l'application du fabricant.",
-      "Pour vérifier, depuis un appareil branché dans le VLAN des caméras : un ping vers ton NAS doit échouer, alors que tu vois toujours les images depuis ton PC. Même sans règles, une chose change déjà : les diffusions d'un VLAN n'arrivent plus dans l'autre."
+      "Pour vérifier, depuis un appareil branché dans le VLAN des caméras : ton NAS ne doit pas répondre, ni au ping ni sur ses ports (`nc -vz 192.168.1.20 445`), alors que tu vois toujours les images depuis ton PC. Ces règles agissent *entre* les VLAN : deux appareils du même se parlent sans passer par le routeur. Même sans règles, une chose change déjà : les diffusions d'un VLAN n'arrivent plus dans l'autre."
     ]
   },
   "source": [

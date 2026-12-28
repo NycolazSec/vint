@@ -19,12 +19,12 @@
   "answer": {
     "EN": [
       "**None on the router: the one who calls opens the way itself, and the answers come back through it.** Ports are opened on the side that waits for calls, the server's.",
-      "- A home router lets everything out. Nothing to forward for a browser, an SSH client, a game you join or a VPN client.\n- If a firewall also filters what goes **out** (a company network, a server with `ufw default deny outgoing`), allow the *destination* port: 443/tcp for HTTPS, 22/tcp for SSH, 53 for DNS. With ufw: `sudo ufw allow out 443/tcp`.\n- The port your own side uses is temporary, different each time: no rule for it.",
+      "- A home router lets everything out. Nothing to forward for a browser, an SSH client, a game you join or a VPN client.\n- If a firewall also filters what goes **out** (a company network, a server with `ufw default deny outgoing`), allow the *destination* port: 443/tcp for HTTPS (443/udp too for HTTP/3), 22/tcp for SSH, 53 in UDP and TCP for DNS, 853/tcp for DNS over TLS. With ufw: `sudo ufw allow out 443/tcp`.\n- The port your own side uses is temporary, chosen by the system: no rule for it.",
       "If the connection fails, test the server's port from your machine: `nc -vz SERVER 22`."
     ],
     "FR": [
       "**Aucun sur la box : celui qui appelle ouvre lui-même le passage, et les réponses reviennent par là.** On ouvre des ports du côté qui attend les appels, celui du serveur.",
-      "- Une box laisse tout sortir. Rien à rediriger pour un navigateur, un client SSH, une partie que tu rejoins ou un client VPN.\n- Si un pare-feu filtre aussi ce qui **sort** (un réseau d'entreprise, un serveur avec `ufw default deny outgoing`), autorise le port de *destination* : 443/tcp pour HTTPS, 22/tcp pour SSH, 53 pour le DNS. Avec ufw : `sudo ufw allow out 443/tcp`.\n- Le port utilisé de ton côté est temporaire, différent à chaque fois : aucune règle pour lui.",
+      "- Une box laisse tout sortir. Rien à rediriger pour un navigateur, un client SSH, une partie que tu rejoins ou un client VPN.\n- Si un pare-feu filtre aussi ce qui **sort** (un réseau d'entreprise, un serveur avec `ufw default deny outgoing`), autorise le port de *destination* : 443/tcp pour HTTPS (443/udp aussi pour HTTP/3), 22/tcp pour SSH, 53 en UDP et en TCP pour le DNS, 853/tcp pour le DNS par TLS. Avec ufw : `sudo ufw allow out 443/tcp`.\n- Le port utilisé de ton côté est temporaire, choisi par le système : aucune règle pour lui.",
       "Si la connexion échoue, teste le port du serveur depuis ta machine : `nc -vz SERVEUR 22`."
     ]
   },

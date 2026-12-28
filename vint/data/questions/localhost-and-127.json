@@ -5,7 +5,7 @@
     "127.0.0.1",
     "same|difference|vs|always|pareil|meme|toujours|differ*|identique*"
   ],
-  "unless": "docker|container*|conteneur*|listen*|bind*|0.0.0.0|connect*|refused|works|marche",
+  "unless": "docker|container*|conteneur*|listen*|bind*|0.0.0.0|connect*|refused|works|marche|docker ps",
   "examples": {
     "EN": [
       "is localhost the same as 127.0.0.1?"

@@ -6,7 +6,7 @@
     "why|pourquoi|what|quoi|qui|who|pihole|pi-hole|adguard|dnsmasq|ubuntu|install*|start*|demarr*|bind",
     "server|serveur|ubuntu|linux|machine|vps|pc|my|mon|port|debian"
   ],
-  "unless": "dhcp|dns use*|utilise-t-il|forward*|redirig*|tcp and udp|tcp et udp|tcp or udp|tcp ou udp|firewall rule|allow|autoris*|router|box|between|difference|windows|macos|mac|macbook",
+  "unless": "dhcp|dns use*|utilise-t-il|forward*|redirig*|tcp and udp|tcp et udp|tcp or udp|tcp ou udp|firewall rule|allow|autoris*|router|box|between|difference|windows|macos|mac|macbook|status: refused|refused",
   "examples": {
     "EN": [
       "why is port 53 open on my Ubuntu server?",

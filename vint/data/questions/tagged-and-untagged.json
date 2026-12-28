@@ -5,7 +5,7 @@
     "untagged|non tagge*|pas tagge*|non etiquet*|pvid|native vlan|vlan natif",
     "vlan*|port*|switch*"
   ],
-  "unless": "dhcp|wifi|ssid|git|image*",
+  "unless": "dhcp|wifi|ssid|git|image*|egress|en sortie|force*",
   "examples": {
     "EN": [
       "what does tagged vs untagged mean on a VLAN port, in plain English?"
@@ -17,12 +17,12 @@
   "answer": {
     "EN": [
       "**Tagged: each frame says which VLAN it belongs to. Untagged: it says nothing, and the switch decides by the port.**",
-      "- **Untagged** is for a device that knows nothing about VLANs: a PC, a camera, a printer. One VLAN per port, the one set as its PVID (or \"native VLAN\").\n- **Tagged** is for a link that carries several: to another switch, a router, a Wi-Fi access point with several names, a virtualisation server. The other end has to know the same numbers.",
+      "- **Untagged** is for a device that knows nothing about VLANs: a PC, a camera, a printer. Two settings make it, and both name the same VLAN on a simple port: the **PVID** (or \"native VLAN\") says where the frames that come *in* with no tag go, and **untagged** says that this VLAN goes *out* with no tag.\n- **Tagged** is for a link that carries several: to another switch, a router, a Wi-Fi access point with several names, a virtualisation server. The other end has to know the same numbers.",
       "A usual port to an access point: VLAN 10 untagged for the access point's own page, VLANs 20 and 30 tagged for its two Wi-Fi names. When a device plugged into a tagged port gets no address, that is the first thing to check: a computer that was told nothing about the VLAN does not expect the tag."
     ],
     "FR": [
       "**Tagged : chaque trame dit à quel VLAN elle appartient. Untagged : elle ne dit rien, et le switch décide d'après le port.**",
-      "- **Untagged** sert aux appareils qui ne connaissent pas les VLAN : un PC, une caméra, une imprimante. Un seul VLAN par port, celui réglé comme PVID (ou « VLAN natif »).\n- **Tagged** sert aux liens qui en portent plusieurs : vers un autre switch, un routeur, une borne Wi-Fi à plusieurs noms, un serveur de virtualisation. L'autre bout doit connaître les mêmes numéros.",
+      "- **Untagged** sert aux appareils qui ne connaissent pas les VLAN : un PC, une caméra, une imprimante. Deux réglages le font, et sur un port simple ils nomment le même VLAN : le **PVID** (ou « VLAN natif ») dit où vont les trames qui *entrent* sans étiquette, et **untagged** dit que ce VLAN *sort* sans étiquette.\n- **Tagged** sert aux liens qui en portent plusieurs : vers un autre switch, un routeur, une borne Wi-Fi à plusieurs noms, un serveur de virtualisation. L'autre bout doit connaître les mêmes numéros.",
       "Un port habituel vers une borne : le VLAN 10 untagged pour la page de la borne, les VLAN 20 et 30 tagged pour ses deux noms de Wi-Fi. Quand un appareil branché sur un port tagged ne reçoit pas d'adresse, c'est la première chose à regarder : un ordinateur à qui l'on n'a rien dit du VLAN n'attend pas d'étiquette."
     ]
   },

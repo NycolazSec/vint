@@ -17,13 +17,13 @@
   },
   "answer": {
     "EN": [
-      "**It means that nothing answered, neither yes nor no.** Something on the way, most often a firewall, threw the question away; nmap cannot tell whether a program runs there.",
-      "- `http-proxy` is only the usual name of port 8080, read from a list. nmap did not see any proxy.\n- A program that asks for a login would show **open**: it has to answer to ask.\n- **closed** would mean that the machine answered \"nobody here\".",
+      "**It means that nmap got no answer from the port itself, neither yes nor no.** Something on the way, most often a firewall, threw the question away or sent back an ICMP refusal; nmap cannot tell whether a program runs there.",
+      "- The name beside the port (`http-proxy`, `ssh`) is only the usual one for that number, read from a list. nmap did not see the program.\n- **open** would mean that the connection was accepted. Whether a login is asked comes later, and nmap's state says nothing about it.\n- **closed** would mean that the machine answered \"nobody here\".",
       "To know more, look from the machine itself: `sudo ss -ltnp | grep 8080`. If a program listens there and you want to reach it, let your address in through the firewall; if you did not expect one, filtered is what you want to see."
     ],
     "FR": [
-      "**Cela veut dire que rien n'a répondu, ni oui ni non.** Quelque chose sur le chemin, le plus souvent un pare-feu, a jeté la question ; nmap ne peut pas dire si un programme tourne là.",
-      "- `http-proxy` n'est que le nom habituel du port 8080, lu dans une liste. nmap n'a vu aucun proxy.\n- Un programme qui demande un mot de passe serait **open** : il faut bien qu'il réponde pour demander.\n- **closed** voudrait dire que la machine a répondu « personne ici ».",
+      "**Cela veut dire que nmap n'a rien reçu du port lui-même, ni oui ni non.** Quelque chose sur le chemin, le plus souvent un pare-feu, a jeté la question ou renvoyé un refus ICMP ; nmap ne peut pas dire si un programme tourne là.",
+      "- Le nom à côté du port (`http-proxy`, `ssh`) n'est que le nom habituel de ce numéro, lu dans une liste. nmap n'a pas vu le programme.\n- **open** voudrait dire que la connexion est acceptée. Qu'un mot de passe soit demandé vient après, et l'état donné par nmap n'en dit rien.\n- **closed** voudrait dire que la machine a répondu « personne ici ».",
       "Pour en savoir plus, regarde depuis la machine elle-même : `sudo ss -ltnp | grep 8080`. Si un programme y écoute et que tu veux l'atteindre, laisse entrer ton adresse dans le pare-feu ; si tu n'en attendais pas, filtered est ce que tu veux voir."
     ]
   },

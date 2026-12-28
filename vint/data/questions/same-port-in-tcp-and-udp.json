@@ -3,13 +3,14 @@
   "asks": [
     "tcp",
     "udp",
-    "same port|meme port|same number|meme numero",
+    "same port|meme port|same number|meme numero|different programs|two programs|two different|deux programmes|programmes differents",
     "can|peut|possible|both|one ip|at the same time|en meme temps|two|deux"
   ],
   "unless": "scan|nmap|forward*|redirig*|docker|game|jeu",
   "examples": {
     "EN": [
-      "can I use the same port number for TCP and UDP on one address?"
+      "can I use the same port number for TCP and UDP on one address?",
+      "can two different programs use port 5000 if one is UDP and the other is TCP?"
     ],
     "FR": [
       "on peut utiliser le même numéro de port en TCP et en UDP sur une même adresse ?"

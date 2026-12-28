@@ -1,0 +1,34 @@
+{
+  "id": "global-ipv6-and-the-outside",
+  "asks": [
+    "ipv6",
+    "global*|public*|publique*|mondiale*",
+    "anyone|everyone|outside|from the internet|reach*|connect*|n'importe qui|tout le monde|exterieur|depuis internet|exposed|expose*|visible*|joignable*",
+    "mean*|does|can|safe|danger*|veut dire|est-ce|peut|risk*|risque*"
+  ],
+  "unless": "nat|forward*|docker|link-local|link local|prefix|curl|vpn",
+  "examples": {
+    "EN": [
+      "if all my devices have global IPv6 addresses, does that mean anyone can connect to them from outside?"
+    ],
+    "FR": [
+      "si tous mes appareils ont une adresse IPv6 publique, est-ce que n'importe qui peut s'y connecter depuis Internet ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**An address says where, the firewall says who.** Each device can be named from the internet, but the router should refuse connections nobody inside asked for, exactly as it does in IPv4.",
+      "Check that yours does:\n1. In the router's page, look for \"IPv6 firewall\": it must be on. Some boxes sell it as \"advanced\" and leave it off.\n2. From outside (a phone on mobile data), try a service that listens at home: `nc -6 -vz 2001:db8::20 22`, with the device's own address. No answer is what you want.\n3. Keep the firewall of each machine on as well.",
+      "To let one service in, write one rule for one address and one port. There is no port to forward: the address is already the right one. Devices also change address regularly for the sites they visit (privacy extensions), which makes them harder to find, not protected."
+    ],
+    "FR": [
+      "**L'adresse dit où, le pare-feu dit qui.** Chaque appareil peut être désigné depuis Internet, mais la box doit refuser les connexions que personne n'a demandées, exactement comme en IPv4.",
+      "Vérifie que la tienne le fait :\n1. Dans la page de la box, cherche « pare-feu IPv6 » : il doit être activé. Certaines box le rangent dans les réglages avancés et le laissent coupé.\n2. Depuis l'extérieur (un téléphone en données mobiles), essaie un service qui écoute chez toi : `nc -6 -vz 2001:db8::20 22`, avec l'adresse de l'appareil. L'absence de réponse est ce que tu veux.\n3. Garde aussi le pare-feu de chaque machine.",
+      "Pour laisser entrer un service, une règle, pour une adresse et un port. Pas de port à rediriger : l'adresse est déjà la bonne. Les appareils changent aussi régulièrement d'adresse pour les sites qu'ils visitent (extensions de confidentialité) : plus difficiles à trouver, pas protégés pour autant."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc6092",
+    "https://www.rfc-editor.org/rfc/rfc8981"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "gateway-without-internet",
+  "asks": [
+    "gateway|passerelle",
+    "no internet|without internet|sans internet|pas d'internet|isolated|isole*",
+    "need*|do i|must|necessary|besoin|faut|obligatoire|utile|sert"
+  ],
+  "unless": "marche plus|stopped|suddenly|ping*",
+  "examples": {
+    "EN": [
+      "what exactly is a default gateway, and do I need one on a network with no internet?"
+    ],
+    "FR": [
+      "c'est quoi exactement une passerelle par défaut, et en faut-il une sur un réseau sans Internet ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**It is the router a machine gives a packet to when the destination is not in its own network. With a single network and no internet, you need none.**",
+      "- Machines of the same network talk directly, switch or Wi-Fi in between: the gateway plays no part.\n- **You need one to reach networks the machine has no other way to**: the internet, another VLAN behind a router. A machine with a card in both networks, or with a route written for the second one, does without.\n- Leaving it empty is correct. Do not write an invented address: the machine would wait for a router that never answers.",
+      "Machines still need an address and a mask in common, `192.168.50.10/24` and `192.168.50.11/24` for instance."
+    ],
+    "FR": [
+      "**C'est le routeur à qui une machine donne un paquet quand la destination n'est pas dans son propre réseau. Avec un seul réseau et pas d'Internet, il n'en faut pas.**",
+      "- Les machines d'un même réseau se parlent directement, par un switch ou le Wi-Fi : la passerelle n'y joue aucun rôle.\n- **Il en faut une pour joindre les réseaux que la machine n'atteint pas autrement** : Internet, un autre VLAN derrière un routeur. Une machine qui a une carte dans les deux réseaux, ou une route écrite pour le second, s'en passe.\n- Laisser le champ vide est correct. N'écris pas une adresse inventée : la machine attendrait un routeur qui ne répond jamais.",
+      "Il faut toujours une adresse et un masque en commun, `192.168.50.10/24` et `192.168.50.11/24` par exemple."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1122#section-3.3.1"
+  ]
+}

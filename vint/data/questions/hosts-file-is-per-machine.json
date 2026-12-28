@@ -1,0 +1,32 @@
+{
+  "id": "hosts-file-is-per-machine",
+  "asks": [
+    "hosts file|fichier hosts|/etc/hosts|hosts du",
+    "server|serveur|one machine|this machine|une machine",
+    "other*|autres|none of|aucun*|the pcs|des pc|les pc|laptop|every*|rest of|family|maison"
+  ],
+  "unless": "container*|conteneur*|docker|port",
+  "examples": {
+    "EN": [
+      "I added 192.168.1.22 cloud.example.com to the server's hosts file, the server finds the name but none of the other PCs do, what did I forget?"
+    ],
+    "FR": [
+      "j'ai ajouté 192.168.1.22 cloud.example.com au fichier hosts du serveur, lui le trouve mais aucun des PC de la maison, qu'ai-je oublié ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**A hosts file only counts for the machine it is on.** The server now knows the name; nobody else reads its file.",
+      "- **One or two PCs**: add the same line on each, `/etc/hosts` on Linux and macOS, `C:\\Windows\\System32\\drivers\\etc\\hosts` on Windows (as administrator).\n- **The whole house, phones included**: put the name in the DNS your devices use, the router if it can hold local names, or Pi-hole, AdGuard Home, Unbound. Then the DHCP must give that DNS and no other.",
+      "To check on a PC: `ping cloud.example.com` must show 192.168.1.22. `nslookup` does not read the hosts file, so it cannot tell you whether that line works."
+    ],
+    "FR": [
+      "**Un fichier hosts ne compte que pour la machine où il se trouve.** Le serveur connaît maintenant le nom ; personne d'autre ne lit son fichier.",
+      "- **Un ou deux PC** : ajoute la même ligne sur chacun, `/etc/hosts` sous Linux et macOS, `C:\\Windows\\System32\\drivers\\etc\\hosts` sous Windows (en administrateur).\n- **Toute la maison, téléphones compris** : mets le nom dans le DNS que tes appareils utilisent, la box si elle accepte des noms locaux, ou Pi-hole, AdGuard Home, Unbound. Le DHCP doit alors donner ce DNS et aucun autre.",
+      "Pour vérifier sur un PC : `ping cloud.example.com` doit montrer 192.168.1.22. `nslookup` ne lit pas le fichier hosts, il ne peut donc pas te dire si la ligne marche."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man5/hosts.5.html"
+  ]
+}
