@@ -11,8 +11,8 @@
     "FR": "Gigue"
   },
   "what": {
-    "EN": "How much the latency changes from one packet to the next. Calls and games suffer from it more than from a delay that is long but steady: the sound is cut, players jump.",
-    "FR": "La variation de la latence d'un paquet à l'autre. Les appels et les jeux en souffrent plus que d'un délai long mais régulier : le son se hache, les joueurs sautent."
+    "EN": "How much the latency changes from one packet to the next. Calls and games suffer from it, even when the average is low: the sound is cut, players jump.",
+    "FR": "La variation de la latence d'un paquet à l'autre. Les appels et les jeux en souffrent, même quand la moyenne est basse : le son se hache, les joueurs sautent."
   },
   "example": {
     "EN": "Pings of 20, 21, 95, 20 and 88 ms: the average looks fine, the jitter does not. Wi-Fi and a full line are its usual causes.",

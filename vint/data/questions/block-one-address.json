@@ -5,7 +5,7 @@
     "ip|address*|adresse*",
     "ufw|iptables|firewall*|pare-feu|linux|ubuntu|debian|server|serveur|windows|nftables|firewalld"
   ],
-  "unless": "site*|website*|country|countries|pays|allow*|autoris*|router|box|dns|pi-hole|pihole|unblock*|debloqu*|mac|wifi|wi-fi|fail2ban|cloudflare|why|pourquoi|still|toujours|range|plage|except*|sauf",
+  "unless": "outgoing|outbound|sortie|sortant*|traffic to|trafic vers|ipv6|site*|website*|country|countries|pays|allow*|autoris*|router|box|dns|pi-hole|pihole|unblock*|debloqu*|mac|wifi|wi-fi|fail2ban|cloudflare|why|pourquoi|still|toujours|range|plage|except*|sauf",
   "example_value": "203.0.113.9",
   "examples": {
     "EN": [
@@ -19,14 +19,14 @@
   },
   "answer": {
     "EN": [
-      "**With ufw: `sudo ufw prepend deny from 203.0.113.9`.** `prepend` puts the rule in front: the first one that matches decides, and at the end it would come after those that let in.",
+      "**With ufw: `sudo ufw prepend deny from 203.0.113.9`.** `prepend` puts the rule in front: the first one that matches decides, and at the end it would come after those that let in. **Check first that it is not the address you connect from.**",
       "- **firewalld**: `sudo firewall-cmd --permanent --add-rich-rule='rule family=\"ipv4\" source address=\"203.0.113.9\" drop'`, then `sudo firewall-cmd --reload`\n- **iptables**: `sudo iptables -I INPUT -s 203.0.113.9 -j DROP`, lost on reboot unless you save it\n- **Windows** (PowerShell as administrator): `New-NetFirewallRule -DisplayName \"Block 203.0.113.9\" -Direction Inbound -RemoteAddress 203.0.113.9 -Action Block`",
-      "Against people who guess passwords, blocking one address after another never ends: SSH keys settle it, and fail2ban blocks by itself. Behind Docker, a published port does not go through the ufw rules."
+      "Against people who guess passwords, blocking one address after another never ends: SSH keys settle it, once password login is turned off, and fail2ban blocks by itself. Behind Docker, a published port does not go through the ufw rules."
     ],
     "FR": [
-      "**Avec ufw : `sudo ufw prepend deny from 203.0.113.9`.** `prepend` place la règle devant : la première qui correspond décide, et à la fin elle passerait après celles qui laissent entrer.",
+      "**Avec ufw : `sudo ufw prepend deny from 203.0.113.9`.** `prepend` place la règle devant : la première qui correspond décide, et à la fin elle passerait après celles qui laissent entrer. **Vérifie d'abord que ce n'est pas l'adresse d'où tu te connectes.**",
       "- **firewalld** : `sudo firewall-cmd --permanent --add-rich-rule='rule family=\"ipv4\" source address=\"203.0.113.9\" drop'`, puis `sudo firewall-cmd --reload`\n- **iptables** : `sudo iptables -I INPUT -s 203.0.113.9 -j DROP`, perdue au redémarrage si tu ne l'enregistres pas\n- **Windows** (PowerShell en administrateur) : `New-NetFirewallRule -DisplayName \"Block 203.0.113.9\" -Direction Inbound -RemoteAddress 203.0.113.9 -Action Block`",
-      "Contre ceux qui devinent des mots de passe, bloquer une adresse après l'autre n'a pas de fin : les clés SSH règlent la question, et fail2ban bloque tout seul. Avec Docker, un port publié ne passe pas par les règles d'ufw."
+      "Contre ceux qui devinent des mots de passe, bloquer une adresse après l'autre n'a pas de fin : les clés SSH règlent la question, une fois la connexion par mot de passe coupée, et fail2ban bloque tout seul. Avec Docker, un port publié ne passe pas par les règles d'ufw."
     ]
   },
   "source": [

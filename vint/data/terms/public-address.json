@@ -13,8 +13,8 @@
     "FR": "Adresse publique"
   },
   "what": {
-    "EN": "An address that the whole internet can send packets to. The provider gives one to your router; the devices at home share it through NAT, in IPv4. It says roughly where you are and who your provider is, not your name.",
-    "FR": "Une adresse à laquelle tout Internet peut envoyer des paquets. L'opérateur en donne une à ta box ; les appareils de la maison la partagent par le NAT, en IPv4. Elle dit à peu près où tu es et qui est ton opérateur, pas ton nom."
+    "EN": "An address that the whole internet can send packets to. In IPv4, the provider usually gives one to your router, and the devices at home share it through NAT; some providers share one between several customers (CGNAT). It says roughly where you are and who your provider is, not your name.",
+    "FR": "Une adresse à laquelle tout Internet peut envoyer des paquets. En IPv4, l'opérateur en donne en général une à ta box, et les appareils de la maison la partagent par le NAT ; certains en partagent une entre plusieurs clients (CGNAT). Elle dit à peu près où tu es et qui est ton opérateur, pas ton nom."
   },
   "example": {
     "EN": "`dig +short myip.opendns.com @resolver1.opendns.com` prints yours. It can change when the router restarts, unless the provider gives a fixed one.",

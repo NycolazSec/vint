@@ -15,6 +15,12 @@ Vint's language model is not released: these are the states of the code.
   holds the port of a database or of remote desktop says so.
 - `ufw allow nginx` opens 80 and 443, and `open jellyfin to the internet` is understood.
 - `what is a firewall` no longer shows how to list the rules of this one.
+- A card that takes a port as its example says so (`example_value`): asked about port 443, it
+  no longer answers with the command for 8080.
+- `how many ips in a /24` is counted like `how many addresses`.
+- A review read the new cards in both languages and ran 268 sentences before they went
+  online: 25 statements were made exact, and 50 questions that share the words of a card and
+  ask something else are now kept apart, each with a test.
 - Fixed: a fifth review ran 930 firewall requests, 620 of them the plain sentences of a real
   need. `What port should I open for SSH only from 10.1.4.9?` went to another reader, which
   opened it to everyone: it now keeps the address, and never writes a rule wider than what is

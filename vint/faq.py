@@ -21,8 +21,12 @@ ASKS = (r"\?|\b(?:hows?|whys?|whats?|which|whos?|when|wheres?|can|could|do|does|
 
 
 # typed as in a search engine, with no question word: "open a port on linux", "scanner mon réseau local"
-SHORT = r"\s*(?:open|block|allow|set|change|restart|install|scan|test|check|configure|enable|disable|flush|find|lower|reduce|host|ouvrir|bloquer|autoriser|mettre|changer|redemarrer|installer|scanner|tester|verifier|configurer|activer|desactiver|vider|trouver|baisser|heberger|securiser|acceder|access|reach|joindre|secure|passer)\b(?:\s+\S+){1,8}\s*$"
+SHORT = r"\s*(?:open|block|allow|set|change|restart|install|scan|test|check|configure|enable|disable|flush|find|lower|reduce|host|ouvrir|bloquer|autoriser|mettre|changer|redemarrer|installer|scanner|tester|verifier|configurer|activer|desactiver|vider|trouver|baisser|heberger|securiser|acceder|access|reach|joindre|secure|passer|reduire|relancer|transformer|proteger|protect)\b(?:\s+\S+){1,8}\s*$"
 END = r"(?!\w|-(?!(?:t-)?(?:il|ils|elle|elles|on|tu|je|ce|nous|vous|moi|le|la|les)\b))"  # "faut-il" and "dois-je" are "faut" and "dois"
+
+
+# or the bare words, "imprimante hors ligne", "mail server ports": nobody speaks in them, and nothing is told
+BARE = r"(?!.*\b(?:i|we|you|he|she|it|they|my|the|this|je|j|on|nous|tu|il|elle|ils|mon|ma|mes|le|la|les|ce|cette|was|were|has|had|est|sont|a|an|un|une)\b)\s*[\w.'-]+(?:\s+[\w.'-]+){1,5}\s*$"
 
 
 def _pattern(line):
@@ -117,7 +121,7 @@ def _flat(question):
 def found(question, lang):
     """The card that answers a question, or None."""
     f = _flat(question)
-    if len(f) > MAX or f.count("\n") > 6 or not re.search(ASKS, f) and not re.match(SHORT, f):
+    if len(f) > MAX or f.count("\n") > 6 or not re.search(ASKS, f) and not re.match(SHORT, f) and not re.match(BARE, f):
         return None
     fits = [(len(asks), c) for c, asks, unless in cards() if lang.upper() in c["answer"] and all(p.search(f) for p in asks) and not (unless and unless.search(f))]
     if not fits:

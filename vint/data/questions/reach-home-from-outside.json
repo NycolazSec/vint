@@ -2,10 +2,10 @@
   "id": "reach-home-from-outside",
   "asks": [
     "nas|rdp|3389|remote desktop|bureau a distance|home assistant|jellyfin|cameras|camera|home server|serveur a la maison|my server at home|mes fichiers",
-    "from outside|away from home|from work|remotely|from anywhere|depuis l'exterieur|a distance|depuis le boulot|depuis le travail|de l'exterieur|hors de chez moi|from the internet|outside my house|outside the house",
+    "from outside|depuis internet|away from home|from work|remotely|from anywhere|depuis l'exterieur|a distance|depuis le boulot|depuis le travail|de l'exterieur|hors de chez moi|from the internet|outside my house|outside the house",
     "how|without|should|do i|best|safe*|comment|sans|dois|faut|puis-je|securi*|want|veux|can i|access|acceder|reach|joindre"
   ],
-  "unless": "slow|lent*|error|erreur|refused|timeout|timed out",
+  "unless": "on my lan|local network|reseau local|slow|lent*|error|erreur|refused|timeout|timed out",
   "examples": {
     "EN": [
       "how do I reach my NAS from outside without opening ports?",
@@ -18,14 +18,14 @@
   },
   "answer": {
     "EN": [
-      "**Through a VPN, not by opening the service's own port.** Your phone or laptop joins your home network, then uses the usual private address. Nothing else is visible from the internet.",
-      "- **WireGuard** on the router, the NAS or a small machine: one UDP port to forward (51820 by default), and it does not answer strangers.\n- **Tailscale** or a similar service: usually no port to open at all, which also works behind a provider that shares its addresses (CGNAT).",
+      "**Through a VPN, not by opening the service's own port.** Your phone or laptop joins your home network, then uses the usual private address. The service itself is not visible from the internet.",
+      "- **WireGuard** on the router, the NAS or a small machine: one UDP port to forward (usually 51820, the `ListenPort` of its file), and it does not answer strangers.\n- **Tailscale** or a similar service: usually no port to open at all, which also works behind a provider that shares its addresses (CGNAT).",
       "Do not forward the ports of a NAS, a camera or remote desktop (3389): they are scanned all day, and one weak password or one missed update is enough. Microsoft itself recommends a VPN over forwarding 3389.",
       "Check afterwards from outside your network: `tcpcat YOUR_PUBLIC_ADDRESS` should find nothing open that you do not expect."
     ],
     "FR": [
-      "**Par un VPN, pas en ouvrant le port du service.** Ton téléphone ou ton portable rejoint le réseau de chez toi, puis utilise l'adresse privée habituelle. Rien d'autre n'est visible d'Internet.",
-      "- **WireGuard** sur la box, le NAS ou une petite machine : un seul port UDP à rediriger (51820 par défaut), et il ne répond pas aux inconnus.\n- **Tailscale** ou un service du même genre : en général aucun port à ouvrir, et cela marche aussi derrière un opérateur qui partage ses adresses (CGNAT).",
+      "**Par un VPN, pas en ouvrant le port du service.** Ton téléphone ou ton portable rejoint le réseau de chez toi, puis utilise l'adresse privée habituelle. Le service lui-même n'est pas visible d'Internet.",
+      "- **WireGuard** sur la box, le NAS ou une petite machine : un seul port UDP à rediriger (en général 51820, le `ListenPort` de son fichier), et il ne répond pas aux inconnus.\n- **Tailscale** ou un service du même genre : en général aucun port à ouvrir, et cela marche aussi derrière un opérateur qui partage ses adresses (CGNAT).",
       "Ne redirige pas les ports d'un NAS, d'une caméra ou du bureau à distance (3389) : ils sont scannés toute la journée, et un mot de passe faible ou une mise à jour manquée suffit. Microsoft lui-même conseille un VPN plutôt que d'ouvrir le 3389.",
       "Vérifie ensuite hors de ton réseau : `tcpcat TON_ADRESSE_PUBLIQUE` ne doit rien trouver d'ouvert que tu n'attends pas."
     ]

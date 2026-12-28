@@ -3,9 +3,9 @@
   "asks": [
     "open*|ouvr*|allow*|autoris*",
     "port|ports",
-    "ubuntu|debian|linux|fedora|centos|rocky|alma*|raspberry*|server|serveur|firewall|pare-feu"
+    "ubuntu|debian|linux|fedora|centos|rocky|alma*|raspberry*|server|serveur|firewall|pare-feu|ufw|firewalld"
   ],
-  "unless": "forward*|redirig*|redirection*|router|box|see|show|list*|which|what|voir|quel*|liste*|close*|ferm*|docker|container*|conteneur*|windows|mac|macos|safe*|risk*|risque*|danger*|check*|test*|already|deja|still|toujours|pourtant|but|mais|http:|https:|url|browser|navigateur|ipv6|address|adresse",
+  "unless": "udp|outgoing|outbound|sortie|sortant*|forward*|redirig*|redirection*|router|box|see|show|list*|which|what|voir|quel*|liste*|close*|ferm*|docker|container*|conteneur*|windows|mac|macos|safe*|risk*|risque*|danger*|check*|test*|already|deja|still|toujours|pourtant|but|mais|http:|https:|url|browser|navigateur|ipv6|address|adresse",
   "example_value": "8080",
   "examples": {
     "EN": [
@@ -19,16 +19,16 @@
   },
   "answer": {
     "EN": [
-      "**It depends on the firewall that is running.** For port 8080 in TCP:",
+      "**It depends on the firewall that is running.** For port 8080 in TCP, opened to everyone who can reach the machine:",
       "- **ufw** (Ubuntu, Debian): `sudo ufw allow 8080/tcp`\n- **firewalld** (Fedora, Rocky, RHEL): `sudo firewall-cmd --permanent --add-port=8080/tcp`, then `sudo firewall-cmd --reload`",
-      "Then two checks:\n- A program has to listen on that port: `sudo ss -ltnup` shows it. Without one, visitors get \"connection refused\", firewall or not.\n- At home, the router also has to forward the port to this machine. On a rented server, look at the provider's own firewall too.",
-      "Give me the port and who may come in, and I will write the exact rules: `allow 8080 only from 192.168.1.0/24`."
+      "Then two checks:\n- A program has to listen on that port: `sudo ss -ltnup` shows it. Without one, nobody gets in, even with the port allowed.\n- At home, the router also has to forward the port to this machine. On a rented server, look at the provider's own firewall too.",
+      "**A database, an administration page or remote desktop is not for everyone**: give me the port and who may come in, and I will write the exact rules: `allow 8080 only from 192.168.1.0/24`."
     ],
     "FR": [
-      "**Ça dépend du pare-feu qui tourne.** Pour le port 8080 en TCP :",
+      "**Ça dépend du pare-feu qui tourne.** Pour le port 8080 en TCP, ouvert à tous ceux qui peuvent joindre la machine :",
       "- **ufw** (Ubuntu, Debian) : `sudo ufw allow 8080/tcp`\n- **firewalld** (Fedora, Rocky, RHEL) : `sudo firewall-cmd --permanent --add-port=8080/tcp`, puis `sudo firewall-cmd --reload`",
-      "Ensuite, deux vérifications :\n- Un programme doit écouter sur ce port : `sudo ss -ltnup` le montre. Sans lui, les visiteurs reçoivent « connection refused », avec ou sans pare-feu.\n- À la maison, la box doit aussi rediriger le port vers cette machine. Sur un serveur loué, regarde aussi le pare-feu de l'hébergeur.",
-      "Donne-moi le port et qui peut entrer, et j'écris les règles exactes : `autorise le 8080 seulement depuis 192.168.1.0/24`."
+      "Ensuite, deux vérifications :\n- Un programme doit écouter sur ce port : `sudo ss -ltnup` le montre. Sans lui, personne n'entre, même avec le port autorisé.\n- À la maison, la box doit aussi rediriger le port vers cette machine. Sur un serveur loué, regarde aussi le pare-feu de l'hébergeur.",
+      "**Une base de données, une page d'administration ou un bureau à distance n'est pas pour tout le monde** : donne-moi le port et qui peut entrer, et j'écris les règles exactes : `autorise le 8080 seulement depuis 192.168.1.0/24`."
     ]
   },
   "source": [

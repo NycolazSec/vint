@@ -24,8 +24,8 @@
     "FR": "Trois bornes, dont une branchée à la box. Placée à mi-chemin de la zone morte, une borne aide ; placée dans la zone morte, elle reçoit aussi mal que toi."
   },
   "confused": {
-    "EN": "A plain repeater, which often has its own name and settings. In both cases, units joined by radio share the air: a cable between them keeps the full speed.",
-    "FR": "Un simple répéteur, qui a souvent son nom et ses réglages à lui. Dans les deux cas, des bornes reliées par radio se partagent l'air : un câble entre elles garde tout le débit."
+    "EN": "A plain repeater, which often has its own name and settings. In both cases, units joined by radio share the air: a cable between them avoids that loss.",
+    "FR": "Un simple répéteur, qui a souvent son nom et ses réglages à lui. Dans les deux cas, des bornes reliées par radio se partagent l'air : un câble entre elles évite cette perte."
   },
   "source": "https://www.wi-fi.org/discover-wi-fi/wi-fi-easymesh"
 }

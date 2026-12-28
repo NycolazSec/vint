@@ -15,8 +15,8 @@
     "FR": "La quantité de données qu'un lien peut transporter par seconde. Elle se compte en bits : 100 Mb/s font 12,5 mégaoctets par seconde au mieux. Ce que tu obtiens vraiment, le débit, est toujours un peu plus bas."
   },
   "example": {
-    "EN": "A 4K film asks for about 15 to 25 Mb/s: three at once need a line of at least 75 Mb/s.",
-    "FR": "Un film en 4K demande environ 15 à 25 Mb/s : trois en même temps veulent une ligne d'au moins 75 Mb/s."
+    "EN": "A 4K film asks for about 15 to 25 Mb/s: for three at once, count on 75 Mb/s, and some to spare.",
+    "FR": "Un film en 4K demande environ 15 à 25 Mb/s : pour trois en même temps, compte 75 Mb/s, et un peu de marge."
   },
   "confused": {
     "EN": "Latency, which is the time to arrive. More bandwidth does not lower a ping, unless the line was full.",

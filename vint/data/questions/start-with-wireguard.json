@@ -2,9 +2,9 @@
   "id": "start-with-wireguard",
   "asks": [
     "wireguard",
-    "install*|set up|setup|start with|get started|how to use|how do i use|configurer|mettre en place|monter|commencer|utiliser"
+    "install*|set up|setup|configure|start with|get started|how to use|how do i use|configurer|mettre en place|monter|commencer|utiliser"
   ],
-  "unless": "error|erreur|port*|docker|not|pas|but|mais|slow|lent*|handshake|difference|openvpn|tailscale|only|seulement|dns",
+  "unless": "windows|android|iphone|ipad|ios|mac|macos|phone|telephone|mobile|error|erreur|port*|docker|not|pas|but|mais|slow|lent*|handshake|difference|openvpn|tailscale|only|seulement|dns",
   "examples": {
     "EN": [
       "how do I set up WireGuard on my server?"
@@ -15,18 +15,18 @@
   },
   "answer": {
     "EN": [
-      "**One pair of keys on each side, one short file on each side.** On the server and on a Linux client: `sudo apt install wireguard`, then `wg genkey | tee private.key | wg pubkey > public.key`. The private key never leaves its machine.",
+      "**One pair of keys on each side, one short file on each side.** On the server and on a Linux client (Debian, Ubuntu): `sudo apt install wireguard`, then `umask 077`, so that nobody else can read the key, and `wg genkey | tee private.key | wg pubkey > public.key`. The private key never leaves its machine.",
       "**The server**, `/etc/wireguard/wg0.conf`:\n```ini\n[Interface]\nAddress = 10.8.0.1/24\nListenPort = 51820\nPrivateKey = SERVER_PRIVATE_KEY\n\n[Peer]\nPublicKey = CLIENT_PUBLIC_KEY\nAllowedIPs = 10.8.0.2/32\n```",
-      "**The client**:\n```ini\n[Interface]\nAddress = 10.8.0.2/24\nPrivateKey = CLIENT_PRIVATE_KEY\n\n[Peer]\nPublicKey = SERVER_PUBLIC_KEY\nEndpoint = vpn.example.com:51820\nAllowedIPs = 10.8.0.0/24\nPersistentKeepalive = 25\n```",
-      "Then:\n1. `sudo wg-quick up wg0` on both sides, and `sudo systemctl enable wg-quick@wg0` to start it at boot.\n2. Open UDP 51820 on the server, and forward it on the router if the server is at home.\n3. `ping 10.8.0.1` from the client, and `sudo wg show` to see the handshake.",
-      "To reach the server's whole network as well, add it to the client's `AllowedIPs` (`10.8.0.0/24, 192.168.1.0/24`), turn on `net.ipv4.ip_forward=1` on the server, and give that network a way back to `10.8.0.0/24`."
+      "**The client**, the same file on its side:\n```ini\n[Interface]\nAddress = 10.8.0.2/24\nPrivateKey = CLIENT_PRIVATE_KEY\n\n[Peer]\nPublicKey = SERVER_PUBLIC_KEY\nEndpoint = vpn.example.com:51820\nAllowedIPs = 10.8.0.0/24\nPersistentKeepalive = 25\n```",
+      "Then:\n1. `sudo chmod 600 /etc/wireguard/wg0.conf` and `sudo wg-quick up wg0` on both sides, and `sudo systemctl enable wg-quick@wg0` to start it at boot.\n2. Open UDP 51820 on the server, and forward it on the router if the server is at home.\n3. `ping 10.8.0.1` from the client, and `sudo wg show` to see the handshake.",
+      "To reach the server's whole network as well, add it to the client's `AllowedIPs` (`10.8.0.0/24, 192.168.1.0/24`), write `net.ipv4.ip_forward=1` in `/etc/sysctl.d/99-wireguard.conf` on the server, then `sudo sysctl --system`, and give that network a way back to `10.8.0.0/24`."
     ],
     "FR": [
-      "**Une paire de clés de chaque côté, un petit fichier de chaque côté.** Sur le serveur et sur un client Linux : `sudo apt install wireguard`, puis `wg genkey | tee private.key | wg pubkey > public.key`. La clé privée ne quitte jamais sa machine.",
+      "**Une paire de clés de chaque côté, un petit fichier de chaque côté.** Sur le serveur et sur un client Linux (Debian, Ubuntu) : `sudo apt install wireguard`, puis `umask 077`, pour que personne d'autre ne lise la clé, et `wg genkey | tee private.key | wg pubkey > public.key`. La clé privée ne quitte jamais sa machine.",
       "**Le serveur**, `/etc/wireguard/wg0.conf` :\n```ini\n[Interface]\nAddress = 10.8.0.1/24\nListenPort = 51820\nPrivateKey = CLE_PRIVEE_DU_SERVEUR\n\n[Peer]\nPublicKey = CLE_PUBLIQUE_DU_CLIENT\nAllowedIPs = 10.8.0.2/32\n```",
-      "**Le client** :\n```ini\n[Interface]\nAddress = 10.8.0.2/24\nPrivateKey = CLE_PRIVEE_DU_CLIENT\n\n[Peer]\nPublicKey = CLE_PUBLIQUE_DU_SERVEUR\nEndpoint = vpn.example.com:51820\nAllowedIPs = 10.8.0.0/24\nPersistentKeepalive = 25\n```",
-      "Ensuite :\n1. `sudo wg-quick up wg0` des deux côtés, et `sudo systemctl enable wg-quick@wg0` pour le lancer au démarrage.\n2. Ouvre l'UDP 51820 sur le serveur, et redirige-le sur la box si le serveur est à la maison.\n3. `ping 10.8.0.1` depuis le client, et `sudo wg show` pour voir l'échange de clés (handshake).",
-      "Pour joindre aussi tout le réseau du serveur, ajoute-le aux `AllowedIPs` du client (`10.8.0.0/24, 192.168.1.0/24`), active `net.ipv4.ip_forward=1` sur le serveur, et donne à ce réseau un chemin de retour vers `10.8.0.0/24`."
+      "**Le client**, le même fichier de son côté :\n```ini\n[Interface]\nAddress = 10.8.0.2/24\nPrivateKey = CLE_PRIVEE_DU_CLIENT\n\n[Peer]\nPublicKey = CLE_PUBLIQUE_DU_SERVEUR\nEndpoint = vpn.example.com:51820\nAllowedIPs = 10.8.0.0/24\nPersistentKeepalive = 25\n```",
+      "Ensuite :\n1. `sudo chmod 600 /etc/wireguard/wg0.conf` et `sudo wg-quick up wg0` des deux côtés, et `sudo systemctl enable wg-quick@wg0` pour le lancer au démarrage.\n2. Ouvre l'UDP 51820 sur le serveur, et redirige-le sur la box si le serveur est à la maison.\n3. `ping 10.8.0.1` depuis le client, et `sudo wg show` pour voir l'échange de clés (handshake).",
+      "Pour joindre aussi tout le réseau du serveur, ajoute-le aux `AllowedIPs` du client (`10.8.0.0/24, 192.168.1.0/24`), écris `net.ipv4.ip_forward=1` dans `/etc/sysctl.d/99-wireguard.conf` sur le serveur, puis `sudo sysctl --system`, et donne à ce réseau un chemin de retour vers `10.8.0.0/24`."
     ]
   },
   "source": [
