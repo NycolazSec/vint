@@ -5,7 +5,7 @@ import json
 import sys
 import time
 
-from vint import certainty, family, reasoning, relay, resources, trace, watch, without
+from vint import certainty, family, paste, reasoning, relay, resources, trace, watch, without
 from vint.chat_format import detect_lang
 from vint.neural import figures, network, registry, route
 
@@ -267,7 +267,7 @@ def main(a, allow):
                     print(f"{DIM}  {line}{RESET}")
 
     if a.json:
-        questions = [" ".join(a.question)] if a.question else (line.strip() for line in sys.stdin)
+        questions = [paste.with_piped(" ".join(a.question))] if a.question else (line.strip() for line in sys.stdin)
         for q in questions:
             if q:
                 choice, analysis, res = one(q, [])
@@ -276,7 +276,7 @@ def main(a, allow):
         return
     history = []
     if a.question:
-        q = " ".join(a.question)
+        q = paste.with_piped(" ".join(a.question))
         choice, analysis, res = one(q, history)
         header(choice)
         show([s for s in res.segs if not (a.hide_think and "think" in s)])
@@ -288,7 +288,7 @@ def main(a, allow):
         print(f"{DIM}{note}{RESET}")
     while True:
         try:
-            q = input(f"\n{BOLD}you> {RESET}").strip()
+            q = paste.ask(f"\n{BOLD}you> {RESET}", f"{DIM}(several lines: add your question if you like, then an empty line to send){RESET}")
         except (EOFError, KeyboardInterrupt):
             print()
             return

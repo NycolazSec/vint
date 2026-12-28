@@ -8,13 +8,13 @@ full dots as the answer is sure, three empty ones when it does not know. Nothing
 the output is not a terminal. Without UTF-8 the marks are plain letters."""
 import contextlib
 import os
-import shutil
 import sys
 import textwrap
 import threading
 import time
 
 from vint import watch
+from vint.term import width
 
 BLUE, AMBER, RED, DIM, RESET = "\033[94m", "\033[93m", "\033[91m", "\033[2m", "\033[0m"
 DOTS = {"idle": "•••", "sure": "◠◠◠", "good": "●●●", "partly": "●●○", "barely": "●○○", "unknown": "○○○", "ask": "●●●", "warn": "●●●", "error": "×××",
@@ -55,7 +55,7 @@ def answered(status, certainty, careful=False, stream=None):
         return head(pose(status, None, careful), colour=shown, utf8=utf8(stream))
     said = f"{certainty['label']}: {certainty['why']}" if certainty.get("why") else certainty["label"]
     if stream.isatty():  # cut between words, under the first one
-        said = "\n".join(textwrap.wrap(said, max(30, min(shutil.get_terminal_size().columns, 100)) - 6, subsequent_indent=" " * 6))
+        said = "\n".join(textwrap.wrap(said, max(30, min(width(), 100)) - 6, subsequent_indent=" " * 6))
     return f"{head(pose(status, certainty['level'], careful), colour=shown, utf8=utf8(stream))} {DIM if shown else ''}{said}{RESET if shown else ''}"
 
 

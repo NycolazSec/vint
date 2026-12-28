@@ -1,0 +1,24 @@
+name: An error message Vint should know
+description: Vint does not explain it yet
+labels: ["error message", "help wanted"]
+body:
+  - type: textarea
+    id: message
+    attributes:
+      label: The message, as you saw it
+      description: Replace your real addresses, names and keys.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: when
+    attributes:
+      label: What were you doing?
+      description: The command or the program that printed it, and what the cause was if you know it.
+  - type: checkboxes
+    id: mine
+    attributes:
+      label: Would you like to add it yourself?
+      description: It is one JSON file, no Python needed (CONTRIBUTING.md).
+      options:
+        - label: Yes, assign it to me

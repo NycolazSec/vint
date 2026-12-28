@@ -11,8 +11,7 @@ Offline, in milliseconds, in English and French. The network and security assist
 <p align="center">
   <a href="https://github.com/NycolazSec/vint/actions/workflows/tests.yml"><img src="https://github.com/NycolazSec/vint/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL-3.0"></a>
-  <img src="https://img.shields.io/badge/engines-ready%20to%20try-brightgreen" alt="engines: ready to try">
-  <img src="https://img.shields.io/badge/language%20model-not%20released-orange" alt="language model: not released">
+  <img src="https://img.shields.io/badge/ready%20to%20try-no%20model%20needed-brightgreen" alt="ready to try, no model needed">
 </p>
 
 <p align="center"><img src="assets/demo.gif" alt="Vint in a terminal: a subnet split, a firewall rule simulated before it is shown, a verdict on Redis, and the reading of a 502 error" width="860"></p>
@@ -20,11 +19,13 @@ Offline, in milliseconds, in English and French. The network and security assist
 ## Try it in one command
 
 No model to download, no account, no key: 11 MB of code and data, plus NumPy
-and a tokenizer.
+and a tokenizer. You need Git and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uvx --from git+https://github.com/NycolazSec/vint vint "With ufw, allow SSH only from 192.0.2.10"
 ```
+
+You get the commands to run, what to check before, and how sure Vint is.
 
 With `pipx`: `pipx install git+https://github.com/NycolazSec/vint`, then
 `vint "..."`, `vint` for a conversation, or `vint --web` for the page in your
@@ -35,7 +36,7 @@ browser, with the network diagrams.
 | `Split 10.20.0.0/22 into 4 equal subnets` | the four networks, their size, and how it was worked out |
 | `With nftables, only 203.0.113.10 may reach SSH` | the rules, tried on a simulated firewall first; it warns you before a rule that would lock you out |
 | `Is it safe to open port 3306 to the internet?` | a verdict, why, and what to do instead |
-| the output of `nmap`, `ss` or tcpcat, then `What should I fix first?` | the open ports sorted by risk, and what the scan does *not* prove |
+| `nmap -sV HOST \| vint "What should I fix first?"`, or paste the output of `nmap`, `ss` or tcpcat | the open ports sorted by risk, and what the scan does *not* prove |
 | `I can't connect to my server over ssh: connection refused` | the likely cause, what the message rules out, the next test to run |
 | `Draw: internet - firewall - switch - web server and database` | the diagram, in the page; cut a link and see what stops working |
 | `Move SSH from 22 to 2222` | the steps, with the old way in kept open until the new one works |
@@ -114,6 +115,9 @@ never an address, a host name, a banner, a version or the question itself
 ([vint/online/privacy.py](vint/online/privacy.py)).
 
 ## Measured
+
+These scores are those of the unreleased model, not of the exact engines you
+can try above: these have their own tests ([tests/](tests/)).
 
 Measured on 2026-12-24 (version 2.0) on a 16 GB Apple M5, with the current,
 unreleased model, whose fine-tuning text was drafted with an AI assistant: the rebuilt

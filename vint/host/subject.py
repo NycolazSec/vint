@@ -82,6 +82,7 @@ class Service:
     said_port: bool = False
     pos: int = 0
     told: bool = False  # its port was said earlier in the conversation
+    guessed: bool = False  # only a port was said: this is what usually listens there
 
     def name(self, lang="fr"):
         if self.entry is None:
@@ -220,7 +221,7 @@ def services(text):
             owner.proto = proto or ("udp" if owner.entry and p in (owner.entry["UDP"] or []) and p not in (owner.entry["Ports"] or []) else owner.proto)
             continue
         e = by_port(p, proto or "tcp")
-        found.append(Service(e["ID"] if e else f"port-{p}", p, proto or ("udp" if e and p not in (e["Ports"] or []) else "tcp"), e, True, pos))
+        found.append(Service(e["ID"] if e else f"port-{p}", p, proto or ("udp" if e and p not in (e["Ports"] or []) else "tcp"), e, True, pos, guessed=e is not None))
     return sorted(found, key=lambda s: s.pos)
 
 
