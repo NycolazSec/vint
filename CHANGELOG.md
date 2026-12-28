@@ -2,7 +2,7 @@
 
 Vint's language model is not released: these are the states of the code.
 
-## Unreleased
+## 3.3.0 - 2026-12-28
 
 - **Vint in your browser**: https://nycolazsec.github.io/vint/. The local page and
   the exact engines, run inside the page with Python for browsers (`site/`,
@@ -44,6 +44,12 @@ Vint's language model is not released: these are the states of the code.
   ssh and udp port 51820`...). The 18 causes are fixed, one test each
   (`tests/test_ask_direction.py`). A sentence that can be read two ways is asked
   again, and no service or address you name can be missing from the rules.
+- Fixed, second reading: 601 more requests, 420 got commands, 138 of them wrong, from
+  28 other causes ("nobody else", "that port", a range of addresses, two requests
+  joined by "and"). All are fixed. Requests whose meaning is known are now also made
+  by the thousand (`tests/test_ask_meaning.py`): on 160,000 of them, no command did
+  something else than asked, and about one in three was asked again. **Look again at a
+  firewall rule you copied from version 3.2.0 or earlier.**
 - Everyday sums (`vint/solve/sums.py`): milliseconds per tick, upload for 16
   players, disk space for cameras, packet loss, availability, ports in a range,
   when a cached DNS answer or a lease ends, the MTU left inside a tunnel, which
