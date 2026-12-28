@@ -1,0 +1,33 @@
+{
+  "id": "dns-only-gives-the-address",
+  "asks": [
+    "dns",
+    "film|movie*|video*|stream*|download*|telecharg*|data|donnees|traffic|trafic|everything i|tout ce que|files|fichiers",
+    "through|passe|passent|passer|goes|go|via|travers*|each time|every time|a chaque fois"
+  ],
+  "unless": "leak*|fuite*|vpn|block*|bloqu*|pihole|pi-hole|adguard|tunnel*|encrypt*|chiffr*|see|voit|voir|cloudflare",
+  "examples": {
+    "EN": [
+      "if I use a local DNS name for my server, does all the data go through the DNS server when I watch a movie?"
+    ],
+    "FR": [
+      "si j'utilise un nom DNS local, les données passent par le serveur DNS quand je regarde un film ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The film never passes through it: the DNS server only gives the address.** Your device asks once (\"what is the address of `nas.home.arpa`?\"), then talks straight to the server.",
+      "- The answer is kept for a while (its TTL), so it does not even ask each time.\n- A slow DNS server delays the *start* of a page by a few milliseconds, never the speed of a download.\n- If it stops, films already playing go on; it is new names that no longer open. The server's address typed by hand still works.",
+      "To see it: `dig nas.home.arpa` shows one small answer, about 100 bytes at most."
+    ],
+    "FR": [
+      "**Le film n'y passe jamais : le serveur DNS donne seulement l'adresse.** Ton appareil demande une fois (« quelle est l'adresse de `nas.home.arpa` ? »), puis parle directement au serveur.",
+      "- La réponse est gardée un moment (son TTL), il ne redemande donc même pas à chaque fois.\n- Un serveur DNS lent retarde le *début* d'une page de quelques millisecondes, jamais le débit d'un téléchargement.\n- S'il s'arrête, les films en cours continuent ; ce sont les nouveaux noms qui ne s'ouvrent plus. L'adresse du serveur tapée à la main marche encore.",
+      "Pour le voir : `dig nas.home.arpa` montre une petite réponse, une centaine d'octets au plus."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1034#section-2.4",
+    "https://www.rfc-editor.org/rfc/rfc8375"
+  ]
+}

@@ -3,12 +3,13 @@
   "asks": [
     "fixed ip|static ip|ip fixe|adresse fixe|ip statique|adresse statique|static address",
     "reservation*|reserv*|static lease|bail statique",
-    "difference|vs|or|ou|better|mieux|which|which one|entre"
+    "difference|vs|or|ou|better|mieux|which|which one|entre|point of|the point|if i can just|why|pourquoi|interet|a quoi bon"
   ],
-  "unless": "public",
+  "unless": "public|reserve*d for",
   "examples": {
     "EN": [
-      "what's the difference between a static IP and a DHCP reservation?"
+      "what's the difference between a static IP and a DHCP reservation?",
+      "what's the point of a DHCP reservation if I can just put a static address on the machine?"
     ],
     "FR": [
       "c'est quoi la différence entre une IP fixe et une réservation DHCP ?"

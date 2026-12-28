@@ -3,13 +3,14 @@
   "asks": [
     "switch",
     "plug*|add*|branch*|ajout*|connect*|buy|bought|achete*|port switch|ports",
-    "another network|new network|set up|configure*|subnet|own network|autre reseau|nouveau reseau|configur*|regler|settings|reglage*",
+    "another network|new network|set up|configure*|subnet|own network|autre reseau|nouveau reseau|configur*|regler|settings|reglage*|tell the router|tell my router|extra ports|router know|dire a la box|prevenir la box",
     "need|have to|must|faut|besoin|dois|does it"
   ],
   "unless": "vlan*|trunk|tagged|layer 3|niveau 3|managed|stack*",
   "examples": {
     "EN": [
-      "if I plug an 8 port switch into my router, do I need to set up another network?"
+      "if I plug an 8 port switch into my router, do I need to set up another network?",
+      "can I just plug a cheap 8 port switch into my router or do I have to tell the router about the extra ports?"
     ],
     "FR": [
       "si je branche un switch 8 ports sur ma box, faut-il configurer un autre réseau ?"

@@ -1,0 +1,34 @@
+{
+  "id": "why-games-use-udp",
+  "asks": [
+    "game*|jeu|jeux",
+    "udp",
+    "why|pourquoi|instead of|better|mieux que|plutot",
+    "tcp|guarantee*|reliable|make* sure|sur que|garanti*|lose|perd*|lost"
+  ],
+  "unless": "or both|port*|forward*|open*|blocked|bloque*|vpn|which|lequel",
+  "examples": {
+    "EN": [
+      "why would a game use UDP when TCP makes sure the packets get there?"
+    ],
+    "FR": [
+      "pourquoi les jeux utilisent UDP alors que TCP garantit que les paquets arrivent ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Because in a game, late is worse than lost.** When a packet is missing, TCP holds back everything after it until the lost one is sent again; the game would freeze, then jump.",
+      "- With UDP, the next position, 20 or 30 ms later, replaces the lost one: nobody notices.\n- What must arrive (a shot, a purchase, the chat) is numbered and sent again by the game itself, without holding up the rest.\n- Voice and video calls do the same, and so does HTTP/3 (QUIC, over UDP): it sends again, but one missing piece only delays its own stream.",
+      "Not all of them: turn-based games and Minecraft Java use TCP and are fine with it."
+    ],
+    "FR": [
+      "**Parce que dans un jeu, en retard est pire que perdu.** Quand un paquet manque, TCP retient tout ce qui suit jusqu'à ce que le perdu soit renvoyé ; le jeu se figerait, puis sauterait.",
+      "- Avec UDP, la position suivante, 20 ou 30 ms plus tard, remplace la perdue : personne ne le voit.\n- Ce qui doit arriver (un tir, un achat, le chat) est numéroté et renvoyé par le jeu lui-même, sans retenir le reste.\n- Les appels audio et vidéo font pareil, et HTTP/3 aussi (QUIC, sur UDP) : il renvoie, mais un morceau manquant ne retarde que son propre flux.",
+      "Pas tous : les jeux au tour par tour et Minecraft Java utilisent TCP, et cela leur va."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc8085",
+    "https://www.rfc-editor.org/rfc/rfc9000#section-2"
+  ]
+}

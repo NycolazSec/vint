@@ -1,15 +1,16 @@
 {
   "id": "two-sites-one-address",
   "asks": [
-    "two|2|several|multiple|many|different|both|per|each|deux|plusieurs|chaque|par site",
-    "website*|site*|domain*|domaine*",
-    "same|one|single|separate|own|meme|seule|chacun|differente",
+    "two|2|several|multiple|many|different|both|per|each|deux|plusieurs|chaque|par site|three|3|four|trois|quatre",
+    "website*|site*|domain*|domaine*|web app*|webapp*|services web",
+    "same|one|single|separate|own|meme|seule|chacun|differente|which one|which of|know which|they all|tous le|sait lequel",
     "ip|address|adresse|443|80|port|server|serveur"
   ],
   "unless": "vpn|error|erreur|certificate for|slow",
   "examples": {
     "EN": [
-      "can I host two websites on the same public ip with port 443?"
+      "can I host two websites on the same public ip with port 443?",
+      "how does a reverse proxy know which of my three web apps I want when they all use port 443?"
     ],
     "FR": [
       "peut-on héberger deux sites sur la même adresse IP et le port 443 ?"

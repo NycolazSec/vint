@@ -542,10 +542,11 @@ def copy_time(q):
     if not re.search(r"\b(?:how long|combien de temps|how much time|en combien)\b", f):
         return None
     r = re.search(r"\b(\d+(?:[.,]\d+)?) ?(mega|giga)(?:bits?)?\b(?!oct|byte)(?: (?:link|connection|line|port|network|lan|switch|fibre|fiber|connexion|lien|ligne|reseau|internet|upload|download|ethernet|cable))", f)
+    r = r or re.search(r"\b()(giga)bit\b(?! ?(?:s|/|per))", f) if not re.search(r"\d ?(?:mega|giga)bit|\bgbe\b", f) else r  # "over gigabit": 1 Gb/s
     d = [x for x in quantities(q.text, q.lang) if x.dim == "data" and not (r and r.start() <= x.start < r.end())]
     if not r or len(d) != 1 or any(x.dim == "rate" for x in quantities(q.text, q.lang)):
         return None
-    rate = Fraction(r.group(1).replace(",", ".")) * (10 ** 6 if r.group(2) == "mega" else 10 ** 9)
+    rate = Fraction((r.group(1) or "1").replace(",", ".")) * (10 ** 6 if r.group(2) == "mega" else 10 ** 9)
     s = d[0].value / rate
     real = s / Fraction(94, 100)
     real = Fraction(-(-real // 60) * 60) if real > 600 else real  # to the minute
@@ -598,8 +599,8 @@ def meaning(question, lang):
 
 def answer(question, lang, first=False):
     """The Solution of the first reader that knows this sum, or None."""
-    from vint.solve import sums
-    return _read(FIRST + sums.READERS if first else READERS, question, lang)
+    from vint.solve import blocks, sums
+    return _read(FIRST + blocks.READERS + sums.READERS if first else READERS, question, lang)
 
 
 def _read(readers, question, lang):

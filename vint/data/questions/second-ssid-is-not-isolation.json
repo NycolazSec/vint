@@ -1,13 +1,14 @@
 {
   "id": "second-ssid-is-not-isolation",
   "asks": [
-    "second ssid|another ssid|deuxieme nom de wifi|second wifi|deuxieme wifi|autre nom de wifi|second nom|deuxieme ssid|nouveau ssid|new ssid|separate ssid",
+    "second ssid|another ssid|deuxieme nom de wifi|second wifi|deuxieme wifi|autre nom de wifi|second nom|deuxieme ssid|nouveau ssid|new ssid|separate ssid|different wifi name|other wifi name|own wifi name|another wifi name|separate wifi name|autre nom de reseau|autre nom wifi|different ssid|autre ssid",
     "isolat*|isole*|separat*|separe*|secure|securise*|enough|suffi*|iot|objets connectes"
   ],
   "unless": "how many|combien",
   "examples": {
     "EN": [
-      "is a second SSID enough to isolate my IoT devices?"
+      "is a second SSID enough to isolate my IoT devices?",
+      "will putting my smart plugs on a different wifi name isolate them from my computers?"
     ],
     "FR": [
       "pour isoler les objets connectés, ça suffit de créer un deuxième nom de wifi ?"

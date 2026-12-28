@@ -1,0 +1,32 @@
+{
+  "id": "a-dns-server-is-one-address",
+  "asks": [
+    "dns",
+    "/24|/16|/8|/23|/22|range|plage|subnet|sous-reseau",
+    "invalid*|refuse*|accept*|wrong|error|erreur|won't take|marche pas"
+  ],
+  "unless": "reverse|zone|ptr|delegat*|allow-query|firewall|vlan*|split|route*|resolve*|dhcp range|listen*",
+  "examples": {
+    "EN": [
+      "I set my DNS server to 192.168.5.0/24 in the network settings and it says invalid address, why?"
+    ],
+    "FR": [
+      "je mets 192.168.5.0/24 comme serveur DNS et il me dit adresse invalide, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The setting wants one machine, and `192.168.5.0/24` is a whole network.** Type the address of the DNS server alone, with no `/24`.",
+      "- At home, it is most often the router: `192.168.5.1`, the same address as the gateway.\n- Or a public resolver (Quad9, Cloudflare, your provider's): one address, given on its site.\n- To read the one that works elsewhere on your network: `resolvectl status` (Linux), `ipconfig /all` (Windows), `scutil --dns` (macOS).",
+      "The first address of a range (`192.168.5.0`) names the network itself: no machine has it."
+    ],
+    "FR": [
+      "**Le réglage attend une seule machine, et `192.168.5.0/24` est un réseau entier.** Tape l'adresse du serveur DNS seule, sans `/24`.",
+      "- À la maison, c'est le plus souvent la box : `192.168.5.1`, la même adresse que la passerelle.\n- Ou un résolveur public (Quad9, Cloudflare, celui de ton opérateur) : une seule adresse, donnée sur son site.\n- Pour lire celui qui marche ailleurs sur ton réseau : `resolvectl status` (Linux), `ipconfig /all` (Windows), `scutil --dns` (macOS).",
+      "La première adresse d'une plage (`192.168.5.0`) désigne le réseau lui-même : aucune machine ne la porte."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc4632#section-3.1"
+  ]
+}

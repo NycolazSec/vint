@@ -6,7 +6,7 @@
     "cert*|certificate|certificat*|tls|ssl",
     "good|valid|ok|mean*|working|valide|bon|veut dire|marche"
   ],
-  "unless": "acme|letsencrypt|let's encrypt|renew*|port 80|expired|expire|localhost",
+  "unless": "acme|letsencrypt|let's encrypt|renew*|port 80|expired|expire|localhost|only valid for|valid only|valable uniquement|valable pour|valable que pour",
   "examples": {
     "EN": [
       "nc says 443 succeeded, does it mean the certificate is valid?"

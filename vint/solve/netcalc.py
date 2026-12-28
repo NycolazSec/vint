@@ -167,6 +167,8 @@ def addressing(q):
         ok = a.overlaps(b)
         return S("subnet", lang, (q.t("**Oui**", "**Yes**") if ok else q.t("**Non**", "**No**")) + f" : {a} = {a.network_address} – {a.broadcast_address} ; {b} = {b.network_address} – {b.broadcast_address}.", value=ok, method="ipaddress")
     # summary of several networks
+    if len([1 for _, x in hosts_ip if x is not None]) == 2 and re.search(r"/\d{1,2} (?:through|thru|up to|jusqu'a|jusqu'au) (?:the )?\d", f):
+        return None  # the networks between the two count as well: vint/solve/figures.py one_block
     if len([1 for _, x in hosts_ip if x is not None]) >= 2 and N(r"agreg|resum|summari|supernet|aggregat|super-?reseau|regroup|\bcouvr|\bcover|\benglob|\bcontain(?:s|ing)? (?:all|both|them)|qui contient"):
         nets = [net_of(*x) for x in hosts_ip if x[1] is not None]
         k = nets[0]
@@ -392,7 +394,7 @@ def counts_left(text, used=None):
 
 
 VLSM = (r"\bvlsm\b|\b(?:chop|slice|cut)\w* up\b|\bdecoup\w*|\bsubdivis\w*|\bdivis\w*|\bsplit\b|\bdivide\b|\bcarve\b|\balloue?\w*|\ballocate\b|\bplan d'adressage\b|\baddressing plan\b|"
-        r"\bsous-reseaux? (?:pour|de|adaptes?)\b|\bsubnets? (?:for|of)\b|\breseaux? (?:pour|de taille)\b")
+        r"\bfit\b[^?]{0,20}\b(?:lans?|networks?|subnets?)\b|\bsous-reseaux? (?:pour|de|adaptes?)\b|\bsubnets? (?:for|of)\b|\breseaux? (?:pour|de taille)\b")
 
 
 def vlsm(q):

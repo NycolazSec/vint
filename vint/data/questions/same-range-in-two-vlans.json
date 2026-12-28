@@ -1,0 +1,32 @@
+{
+  "id": "same-range-in-two-vlans",
+  "asks": [
+    "vlan*",
+    "same subnet|same range|same network|same ip range|same addresses|meme plage|meme sous-reseau|meme reseau|meme adressage|memes adresses",
+    "two|both|deux|2|several|plusieurs"
+  ],
+  "unless": "trunk|switches|switchs|ping*|reach*|same vlan|meme vlan|dhcp|talk|communiquer",
+  "examples": {
+    "EN": [
+      "can I use the same subnet on two VLANs if I never route between them?"
+    ],
+    "FR": [
+      "puis-je mettre la même plage d'adresses dans deux VLAN qui ne se parlent jamais ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**It works as long as nothing ever joins the two.** A VLAN is a network of its own: `192.168.1.20` in one and `192.168.1.20` in the other never meet.",
+      "It stops working the day one device needs both:\n- a router or firewall refuses the same range on two interfaces, or no longer knows on which side `192.168.1.20` is;\n- so neither VLAN can share the same internet access through one ordinary router: that takes separate routing tables (VRF) and translation;\n- a server plugged into both answers on the wrong side.",
+      "Private addresses are free, so give each VLAN its own range from the start. An easy habit: VLAN 10 → `192.168.10.0/24`, VLAN 20 → `192.168.20.0/24`."
+    ],
+    "FR": [
+      "**Cela marche tant que rien ne relie jamais les deux.** Un VLAN est un réseau à part : `192.168.1.20` dans l'un et `192.168.1.20` dans l'autre ne se croisent pas.",
+      "Cela ne marche plus le jour où un appareil a besoin des deux :\n- un routeur ou un pare-feu refuse la même plage sur deux interfaces, ou ne sait plus de quel côté est `192.168.1.20` ;\n- les deux VLAN ne peuvent donc pas partager le même accès à Internet par un routeur ordinaire : il faut des tables de routage séparées (VRF) et de la traduction ;\n- un serveur branché sur les deux répond du mauvais côté.",
+      "Les adresses privées sont gratuites : donne sa propre plage à chaque VLAN dès le départ. Une habitude simple : VLAN 10 → `192.168.10.0/24`, VLAN 20 → `192.168.20.0/24`."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1918#section-5"
+  ]
+}

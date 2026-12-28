@@ -12,9 +12,11 @@ WANTS = r"\?|\b(?:how|comment|way|moyen|solution|without|sans|can'?t|cannot|not|
 
 def read(f):
     """The range named, "" when it is not, None when the message says something else."""
-    if not re.search(LINK, f) or not re.search(SAME, f) or not re.search(WANTS, f):
+    said = re.findall(NET, f)
+    nets = set(said)
+    twice = len(said) > 1 and len(nets) == 1 and re.search(r"\b(?:also|too|aussi|egalement|pareil)\b", f)  # "at my parents it's also 192.168.1.0/24"
+    if not re.search(LINK, f) or not (twice or re.search(SAME, f)) or not re.search(WANTS, f):
         return None
-    nets = set(re.findall(NET, f))
     if len(nets) > 1:
         return None  # two ranges: whether they overlap is computed (vint/solve/netcalc.py)
     if nets:

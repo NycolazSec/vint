@@ -1,0 +1,34 @@
+{
+  "id": "opening-and-forwarding-a-port",
+  "asks": [
+    "open*|ouvrir|ouverture|allow*|autoriser",
+    "forward*|redirig*|redirection*",
+    "port*",
+    "difference|same thing|same as|vs|versus|meme chose|pareil"
+  ],
+  "unless": "trigger*|ssh -|external|internal|externe|interne",
+  "examples": {
+    "EN": [
+      "is there a difference between opening a port in the firewall and forwarding it?"
+    ],
+    "FR": [
+      "quelle est la différence entre ouvrir un port et le rediriger ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Opening lets a packet in; forwarding says where to send it.** For a server at home you need both, on two different machines.",
+      "- **Forward, on the router**: \"what arrives on port 25565 goes to `192.168.1.20`\". Without it, the router does not know which of your devices it is for, because of NAT.\n- **Open, on the machine's own firewall**: \"let in what arrives on 25565/tcp\". Without it, the packet reaches the machine and is refused there.",
+      "Most home routers add the opening by themselves when you write a forward; on pfSense or OPNsense, check that the matching rule exists. On a rented server with a public address, there is nothing to forward: opening is enough. The same goes for IPv6."
+    ],
+    "FR": [
+      "**Ouvrir laisse entrer un paquet ; rediriger dit où l'envoyer.** Pour un serveur à la maison, il faut les deux, sur deux machines différentes.",
+      "- **Rediriger, sur la box** : « ce qui arrive sur le port 25565 va à `192.168.1.20` ». Sans cela, la box ne sait pas auquel de tes appareils c'est destiné, à cause du NAT.\n- **Ouvrir, dans le pare-feu de la machine** : « laisse entrer ce qui arrive sur 25565/tcp ». Sans cela, le paquet atteint la machine et y est refusé.",
+      "La plupart des box ajoutent l'ouverture d'elles-mêmes quand on écrit une redirection ; sur pfSense ou OPNsense, vérifie que la règle correspondante existe. Sur un serveur loué avec une adresse publique, rien à rediriger : ouvrir suffit. C'est pareil en IPv6."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc3022",
+    "https://www.rfc-editor.org/rfc/rfc2979"
+  ]
+}

@@ -89,7 +89,7 @@ def _error(c, fr):
 
 
 # asks what something is; what stands between that and the notion, then after it ("what is a VLAN in simple words?")
-DEFINES = (r"(?:what(?:'s| is| are|s)(?: exactly)?|what exactly is|tell me (?:about|what)|define|definition (?:of|de|du)|meaning of|explain\w*(?: to me| me)?|(?:the |une? |la )?differences? between|(?:la |une )?difference entre"
+DEFINES = (r"(?:what(?: even| the (?:heck|hell)| on earth)?(?:'s| is| are|s)(?: exactly| even)?|what exactly is|tell me (?:about|what)|define|definition (?:of|de|du)|meaning of|explain\w*(?: to me| me)?|(?:the |une? |la )?differences? between|(?:la |une )?difference entre"
            r"|(?:c'est|c est|cest) quoi|qu'est[- ]ce qu\w*(?: c'est qu\w*)?|c'est quoi (?:la )?difference entre|expliqu\w*(?:[- ]moi)?|defini\w*|parle[- ]moi (?:de|du|des)|a quoi (?:ca )?ser(?:t|vent)|(?:je )?(?:ne )?comprends? (?:pas|rien a)|(?:don't|do not) (?:get|understand)|what does)")
 LINK = r"[\s:]+(?:(?:a|an|the|is|un|une|le|la|les|l'|d'un|d'une|du|de|des|en fait|simply|exactement) ?)*"
 SO_ENDS = (r"(?=\s*(?:$|[?.!,;:()/=]|(?:and|et|or|ou|vs\.?|versus|like|comme|in|en|for|pour|to|exactly|exactement|simply|simplement|concretement|please|stp|svp|means?|do(?:es)?|used|sert|servent|address\w*|adresses?|work\w*|quand|when|if|si|with|avec|on|sur|actually|really|vraiment|stand)\b))")
@@ -229,6 +229,8 @@ def cards(question, tools, fr, listed=""):
             lines = [x for x in lines if x.startswith("type")] or lines
         out.append((f"**{a}**\n" + "\n".join(lines), "calcul" if fr else "computed"))
     rest = re.sub(ADDRESS, " ", re.sub(r"\brfc[ -]?\d+\b", " ", question, flags=re.I), flags=re.I)
+    for n in {a.rsplit("/", 1)[1] for a in re.findall(ADDRESS, question, re.I) if "/" in a}:
+        rest = re.sub(rf"\b{n}\b", " ", rest)  # "what does the 64 mean in 2001:db8::1/64": the prefix, not port 64
     for s in subject.services(rest):
         if s.entry is not None:
             out.append(_service(s.entry, s.port, s.proto, fr, s.guessed))

@@ -4,12 +4,13 @@
     "game|jeu|games|jeux",
     "tcp",
     "udp",
-    "or|both|which|ou|les deux|lequel|quel|pick|choose|choisir"
+    "or|both|which|ou|les deux|lequel|quel|pick|choose|choisir|matter*|listening on|listens on|instead of|importe|compte|au lieu de"
   ],
-  "unless": "difference|vs|slow",
+  "unless": "difference|vs|slow|why do|why does|why would|pourquoi les|pourquoi un",
   "examples": {
     "EN": [
-      "the game says open port 7777, tcp or udp or both?"
+      "the game says open port 7777, tcp or udp or both?",
+      "I forwarded 2456 TCP but my game server listens on UDP, does that matter?"
     ],
     "FR": [
       "pour un jeu, j'ouvre le port en TCP ou en UDP ?"
