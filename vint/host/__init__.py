@@ -418,6 +418,8 @@ def _proved(q, f, subj, history, fr):
 
 def _look(q, f, subj, history, fr):
     v = look.find(q, subj)
+    if v is not None and (ask.tool(f)[1] or re.search(ask.WALL, f)) and ask.WISH.search(f):
+        return None  # "with ufw, mysql is open, close it": a change is asked, not a look
     if v is None or v.key in ("rules", "devices", "connected", "ports", "path") and (re.search(r"\b(?:why|pourquoi)\b", f) or error_of(q, "fr" if fr else "en")) or v.key == "listener" and re.search(r"\bpermission denied\b|\bpublickey\b|\bpermission refusee\b", f):
         return None  # a reason, or a message that says what failed: neither is seen by listing rules or machines
     told = _already_told(f, v, subj, history, fr)

@@ -37,7 +37,7 @@ REST = r"\b(?:tout(?! le monde)(?!es? les (?:ports|adresses|ips?))|tous|toutes?|
 EVERYONE = r"\b(?:tout le monde|n'importe (?:qui|ou)|toutes? les? (?:adresses|ips?|monde)|everyone|everybody|anyone|anybody|anywhere|the world)\b|\b(?:pour|for|a|to|de|from) (?:tous|all)\b(?=\s*(?:$|[,.;!?]|sauf|except|but|hormis|a part|avec|with|en|on|sur)\b|\s*$)"
 ONLY = r"\b(?:seule?s?|seulement|uniquement|juste|exclusivement|only|just|exclusively|(?:nothing|nobody|no one) (?:but|except|other than)|(?:nobody|no ?one) else|personne d'autre|nothing (?:else|more)|rien (?:d'autre|de plus)(?! que)|rien (?:d'autre )?(?:sauf|a part|hormis))\b|\b(?:n'|ne )(?:\w+ )?(?:laiss\w+|autoris\w+|accept\w+|gard\w+|ouvr\w+)(?: plus)?(?: (?:passer|entrer|ouverts?))? que\b|\bque\b(?= (?:depuis|a |aux? |pour |par |de(?:puis)? ))|\bqu'(?:a|aux?|depuis|pour|en|avec)\b"
 NEGATED = (r"\b(?:n'|ne )\s?\w+ pas\b|\bne pas\b|\bdo(?:n'?t| not)\b|\bjamais\b|\bnever\b|\b(?:must|should|may|can|could|shall|will|would)(?:n'?t| not)\b|\bcannot\b"
-           r"|\b(?:n'|ne )\s?\w+(?= (?:[^.?!,;]{0,60} )?(?:personne|ni|rien)\b)|\bpersonne (?:ne |n')|\b(?:let|allow|permit|accept|laisse\w*|autorise\w*|permet\w*) (?:no ?one|nobody|nothing)\b(?! (?:but|except|other than|else))|\bstop\b|\barrete\w* (?:de |d')")
+           r"|\b(?:n'|ne )\s?\w+(?= (?:[^.?!,;]{0,60} )?(?:personne|ni|rien)\b)|\bpersonne (?:ne |n')|\b(?:ni|aucun\w*|nul(?:le)?|rien)\b[^.?!;]{0,80}?\b(?:ne |n')|\b(?:let|allow|permit|accept|laisse\w*|autorise\w*|permet\w*) (?:no ?one|nobody|nothing)\b(?! (?:but|except|other than|else))|\bstop\b|\barrete\w* (?:de |d')")
 NO_LONGER = r"\b(?:n'|ne )\s?\w+ plus\b|\bne plus\b|\bno longer\b|\bnot [^.?!,;]{0,20}any ?more\b"  # what is in place is to be undone
 BARE_NO = r"no(?! (?:one|longer|more|other|matter|need|problem)\b)"  # "allow https, no ssh"
 FROM = r"\b(?:depuis|from|pour|for|a|aux?|to|par|by|de|venant de|coming from)\b"
@@ -171,17 +171,22 @@ def _clauses(f):
             c.not_these = True
             out.append(c)
         elif out and out[-1].opens and not (out[-1].shuts or out[-1].limits or c.opens or c.shuts or c.limits) and (strong[i] or re.match(r"(?:mais|but) ", part) or re.search(f"{EVERYONE}|{ADDRESS.pattern}|{MY_LAN}", out[-1].text)) and _ports(out[-1].text) and _ports(part) and re.search(f"{ONLY}|{ADDRESS.pattern}|{MY_LAN}|{EVERYONE}", part):
-            out.append(Clause(re.sub(r"^(?:mais|but|puis|then|ensuite) ", "", part), opens=True))  # "allow ssh but postgres only from 10.0.0.5": the same verb, for that one alone
+            again = {s.port for s in _ports(part)} & {s.port for s in _ports(out[-1].text)}  # "let 10.0.0.5 use ssh but only ssh"
+            out.append(Clause(re.sub(r"^(?:mais|but|puis|then|ensuite) ", "", part), opens=True, loose=bool(again)))  # "allow ssh but postgres only from 10.0.0.5": the same verb, for that one alone
         elif out and out[-1].shuts and not (c.opens or c.shuts or c.limits) and re.match(r"(?:mais|but) ", part) and _ports(part) and re.search(ONLY, part):
             out.append(Clause(part, loose=True))  # "close ssh but mysql only for A": let in, or refused?
         elif c.opens or c.shuts or c.limits or not out or re.match(r"(?:(?:mais|but|et|and) )?(?:never|jamais|make|rend\w*)\b", part) or out[-1].not_these or apart and _ports(part):  # past the state, a bare service goes on with nothing
             out.append(c)
+        elif re.search(NEGATED, part) and re.search(f"{ADDRESS.pattern}|{MY_LAN}", part):
+            out.append(Clause(part, loose=True))  # "10.0.0.5 may reach ssh, 10.0.0.6 may not": that "not" is for the second one
         else:
             out[-1].text += " , " + part
         apart = False
     return out
 
 
+# a state, then what is wanted instead: "ssh is open to everyone, I want just 10.0.0.5"
+WISH = re.compile(rf"{STANDS}(?:[^.?!]|\.(?=\d))*?(?:[,;.]|\b(?:et|and|mais|but|puis|then)\b)\s*(?:\w+ ){{0,2}}?(?:je (?:veux|voudrais|souhaite)|i (?:want|need|would like)|i'd like|make it|rends|{VERB})")
 WHERE = re.compile(f"{EVERYONE}|{MY_LAN}|{ADDRESS.pattern}")
 
 
@@ -189,6 +194,28 @@ def _two(text):
     """Whether a clause holds a second request after its "and": "allow ssh for A and nobody should reach mysql"."""
     return re.search(rf"(?:{VERB}|{SUBJECT}|{EXCEPT}|\b(?:pas|not)\b).*\b(?:et|and)\b.*?(?:{SUBJECT}|\b(?:je|i|tu|you|on|we) (?:ne |n'|do not |don't )?(?:veux|voudrais|want|need|peux|peut|can)\b|\bonly {VERB})", text) or (
         len(_ports(text)) > 1 and re.search(rf"(?:{VERB}|{ONLY}).*(?:,|&|\b(?:et|and)\b).*{SUBJECT}", text))  # "mysql only for A and also B must not reach ssh"
+
+
+JUST = re.compile(r"\b(?:only|just|seulement|uniquement|juste|exclusivement|exclusively|que)\b|\bqu'")
+
+
+def _its_own_limit(text, ports):
+    """"10.0.0.5 can only use ssh", "allow only ssh from 10.0.0.5": what that machine may do is limited, not who may use
+    ssh. No rule written here says it."""
+    places = list(re.finditer(f"{ADDRESS.pattern}|{MY_LAN}", text))
+    for o in JUST.finditer(text):
+        before = [p for p in places if p.end() <= o.start()]
+        if before and any(before[0].end() <= s.pos < o.start() for s in ports):
+            return True  # "allow 10.0.0.5 to ssh only"
+        said = re.match(r"\s*(?:can|may|should|must|could|peu\w+|doi\w+|puisse\w*)\b", text[o.end():]) and before and o.start() - before[-1].end() < 3  # "10.0.0.5 only can use ssh"
+        if before and not said and any(s.pos >= o.end() for s in ports):
+            return True  # "allow 10.0.0.5 only to ssh"
+        if not before and any(0 <= s.pos - o.end() < 3 and any(p.start() > s.pos for p in places) for s in ports):
+            return True  # "allow only ssh from 10.0.0.5"
+    return False
+
+
+ON_THE_WEB_SERVER = re.compile(r"\b(?:on|sur|of|du|de) (?:(?:my|the|mon|le|a|un|this|ce) )?(?:web ?server|serveur web)\b")
 
 
 def _by_source(c):
@@ -234,9 +261,10 @@ def left_over(text):
         rest = re.sub(p, " ", rest)
     if re.search(r"\b(?:n'|ne )", text):  # the other half of the negation just read
         rest = re.sub(r"\b(?:personne|rien)\b", " ", rest)
+    web = ["web"] if re.search(r"\bweb\b", rest) and not {80, 443} & {x.port for x in _ports(text)} else []  # "allow web traffic": 80, 443, or both?
     rest = sub.without_names(rest)
     rest = re.sub(r"\bports?\s+(?:tcp |udp )?\d{1,5}(?:\s*/\s*(?:tcp|udp))?", " ", rest)
-    out = []
+    out = web
     for w in re.findall(r"[^\s,;?!()\"«»“”]+", rest):
         w = w.strip(".:'’-/")
         if not w or w in FILLER or re.fullmatch(r"\d{1,5}(?:/(?:tcp|udp))?", w) and 0 < int(w.split("/")[0]) < 65536:
@@ -340,6 +368,8 @@ def read(question, subject, lang="en"):
     f = re.sub(r"\b(?:all|any|every|tout|tous|toutes?) (?:the |les |l')?(?:(?:incoming|inbound) )?(access|acces|connections?|connexions?|traffic|trafic)(?: entrante?s?)? (?=(?:to|on|for|a|au|aux|vers|sur|de|en) (?!everything|tout|all\b))", r"\1 ", f)  # of one service, not of the machine
     if not re.search(ONLY, f):  # "only my friends" is a limit, and it stays in the text
         f = PURPOSE.sub(" ", f).strip()
+    if _ports(elsewhere := ON_THE_WEB_SERVER.sub(" ", f)):
+        f = elsewhere  # "allow ssh on my web server": where, not what
     t, said = tool(f, subject.system)
     named = said or bool(re.search(WALL, f))
     if re.search(LOOKS, f) or re.search(OPINION, f) or re.search(LOGIN, f) or not named and (re.search(BROKEN, f) or re.search(ROUTER, f)):
@@ -376,6 +406,8 @@ def read(question, subject, lang="en"):
             else:
                 unknown.append(c.text)
     asked = [c for c in clauses if c.opens or c.shuts or c.limits]
+    if not asked and named and (m := WISH.search(f)) and _ports(f):
+        return Unclear([m[0]], tool=t)
     if not asked:
         return None
     all_but = any(c.shuts and re.search(REST, c.text) and re.search(EXCEPT, c.text) for c in asked)
@@ -400,7 +432,7 @@ def read(question, subject, lang="en"):
         c.text = c.text.replace(" , but ", " but ").replace(" , mais ", " mais ")  # joined again by _clauses: "nothing but", "everyone but"
         ports = _ports(c.text)
         c.text = re.sub(r"^(?:(?:mais|but|et|and|puis|then|also|aussi|ensuite) )+(?=.*\b)", "", c.text) if c.opens or c.shuts or c.limits else c.text  # the "but" that joins two requests excepts nothing
-        if c.loose or len(ports) > 1 and re.search(ONLY, c.text) and re.search(r"\b(?:et|and) (?:also|aussi)\b", c.text):
+        if c.loose or _its_own_limit(c.text, ports) or len(ports) > 1 and re.search(ONLY, c.text) and re.search(r"\b(?:et|and) (?:also|aussi)\b", c.text):
             unknown.append(c.text)
             continue
         if not (c.opens or c.shuts or c.limits):
@@ -414,6 +446,9 @@ def read(question, subject, lang="en"):
             if c.shuts and ports and not ADDRESS.search(c.text) and not re.search(f"{NEGATED}|{EXCEPT}|{ONLY}", c.text):
                 return Unclear([], tool=t, outside=ports)  # "block ssh from outside": the LAN is to stay in, and which one is not said
             unknown.append(c.text)
+            continue
+        if re.search(r"\b(?:ne |n')|\bni\b|\b(?:neither|nor|none)\b", c.text) and not re.search(f"{NEGATED}|{NO_LONGER}|{ONLY}", c.text):
+            unknown.append(c.text)  # half of a negation: the other half was not recognised
             continue
         if re.search(f"{NEGATED}|{NO_LONGER}", c.text) and (m := re.search(ONLY, c.text)) and not re.match(r"n'|ne ", m[0]):
             unknown.append(c.text)  # "no longer allow mysql, only ssh": what is refused, and what is alone?
@@ -478,6 +513,9 @@ def read(question, subject, lang="en"):
             if rest and c.shuts and not exc and not sources:
                 p.refuse_rest = True  # "ferme tout" ... "mais laisse ssh"
             elif c.shuts and sources and not (rest or exc or only):  # "bloque 192.0.2.9": that address, on every port
+                if any(_ports(o.text) for o in clauses if o is not c):
+                    unknown.append(c.text)  # "on port 22 allow A and deny B": on that port, or on all of them?
+                    continue
                 p.rules += [Rule(False, 0, "any", src) for src in sources]
             else:
                 unknown.append(c.text)
