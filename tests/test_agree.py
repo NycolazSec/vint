@@ -282,3 +282,9 @@ def test_auto_with_internet_picks_a_profile_that_searches():
     assert c.profile.online.get("allowed")
     c, _ = family.choose("auto", "auto", "salut", tools=FR, online=False)
     assert c.profile.id in ("spark", "pulse", "nova", "astral", "zenith")
+
+
+def test_a_piece_of_a_name_is_never_searched():
+    from vint.online.privacy import public_terms
+    assert public_terms("Pourquoi srv_config refuse Redis ?", FR) == ["Redis"]
+    assert public_terms("why does config_redis_prod exist?", FR) == []

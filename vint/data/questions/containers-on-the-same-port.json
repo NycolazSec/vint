@@ -17,12 +17,12 @@
   },
   "answer": {
     "EN": [
-      "**Inside, yes; on the machine, one only.** Each container has its own network, so each can have its own port 80. The machine has one: the first to publish it keeps it, and the next gets \"port is already allocated\".",
+      "**Inside, yes; on the machine, one only.** Each container has its own network, so each can have its own port 80. The machine has one for each of its addresses: the first to publish it keeps it, and the next gets \"port is already allocated\".",
       "Two ways to open all three:\n- another port for each on the machine: `8081:80`, `8082:80`, `8083:80`;\n- better for websites, a reverse proxy (Caddy, nginx, Traefik) that alone publishes 80 and 443, and sends each name to its container. The others then need no `ports:` at all.",
       "Between containers, nothing to publish: on the same Docker network, `http://name-of-the-service:80` works for each."
     ],
     "FR": [
-      "**À l'intérieur, oui ; sur la machine, un seul.** Chaque conteneur a son propre réseau, donc son propre port 80. La machine n'en a qu'un : le premier qui le publie le garde, le suivant reçoit « port is already allocated ».",
+      "**À l'intérieur, oui ; sur la machine, un seul.** Chaque conteneur a son propre réseau, donc son propre port 80. La machine n'en a qu'un par adresse : le premier qui le publie le garde, le suivant reçoit « port is already allocated ».",
       "Deux façons d'ouvrir les trois :\n- un autre port de la machine pour chacun : `8081:80`, `8082:80`, `8083:80` ;\n- mieux pour des sites, un reverse proxy (Caddy, nginx, Traefik) qui publie seul 80 et 443, et envoie chaque nom vers son conteneur. Les autres n'ont alors besoin d'aucun `ports:`.",
       "Entre conteneurs, rien à publier : sur le même réseau Docker, `http://nom-du-service:80` marche pour chacun."
     ]

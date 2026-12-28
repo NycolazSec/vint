@@ -17,12 +17,12 @@
   "answer": {
     "EN": [
       "**On the VPN container.** With `network_mode: service:vpn`, the other container has no network of its own: it lives in the VPN's, with the same address and the same `localhost`.",
-      "```yaml\nservices:\n  vpn:\n    ports:\n      - \"9091:9091\"   # the web page of transmission\n  transmission:\n    network_mode: \"service:vpn\"\n```\nA `ports:` left on `transmission` makes Compose refuse to start it.",
+      "```yaml\nservices:\n  vpn:\n    ports:\n      - \"9091:9091\"   # the web page of transmission\n  transmission:\n    network_mode: \"service:vpn\"\n```\nPut `127.0.0.1:` in front (`127.0.0.1:9091:9091`) if only the machine itself should open the page. A `ports:` left on `transmission` makes Compose refuse to start it.",
       "What follows from sharing:\n- two containers there cannot listen on the same port;\n- when the VPN container is created again, create the others again too, or they stay without a network;\n- if the page does not open from your network, look at the VPN image's own firewall: many let your home range in only when told to."
     ],
     "FR": [
       "**Sur le conteneur VPN.** Avec `network_mode: service:vpn`, l'autre conteneur n'a pas de réseau à lui : il vit dans celui du VPN, avec la même adresse et le même `localhost`.",
-      "```yaml\nservices:\n  vpn:\n    ports:\n      - \"9091:9091\"   # la page web de transmission\n  transmission:\n    network_mode: \"service:vpn\"\n```\nUn `ports:` resté sur `transmission` empêche Compose de le démarrer.",
+      "```yaml\nservices:\n  vpn:\n    ports:\n      - \"9091:9091\"   # la page web de transmission\n  transmission:\n    network_mode: \"service:vpn\"\n```\nMets `127.0.0.1:` devant (`127.0.0.1:9091:9091`) si seule la machine doit ouvrir la page. Un `ports:` resté sur `transmission` empêche Compose de le démarrer.",
       "Ce que ce partage entraîne :\n- deux conteneurs réunis ainsi ne peuvent pas écouter sur le même port ;\n- quand le conteneur VPN est recréé, recrée aussi les autres, sinon ils restent sans réseau ;\n- si la page ne s'ouvre pas depuis ton réseau, regarde le pare-feu de l'image VPN : beaucoup ne laissent entrer la plage de la maison que si on le leur dit."
     ]
   },

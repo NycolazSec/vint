@@ -17,14 +17,14 @@
   },
   "answer": {
     "EN": [
-      "**Yes, keep it: the router only guards the front door.** The server's own firewall also covers what the router does not see:",
+      "**Keep the server's own firewall: the router only guards the front door.** It also covers what the router does not see:",
       "- the other devices of the house: a guest's phone, a camera, an infected PC are already inside;\n- a port opened by mistake, or by a program through UPnP;\n- IPv6, where each machine has a public address and some routers filter nothing.",
-      "It costs little: refuse everything that comes in, then open what the server offers.\n```bash\nsudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp\nsudo ufw allow 80,443/tcp\nsudo ufw enable\n```\nPut your own network in place of `192.168.1.0/24`. Docker's published ports go past ufw: publish them on `127.0.0.1` when they are not for others."
+      "It costs little: refuse everything that comes in, then open what the server offers.\n```bash\nsudo ufw default deny incoming\nsudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp\nsudo ufw allow 80,443/tcp\nsudo ufw enable\n```\nPut your own network in place of `192.168.1.0/24`. Docker's published ports go past ufw: publish them on `127.0.0.1` when they are not for others."
     ],
     "FR": [
-      "**Oui, garde-le : la box ne surveille que la porte d'entrée.** Le pare-feu du serveur couvre aussi ce que la box ne voit pas :",
+      "**Garde le pare-feu du serveur : la box ne surveille que la porte d'entrée.** Il couvre aussi ce que la box ne voit pas :",
       "- les autres appareils de la maison : le téléphone d'un invité, une caméra, un PC infecté sont déjà à l'intérieur ;\n- un port ouvert par erreur, ou par un programme avec l'UPnP ;\n- l'IPv6, où chaque machine a une adresse publique et où certaines box ne filtrent rien.",
-      "Il coûte peu : refuse tout ce qui entre, puis ouvre ce que le serveur offre.\n```bash\nsudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp\nsudo ufw allow 80,443/tcp\nsudo ufw enable\n```\nMets ton propre réseau à la place de `192.168.1.0/24`. Les ports publiés par Docker passent outre ufw : publie-les sur `127.0.0.1` s'ils ne sont pas pour les autres."
+      "Il coûte peu : refuse tout ce qui entre, puis ouvre ce que le serveur offre.\n```bash\nsudo ufw default deny incoming\nsudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp\nsudo ufw allow 80,443/tcp\nsudo ufw enable\n```\nMets ton propre réseau à la place de `192.168.1.0/24`. Les ports publiés par Docker passent outre ufw : publie-les sur `127.0.0.1` s'ils ne sont pas pour les autres."
     ]
   },
   "source": [

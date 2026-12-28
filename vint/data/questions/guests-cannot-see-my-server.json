@@ -1,0 +1,35 @@
+{
+  "id": "guests-cannot-see-my-server",
+  "asks": [
+    "guest*|invite*|visitor*|friend*|pote*|ami|amis",
+    "wifi|wi-fi|ssid|network|reseau",
+    "server|serveur|nas|printer|imprimante|tv|chromecast|game|jeu|device*|appareil*|share*",
+    "can't|cannot|can not|no longer|not see|don't see|doesn't see|voient pas|voit pas|voient plus|voit plus|peuvent pas|peuvent plus|accedent pas|accedent plus|trouvent pas|trouvent plus"
+  ],
+  "unless": "can't stop|vpn|isp|internet does not|pas internet|no internet|vlan*",
+  "examples": {
+    "EN": [
+      "my friends are on the guest wifi and can't see my game server, is that normal?",
+      "guests on the guest network cannot find the printer, why?"
+    ],
+    "FR": [
+      "mes potes sur le wifi invité ne voient pas mon serveur de jeu, c'est normal ?",
+      "pourquoi les invités ne trouvent plus l'imprimante sur le réseau invité ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**That is what a guest network is for: it gives the internet, and keeps your own devices out of reach.** Nothing is broken.",
+      "For your friends to reach one machine, from the simplest to the cleanest:\n1. Give them the main Wi-Fi for the evening, and change its password afterwards if you want.\n2. Look for \"allow guests to access the local network\" on the router's Wi-Fi page. It opens *all* your devices to them, NAS and cameras included.\n3. With a router that writes rules between networks, allow from the guests to that one address and port only, for instance `192.168.1.20`, 25565/tcp.",
+      "Discovery (\"LAN games\", printers, casting) does not cross from one network to the other, even with the rule: type the server's address by hand."
+    ],
+    "FR": [
+      "**Un réseau invité sert à cela : il donne Internet, et garde tes propres appareils hors de portée.** Rien n'est en panne.",
+      "Pour que tes amis joignent une machine, du plus simple au plus propre :\n1. Donne-leur le Wi-Fi principal pour la soirée, et change son mot de passe ensuite si tu veux.\n2. Cherche « autoriser les invités à accéder au réseau local » sur la page Wi-Fi de la box. Cela leur ouvre *tous* tes appareils, NAS et caméras compris.\n3. Avec un routeur qui écrit des règles entre réseaux, autorise depuis les invités cette seule adresse et ce seul port, par exemple `192.168.1.20`, 25565/tcp.",
+      "La découverte (« parties en réseau local », imprimantes, diffusion) ne passe pas d'un réseau à l'autre, même avec la règle : tape l'adresse du serveur à la main."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1918#section-3"
+  ]
+}

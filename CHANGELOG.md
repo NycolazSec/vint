@@ -11,7 +11,7 @@ Vint's language model is not released: these are the states of the code.
 - A range without some others: `AllowedIPs for everything except 192.168.1.0/24`,
   `exclude 10.1.0.0/16 from 10.0.0.0/8`, in IPv4 and IPv6. The shortest list of
   blocks, computed two ways, and what it changes for WireGuard.
-- 144 questions people often ask, one card each, with its official pages
+- 149 questions people often ask, one card each, with its official pages
   (`vint/data/questions`): two programs on one port, a forwarded port that
   still looks closed, ping that works when SSH does not, port 25 blocked by the
   provider, speakers that vanish behind a VLAN. When none answers, the closest
@@ -37,9 +37,19 @@ Vint's language model is not released: these are the states of the code.
   which number is the port, and the rule to write, or why to leave it blocked.
 - `Which ports do I open for a Valheim server?`: the ports, their protocol,
   and where to open them; for a database, why not to.
+- `How do I forward port 25565 to 192.168.1.20?`: the line to write in the router,
+  the firewall commands and how to test (`vint/host/forward.py`). A service that has
+  to stay off the internet is not forwarded: a tunnel is given instead.
+- `Should I expose port 5432?`, `expose jellyfin or use a VPN?`: a verdict.
+- `How does NAT work?`, for each word of the glossary.
+- About seventy lines of the service dictionary corrected after a second reading
+  (ports, exposure, advice), and thirty-four question cards.
 - Two different ranges that overlap across a VPN, and which machines are lost.
 - 18 more services in the dictionary, taken from tcpcat 1.15.1.
 - Without the model, NumPy and the tokenizer are no longer loaded.
+- Fixed: `-p 127.0.0.1:8000:80` was said to be reachable from other devices;
+  a too long IPv6 ping was counted with the IPv4 header; pieces of a name such as
+  `db_prod` could be proposed for a web search.
 - Fixed in the page: a password or a token could survive in the title of a
   conversation; an address quoted from a pasted scan became a link in the
   answer; the classic mode failed when there is no model.

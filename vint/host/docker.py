@@ -40,13 +40,16 @@ FROM_HOST = r"\b(?:from|on|depuis|sur|de)\s+(?:my |the |mon |ma |l')?(?:mac|host
 ONE_ADDRESS = re.compile(r"\b(?:only|uniquement|seulement|just|juste|que)\b[^?!]{0,30}?(?<![\d.])(\d{1,3}(?:\.\d{1,3}){3})(?![\d./])|(?<![\d.])(\d{1,3}(?:\.\d{1,3}){3})(?![\d./])[^?!]{0,15}\b(?:only|uniquement|seulement)\b")
 
 
+HOME = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "192.0.2.0/24")]  # RFC 1918, and the range of examples
+
+
 def private(a):
     """Whether these four numbers are the address of a machine at home."""
     try:
         x = ipaddress.ip_address(a)
     except ValueError:
         return False
-    return x.is_private and not (x.is_loopback or x.is_unspecified or x.is_link_local or a.endswith((".0", ".255")))
+    return any(x in n for n in HOME) and not a.endswith((".0", ".255"))
 
 
 def read(f):
@@ -88,8 +91,15 @@ def OLD(fr):  # noqa: N802
              "With a Docker older than 28.0.0, machines of the same local network could still reach it: `docker version` tells yours."), "RETRIEVED_FACT", SOURCE)
 
 
-def _page(web, at, p, fr):
-    """Where to open the page: the address given in the question, or how to put it together."""
+def _page(web, at, p, fr, bound=""):
+    """Where to open the page: the address given in the question, or how to put it together. `bound`: the only address
+    the port is published on."""
+    if bound.startswith("127."):
+        return (f"Dans le navigateur, si c'est un site : `{web}://localhost:{p}`, sur la machine elle-même seulement : `{bound}` devant le port le réserve à elle." if fr else
+                f"In the browser, if it is a website: `{web}://localhost:{p}`, on the machine itself only: `{bound}` in front of the port keeps it for that machine.")
+    if bound and bound != "0.0.0.0":
+        return (f"Dans le navigateur, si c'est un site : `{web}://{bound}:{p}`, la seule adresse où ce port est publié (pas `localhost`)." if fr else
+                f"In the browser, if it is a website: `{web}://{bound}:{p}`, the only address this port is published on (not `localhost`).")
     if at:
         return (f"Dans le navigateur, si c'est un site : `{web}://{at}:{p}` depuis un autre appareil de ce réseau, `{web}://localhost:{p}` sur la machine elle-même." if fr else
                 f"In the browser, if it is a website: `{web}://{at}:{p}` from another device of that network, `{web}://localhost:{p}` on the machine itself.")
@@ -141,10 +151,11 @@ def lines(f, fr):
     if kind == "sides":
         same = p == i
         web = "https" if i in ("443", "8443") else "http"
+        bound = re.search(rf"(?<![\d.])(\d{{1,3}}(?:\.\d{{1,3}}){{3}}):{p}:{i}\b", f)
         at = next((a for a in re.findall(r"(?<![\d.])(\d{1,3}(?:\.\d{1,3}){3})(?![\d./])", f) if private(a)), None)
         return [((f"**Sur la machine, c'est le port {p}** : dans `{p}:{i}`, le premier nombre est celui de la machine, le second celui du conteneur{' (ici, le même)' if same else ''}." if fr else
                   f"**On the machine, it is port {p}**: in `{p}:{i}`, the first number is the machine's, the second the container's{' (the same one here)' if same else ''}."), "RETRIEVED_FACT", SOURCE),
-                (_page(web, at, p, fr), "INFERRED", SOURCE) if proto != "udp" else end,
+                (_page(web, at, p, fr, bound[1] if bound else ""), "INFERRED", SOURCE) if proto != "udp" else end,
                 ((f"Si le port {p} ne répond pas non plus : le programme du conteneur doit écouter sur le port {i}, et sur `0.0.0.0`, pas sur `127.0.0.1`. `docker ps` montre le port publié, `docker logs CONTENEUR` ce que dit le programme." if fr else
                   f"If port {p} does not answer either: the program in the container has to listen on port {i}, and on `0.0.0.0`, not on `127.0.0.1`. `docker ps` shows the published port, `docker logs CONTAINER` what the program says."), "INFERRED", SOURCE)] + ([end] if proto != "udp" else [])
     if kind == "here":

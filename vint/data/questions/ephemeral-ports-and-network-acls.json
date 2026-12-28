@@ -4,6 +4,7 @@
     "ephemeral|ephemere*|1024-65535|32768*",
     "nacl*|network acl*|acl*"
   ],
+  "unless": "ping|icmp",
   "examples": {
     "EN": [
       "why do AWS network ACLs need the ephemeral ports open, but not security groups?"

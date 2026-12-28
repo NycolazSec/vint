@@ -18,12 +18,12 @@
   "answer": {
     "EN": [
       "**Ask your computer which way it would go**, VPN connected, for an address on the internet:",
-      "- Linux: `ip route get 1.1.1.1`\n- macOS: `route -n get 1.1.1.1`\n- Windows (PowerShell): `Find-NetRoute -RemoteIPAddress 1.1.1.1`\n\nThe interface in the answer decides: `tun0`, `wg0`, `ppp0`, `utun4` or the VPN's name, everything goes through the VPN; `eth0`, `wlan0`, `en0` or \"Wi-Fi\", only the company's part does. Try again with an address of the company: that one must go through the VPN.",
+      "- Linux: `ip route get 1.1.1.1`\n- macOS: `route -n get 1.1.1.1`\n- Windows (PowerShell): `Find-NetRoute -RemoteIPAddress 1.1.1.1`\n\nThe interface in the answer decides: `tun0`, `wg0`, `ppp0`, `utun4` or the VPN's name, everything goes through the VPN; `eth0`, `wlan0`, `en0` or \"Wi-Fi\", only the company's part does. Try again with an address of the company: that one must go through the VPN. And once in IPv6 (`2606:4700:4700::1111`), if you have it: some VPNs only carry IPv4.",
       "Two things more: names can go through the VPN even when the traffic does not (`resolvectl status` on Linux shows which DNS server is asked), and a site that shows your public address must agree with the result. The company decides on this setting: ask before you change it."
     ],
     "FR": [
       "**Demande à ton ordinateur par où il passerait**, VPN connecté, pour une adresse d'Internet :",
-      "- Linux : `ip route get 1.1.1.1`\n- macOS : `route -n get 1.1.1.1`\n- Windows (PowerShell) : `Find-NetRoute -RemoteIPAddress 1.1.1.1`\n\nL'interface de la réponse décide : `tun0`, `wg0`, `ppp0`, `utun4` ou le nom du VPN, tout passe par le VPN ; `eth0`, `wlan0`, `en0` ou « Wi-Fi », seulement la partie de l'entreprise. Refais-le avec une adresse de l'entreprise : celle-là doit passer par le VPN.",
+      "- Linux : `ip route get 1.1.1.1`\n- macOS : `route -n get 1.1.1.1`\n- Windows (PowerShell) : `Find-NetRoute -RemoteIPAddress 1.1.1.1`\n\nL'interface de la réponse décide : `tun0`, `wg0`, `ppp0`, `utun4` ou le nom du VPN, tout passe par le VPN ; `eth0`, `wlan0`, `en0` ou « Wi-Fi », seulement la partie de l'entreprise. Refais-le avec une adresse de l'entreprise : celle-là doit passer par le VPN. Et une fois en IPv6 (`2606:4700:4700::1111`), si tu l'as : certains VPN ne transportent que l'IPv4.",
       "Deux choses en plus : les noms peuvent passer par le VPN même quand le trafic n'y passe pas (`resolvectl status` sous Linux montre quel serveur DNS est interrogé), et un site qui affiche ton adresse publique doit confirmer le résultat. C'est l'entreprise qui décide de ce réglage : demande avant de le changer."
     ]
   },

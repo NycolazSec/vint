@@ -104,7 +104,10 @@ entre vers chez quand comme donc mais car ainsi alors aussi tres trop moins peu 
 celui celle ceux elle elles ils nous vous lui quoi quel quelle quels quelles faut dois doit doivent pouvez pouvons
 marche fonctionne fonctionner comment pourquoi veut dire sert signifie definition difference differences exemple
 exemples dit dire disent dites say says said tell tells told aide aider besoin question svp merci bonjour salut oui non depuis encore toujours jamais rien
-chose choses truc trucs fois maintenant vraiment which what when where who how does work works
+chose choses truc trucs fois maintenant vraiment modifie modifier modify change changer
+verifie verifier verifient check applique apply apprend trouver trouve find donne donnez donner give garder garde gardez keep refuse
+refuser reads writes read write listens stays taken aucun plupart personne nobody nothing neither nor both once until since else
+enough everything outside those usual habitude habituel deux seuls suffit indique ecrit lit raison envoyez ouvrez which what when where who how does work works
 mean means used use using between should could would will can the and for not but you your our their there here
 etc""".split())
 
@@ -182,8 +185,8 @@ def public_terms(question, tools, k=6):
         t, f = m.group(0), fold(m.group(0))
         before = plain[m.start() - 1] if m.start() else " "
         after = plain[m.end()] if m.end() < len(plain) else " "
-        if before in "/~\\@:" or after in "/\\@:" or f.count("/") > 1:
-            continue  # a path, an address, an e-mail
+        if before in "/~\\@:_" or after in "/\\@:_" or f.count("/") > 1:
+            continue  # a path, an address, an e-mail, a piece of a name such as sshd_config or db_prod
         if len(f) < 3 or f in STOP or f in FUNCTION or f in seen or re.fullmatch(r"[\d.]+", f):
             continue
         if "." in f:

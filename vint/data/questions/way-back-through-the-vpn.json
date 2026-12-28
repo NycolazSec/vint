@@ -6,7 +6,7 @@
     "servers behind|serveurs derriere|other machines|machines behind|can't reach|cannot reach|not the|mais pas|pas les",
     "router|routeur|box|boitier|gateway|passerelle"
   ],
-  "unless": "handshake|dns|allowedips *0.0.0.0",
+  "unless": "handshake|dns|allowedips *0.0.0.0|pas la passerelle|not the gateway|but not the router",
   "examples": {
     "EN": [
       "machines at site A reach the VPN router of site B but not the servers behind it, which use another gateway"

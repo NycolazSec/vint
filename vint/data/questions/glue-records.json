@@ -16,12 +16,12 @@
     "EN": [
       "**Your A record is behind the very door it should open.** To find `ns1.example.com`, one must ask the name server of `example.com`, which is `ns1.example.com`. The glue record breaks the circle: the `.com` servers hand out the address along with the name.",
       "Give the registrar the public address of `ns1` (IPv4, and IPv6 if it has one), and the same for `ns2`. Your own zone keeps the same A records: both must agree, now and when an address changes.",
-      "Check what the parent says: `dig +norec NS example.com @a.gtld-servers.net` shows the glue in the ADDITIONAL part. You only need glue when the name server's name is inside the domain it serves; `ns1.your-provider.net` needs none."
+      "Check what the parent says: `dig +norec NS example.com @a.gtld-servers.net` shows the glue in the ADDITIONAL part (put your own domain, and a server of its extension). You only need glue when the name server's name is inside the domain it serves; `ns1.your-provider.net` needs none."
     ],
     "FR": [
       "**Ton enregistrement A est derrière la porte qu'il doit ouvrir.** Pour trouver `ns1.example.com`, il faut demander au serveur de noms de `example.com`, qui est justement `ns1.example.com`. Le glue record coupe ce cercle : les serveurs de `.com` donnent l'adresse avec le nom.",
       "Donne au bureau d'enregistrement l'adresse publique de `ns1` (IPv4, et IPv6 s'il en a une), et pareil pour `ns2`. Ta propre zone garde les mêmes enregistrements A : les deux doivent dire la même chose, aujourd'hui et le jour où une adresse change.",
-      "Vérifie ce que dit le parent : `dig +norec NS example.com @a.gtld-servers.net` montre le glue dans la partie ADDITIONAL. Il n'en faut que si le nom du serveur de noms est dans le domaine qu'il sert ; `ns1.ton-hebergeur.net` n'en demande pas."
+      "Vérifie ce que dit le parent : `dig +norec NS example.com @a.gtld-servers.net` montre le glue dans la partie ADDITIONAL (mets ton propre domaine, et un serveur de son extension). Il n'en faut que si le nom du serveur de noms est dans le domaine qu'il sert ; `ns1.ton-hebergeur.net` n'en demande pas."
     ]
   },
   "source": [

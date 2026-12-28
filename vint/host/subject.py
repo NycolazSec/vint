@@ -42,14 +42,15 @@ NOT_NAMES = {"ethernet", "clear text", "en clair", "federation", "interface web"
              "tcp", "udp", "tls", "ssl", "domain", "www", "submission", "submissions", "ordonnanceur", "oracle",
              "windows", "tunnel", "vpn", "ai", "ia", "node", "queue", "cluster", "printer", "imprimante", "camera", "routeur", "router", "smart home", "caddy", "courier"}
 KNOWN_AS = {"turn server": "stun-turn", "serveur turn": "stun-turn", "docker": "docker-api", "postgres": "postgresql", "mongo": "mongodb", "mosquitto": "mqtt", "samba": "smb", "bureau a distance": "rdp", "remote desktop": "rdp", "sql server": "mssql", "k8s": "kube-apiserver", "kubernetes": "kube-apiserver",
-            "elastic": "elasticsearch", "apache2": "apache", "httpd": "apache", "sshd": "ssh", "wireguard": "wireguard", "openvpn": "openvpn", "maria db": "mariadb", "open webui": "open-webui", "home page": "http"}
+            "elastic": "elasticsearch", "apache2": "apache", "httpd": "apache", "sshd": "ssh", "wireguard": "wireguard", "openvpn": "openvpn", "maria db": "mariadb", "open webui": "open-webui", "home page": "http",
+            "minecraft bedrock": "minecraft-bedrock", "minecraft pe": "minecraft-bedrock", "minecraft pocket edition": "minecraft-bedrock", "bedrock edition": "minecraft-bedrock", "bedrock server": "minecraft-bedrock", "serveur bedrock": "minecraft-bedrock"}
 PORT = re.compile(r"\b(?:ports?|port n[o°]?)\s*(?:tcp|udp)?\s*(?:n[o°]\s*)?(\d{1,5})\b|(?<![\d.:/])(\d{1,5})\s*/\s*(tcp|udp)\b|(?:(?<=[a-z\]])|(?<=\.\d)|(?<=\.\d\d)|(?<=\.\d\d\d)):(\d{2,5})\b"
                   r"|\b(?:le|du|au|mon|son|the|my)\s+(\d{2,5})\b(?!\s*(?:%|megas?\b|m[eé]gas?|gigas?\b|mbps|mb/s|mbit\w*|mbits?/s|gbps|gbit\w*|kbps|ms\b|euros?|h\b|heures?|hours?|jours?|days?|ans?|years?|go\b|gb\b|mo\b|mb\b|ko\b|kb\b|ghz|mhz|g\b|metres?|m\b|personnes|people|machines|clients|postes|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\b)")
 
 
 # "udp 5353", "is it bad to have 5432 open"
 COUNTED = frozenset("file fichier socket tab onglet connexion connection session machine account compte minute hour heure jour day euro".split())  # "opening 3000 connections" is no port
-PORT_TOO = re.compile(r"()\b(?:opening|exposing|closing|forwarding|leaving|exposer|ouvrir|fermer|rediriger|laisser) (?:up )?(\d{3,5})\b(?![\d.:/])(?! ?%)|\b(tcp|udp)\s+(\d{1,5})\b(?![\d.:/])|(?<![\d.:/-])()(\d{3,5})\s+(?:(?:est|is|was|left)\s+)?(?:open|ouverte?)\b(?!\s+source)")
+PORT_TOO = re.compile(r"()\b(?:opening|exposing|closing|forwarding|leaving|expose|open|leave|port forward|forward|exposer|ouvrir|fermer|rediriger|laisser) (?:up )?(\d{3,5})\b(?![\d.:/])(?! ?%)|\b(tcp|udp)\s+(\d{1,5})\b(?![\d.:/])|(?<![\d.:/-])()(\d{3,5})\s+(?:(?:est|is|was|left)\s+)?(?:open|ouverte?)\b(?!\s+source)")
 
 # "debian 12", "windows 11", "ubuntu 24.04 lts": a system, never a port
 VERSIONED = re.compile(r"\b(debian|ubuntu|windows(?: server)?|win|centos(?: stream)?|rhel|red ?hat|fedora|alma(?:linux)?|rocky(?: linux)?|mac ?os|proxmox(?: ve)?|raspbian|mint|opensuse|alpine|python|php|java)( ?\d+(?:\.\d+)*(?: lts)?)(?![\d/])")

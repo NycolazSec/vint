@@ -619,7 +619,7 @@
 "NameFR": "L2TP",
 "Category": "vpn",
 "Protocol": "l2tp",
-"Exposure": "restricted",
+"Exposure": "private",
 "Risk": "medium",
 "Ports": null,
 "UDP": [

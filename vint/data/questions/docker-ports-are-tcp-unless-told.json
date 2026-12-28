@@ -16,14 +16,14 @@
   },
   "answer": {
     "EN": [
-      "**You need it: without anything, Docker publishes TCP only.**",
+      "**Without `/udp`, Docker publishes TCP only.**",
       "For a service that uses both, two lines:\n```yaml\nports:\n  - \"53:53/tcp\"\n  - \"53:53/udp\"\n```\nThe same with `docker run`: `-p 53:53/tcp -p 53:53/udp`.",
-      "`docker ps` shows what is really published: `0.0.0.0:53->53/udp`. If the line does not end with `/udp`, nothing in UDP gets in, and nothing says so: a UDP packet that is lost gives no error. Forward UDP in the router as well, if people come from the internet."
+      "`docker ps` shows what is really published: `0.0.0.0:53->53/udp`. If the line does not end with `/udp`, nothing in UDP gets in, and nothing says so: a UDP packet that is lost gives no error. Forward UDP in the router as well, if people come from the internet. Between two containers of the same network, nothing has to be published."
     ],
     "FR": [
-      "**Il le faut : sans rien, Docker ne publie que le TCP.**",
+      "**Sans `/udp`, Docker ne publie que le TCP.**",
       "Pour un service qui utilise les deux, deux lignes :\n```yaml\nports:\n  - \"53:53/tcp\"\n  - \"53:53/udp\"\n```\nPareil avec `docker run` : `-p 53:53/tcp -p 53:53/udp`.",
-      "`docker ps` montre ce qui est vraiment publié : `0.0.0.0:53->53/udp`. Si la ligne ne finit pas par `/udp`, rien n'entre en UDP, et rien ne le dit : un paquet UDP perdu ne donne aucune erreur. Redirige aussi l'UDP dans la box si des gens viennent d'Internet."
+      "`docker ps` montre ce qui est vraiment publié : `0.0.0.0:53->53/udp`. Si la ligne ne finit pas par `/udp`, rien n'entre en UDP, et rien ne le dit : un paquet UDP perdu ne donne aucune erreur. Redirige aussi l'UDP dans la box si des gens viennent d'Internet. Entre deux conteneurs du même réseau, il n'y a rien à publier."
     ]
   },
   "source": [

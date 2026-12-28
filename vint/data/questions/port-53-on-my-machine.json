@@ -1,0 +1,35 @@
+{
+  "id": "port-53-on-my-machine",
+  "asks": [
+    "53",
+    "open|ouvert|listen*|ecoute*|used|utilise|occupe|in use|taken|pris|already|deja",
+    "why|pourquoi|what|quoi|qui|who|pihole|pi-hole|adguard|dnsmasq|ubuntu|install*|start*|demarr*|bind",
+    "server|serveur|ubuntu|linux|machine|vps|pc|my|mon|port|debian"
+  ],
+  "unless": "dhcp|dns use*|utilise-t-il|forward*|redirig*|tcp and udp|tcp et udp|tcp or udp|tcp ou udp|firewall rule|allow|autoris*|router|box|between|difference",
+  "examples": {
+    "EN": [
+      "why is port 53 open on my Ubuntu server?",
+      "port 53 is already in use when I install Pi-hole on Ubuntu, what do I do?"
+    ],
+    "FR": [
+      "pourquoi le port 53 est ouvert sur mon serveur Ubuntu ?",
+      "le port 53 est déjà utilisé quand j'installe Pi-hole sur Ubuntu, que faire ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**On Ubuntu, it is most likely `systemd-resolved`, a small DNS relay for the machine itself.** The address tells:\n```bash\nsudo ss -lntup 'sport = :53'\n```",
+      "- `127.0.0.53` or `127.0.0.54`: that relay. Nobody else can reach it, there is nothing to close.\n- `192.168.122.1`, `10.x.x.1`: `dnsmasq`, for the virtual machines of libvirt or LXD.\n- `0.0.0.0`, `*` or your own address: a real DNS server (Pi-hole, AdGuard Home, BIND). Fine on your network, never open to the internet: it would be used to flood other people.",
+      "If it is in the way of Pi-hole or AdGuard Home, stop only the relay's listener:\n```bash\nsudo mkdir -p /etc/systemd/resolved.conf.d\nprintf '[Resolve]\\nDNSStubListener=no\\n' | sudo tee /etc/systemd/resolved.conf.d/no-stub.conf\nsudo ln -sf /run/systemd/resolve/resolv.conf /etc/resolv.conf\nsudo systemctl restart systemd-resolved\n```\nThe third line matters: without it, the machine keeps asking `127.0.0.53`, where nobody answers any more."
+    ],
+    "FR": [
+      "**Sur Ubuntu, c'est très probablement `systemd-resolved`, un petit relais DNS pour la machine elle-même.** L'adresse le dit :\n```bash\nsudo ss -lntup 'sport = :53'\n```",
+      "- `127.0.0.53` ou `127.0.0.54` : ce relais. Personne d'autre ne peut l'atteindre, il n'y a rien à fermer.\n- `192.168.122.1`, `10.x.x.1` : `dnsmasq`, pour les machines virtuelles de libvirt ou de LXD.\n- `0.0.0.0`, `*` ou ta propre adresse : un vrai serveur DNS (Pi-hole, AdGuard Home, BIND). Normal sur ton réseau, jamais ouvert sur Internet : il servirait à inonder d'autres gens.",
+      "S'il gêne Pi-hole ou AdGuard Home, arrête seulement l'écoute de ce relais :\n```bash\nsudo mkdir -p /etc/systemd/resolved.conf.d\nprintf '[Resolve]\\nDNSStubListener=no\\n' | sudo tee /etc/systemd/resolved.conf.d/no-stub.conf\nsudo ln -sf /run/systemd/resolve/resolv.conf /etc/resolv.conf\nsudo systemctl restart systemd-resolved\n```\nLa troisième commande compte : sans elle, la machine continue de demander à `127.0.0.53`, où plus personne ne répond."
+    ]
+  },
+  "source": [
+    "https://www.freedesktop.org/software/systemd/man/latest/resolved.conf.html"
+  ]
+}

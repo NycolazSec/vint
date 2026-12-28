@@ -29,8 +29,8 @@
    "FR": "SSH sur Internet est acceptable s'il est bien configuré, mais des robots y essaient des mots de passe en permanence."
   },
   "Hint": {
-   "EN": "Allow only key-based login (PasswordAuthentication no), disable root login, and if you can, allow only known addresses.",
-   "FR": "N'autorisez que la connexion par clé (PasswordAuthentication no), interdisez root, et si possible n'acceptez que des adresses connues."
+   "EN": "Allow only key-based login (PasswordAuthentication no and KbdInteractiveAuthentication no), disable root login, and if you can, allow only known addresses.",
+   "FR": "N'autorisez que la connexion par clé (PasswordAuthentication no et KbdInteractiveAuthentication no), interdisez root, et si possible n'acceptez que des adresses connues."
   }
  },
  {
@@ -93,8 +93,8 @@
    "FR": "SSH sur Internet est acceptable s'il est bien configuré, mais des robots y essaient des mots de passe en permanence."
   },
   "Hint": {
-   "EN": "Allow only key-based login (PasswordAuthentication no), disable root login, and if you can, allow only known addresses.",
-   "FR": "N'autorisez que la connexion par clé (PasswordAuthentication no), interdisez root, et si possible n'acceptez que des adresses connues."
+   "EN": "Allow only key-based login (PasswordAuthentication no and KbdInteractiveAuthentication no), disable root login, and if you can, allow only known addresses.",
+   "FR": "N'autorisez que la connexion par clé (PasswordAuthentication no et KbdInteractiveAuthentication no), interdisez root, et si possible n'acceptez que des adresses connues."
   }
  },
  {
@@ -127,8 +127,8 @@
    "FR": "SSH sur Internet est acceptable s'il est bien configuré, mais des robots y essaient des mots de passe en permanence."
   },
   "Hint": {
-   "EN": "Allow only key-based login (PasswordAuthentication no), disable root login, and if you can, allow only known addresses.",
-   "FR": "N'autorisez que la connexion par clé (PasswordAuthentication no), interdisez root, et si possible n'acceptez que des adresses connues."
+   "EN": "Allow only key-based login (PasswordAuthentication no and KbdInteractiveAuthentication no), disable root login, and if you can, allow only known addresses.",
+   "FR": "N'autorisez que la connexion par clé (PasswordAuthentication no et KbdInteractiveAuthentication no), interdisez root, et si possible n'acceptez que des adresses connues."
   }
  },
  {
@@ -157,8 +157,8 @@
    "FR": "SSH sur Internet est acceptable s'il est bien configuré, mais des robots y essaient des mots de passe en permanence."
   },
   "Hint": {
-   "EN": "Allow only key-based login (PasswordAuthentication no), disable root login, and if you can, allow only known addresses.",
-   "FR": "N'autorisez que la connexion par clé (PasswordAuthentication no), interdisez root, et si possible n'acceptez que des adresses connues."
+   "EN": "Allow only key-based login (PasswordAuthentication no and KbdInteractiveAuthentication no), disable root login, and if you can, allow only known addresses.",
+   "FR": "N'autorisez que la connexion par clé (PasswordAuthentication no et KbdInteractiveAuthentication no), interdisez root, et si possible n'acceptez que des adresses connues."
   }
  },
  {
@@ -203,7 +203,9 @@
   "Ports": [
    3389
   ],
-  "UDP": null,
+  "UDP": [
+   3389
+  ],
   "Aliases": [
    "ms-wbt-server",
    "rdp"
@@ -638,8 +640,8 @@
    "FR": "Partages de fichiers réseau NFS."
   },
   "Why": {
-   "EN": "NFS trusts the client's claimed identity; a share open to the internet can be mounted and read by anyone.",
-   "FR": "NFS fait confiance à l'identité déclarée par le client ; un partage ouvert sur Internet peut être monté et lu par n'importe qui."
+   "EN": "With its usual setting (sec=sys), NFS trusts the identity the client claims; a share open to the internet can be mounted and read by anyone.",
+   "FR": "Avec son réglage habituel (sec=sys), NFS fait confiance à l'identité déclarée par le client ; un partage ouvert sur Internet peut être monté et lu par n'importe qui."
   },
   "Hint": {
    "EN": "Export shares only to the client addresses that need them (/etc/exports) and block 2049 and 111 at the firewall.",
@@ -657,7 +659,9 @@
   "Ports": [
    111
   ],
-  "UDP": null,
+  "UDP": [
+   111
+  ],
   "Aliases": [
    "rpcbind",
    "portmapper",
@@ -676,8 +680,8 @@
    "FR": "Il liste les services internes à n'importe qui et a servi à des attaques par amplification."
   },
   "Hint": {
-   "EN": "Block port 111 from the internet, or stop rpcbind if you do not use NFS.",
-   "FR": "Bloquez le port 111 depuis Internet, ou arrêtez rpcbind si vous n'utilisez pas NFS."
+   "EN": "Block port 111 (TCP and UDP) from the internet, or stop rpcbind if neither NFS version 3 nor another RPC service needs it.",
+   "FR": "Bloquez le port 111 (TCP et UDP) depuis Internet, ou arrêtez rpcbind si ni NFS version 3 ni un autre service RPC n'en a besoin."
   }
  },
  {
@@ -742,8 +746,8 @@
    "FR": "Normal pour un site, mais le HTTP simple ne devrait servir qu'à rediriger vers HTTPS."
   },
   "Hint": {
-   "EN": "Redirect every request to HTTPS and add Strict-Transport-Security.",
-   "FR": "Redirigez toutes les requêtes vers HTTPS et ajoutez Strict-Transport-Security."
+   "EN": "Redirect every request to HTTPS, and send Strict-Transport-Security in the HTTPS answers.",
+   "FR": "Redirigez toutes les requêtes vers HTTPS, et envoyez Strict-Transport-Security dans les réponses HTTPS."
   }
  },
  {
@@ -815,8 +819,8 @@
    "FR": "Les ports alternatifs hébergent souvent des outils qui n'étaient pas prévus pour être publics."
   },
   "Hint": {
-   "EN": "Check what runs there; publish it through your main reverse proxy on 443, or limit it to known addresses.",
-   "FR": "Vérifiez ce qui tourne là ; publiez-le via votre reverse proxy principal sur 443, ou limitez-le à des adresses connues."
+   "EN": "Check what runs there and whether it asks for a login; then publish it through your main reverse proxy on 443, or limit it to known addresses.",
+   "FR": "Vérifiez ce qui tourne là et si une connexion est demandée ; ensuite publiez-le via votre reverse proxy principal sur 443, ou limitez-le à des adresses connues."
   }
  },
  {
@@ -849,8 +853,8 @@
    "FR": "Normal pour un site, mais le HTTP simple ne devrait servir qu'à rediriger vers HTTPS."
   },
   "Hint": {
-   "EN": "Redirect every request to HTTPS and add Strict-Transport-Security.",
-   "FR": "Redirigez toutes les requêtes vers HTTPS et ajoutez Strict-Transport-Security."
+   "EN": "Redirect every request to HTTPS, and send Strict-Transport-Security in the HTTPS answers.",
+   "FR": "Redirigez toutes les requêtes vers HTTPS, et envoyez Strict-Transport-Security dans les réponses HTTPS."
   }
  },
  {
@@ -885,8 +889,8 @@
    "FR": "Normal pour un site, mais le HTTP simple ne devrait servir qu'à rediriger vers HTTPS."
   },
   "Hint": {
-   "EN": "Redirect every request to HTTPS and add Strict-Transport-Security.",
-   "FR": "Redirigez toutes les requêtes vers HTTPS et ajoutez Strict-Transport-Security."
+   "EN": "Redirect every request to HTTPS, and send Strict-Transport-Security in the HTTPS answers.",
+   "FR": "Redirigez toutes les requêtes vers HTTPS, et envoyez Strict-Transport-Security dans les réponses HTTPS."
   }
  },
  {
@@ -919,8 +923,8 @@
    "FR": "Normal pour un site, mais le HTTP simple ne devrait servir qu'à rediriger vers HTTPS."
   },
   "Hint": {
-   "EN": "Redirect every request to HTTPS and add Strict-Transport-Security.",
-   "FR": "Redirigez toutes les requêtes vers HTTPS et ajoutez Strict-Transport-Security."
+   "EN": "Redirect every request to HTTPS, and send Strict-Transport-Security in the HTTPS answers.",
+   "FR": "Redirigez toutes les requêtes vers HTTPS, et envoyez Strict-Transport-Security dans les réponses HTTPS."
   }
  },
  {
@@ -951,8 +955,8 @@
    "FR": "Normal pour un site, mais le HTTP simple ne devrait servir qu'à rediriger vers HTTPS."
   },
   "Hint": {
-   "EN": "Redirect every request to HTTPS and add Strict-Transport-Security.",
-   "FR": "Redirigez toutes les requêtes vers HTTPS et ajoutez Strict-Transport-Security."
+   "EN": "Redirect every request to HTTPS, and send Strict-Transport-Security in the HTTPS answers.",
+   "FR": "Redirigez toutes les requêtes vers HTTPS, et envoyez Strict-Transport-Security dans les réponses HTTPS."
   }
  },
  {
@@ -981,8 +985,8 @@
    "FR": "Normal pour un site, mais le HTTP simple ne devrait servir qu'à rediriger vers HTTPS."
   },
   "Hint": {
-   "EN": "Redirect every request to HTTPS and add Strict-Transport-Security.",
-   "FR": "Redirigez toutes les requêtes vers HTTPS et ajoutez Strict-Transport-Security."
+   "EN": "Redirect every request to HTTPS, and send Strict-Transport-Security in the HTTPS answers.",
+   "FR": "Redirigez toutes les requêtes vers HTTPS, et envoyez Strict-Transport-Security dans les réponses HTTPS."
   }
  },
  {
@@ -1014,8 +1018,8 @@
    "FR": "Normal pour un site, mais le HTTP simple ne devrait servir qu'à rediriger vers HTTPS."
   },
   "Hint": {
-   "EN": "Redirect every request to HTTPS and add Strict-Transport-Security.",
-   "FR": "Redirigez toutes les requêtes vers HTTPS et ajoutez Strict-Transport-Security."
+   "EN": "Redirect every request to HTTPS, and send Strict-Transport-Security in the HTTPS answers.",
+   "FR": "Redirigez toutes les requêtes vers HTTPS, et envoyez Strict-Transport-Security dans les réponses HTTPS."
   }
  },
  {
@@ -1340,8 +1344,8 @@
    "FR": "Mots de passe et messages peuvent circuler en clair."
   },
   "Hint": {
-   "EN": "Offer only POP3S on 995 (or require STARTTLS) and close 110.",
-   "FR": "Ne proposez que POP3S sur 995 (ou exigez STARTTLS) et fermez le 110."
+   "EN": "Offer only POP3S on 995 and close 110; if old clients need 110, refuse any login before STLS.",
+   "FR": "Ne proposez que POP3S sur 995 et fermez le 110 ; si d'anciens clients ont besoin du 110, refusez toute connexion avant STLS."
   }
  },
  {
@@ -1372,8 +1376,8 @@
    "FR": "Mots de passe et messages peuvent circuler en clair."
   },
   "Hint": {
-   "EN": "Offer only IMAPS on 993 (or require STARTTLS) and close 143.",
-   "FR": "Ne proposez que IMAPS sur 993 (ou exigez STARTTLS) et fermez le 143."
+   "EN": "Offer only IMAPS on 993 and close 143; if old clients need 143, refuse any login before STARTTLS.",
+   "FR": "Ne proposez que IMAPS sur 993 et fermez le 143 ; si d'anciens clients ont besoin du 143, refusez toute connexion avant STARTTLS."
   }
  },
  {
@@ -1438,8 +1442,8 @@
    "FR": "Mots de passe et messages peuvent circuler en clair."
   },
   "Hint": {
-   "EN": "Offer only IMAPS on 993 (or require STARTTLS) and close 143.",
-   "FR": "Ne proposez que IMAPS sur 993 (ou exigez STARTTLS) et fermez le 143."
+   "EN": "Offer only IMAPS on 993 and close 143; if old clients need 143, refuse any login before STARTTLS.",
+   "FR": "Ne proposez que IMAPS sur 993 et fermez le 143 ; si d'anciens clients ont besoin du 143, refusez toute connexion avant STARTTLS."
   }
  },
  {
@@ -1469,8 +1473,8 @@
    "FR": "Mots de passe et messages peuvent circuler en clair."
   },
   "Hint": {
-   "EN": "Offer only IMAPS on 993 (or require STARTTLS) and close 143.",
-   "FR": "Ne proposez que IMAPS sur 993 (ou exigez STARTTLS) et fermez le 143."
+   "EN": "Offer only IMAPS on 993 and close 143; if old clients need 143, refuse any login before STARTTLS.",
+   "FR": "Ne proposez que IMAPS sur 993 et fermez le 143 ; si d'anciens clients ont besoin du 143, refusez toute connexion avant STARTTLS."
   }
  },
  {
@@ -1539,8 +1543,8 @@
    "FR": "N'importe qui sur Internet peut essayer des mots de passe, exploiter une faille non corrigée et atteindre directement vos données."
   },
   "Hint": {
-   "EN": "Set bind-address = 127.0.0.1 in my.cnf, or block 3306 at the firewall.",
-   "FR": "Réglez bind-address = 127.0.0.1 dans my.cnf, ou bloquez le 3306 au pare-feu."
+   "EN": "Set bind-address = 127.0.0.1 in my.cnf (and mysqlx-bind-address on MySQL 8, whose X Protocol listens on 33060), or block 3306 and 33060 at the firewall.",
+   "FR": "Réglez bind-address = 127.0.0.1 dans my.cnf (et mysqlx-bind-address pour MySQL 8, dont le protocole X écoute sur 33060), ou bloquez le 3306 et le 33060 au pare-feu."
   }
  },
  {
@@ -1572,8 +1576,8 @@
    "FR": "N'importe qui sur Internet peut essayer des mots de passe, exploiter une faille non corrigée et atteindre directement vos données."
   },
   "Hint": {
-   "EN": "Set bind-address = 127.0.0.1 in my.cnf, or block 3306 at the firewall.",
-   "FR": "Réglez bind-address = 127.0.0.1 dans my.cnf, ou bloquez le 3306 au pare-feu."
+   "EN": "Set bind-address = 127.0.0.1 in my.cnf (and mysqlx-bind-address on MySQL 8, whose X Protocol listens on 33060), or block 3306 and 33060 at the firewall.",
+   "FR": "Réglez bind-address = 127.0.0.1 dans my.cnf (et mysqlx-bind-address pour MySQL 8, dont le protocole X écoute sur 33060), ou bloquez le 3306 et le 33060 au pare-feu."
   }
  },
  {
@@ -1623,7 +1627,9 @@
   "Ports": [
    1433
   ],
-  "UDP": null,
+  "UDP": [
+   1434
+  ],
   "Aliases": [
    "ms-sql-s",
    "mssql"
@@ -1636,8 +1642,8 @@
   "Insecure": false,
   "HTTP": false,
   "What": {
-   "EN": "SQL database.",
-   "FR": "Base de données SQL."
+   "EN": "SQL database (1434/udp tells clients the ports of its named instances).",
+   "FR": "Base de données SQL (1434/udp indique aux clients les ports de ses instances nommées)."
   },
   "Why": {
    "EN": "Anyone on the internet can try passwords against it, use any unpatched flaw, and reach your data directly.",
@@ -1709,8 +1715,8 @@
    "FR": "Base de données orientée documents."
   },
   "Why": {
-   "EN": "Thousands of exposed MongoDB servers have been emptied and held for ransom; old versions had no authentication by default.",
-   "FR": "Des milliers de MongoDB exposés ont été vidés puis rançonnés ; les anciennes versions n'avaient aucune authentification par défaut."
+   "EN": "Thousands of exposed MongoDB servers have been emptied and held for ransom; access control stays off until you turn it on.",
+   "FR": "Des milliers de MongoDB exposés ont été vidés puis rançonnés ; le contrôle d'accès reste désactivé tant que vous ne l'activez pas."
   },
   "Hint": {
    "EN": "Set net.bindIp to 127.0.0.1 (or the private address) and enable security.authorization.",
@@ -1747,8 +1753,8 @@
    "FR": "Base de données et cache en mémoire."
   },
   "Why": {
-   "EN": "Redis often has no password; anyone who reaches it can read your data and, through its configuration commands, run code on the server.",
-   "FR": "Redis n'a souvent pas de mot de passe ; quiconque l'atteint peut lire vos données et, via ses commandes de configuration, exécuter du code sur le serveur."
+   "EN": "Redis has no password until you set one; once it accepts other machines, anyone who reaches it can read or erase your data, and exposed servers have been taken over through its configuration commands.",
+   "FR": "Redis n'a pas de mot de passe tant que vous n'en réglez pas ; dès qu'il accepte d'autres machines, quiconque l'atteint peut lire ou effacer vos données, et des serveurs exposés ont été pris en main par ses commandes de configuration."
   },
   "Hint": {
    "EN": "In redis.conf set bind 127.0.0.1 ::1, protected-mode yes, and a requirepass (or ACL users).",
@@ -1785,8 +1791,8 @@
    "FR": "Cache en mémoire."
   },
   "Why": {
-   "EN": "Memcached has no authentication; anyone can read the cache, and exposed servers were used for record-size amplification attacks.",
-   "FR": "Memcached n'a pas d'authentification ; n'importe qui peut lire le cache, et des serveurs exposés ont servi à des attaques par amplification record."
+   "EN": "Memcached has no authentication by default; anyone can read the cache, and exposed servers were used for record-size amplification attacks.",
+   "FR": "Memcached n'a pas d'authentification par défaut ; n'importe qui peut lire le cache, et des serveurs exposés ont servi à des attaques par amplification record."
   },
   "Hint": {
    "EN": "Start it with -l 127.0.0.1 -U 0 (listen locally, UDP off).",
@@ -1825,8 +1831,8 @@
    "FR": "Des Elasticsearch exposés sont à l'origine de nombreuses fuites massives ; avant la version 8, la sécurité est désactivée par défaut."
   },
   "Hint": {
-   "EN": "Set network.host to a private address and keep xpack.security.enabled: true.",
-   "FR": "Réglez network.host sur une adresse privée et gardez xpack.security.enabled: true."
+   "EN": "Set network.host and http.host to a private address (the automatic setup writes http.host: 0.0.0.0) and keep xpack.security.enabled: true.",
+   "FR": "Réglez network.host et http.host sur une adresse privée (la configuration automatique écrit http.host: 0.0.0.0) et gardez xpack.security.enabled: true."
   }
  },
  {
@@ -1886,12 +1892,12 @@
    "FR": "Base de données distribuée."
   },
   "Why": {
-   "EN": "Anyone on the internet can try passwords against it, use any unpatched flaw, and reach your data directly.",
-   "FR": "N'importe qui sur Internet peut essayer des mots de passe, exploiter une faille non corrigée et atteindre directement vos données."
+   "EN": "Cassandra asks for no password by default (AllowAllAuthenticator); anyone who reaches it can read and change your data.",
+   "FR": "Cassandra ne demande aucun mot de passe par défaut (AllowAllAuthenticator) ; quiconque l'atteint peut lire et modifier vos données."
   },
   "Hint": {
-   "EN": "Applications on the same machine or network reach it without the internet; for remote administration use an SSH tunnel or a VPN.",
-   "FR": "Les applications de la même machine ou du même réseau y accèdent sans passer par Internet ; pour l'administrer à distance, utilisez un tunnel SSH ou un VPN."
+   "EN": "Turn on PasswordAuthenticator and CassandraAuthorizer in cassandra.yaml, and open 7000 only between the nodes.",
+   "FR": "Activez PasswordAuthenticator et CassandraAuthorizer dans cassandra.yaml, et n'ouvrez le 7000 qu'entre les nœuds."
   }
  },
  {
@@ -1903,7 +1909,8 @@
   "Exposure": "private",
   "Risk": "high",
   "Ports": [
-   8086
+   8086,
+   8181
   ],
   "UDP": null,
   "Aliases": null,
@@ -1914,8 +1921,8 @@
   "Insecure": false,
   "HTTP": true,
   "What": {
-   "EN": "Time-series database.",
-   "FR": "Base de données de séries temporelles."
+   "EN": "Time-series database (8181 since version 3).",
+   "FR": "Base de données de séries temporelles (8181 depuis la version 3)."
   },
   "Why": {
    "EN": "Anyone on the internet can try passwords against it, use any unpatched flaw, and reach your data directly.",
@@ -2019,8 +2026,8 @@
    "FR": "Courtier de messages (AMQP) et son interface de gestion."
   },
   "Why": {
-   "EN": "Message brokers often accept connections without authentication by default; anyone could read or inject messages.",
-   "FR": "Les courtiers de messages acceptent souvent des connexions sans authentification par défaut ; n'importe qui pourrait lire ou injecter des messages."
+   "EN": "Anyone on the internet can try passwords against it; one account is enough to read or inject messages, and the management page shows everything.",
+   "FR": "N'importe qui sur Internet peut essayer des mots de passe ; un seul compte suffit pour lire ou injecter des messages, et la page de gestion montre tout."
   },
   "Hint": {
    "EN": "Delete or restrict the default guest user and listen on private addresses only.",
@@ -2079,12 +2086,12 @@
    "FR": "Service de coordination utilisé par Kafka et d'autres clusters."
   },
   "Why": {
-   "EN": "Message brokers often accept connections without authentication by default; anyone could read or inject messages.",
-   "FR": "Les courtiers de messages acceptent souvent des connexions sans authentification par défaut ; n'importe qui pourrait lire ou injecter des messages."
+   "EN": "Without access rules on its nodes, anyone who reaches it can read or change the data your clusters coordinate with, and break them.",
+   "FR": "Sans règles d'accès sur ses nœuds, quiconque l'atteint peut lire ou modifier les données qui coordonnent vos clusters, et les casser."
   },
   "Hint": {
-   "EN": "",
-   "FR": ""
+   "EN": "Open 2181 only to the machines that use it, and 2888 and 3888 only between the ZooKeeper servers.",
+   "FR": "N'ouvrez le 2181 qu'aux machines qui s'en servent, et les 2888 et 3888 qu'entre les serveurs ZooKeeper."
   }
  },
  {
@@ -2242,8 +2249,8 @@
    "FR": "Même avec TLS, un certificat client donne les droits root sur la machine ; cette API ne doit pas faire face à Internet."
   },
   "Hint": {
-   "EN": "Remove -H tcp://0.0.0.0:2375 from the daemon options; use the local socket, or TLS with client certificates on 2376.",
-   "FR": "Retirez -H tcp://0.0.0.0:2375 des options du démon ; utilisez le socket local, ou TLS avec certificats clients sur le 2376."
+   "EN": "Remove the TCP listener and use SSH instead (docker context create --docker host=ssh://user@server); if you must keep it, require client certificates (--tlsverify) and allow only the machines that need it.",
+   "FR": "Retirez l'écoute TCP et passez par SSH (docker context create --docker host=ssh://utilisateur@serveur) ; s'il faut la garder, exigez des certificats clients (--tlsverify) et n'autorisez que les machines concernées."
   }
  },
  {
@@ -2335,12 +2342,12 @@
    "FR": "API kubelet en lecture seule, sans authentification."
   },
   "Why": {
-   "EN": "This is the control plane of your containers or cluster; access to it usually means control of every workload.",
-   "FR": "C'est le cœur de commande de vos conteneurs ou de votre cluster ; y accéder revient généralement à contrôler toutes les applications."
+   "EN": "Without any login, it shows the pods of the node, their settings and their images; it does not let anyone run commands.",
+   "FR": "Sans aucune authentification, elle montre les pods du nœud, leurs réglages et leurs images ; elle ne permet pas d'exécuter des commandes."
   },
   "Hint": {
-   "EN": "Cluster ports only need to be reachable between nodes; restrict them to the node addresses or the private network.",
-   "FR": "Les ports du cluster n'ont besoin d'être joignables qu'entre les nœuds ; limitez-les aux adresses des nœuds ou au réseau privé."
+   "EN": "Turn it off: readOnlyPort: 0 in the kubelet configuration.",
+   "FR": "Désactivez-la : readOnlyPort à 0 dans la configuration du kubelet."
   }
  },
  {
@@ -2372,8 +2379,8 @@
    "FR": "Lire etcd donne tous les secrets du cluster ; y écrire en donne le contrôle total."
   },
   "Hint": {
-   "EN": "Cluster ports only need to be reachable between nodes; restrict them to the node addresses or the private network.",
-   "FR": "Les ports du cluster n'ont besoin d'être joignables qu'entre les nœuds ; limitez-les aux adresses des nœuds ou au réseau privé."
+   "EN": "Open 2379 only to the API servers and 2380 only between the etcd members, with client certificates on both.",
+   "FR": "N'ouvrez le 2379 qu'aux serveurs d'API et le 2380 qu'entre les membres etcd, avec des certificats clients sur les deux."
   }
  },
  {
@@ -2399,12 +2406,12 @@
    "FR": "Composants internes du plan de contrôle Kubernetes."
   },
   "Why": {
-   "EN": "This is the control plane of your containers or cluster; access to it usually means control of every workload.",
-   "FR": "C'est le cœur de commande de vos conteneurs ou de votre cluster ; y accéder revient généralement à contrôler toutes les applications."
+   "EN": "They answer over TLS with a login, but nobody outside the cluster has a reason to reach them.",
+   "FR": "Ils répondent en TLS avec authentification, mais personne hors du cluster n'a de raison de les joindre."
   },
   "Hint": {
-   "EN": "Cluster ports only need to be reachable between nodes; restrict them to the node addresses or the private network.",
-   "FR": "Les ports du cluster n'ont besoin d'être joignables qu'entre les nœuds ; limitez-les aux adresses des nœuds ou au réseau privé."
+   "EN": "Keep them on the loopback address (--bind-address=127.0.0.1), or open them only to the monitoring server that reads their metrics.",
+   "FR": "Gardez-les sur l'adresse de bouclage (--bind-address=127.0.0.1), ou ne les ouvrez qu'au serveur de supervision qui lit leurs métriques."
   }
  },
  {
@@ -2429,12 +2436,12 @@
    "FR": "Point de contrôle de santé de kube-proxy."
   },
   "Why": {
-   "EN": "This is the control plane of your containers or cluster; access to it usually means control of every workload.",
-   "FR": "C'est le cœur de commande de vos conteneurs ou de votre cluster ; y accéder revient généralement à contrôler toutes les applications."
+   "EN": "It only says whether kube-proxy is healthy, but it tells outsiders that a Kubernetes node is there.",
+   "FR": "Il dit seulement si kube-proxy va bien, mais il apprend à des inconnus qu'un nœud Kubernetes est là."
   },
   "Hint": {
-   "EN": "Cluster ports only need to be reachable between nodes; restrict them to the node addresses or the private network.",
-   "FR": "Les ports du cluster n'ont besoin d'être joignables qu'entre les nœuds ; limitez-les aux adresses des nœuds ou au réseau privé."
+   "EN": "Open it only to the load balancer that checks the nodes, if there is one.",
+   "FR": "Ne l'ouvrez qu'au répartiteur de charge qui vérifie les nœuds, s'il y en a un."
   }
  },
  {
@@ -2459,8 +2466,8 @@
    "FR": "Miroir de registre d'images en pair à pair utilisé par k3s."
   },
   "Why": {
-   "EN": "It lets outsiders pull the container images cached on your nodes, which may contain private code.",
-   "FR": "Il permet à des inconnus de télécharger les images de conteneurs en cache sur vos nœuds, qui peuvent contenir du code privé."
+   "EN": "The nodes use it to find the images the others hold; it belongs between the nodes of the cluster, and nowhere else.",
+   "FR": "Les nœuds s'en servent pour trouver les images que les autres possèdent ; il a sa place entre les nœuds du cluster, et nulle part ailleurs."
   },
   "Hint": {
    "EN": "Cluster ports only need to be reachable between nodes; restrict them to the node addresses or the private network.",
@@ -2512,7 +2519,11 @@
    8300,
    8301
   ],
-  "UDP": null,
+  "UDP": [
+   8301,
+   8302,
+   8600
+  ],
   "Aliases": null,
   "Products": null,
   "Banners": null,
@@ -2523,8 +2534,8 @@
    "FR": "Découverte de services et configuration."
   },
   "Why": {
-   "EN": "Without ACLs, Consul's API can register checks that run commands on the agents.",
-   "FR": "Sans ACL, l'API de Consul peut enregistrer des contrôles qui exécutent des commandes sur les agents."
+   "EN": "Without ACLs, anyone who reaches Consul's API reads and changes your services and settings, and where script checks are enabled, runs commands on the agents.",
+   "FR": "Sans ACL, quiconque atteint l'API de Consul lit et modifie vos services et vos réglages et, là où les contrôles par script sont activés, exécute des commandes sur les agents."
   },
   "Hint": {
    "EN": "Cluster ports only need to be reachable between nodes; restrict them to the node addresses or the private network.",
@@ -2557,8 +2568,8 @@
    "FR": "Vault est conçu pour être joint en TLS, mais limiter qui peut l'atteindre réduit la surface d'attaque sur vos secrets."
   },
   "Hint": {
-   "EN": "",
-   "FR": ""
+   "EN": "Keep the API on TLS and open 8201 only between the Vault servers.",
+   "FR": "Gardez l'API en TLS et n'ouvrez le 8201 qu'entre les serveurs Vault."
   }
  },
  {
@@ -2579,8 +2590,8 @@
   "Insecure": false,
   "HTTP": true,
   "What": {
-   "EN": "Workload orchestrator.",
-   "FR": "Orchestrateur de charges de travail."
+   "EN": "Workload orchestrator (API and web page on 4646; 4647 and 4648 between its servers).",
+   "FR": "Orchestrateur de charges de travail (API et page web sur 4646 ; 4647 et 4648 entre ses serveurs)."
   },
   "Why": {
    "EN": "This is the control plane of your containers or cluster; access to it usually means control of every workload.",
@@ -2831,8 +2842,8 @@
    "FR": "Gestion hors bande du serveur (iDRAC, iLO, BMC)."
   },
   "Why": {
-   "EN": "IPMI leaks password hashes by design (RAKP) and gives full control of the hardware, even when the server is off.",
-   "FR": "IPMI divulgue des empreintes de mots de passe par conception (RAKP) et donne le contrôle total du matériel, même serveur éteint."
+   "EN": "IPMI hands anyone the material to guess its passwords offline, by design (RAKP), and gives full control of the hardware, even when the server is off.",
+   "FR": "IPMI fournit à n'importe qui, par conception (RAKP), de quoi deviner ses mots de passe hors ligne, et donne le contrôle total du matériel, même serveur éteint."
   },
   "Hint": {
    "EN": "Put management interfaces on a separate network that is never routed to the internet.",
@@ -3236,8 +3247,8 @@
   "Insecure": false,
   "HTTP": true,
   "What": {
-   "EN": "S3-compatible object storage console.",
-   "FR": "Console du stockage d'objets compatible S3."
+   "EN": "Web console of the S3-compatible object storage (its API usually answers on 9000).",
+   "FR": "Console web du stockage d'objets compatible S3 (son API répond d'habitude sur le 9000)."
   },
   "Why": {
    "EN": "An administration interface on the internet gets constant password-guessing, and one flaw in it gives control of the server.",
@@ -3804,8 +3815,8 @@
    "FR": "Les navigateurs des joueurs s'y connectent pour la console et les fichiers, il est donc normalement public ; servez-le en TLS."
   },
   "Hint": {
-   "EN": "Redirect every request to HTTPS and add Strict-Transport-Security.",
-   "FR": "Redirigez toutes les requêtes vers HTTPS et ajoutez Strict-Transport-Security."
+   "EN": "Give Wings a certificate (the ssl section of its config.yml), so that browsers reach its consoles over HTTPS and secure WebSockets from the start.",
+   "FR": "Donnez un certificat à Wings (la section ssl de son config.yml), pour que les navigateurs joignent ses consoles en HTTPS et en WebSocket sécurisé dès le départ."
   }
  },
  {
@@ -3830,12 +3841,12 @@
    "FR": "Accès SFTP aux fichiers des serveurs de jeu, fourni par Pterodactyl Wings."
   },
   "Why": {
-   "EN": "SSH on the internet is fine when well configured, but it is probed by password-guessing bots all day long.",
-   "FR": "SSH sur Internet est acceptable s'il est bien configuré, mais des robots y essaient des mots de passe en permanence."
+   "EN": "Its accounts are those of the panel: whoever guesses a panel password reads and changes the files of that user's servers.",
+   "FR": "Ses comptes sont ceux du panneau : quiconque devine un mot de passe du panneau lit et modifie les fichiers des serveurs de cet utilisateur."
   },
   "Hint": {
-   "EN": "Allow only key-based login (PasswordAuthentication no), disable root login, and if you can, allow only known addresses.",
-   "FR": "N'autorisez que la connexion par clé (PasswordAuthentication no), interdisez root, et si possible n'acceptez que des adresses connues."
+   "EN": "It is not the machine's SSH, and sshd_config does not apply to it: require strong panel passwords or SSH keys added in the panel, and limit the port to known addresses if you can.",
+   "FR": "Ce n'est pas le SSH de la machine, et sshd_config ne s'y applique pas : exigez des mots de passe solides ou des clés SSH ajoutées dans le panneau, et limitez si possible le port à des adresses connues."
   }
  },
  {
@@ -3860,8 +3871,8 @@
    "FR": "Protocole de contrôle industriel (automates, capteurs)."
   },
   "Why": {
-   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
-   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+   "EN": "Most industrial protocols do not check who is asking; anyone who reaches the port can often read or change the state of physical equipment.",
+   "FR": "La plupart des protocoles industriels ne vérifient pas qui demande ; quiconque atteint le port peut souvent lire ou modifier l'état d'équipements physiques."
   },
   "Hint": {
    "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
@@ -3890,8 +3901,8 @@
    "FR": "Protocole des automates Siemens."
   },
   "Why": {
-   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
-   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+   "EN": "Most industrial protocols do not check who is asking; anyone who reaches the port can often read or change the state of physical equipment.",
+   "FR": "La plupart des protocoles industriels ne vérifient pas qui demande ; quiconque atteint le port peut souvent lire ou modifier l'état d'équipements physiques."
   },
   "Hint": {
    "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
@@ -3906,9 +3917,7 @@
   "Protocol": "bacnet",
   "Exposure": "private",
   "Risk": "critical",
-  "Ports": [
-   47808
-  ],
+  "Ports": null,
   "UDP": [
    47808
   ],
@@ -3922,8 +3931,8 @@
    "FR": "Protocole de gestion technique du bâtiment (chauffage, ventilation, accès)."
   },
   "Why": {
-   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
-   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+   "EN": "Most industrial protocols do not check who is asking; anyone who reaches the port can often read or change the state of physical equipment.",
+   "FR": "La plupart des protocoles industriels ne vérifient pas qui demande ; quiconque atteint le port peut souvent lire ou modifier l'état d'équipements physiques."
   },
   "Hint": {
    "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
@@ -3941,7 +3950,9 @@
   "Ports": [
    20000
   ],
-  "UDP": null,
+  "UDP": [
+   20000
+  ],
   "Aliases": null,
   "Products": null,
   "Banners": null,
@@ -3952,8 +3963,8 @@
    "FR": "Protocole SCADA des réseaux d'énergie et d'eau."
   },
   "Why": {
-   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
-   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+   "EN": "Most industrial protocols do not check who is asking; anyone who reaches the port can often read or change the state of physical equipment.",
+   "FR": "La plupart des protocoles industriels ne vérifient pas qui demande ; quiconque atteint le port peut souvent lire ou modifier l'état d'équipements physiques."
   },
   "Hint": {
    "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
@@ -3982,8 +3993,8 @@
    "FR": "Protocole de téléconduite des réseaux électriques."
   },
   "Why": {
-   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
-   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+   "EN": "Most industrial protocols do not check who is asking; anyone who reaches the port can often read or change the state of physical equipment.",
+   "FR": "La plupart des protocoles industriels ne vérifient pas qui demande ; quiconque atteint le port peut souvent lire ou modifier l'état d'équipements physiques."
   },
   "Hint": {
    "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
@@ -4002,7 +4013,10 @@
    44818,
    2222
   ],
-  "UDP": null,
+  "UDP": [
+   44818,
+   2222
+  ],
   "Aliases": null,
   "Products": null,
   "Banners": null,
@@ -4013,8 +4027,8 @@
    "FR": "Protocole industriel des équipements Rockwell / Allen-Bradley."
   },
   "Why": {
-   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
-   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+   "EN": "Most industrial protocols do not check who is asking; anyone who reaches the port can often read or change the state of physical equipment.",
+   "FR": "La plupart des protocoles industriels ne vérifient pas qui demande ; quiconque atteint le port peut souvent lire ou modifier l'état d'équipements physiques."
   },
   "Hint": {
    "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
@@ -4043,8 +4057,8 @@
    "FR": "Échange de données industrielles ; la sécurité existe mais est souvent désactivée."
   },
   "Why": {
-   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
-   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+   "EN": "Most industrial protocols do not check who is asking; anyone who reaches the port can often read or change the state of physical equipment.",
+   "FR": "La plupart des protocoles industriels ne vérifient pas qui demande ; quiconque atteint le port peut souvent lire ou modifier l'état d'équipements physiques."
   },
   "Hint": {
    "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
@@ -4074,8 +4088,8 @@
    "FR": "Gestion de bâtiment Tridium Niagara."
   },
   "Why": {
-   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
-   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+   "EN": "Most industrial protocols do not check who is asking; anyone who reaches the port can often read or change the state of physical equipment.",
+   "FR": "La plupart des protocoles industriels ne vérifient pas qui demande ; quiconque atteint le port peut souvent lire ou modifier l'état d'équipements physiques."
   },
   "Hint": {
    "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
@@ -4091,21 +4105,24 @@
   "Exposure": "private",
   "Risk": "critical",
   "Ports": [
-   2455
+   2455,
+   11740
   ],
-  "UDP": null,
+  "UDP": [
+   1740
+  ],
   "Aliases": null,
   "Products": null,
   "Banners": null,
   "Insecure": true,
   "HTTP": false,
   "What": {
-   "EN": "PLC runtime protocol.",
-   "FR": "Protocole du moteur d'exécution d'automates."
+   "EN": "PLC runtime protocol (2455 for version 2, 11740 and 1740/udp for version 3, 1217 for its gateway).",
+   "FR": "Protocole du moteur d'exécution d'automates (2455 pour la version 2, 11740 et 1740/udp pour la version 3, 1217 pour sa passerelle)."
   },
   "Why": {
-   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
-   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+   "EN": "Most industrial protocols do not check who is asking; anyone who reaches the port can often read or change the state of physical equipment.",
+   "FR": "La plupart des protocoles industriels ne vérifient pas qui demande ; quiconque atteint le port peut souvent lire ou modifier l'état d'équipements physiques."
   },
   "Hint": {
    "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
@@ -4123,7 +4140,9 @@
   "Ports": [
    9600
   ],
-  "UDP": null,
+  "UDP": [
+   9600
+  ],
   "Aliases": null,
   "Products": null,
   "Banners": null,
@@ -4134,8 +4153,8 @@
    "FR": "Protocole des automates OMRON."
   },
   "Why": {
-   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
-   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+   "EN": "Most industrial protocols do not check who is asking; anyone who reaches the port can often read or change the state of physical equipment.",
+   "FR": "La plupart des protocoles industriels ne vérifient pas qui demande ; quiconque atteint le port peut souvent lire ou modifier l'état d'équipements physiques."
   },
   "Hint": {
    "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
@@ -4154,7 +4173,11 @@
    34962,
    34964
   ],
-  "UDP": null,
+  "UDP": [
+   34964,
+   34962,
+   34963
+  ],
   "Aliases": null,
   "Products": null,
   "Banners": null,
@@ -4165,8 +4188,8 @@
    "FR": "Protocole Ethernet industriel."
   },
   "Why": {
-   "EN": "Industrial protocols have no authentication; anyone who reaches the port can read or change the state of physical equipment.",
-   "FR": "Les protocoles industriels n'ont pas d'authentification ; quiconque atteint le port peut lire ou modifier l'état d'équipements physiques."
+   "EN": "Most industrial protocols do not check who is asking; anyone who reaches the port can often read or change the state of physical equipment.",
+   "FR": "La plupart des protocoles industriels ne vérifient pas qui demande ; quiconque atteint le port peut souvent lire ou modifier l'état d'équipements physiques."
   },
   "Hint": {
    "EN": "Keep control networks isolated from the internet; remote access goes through a VPN and a monitored jump host.",
@@ -4330,8 +4353,8 @@
    "FR": "Elle contient les documents que vos applications d'IA consultent, en texte et en vecteurs : sans clé, quiconque la joint peut les lire, les modifier ou les effacer."
   },
   "Hint": {
-   "EN": "Set an API key (QDRANT__SERVICE__API_KEY, plus a read-only key if you need one) and keep 6333 and 6334 behind a firewall; the key travels in clear text unless TLS is on.",
-   "FR": "Définissez une clé d'API (QDRANT__SERVICE__API_KEY, et une clé en lecture seule si besoin) et gardez 6333 et 6334 derrière un pare-feu ; la clé circule en clair tant que TLS n'est pas activé."
+   "EN": "Set an API key (QDRANT__SERVICE__API_KEY, plus a read-only key if you need one), keep 6333 and 6334 behind a firewall, and 6335 between the nodes of a cluster only; the key travels in clear text unless TLS is on.",
+   "FR": "Définissez une clé d'API (QDRANT__SERVICE__API_KEY, et une clé en lecture seule si besoin), gardez 6333 et 6334 derrière un pare-feu, et 6335 entre les seuls nœuds d'un cluster ; la clé circule en clair tant que TLS n'est pas activé."
   }
  },
  {

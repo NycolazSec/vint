@@ -5,7 +5,7 @@
     "linux|debian|ubuntu|raspberry|server|serveur",
     "route*|across|forward*|travers*|other side|autre cote|each other|entre eux|entre les deux|relier|between"
   ],
-  "unless": "default route*|route* par defaut|metric*|internet connection*|wan|vpn|docker|container*|conteneur*|which one|laquelle|bridge*|bond*",
+  "unless": "default route*|route* par defaut|metric*|internet connection*|wan|vpn|docker|container*|conteneur*|which one|laquelle|bridge*|bond*|ipv6",
   "examples": {
     "EN": [
       "my Debian box with two network cards can ping both networks, the machines have a route through it but cannot ping across, what am I forgetting?"
