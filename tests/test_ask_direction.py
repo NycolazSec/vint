@@ -30,7 +30,25 @@ ufw allow 10.0.0.5 access to ssh and https for 10.0.0.6
 ufw for 10.0.0.5 open ssh and for 10.0.0.6 open https
 ufw ouvre ssh seulemment depuis 10.0.0.5
 ufw bloque les ports 1 à 20 en tcp
-ufw allow ssh only from my IP and 10.0.0.5""".splitlines()
+ufw allow ssh only from my IP and 10.0.0.5
+ufw only allow me to access mysql
+don't enable ufw
+enable ufw with no ssh access
+enable ufw with ssh except from 10.1.2.3
+enable ufw with only 51820/udp
+ufw allow mysql on 10.1.2.4 only from 10.1.2.3
+ufw open 5355/tcp for 10.1.2.3 and 5355/udp for 10.1.2.4
+ufw block 10.1.2.3-10.1.2.9
+ufw ouvre juste https pour tout le monde et ne change rien d'autre
+ufw open mysql for 10.1.2.3 and close that port for 10.1.2.4
+ufw block mysql from 10.1.2.3, allow everyone else on that port
+ufw no longer allow mysql from outside
+ufw autorise ssh mais jamais https
+ufw only allow 10.1.2.3 access to http and make https public
+ufw open 8080/tcp but block udp on that port
+ufw allow ports 8000..8010 tcp
+ufw please just open https for everyone
+autorise ssh depuis mon pc avec ufw""".splitlines()
 
 
 @pytest.mark.parametrize("q", ASKED)
@@ -57,6 +75,22 @@ DONE = [
     ("ufw open https and don't allow ssh", ["allow 443/tcp", "deny 22/tcp"], ["deny 443"]),
     ("ufw autoriser redis uniquement sur cette machine", None, ["allow 6379"]),
     ("ouvre 443 depuis l'extérieur avec ufw", ["allow 443/tcp"], ["deny"]),
+    ("ufw let no one access redis", ["deny 6379/tcp"], ["allow"]),
+    ("ufw ne laisse rien passer sur le port 6379", ["deny 6379/tcp"], ["allow"]),
+    ("ufw block mysql and no longer block https", ["deny 3306/tcp", "allow 443/tcp"], ["allow 3306"]),
+    ("ufw allow https and stop allowing mysql", ["allow 443/tcp", "deny 3306/tcp"], ["deny 443"]),
+    ("ufw réserve ssh au LAN 10.1.2.0/24", ["allow from 10.1.2.0/24 to any port 22"], ["port 10 "]),
+    ("ufw bonjour tu peux ouvrir https stp", ["allow 443/tcp"], ["5353"]),
+    ("ufw bonjour ferme le port 3306 stp", ["deny 3306/tcp"], ["3306/udp"]),
+    ("iptables allow ssh from 10.1.2.3 and no one else", ["-p tcp --dport 22 -j DROP", "-s 10.1.2.3 --dport 22 -j ACCEPT"], []),
+    ("iptables n'autorise ssh qu'à 10.1.2.3", ["-p tcp --dport 22 -j DROP", "-s 10.1.2.3 --dport 22 -j ACCEPT"], []),
+    ("ufw allow https and nothing else", ["default deny incoming", "allow 443/tcp"], []),
+    ("ufw ferme mysql pour tous sauf 10.1.2.3", ["allow from 10.1.2.3 to any port 3306", "delete allow 3306/tcp"], ["default deny"]),
+    ("ufw autorise seulement tcp sur le port 443, bloque udp sur le port 443", ["allow 443/tcp", "deny 443/udp"], ["default deny"]),
+    ("ufw allow tcp 8080 and udp 8080", ["allow 8080/tcp", "allow 8080/udp"], []),
+    ("ufw ouvre le port tcp 8080 et 9001 en udp", ["allow 8080/tcp", "allow 9001/udp"], ["9001/tcp", "8080/udp"]),
+    ("enable ufw without locking me out of ssh", ["default deny incoming", "allow 22/tcp"], []),
+    ("ufw rule for my server: open 80 and 443", ["allow 80/tcp", "allow 443/tcp"], ["deny"]),
     ("ufw allow ssh from 10.0.0.5 and 10.0.0.6, block everyone else", ["allow from 10.0.0.5 to any port 22", "allow from 10.0.0.6 to any port 22", "delete allow 22/tcp"], ["default deny"])]
 
 
