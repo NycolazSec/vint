@@ -1,0 +1,28 @@
+{
+  "id": "loopback",
+  "says": [
+    "loopback",
+    "localhost",
+    "loopback address",
+    "adresse de bouclage",
+    "boucle locale",
+    "127.0.0.1"
+  ],
+  "name": {
+    "EN": "Loopback (localhost)",
+    "FR": "Boucle locale (localhost)"
+  },
+  "what": {
+    "EN": "The address a machine uses to talk to itself. Nothing sent to it leaves the machine, so a service that listens only there cannot be reached from the network.",
+    "FR": "L'adresse avec laquelle une machine se parle à elle-même. Rien de ce qu'on lui envoie ne sort de la machine : un service qui n'écoute que là n'est pas joignable depuis le réseau."
+  },
+  "example": {
+    "EN": "`127.0.0.1` in IPv4, `::1` in IPv6. A database used by the same machine only should listen there.",
+    "FR": "`127.0.0.1` en IPv4, `::1` en IPv6. Une base de données qui ne sert qu'à la machine devrait écouter là."
+  },
+  "confused": {
+    "EN": "`0.0.0.0`: a service that listens there answers on every IPv4 address of the machine.",
+    "FR": "`0.0.0.0` : un service qui écoute là répond sur toutes les adresses IPv4 de la machine."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc1122"
+}

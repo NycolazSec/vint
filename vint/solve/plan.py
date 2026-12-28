@@ -45,13 +45,25 @@ def _lines(raw):
     return [words_to_digits(x) for x in raw.replace("\u00a0", " ").replace("\u202f", " ").split("\n")]
 
 
+ONE = (r"(?:imprimante|printer|routeur|router|passerelle|gateway|serveur|server|switch|commutateur|nas|camera|caméra|borne|point d'accès|point d'acces|access point|pare-feu|firewall|téléphone|telephone|phone|box|scanner|tv|télé|console"
+       r"|raspberry|poste|pc|ordinateur|computer|laptop|machine|copieur|photocopieuse|vidéoprojecteur|projector)")
+
+
+def _singles(sent):
+    """"30 postes avec une imprimante et un routeur": the ones written as an article are counted too, beside a number."""
+    if not re.search(r"(?<![\w.,/%-])\d+\s+[a-zA-ZÀ-ÿ]", sent):
+        return sent
+    sent = re.sub(rf"\b(for|pour|with|avec|of|have|got|need|ai|avons|a|besoin d')\s*(?:une?|an?|one)\s+(?=(?:\w+ )?{ONE}\s*(?:,|\bet\b|\band\b|\+))", r"\1 1 ", sent, flags=re.I)
+    return re.sub(rf"(?<=[\w,+])(\s*(?:,|\+|\bet\b|\band\b|\bavec\b|\bwith\b|\bplus\b)\s*(?:aussi |also )?)(?:une?|an?|one|the|la|le)\s+(?=(?:\w+ )?{ONE}\b)", r"\g<1>1 ", sent, flags=re.I)
+
+
 def inventory(raw):
     """The counted devices: [(count, name, line index)], from list lines, else from one sentence of prose."""
     items, lines = [], _lines(raw)
     for i, line in enumerate(lines):
         if not re.match(MARK, line):
             continue
-        body = re.sub(MARK, "", line).strip()
+        body = re.sub(r"\s+", " ", re.sub(MARK, "", line)).strip()  # one space: the names below may hold some, and a long run could be shared out in too many ways
         m = re.match(rf"^(\d+)\s*(?:x|×)?\s+([^\d:;=?]{{2,60}}?)\s*[.;,]?$", body, re.I) or None
         if m and not re.match(NOT_DEVICE, fold(m.group(2))):
             items.append((int(m.group(1)), m.group(2).strip(), i))
@@ -64,10 +76,11 @@ def inventory(raw):
     # prose: "nous avons 40 postes, 5 imprimantes et 3 serveurs"
     for i, line in enumerate(lines):
         for sent in re.split(r"(?<=[.!?;])\s+", line):
+            sent = _singles(sent)
             found = [(int(m.group(1)), m.group(2), i) for m in re.finditer(
-                r"(?<![\w.,/%-])(\d+)\s+((?:[a-zA-ZÀ-ÿ][\w'’-]*)(?:\s+(?!et\b|and\b|de plus\b|en plus\b)[a-zA-ZÀ-ÿ][\w'’-]*){0,2}?)(?=\s*(?:,|\bet\b|\band\b|\+|\.|;|:|$))", sent)
+                r"(?<![\w.,/%-])(\d+)\s+((?:[a-zA-ZÀ-ÿ][\w'’-]*)(?:\s+(?!et\b|and\b|de plus\b|en plus\b)[a-zA-ZÀ-ÿ][\w'’-]*){0,2}?)(?=\s*(?:,|\bet\b|\band\b|\bavec\b|\bwith\b|\bplus\b|\+|\.|;|:|\?|!|$))", sent)
                 if not re.match(NOT_DEVICE, fold(m.group(2)))]
-            if len(found) >= 2 and re.search(r"\s(?:et|and|\+)\s", sent):
+            if len(found) >= 2 and re.search(r"\s(?:et|and|\+|avec|with|plus)\s", sent):
                 return [(n, w, None) for n, w, _ in found]  # the line may hold the question too: not set aside
     return []
 
@@ -227,6 +240,10 @@ def answer(question, lang):
             out.append(f"{label} : **{fmt(u - base, lang)}** ({fmt(u, lang)} − {fmt(base, lang)})." if fr else f"{label}: **{fmt(u - base, lang)}** ({fmt(u, lang)} − {fmt(base, lang)}).")
     if not out:
         return None
+    if len(items) > 1 and "mask" in kinds and "prefix" not in kinds and "now" not in kinds and p < 30:  # what the mask is for: the count, and why not a smaller block
+        less = 2 ** (31 - p) - 2
+        out.append(t(f"Pour {fmt(base, lang)} adresses ({sizes}{' + ' + fmt(base - now, lang) if base > now else ''}) : un /{p + 1} n'en offrirait que {fmt(less, lang)}.",
+                     f"For {fmt(base, lang)} addresses ({sizes}{' + ' + fmt(base - now, lang) if base > now else ''}): a /{p + 1} would only give {fmt(less, lang)}."))
     used = [F(n) for n, _, _ in items] + ([F(g[1])] if g else []) + ([F(extra)] if extra else [])
     return S("subnet", lang, *out, value=p, method="ipaddress", checked="recomputed on the block (ipaddress)",
              data={"devices": now, "future": future, "reserved": extra, "prefix": p, "asked": kinds, "used": used})

@@ -16,7 +16,7 @@ PLAIN = set("""
 alors apres avant bah beaucoup enormement infiniment ben bref ca car chaque chose choses cela ci clairement coup deja depuis dernier derniere dis donc droit euh faudrait faut fin genre gens grace gros grosse guere hein ici idee jamais jour jours juste
 meme moment moyen nouveau nouvelle oh ok ouais oui parce peu petit petite pense penses pourtant pres presque probleme propos quand quasi quelque quelques quoi rapport reel reelle sais sait savoir semaine sens seul sinon soir
 soucis sujet sympa tant tard tel telle temps tete tiens tot toujours tres trop truc trucs vais vas venir vois voit vraiment vrai yo aucun aucune avis besoin ceci celle celui comprends connais crois croyais dedans dessus dire
-actually again ago ahead anyway around back because been before being best better bit both called case day days doing done down either else ever far few find first got gotta hour hours idea instead knew know last least less let
+actually again ago ahead anyway around back because been before being best better bit both called case day days doing done getting down either else ever far few find first got gotta hour hours idea instead knew know last least less let
 leaving lot many matter maybe mean mine moment more most much must near next night nobody none often once other ours past people place pretty probably quite rather really right same say see since sort sure than think those though today
 together tomorrow tonight too tried try two unless until very week well were when where whether which while who whose why without yes yesterday yet
 j'ai c'est qu'est est-ce t'es s'il n'est d'un d'une l'autre

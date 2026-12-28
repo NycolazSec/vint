@@ -37,6 +37,10 @@ browser, with the network diagrams.
 | `With nftables, only 203.0.113.10 may reach SSH` | the rules, tried on a simulated firewall first; it warns you before a rule that would lock you out |
 | `Is it safe to open port 3306 to the internet?` | a verdict, why, and what to do instead |
 | `nmap -sV HOST \| vint "What should I fix first?"`, or paste the output of `nmap`, `ss` or tcpcat | the open ports sorted by risk, and what the scan does *not* prove |
+| `What is NAT?`, `TCP vs UDP`, `What does AllowedIPs do?` | a short definition, an example, what people confuse it with, and the official source |
+| `Can other machines reach a container started with -p 8080:80?` | who gets in, why ufw does not stop them, and the `-p` that keeps it to your machine |
+| `How do I delete ufw rule 3?`, `Keep my nftables rules after a reboot` | the commands for the firewall you named, from its manual |
+| `My database listens on 0.0.0.0:3306, who can reach it?` | what that address lets in, from your network and from the internet |
 | `I can't connect to my server over ssh: connection refused` | the likely cause, what the message rules out, the next test to run |
 | `Draw: internet - firewall - switch - web server and database` | the diagram, in the page; cut a link and see what stops working |
 | `Move SSH from 22 to 2222` | the steps, with the old way in kept open until the new one works |

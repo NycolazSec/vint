@@ -1,0 +1,28 @@
+{
+  "id": "port",
+  "says": [
+    "port",
+    "ports",
+    "network port",
+    "port reseau",
+    "port number",
+    "numero de port"
+  ],
+  "name": {
+    "EN": "Port",
+    "FR": "Port"
+  },
+  "what": {
+    "EN": "A number from 0 to 65535 that says which program of a machine a packet is for. The address finds the machine, the port finds the program.",
+    "FR": "Un nombre de 0 à 65535 qui dit à quel programme d'une machine un paquet est destiné. L'adresse trouve la machine, le port trouve le programme."
+  },
+  "example": {
+    "EN": "A web server usually listens on 443 and SSH on 22, but both can be moved. A TCP port nothing listens on is closed.",
+    "FR": "Un serveur web écoute d'habitude sur le 443 et SSH sur le 22, mais on peut les déplacer. Un port TCP sur lequel rien n'écoute est fermé."
+  },
+  "confused": {
+    "EN": "The socket on a switch where a cable goes, also called a port.",
+    "FR": "La prise d'un switch où l'on branche un câble, qu'on appelle aussi un port."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc6335"
+}

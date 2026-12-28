@@ -160,6 +160,10 @@ def _solve(question, history, lang):
     return r
 
 
+WORKED_OUT = (r"(?:and |et )?(?:how (?:do|did|would|can|should) (?:you|i|we|one) (?:work|figure|calculate|compute|get|find|do) (?:it|that|this|them|to it)?(?: out)?|how (?:is|was) (?:it|that|this) (?:calculated|computed|worked out|done|found)|how(?: come)?"
+              r"|comment (?:on |tu |je |ca |le |vous )*(?:calcul\w*|trouv\w*|obten\w*|obtien\w*|fai(?:t|re|s))(?: ca| cela)?|comment)")
+
+
 def _exercise(question, history, lang):
     from vint.solve import scan
     r = scan.answer(question, history, lang)  # scan results: data to count and filter, never a subject
@@ -207,6 +211,8 @@ def _exercise(question, history, lang):
     if not hasattr(r, "reader"):
         r.reader = ""
     r.knowledge = "" if r.reader == "configuration" and re.search(netcalc.DIAG, fold(know)) else know  # "c'est quoi le problème ?" asks for the check, not for documents
+    if r.checked and re.fullmatch(WORKED_OUT, fold(know).strip(" ?.!,")) and re.search(r"[−×÷/+*^=]", r.text):
+        r.knowledge = ""  # "and how do you work it out?", of a result that shows its calculation
     if not r.data.get("question") and skipped(rest or question, r):
         r = operations(question, history, lang, last=True)  # each part of the message, one by one
         if r is not None:

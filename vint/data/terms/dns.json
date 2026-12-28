@@ -1,0 +1,25 @@
+{
+  "id": "dns",
+  "says": [
+    "dns",
+    "domain name system",
+    "systeme de noms de domaine"
+  ],
+  "name": {
+    "EN": "DNS (domain name system)",
+    "FR": "DNS (système de noms de domaine)"
+  },
+  "what": {
+    "EN": "The directory of the internet: it links a name to its addresses, its mail servers and more. Your machine asks a resolver, which asks the servers in charge of the name, or answers from memory: each record says how long it may be kept (its TTL).",
+    "FR": "L'annuaire d'Internet : il relie un nom à ses adresses, à ses serveurs de courriel, etc. Ta machine demande à un résolveur, qui interroge les serveurs responsables du nom, ou répond de mémoire : chaque enregistrement dit combien de temps on peut le garder (son TTL)."
+  },
+  "example": {
+    "EN": "`dig +short example.com` prints the addresses the DNS gives for that name.",
+    "FR": "`dig +short example.com` affiche les adresses que le DNS donne pour ce nom."
+  },
+  "confused": {
+    "EN": "The network itself. When an address answers and its name does not, the network works: look at the name, or at the server that resolves it.",
+    "FR": "Le réseau lui-même. Quand une adresse répond et pas son nom, le réseau marche : regarde le nom, ou le serveur qui le résout."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc1034"
+}

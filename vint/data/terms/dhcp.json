@@ -1,0 +1,24 @@
+{
+  "id": "dhcp",
+  "says": [
+    "dhcp",
+    "dynamic host configuration protocol"
+  ],
+  "name": {
+    "EN": "DHCP",
+    "FR": "DHCP"
+  },
+  "what": {
+    "EN": "It gives a machine its network settings when it joins: an address, usually for a limited time (a lease), and most often the mask, the gateway and the DNS servers. Nothing has to be typed by hand.",
+    "FR": "Il donne ses réglages réseau à une machine qui arrive : une adresse, en général pour un temps limité (un bail), et le plus souvent le masque, la passerelle et les serveurs DNS. Rien à saisir à la main."
+  },
+  "example": {
+    "EN": "The machine calls out to the whole network, the server offers an address, the machine asks for it, the server confirms.",
+    "FR": "La machine appelle tout le réseau, le serveur propose une adresse, la machine la demande, le serveur confirme."
+  },
+  "confused": {
+    "EN": "A fixed address. A DHCP server can also keep the same address for one machine: that is a reservation.",
+    "FR": "Une adresse fixe. Un serveur DHCP peut aussi garder toujours la même adresse pour une machine : c'est une réservation."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc2131"
+}

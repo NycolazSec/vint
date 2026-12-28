@@ -215,6 +215,8 @@ def respond(brain, tools, history, question, profile, level, max_time=None, hard
     from vint.neural import registry, route
     from vint.neural.writer import brain_for
     bare = without.is_on(brain)
+    if bare and problem is not None and getattr(problem, "method", "") == "look" and problem.data.get("look") in without.LOOSE and len((problem.data or {}).get("unread") or []) > 1:
+        problem = None  # a way to look, found from a few words of a question whose others nobody read: not its answer
     brain = brain_for(profile, brain)  # the network this profile writes with; nothing is loaded before it writes
     if not registry.of(profile).own and not route.stands(problem):
         leads, problem = problem, None
@@ -237,7 +239,8 @@ def respond(brain, tools, history, question, profile, level, max_time=None, hard
         ask = f"{problem.knowledge} {problem.context}".strip() if getattr(problem, "context", "") else problem.knowledge
         res = _respond(brain, tools, list(history), ask, profile, level, max_time, hard_deadline, mode,
                        research, on_try, on_start, printer_for, on_result, on_prefill,
-                       **({"computed": "\n".join(x for x in (route.facts(problem), route.drawn_of(problem.topology, tools.lang) if problem.reader == "network" else "") if x)} if not own else {}))
+                       **({"computed": "\n".join(x for x in (route.facts(problem), route.drawn_of(problem.topology, tools.lang) if problem.reader == "network" else "") if x)} if not own else {}),
+                       **({"listed": problem.context} if bare and getattr(problem, "context", "") else {}))
         res.knowledge = res.status
         lost = getattr(problem, "unanswered", None)
         if lost is not None and res.status in ("ok", "unconfirmed", "unsure", "sourced"):
@@ -277,7 +280,7 @@ def respond(brain, tools, history, question, profile, level, max_time=None, hard
 
 
 def _respond(brain, tools, history, question, profile, level, max_time=None, hard_deadline=False, mode=None,
-             research=None, on_try=None, on_start=None, printer_for=None, on_result=None, on_prefill=None, prefill=None, computed=""):
+             research=None, on_try=None, on_start=None, printer_for=None, on_result=None, on_prefill=None, prefill=None, computed="", listed=""):
     """Answer one turn; appends it to history like vint.cli.answer. Returns a Result.
     on_start(n, total) before each try; printer_for() gives the token printer of
     a try and on_result(call, result) its tool results (the web chat streams
@@ -317,7 +320,7 @@ def _respond(brain, tools, history, question, profile, level, max_time=None, har
         res.diagnostic["ambiguity"] = amb.as_dict()
         return res
     if not other and without.is_on(brain):  # no weights here: the dictionaries, or a plain "not without the model"
-        text, status = without.answer(question, tools, lang if lang in without.HELLO else "en", chat=is_chat(question))
+        text, status = without.answer(question, tools, lang if lang in without.HELLO else "en", chat=is_chat(question), listed=listed)
         segs = [{"text": text}]
         history.append({"user": question})
         history.append({"assistant": segs})

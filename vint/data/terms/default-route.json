@@ -1,0 +1,25 @@
+{
+  "id": "default-route",
+  "says": [
+    "default route",
+    "0.0.0.0/0",
+    "route par defaut"
+  ],
+  "name": {
+    "EN": "Default route (0.0.0.0/0)",
+    "FR": "Route par défaut (0.0.0.0/0)"
+  },
+  "what": {
+    "EN": "The route a machine takes for every address no other route covers. `0.0.0.0/0` is the block that holds all IPv4 addresses; a more precise route always wins over it.",
+    "FR": "La route que prend une machine pour toute adresse qu'aucune autre route ne couvre. `0.0.0.0/0` est le bloc qui contient toutes les adresses IPv4 ; une route plus précise l'emporte toujours sur elle."
+  },
+  "example": {
+    "EN": "`default via 192.168.1.1 dev eth0`, in the output of `ip route` on Linux: what is not local goes to 192.168.1.1.",
+    "FR": "`default via 192.168.1.1 dev eth0`, dans la sortie d'`ip route` sous Linux : ce qui n'est pas local part vers 192.168.1.1."
+  },
+  "confused": {
+    "EN": "The default gateway, which is the router this route points to; and `0.0.0.0` alone, which a program listens on to take connections on all its addresses.",
+    "FR": "La passerelle par défaut, qui est le routeur vers lequel pointe cette route ; et `0.0.0.0` seul, sur lequel un programme écoute pour prendre les connexions sur toutes ses adresses."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc4632#section-3.1"
+}

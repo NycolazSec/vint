@@ -61,7 +61,7 @@ def is_wildcard(s):
 ASK = {"broadcast": r"broadcast|diffusion", "network": r"adresse (?:de |du )?reseau|a quel (?:reseau|sous-reseau)|dans quel (?:reseau|sous-reseau)|quel (?:est le )?(?:reseau|sous-reseau)|network address|(?:what|which) (?:network|subnet)|appartient|belong",
        "first": r"premi(?:er|ere)s?(?: et (?:la |le |les )?derni(?:er|ere)s?)? (?:adresse|ip|machine|hote|utilisable)|first(?: and (?:the )?last)? (?:usable|host|address|ip)", "last": r"derni(?:er|ere)s?(?: et (?:la |le |les )?premi(?:er|ere)s?)? (?:adresse|ip|machine|hote|utilisable)|last(?: and (?:the )?first)? (?:usable|host|address|ip)", "range": r"\bplage|\brange\b", "wildcard": r"masque inverse|masque generique|wildcard|inverse mask",
        "mask": r"\bmasque\b|\bmask\b|netmask", "hosts": r"\bhotes?\b|\bhosts?\b|\bmachines?\b|\bpostes?\b|adresses? (?:ip )?utilisables?|usable|\bequipements?\b|\bdevices?\b|\bordinateurs?\b|\bclients\b",
-       "addresses": r"combien d'adresses|how many (?:ip )?addresses|nombre d'adresses|adresses (?:au total|en tout)|total (?:number of )?addresses", "prefix": r"\bprefixe?\b|notation cidr|\bcidr\b|longueur de prefixe|prefix length|\bslash\b"}
+       "addresses": r"combien d'adresses|how many (?:ip )?addresses|nombre d'adresses|adresses (?:au total|en tout)|total (?:number of )?addresses", "prefix": r"\ben /(?! ?\d)|\bin /(?! ?\d)|\bprefixe?\b|notation cidr|\bcidr\b|longueur de prefixe|prefix length|\bslash\b"}
 
 
 ASKING = r"\?|\b(?:quel(?:le)?s?|combien|calcul\w*|donne\w*|trouve\w*|indique\w*|determine\w*|convert\w*|liste\w*|montre\w*|what|which|how|give|find|compute|calculate|list|show|tell)\b"
@@ -113,7 +113,7 @@ def addressing(q):
     if any(x > 32 for x in bare) or IP6.search(t) or bare and re.search(r"\bipv6\b", f) and not hosts_ip:
         return ipv6(q)
     want = [k for k, p in ASK.items() if re.search(p, asked(t))]
-    if len(ips) == 1 and ips[0][1] is None and re.search(r"\bvalid|\bcorrect|\bpossible\b|\bexist", f) and re.search(r"\bmasque|\bmask", f):
+    if len(ips) == 1 and ips[0][1] is None and not bare and re.search(r"\bvalid|\bcorrect|\bpossible\b|\bexist", f) and re.search(r"\bmasque|\bmask", f):
         ip, bits = ips[0][0], f"{int(ipaddress.IPv4Address(ips[0][0])):032b}"
         pre = is_mask(ip)
         shown = ".".join(bits[i:i + 8] for i in range(0, 32, 8))
@@ -151,6 +151,16 @@ def addressing(q):
                          q.t(f"Hôtes : {n[1]} à {n[-2]}.", f"Hosts: {n[1]} to {n[-2]}."), value=False, method="ipaddress", checked="recomputed on the bits")
             return S("subnet", lang, (q.t("**Oui**", "**Yes**") if ok else q.t("**Non**", "**No**")) + q.t(f" : {n} va de {n.network_address} à {n.broadcast_address}, et {single[0][0]} est {'dedans' if ok else 'en dehors'}.",
                                                                                                     f": {n} goes from {n.network_address} to {n.broadcast_address}, and {single[0][0]} is {'inside' if ok else 'outside'}."), value=ok, method="ipaddress", checked="recomputed on the bits")
+    # an address and a bare prefix: "is 192.168.10.64 an address I can give to my PC, with a /26?"
+    if len(hosts_ip) == 1 and hosts_ip[0][1] is None and len(bare) == 1 and not masks and bare[0] < 31 and N(r"usable|utilisable|\bassign|\battribu|\bdonner\b|\bgive\b|\bvalide?\b") and N(r"\b(?:is|can|could|est|est-ce|peux|peut|puis-je|may)\b") and not N(r"\b(?:how many|combien|which|quelles?|quels?|what)\b"):
+        n, ip = net_of(hosts_ip[0][0], bare[0]), ipaddress.ip_address(hosts_ip[0][0])
+        end = ip == n.network_address
+        return S("subnet", lang, (q.t(f"**Non** : dans un /{bare[0]}, {ip} est l'adresse {'de réseau' if end else 'de diffusion (broadcast)'} de {n}. Aucune machine ne la porte.", f"**No**: in a /{bare[0]}, {ip} is the {'network' if end else 'broadcast'} address of {n}. No machine can have it.")
+                                  if ip in (n.network_address, n.broadcast_address) else q.t(f"**Oui** : {ip} est une adresse de machine de {n}.", f"**Yes**: {ip} is a host address of {n}.")),
+                 q.t(f"Hôtes : {n[1]} à {n[-2]}.", f"Hosts: {n[1]} to {n[-2]}."), value=ip not in (n.network_address, n.broadcast_address), method="ipaddress", checked="recomputed on the bits")
+    # so many machines on a /p: is there room?
+    if (room := capacity(q, f, p, bare, hosts_ip)) is not None:
+        return room
     # two networks: do they overlap?
     if len([1 for _, x in hosts_ip if x is not None]) >= 2 and N(r"chevauch|recouvr|overlap|en conflit"):
         a, b = [net_of(*x) for x in hosts_ip if x[1] is not None][:2]
@@ -227,7 +237,7 @@ def addressing(q):
         b = math.ceil(math.log2(k)) if k > 1 else 0
         return S("subnet", lang, q.t(f"**{b} bits** : 2^{b} = {2 ** b} ≥ {k}.", f"**{b} bits**: 2^{b} = {2 ** b} ≥ {k}."), value=F(b), method="powers of two")
     # size needed for n hosts
-    m = re.search(r"(?<![\w./])(\d[\d ]*)\s+(?:\w+ )?(?:hotes?|hosts?|machines?|postes?|equipements?|devices?|ordinateurs?|computers?|adresses?|addresses|clients?|serveurs?|servers?|imprimantes|printers|cameras?|telephones|phones|utilisateurs|users|appareils)", re.sub(IP + r"(?:\s?/\s?\d+)?", " ", f))
+    m = re.search(r"(?<![\w./])(\d[\d ]*)\s+(?:\w+ )?(?:hotes?|hosts?|machines?|postes?|equipements?|devices?|ordinateurs?|computers?|adresses?|addresses|clients?|serveurs?|servers?|imprimantes|printers|cameras?|telephones|phones|utilisateurs|users|appareils|tablettes?|tablets?|laptops?|pcs?|tills?|caisses|imprimantes|printers|consoles|capteurs|sensors|eleves|students|employes|employees|bornes)", re.sub(IP + r"(?:\s?/\s?\d+)?", " ", f))
     # "network" alone is no question of size: "two servers ... leave the network out of it"
     about = lambda x: re.search(r"\breseau\b|\bnetwork\b", x) and (re.search(r"\bquel|\bwhat|\bwhich|\bcombien|\bplus petit|\bsmallest|\bfaut|\bneed|how", x) or m and m.group(0) in x)
     if m and not N(r"prefix|masque|\bmask\b|sous-reseau|subnet|/ ?combien|\bcidr\b|slash|\bbits\b") and not any(about(x) for x in re.split(r"[.?!;](?:\s|$)", f)):
@@ -256,6 +266,9 @@ def addressing(q):
     if wild_in and wild_in[0][1] is not None and set(want) & {"wildcard", "mask", "prefix"}:
         pre = wild_in[0][1]
         return S("subnet", lang, f"{wild_in[0][0]} = **/{pre}** ({ipaddress.ip_network(f'0.0.0.0/{pre}').netmask})", value=pre, method="ipaddress")
+    if p is not None and len(bare) == 1 and not hosts_ip and (m := re.search(r"\b(\d+) (?:ou|or) (\d+)\b", f)) and {int(m.group(1)), int(m.group(2))} == {2 ** (32 - p), usable(p)}:  # "un /26, ça fait 62 ou 64 machines ?"
+        n, u = 2 ** (32 - p), usable(p)
+        return S("subnet", lang, q.t(f"**{w(u, q)} machines** : un /{p} contient 2^(32 − {p}) = {w(n, q)} adresses, moins celle du réseau et celle du broadcast.", f"**{w(u, q)} machines**: a /{p} holds 2^(32 − {p}) = {w(n, q)} addresses, minus the network's and the broadcast."), value=F(u), method="powers of two", checked="recomputed on the bits")
     # a count in the same sentence that nothing above has used: more is asked than this reads, so leave it
     here = next((x for x in re.split(r"(?<=[.?!])\s+(?=[A-ZÀ-Ý])", t) if CIDR.search(x) or PREFIX.search(x)), t)
     if counts_left(here) or re.search(r"\bports?\b|\bscan|\bouverts?\b|\bopen\b|allume|\bturned on\b|en ligne\b|\bonline\b|\bup\b", fold(here)):
@@ -266,7 +279,7 @@ def addressing(q):
         return None
     if not want or not N(r"\?|quel|combien|what|which|how|calcul|donne|find|give|convert|determine"):
         return None
-    if not hosts_ip and not re.search(r"masque|mask|hote|host|adresse|address|machine|prefix|cidr|wildcard|poste|equipement|device", f):
+    if not hosts_ip and not re.search(r"masque|mask|hote|host|adresse|address|machine|prefix|cidr|wildcard|poste|equipement|device|\bips?\b|usable|utilisable", f):
         return None
     net = net_of(hosts_ip[0][0], p) if hosts_ip else ipaddress.ip_network(f"0.0.0.0/{p}")
     u = usable(p)
@@ -311,6 +324,28 @@ def addressing(q):
     return S("subnet", lang, *lines, value=value, method="ipaddress", checked="recomputed on the bits", data={"network": str(net) if hosts_ip else None, "prefix": p})
 
 
+def capacity(q, f, p, bare, hosts_ip):
+    """"Can I put 30 machines in a /27?", "is a /28 enough for 20 devices?": the usable addresses against the count."""
+    if p is None or len(bare) > 1 or len(hosts_ip) > 1 or not re.search(r"\b(?:fit|put|have|connect|plug|enough|hold|room|passe|passer|passent|works?|marche|big enough|tiennent|tenir|rentrent|rentrer|loger|mettre|brancher|suffit|suffisant|suffisants?|assez|avoir|place)\b", f):
+        return None
+    if not re.search(r"\b(?:can|could|is|will|does|do|est|est-ce|peux|peut|peut-on|puis-je|suffit|passe|marche)\b", f) or re.search(r"\b(?:how many|combien|which|quel\w*|what|split|divid\w*|decoup\w*|subnets|sous-reseaux|each|chacun)\b", f):
+        return None
+    counts = re.findall(rf"(?<![\w./])(\d+|{'|'.join(SOME)}) (?:[a-z]+ )?(?:{HOSTS[3:-1]}|routers?|routeurs?|switchs?|switches|printers?|imprimantes?|things|gens|people|personnes)\b", f)
+    counts = [int(x) if x.isdigit() else SOME[x] for x in counts if x not in ("un", "une", "one")]
+    if len(counts) != 1:
+        return None
+    n, u, lang = counts[0], usable(p), q.lang
+    ok = n <= u
+    if p >= 31:
+        why = q.t("les deux adresses d'un /31 servent sur une liaison point à point (RFC 3021), sans adresse de réseau ni de broadcast à retirer.", "both addresses of a /31 are used on a point-to-point link (RFC 3021): no network or broadcast address is taken off.") if p == 31 else q.t("un /32 est une seule adresse.", "a /32 is a single address.")
+    else:
+        why = q.t(f"un /{p} a 2^(32 − {p}) − 2 = **{w(u, q)}** adresses utilisables.", f"a /{p} has 2^(32 − {p}) − 2 = **{w(u, q)}** usable addresses.")
+    fits = next((x for x in range(30, -1, -1) if usable(x) >= n + 1), None)
+    more = (q.t("Le routeur en prend une aussi : il n'en resterait pas pour lui.", "The router takes one too: none would be left for it.") if ok and n == u and p < 31 else
+            q.t(f"Il faut au moins un **/{fits}** ({w(usable(fits), q)} adresses, routeur compris).", f"It takes a **/{fits}** at least ({w(usable(fits), q)} addresses, the router included).") if not ok and fits is not None else "")
+    return S("subnet", lang, (q.t("**Oui** : ", "**Yes**: ") if ok else q.t("**Non** : ", "**No**: ")) + why, *([more] if more else []), value=ok, method="powers of two", checked="recomputed on the bits")
+
+
 def two_masks(q, a, b, nets, talk):
     """Two addresses with masks of their own: each one decides with its own whether the other is on its link. "Can they
     talk without a router?" is yes when both do; "are they in the same network?" is about the networks themselves."""
@@ -345,7 +380,8 @@ def left_out(f):
     return sum(ends) or None
 
 
-HOSTS = r"(?:hotes?|hosts?|machines?|postes?|equipements?|devices?|ordinateurs?|computers?|adresses|addresses|clients?|serveurs?|servers?|cameras?|telephones|phones|utilisateurs|users|appareils)"
+HOSTS = (r"(?:hotes?|hosts?|machines?|postes?|equipements?|devices?|ordinateurs?|computers?|adresses|addresses|clients?|serveurs?|servers?|cameras?|telephones|phones|utilisateurs|users|appareils"
+         r"|tablettes?|tablets?|laptops?|pcs?|tills?|caisses|imprimantes|printers|consoles|capteurs|sensors|eleves|students|employes|employees)")
 
 
 def counts_left(text, used=None):
@@ -355,7 +391,7 @@ def counts_left(text, used=None):
     return [x for x in re.findall(r"(?<![\w.,/-])(\d+)\+?(?![\w%]|[.,]\d)", rest) if x != used]
 
 
-VLSM = (r"\bvlsm\b|\bdecoup\w*|\bsubdivis\w*|\bdivis\w*|\bsplit\b|\bdivide\b|\bcarve\b|\balloue?\w*|\ballocate\b|\bplan d'adressage\b|\baddressing plan\b|"
+VLSM = (r"\bvlsm\b|\b(?:chop|slice|cut)\w* up\b|\bdecoup\w*|\bsubdivis\w*|\bdivis\w*|\bsplit\b|\bdivide\b|\bcarve\b|\balloue?\w*|\ballocate\b|\bplan d'adressage\b|\baddressing plan\b|"
         r"\bsous-reseaux? (?:pour|de|adaptes?)\b|\bsubnets? (?:for|of)\b|\breseaux? (?:pour|de taille)\b")
 
 
@@ -371,7 +407,9 @@ def vlsm(q):
         return None
     rest = fold(PREFIX.sub(" ", CIDR.sub(" ", t)))
     m = re.search(rf"((?:(?<![\w.,/])\d+\s*(?:,|;|\bet\b|\band\b|\+)\s*)+\d+)\s*(?:usable |utilisables )?{HOSTS}", rest)
-    needs = [int(x) for x in re.findall(r"\d+", m.group(1))] if m else [int(x) for x in re.findall(rf"(?<![\w.,/])(\d+)\s*(?:usable |utilisables )?{HOSTS}", rest)]
+    needs = [int(x) for x in re.findall(r"\d+", m.group(1))] if m else [int(x) for x in re.findall(rf"(?<![\w.,/])(\d+)\s*(?:usable |utilisables )?(?:(?!each|chacun|sous|sub|et |and )[a-z]+ )?{HOSTS}\b", rest)]
+    room = bool(re.search(r"\b(?:gateways?|passerelles?|routers?|routeurs?)\b", rest) and re.search(r"\b(?:room|leave|leaving|count\w*|plus|includ\w*|compris\w*|reserv\w*|prevoi\w*|compte\w*|place)\b", rest) and not re.search(r"\d+ (?:gateways?|passerelles?|routers?|routeurs?)\b", rest))
+    asked_for, needs = needs, [n + 1 for n in needs] if room else needs  # "and leave room for the gateways"
     if len(needs) < 2 or not all(1 <= n <= 2 ** 30 for n in needs):
         return None
     base = net_of(*ips[0])
@@ -394,17 +432,22 @@ def vlsm(q):
     lines = []
     for i in order:
         s = got[i]
-        lines.append(q.t(f"{w_(needs[i])} hôtes : **{s}** (masque {s.netmask}) : hôtes {s[1]} à {s[-2]}, broadcast {s.broadcast_address} ; {w_(usable(s.prefixlen))} utilisables",
-                         f"{w_(needs[i])} hosts: **{s}** (mask {s.netmask}): hosts {s[1]} to {s[-2]}, broadcast {s.broadcast_address}; {w_(usable(s.prefixlen))} usable"))
+        lines.append(q.t(f"{w_(asked_for[i])} hôtes : **{s}** (masque {s.netmask}) : hôtes {s[1]} à {s[-2]}, broadcast {s.broadcast_address} ; {w_(usable(s.prefixlen))} utilisables",
+                         f"{w_(asked_for[i])} hosts: **{s}** (mask {s.netmask}): hosts {s[1]} to {s[-2]}, broadcast {s.broadcast_address}; {w_(usable(s.prefixlen))} usable"))
     if cur <= int(base.broadcast_address):
         free = list(ipaddress.summarize_address_range(ipaddress.ip_address(cur), base.broadcast_address))
         lines.append(q.t(f"Reste libre : {', '.join(str(x) for x in free)} ({w_(int(base.broadcast_address) - cur + 1)} adresses).",
                          f"Left free: {', '.join(str(x) for x in free)} ({w_(int(base.broadcast_address) - cur + 1)} addresses)."))
     else:
         lines.append(q.t("Tout l'espace est utilisé.", "The whole space is used."))
-    lines.append((q.t("Le plus grand besoin est placé en premier, pour que chaque sous-réseau commence sur sa frontière. Chaque sous-réseau perd 2 adresses (réseau et broadcast) : si un routeur prend une adresse dans chacun, comptez-la dans les besoins.",
-                      "The biggest need goes first, so each subnet starts on its own boundary. Each subnet loses 2 addresses (network and broadcast): if a router takes one in each, count it in the needs."), "ASSUMPTION"))
-    return S("subnet", lang, *lines, value=", ".join(str(got[i]) for i in order), method="VLSM, biggest first", checked="recomputed: inside the network, no overlap, enough hosts each")
+    if room:
+        lines.append(q.t("Une adresse de plus a été comptée dans chacun, pour sa passerelle. Le plus grand besoin est placé en premier.",
+                         "One more address was counted in each, for its gateway. The biggest need goes first."))
+    else:
+        lines.append((q.t("Le plus grand besoin est placé en premier, pour que chaque sous-réseau commence sur sa frontière. Chaque sous-réseau perd 2 adresses (réseau et broadcast) : si un routeur prend une adresse dans chacun, comptez-la dans les besoins.",
+                          "The biggest need goes first, so each subnet starts on its own boundary. Each subnet loses 2 addresses (network and broadcast): if a router takes one in each, count it in the needs."), "ASSUMPTION"))
+    return S("subnet", lang, *lines, value=", ".join(str(got[i]) for i in order), method="VLSM, biggest first", checked="recomputed: inside the network, no overlap, enough hosts each",
+             data={"used": [F(len(needs))]})  # "3 networks for 46 tills, 12 PCs and 6 cameras": the 3 is their count
 
 
 def subnets_with_hosts(q, nets):
@@ -447,9 +490,24 @@ def ipv6(q):
             a = ipaddress.IPv6Address(m.group(1))
         except ValueError:
             return None
+        both = [x.group(1) for x in IP6.finditer(q.text)]
+        if len(both) == 2 and q.has(r"\bsame\b|\bequal|\bequivalent|\bidenti\w+|\bmeme (?:adresse|chose)|\bla meme\b|\bpareil"):
+            try:
+                b = ipaddress.IPv6Address(both[1])
+            except ValueError:
+                return None
+            return S("subnet", lang, q.t(f"**Oui**, c'est la même adresse : {a.exploded}", f"**Yes**, it is the same address: {a.exploded}") if a == b else
+                     q.t(f"**Non** : {both[0]} s'écrit {a.exploded} en entier, et {both[1]} s'écrit {b.exploded}.", f"**No**: written in full, {both[0]} is {a.exploded} and {both[1]} is {b.exploded}."),
+                     q.t(f"Forme courte : {a.compressed}. `::` remplace une suite de blocs à zéro, une seule fois par adresse.", f"Short form: {a.compressed}. `::` stands for one run of zero blocks, once in an address."),
+                     value=a == b, method="ipaddress", checked="compared on the 128 bits")
+        if q.has(r"\bbrowser|\bnavigateur|\burl\b|\bhttps?\b") and len(both) == 1 and not m.group(2):
+            port = re.search(r"\bport\s*(\d{1,5})\b", f)
+            shown = f"http://[{a.compressed}]" + (f":{port.group(1)}" if port else "") + "/"
+            return S("subnet", lang, f"**`{shown}`**", q.t("Une adresse IPv6 se met entre crochets dans une URL, pour que ses deux-points ne soient pas pris pour celui du port (RFC 3986). `https://` si le service chiffre.",
+                                                           "An IPv6 address goes in square brackets in a URL, so that its colons are not taken for the one of the port (RFC 3986). `https://` if the service encrypts."), value=shown, method="RFC 3986")
         if q.has(r"developp|complete|\bexpand|en entier|full form|forme longue"):
             return S("subnet", lang, f"**{a.exploded}**", value=a.exploded, method="ipaddress")
-        if q.has(r"compress|abreg|raccourci|short(?:en|est)?|simplif"):
+        if q.has(r"compress|abreg|raccourci|short(?:en|est)?|simplif|(?:supprim|enlev|retir|remov|drop|omit|leave out|cut)\w*[^?]{0,20}\b(?:zeros?|0s?)\b|\bzeros?\b[^?]{0,20}(?:supprim|enlev|retir|remov|drop|omit)"):
             return S("subnet", lang, f"**{a.compressed}**", value=a.compressed, method="ipaddress")
         if m.group(2) and int(m.group(2)) <= 128:
             p = int(m.group(2))

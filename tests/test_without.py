@@ -53,7 +53,7 @@ def test_the_dictionaries_are_quoted_with_their_source(brain, q, words):
     assert got == "sourced" and "Source" in text and all(w in text for w in words), text
 
 
-@pytest.mark.parametrize("q,lang", [("What is the difference between TCP and UDP?", "en"), ("C'est quoi le NAT ?", "fr")])
+@pytest.mark.parametrize("q,lang", [("Does a 40 MHz channel make Wi-Fi faster in a block of flats?", "en"), ("Pourquoi BGP met du temps à converger ?", "fr")])
 def test_what_needs_a_model_is_said_not_guessed(brain, q, lang):
     got, text = said(brain, q)
     assert got == "no_answer" and text.startswith(without.NEEDS_MODEL[lang])
@@ -88,7 +88,7 @@ def test_the_command_starts_without_weights(tmp_path, q, words):
 
 
 def test_json_for_other_programs(tmp_path):
-    r = run("--json", cache=tmp_path, input="Which port does Jellyfin use?\nWhat is the difference between TCP and UDP?\n")
+    r = run("--json", cache=tmp_path, input="Which port does Jellyfin use?\nDoes a 40 MHz channel make Wi-Fi faster in a block of flats?\n")
     a, b = (json.loads(x) for x in r.stdout.splitlines())
     assert "8096/tcp" in a["answer"] and a["backend"] == without.BACKEND
     assert b["status"] == "unknown" and b["answer"] == ""

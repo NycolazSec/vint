@@ -45,14 +45,24 @@ EXPOSURE = {
 ADDRESS = r"(?<![\w.:/])(?:\d{1,3}(?:\.\d{1,3}){3}|(?=[0-9a-f:]*::?[0-9a-f:]*:)[0-9a-f:]{3,39})(?:/\d{1,3})?(?![\w:/]|\.\d)"
 
 
-@functools.lru_cache(maxsize=1)
-def error_cards():
-    """The error messages Vint knows, one file each (vint/data/errors, CONTRIBUTING.md)."""
+def _files(kind):
     out = []
-    for p in sorted(glob.glob(os.path.join(os.path.dirname(__file__), "data", "errors", "*.json"))):
+    for p in sorted(glob.glob(os.path.join(os.path.dirname(__file__), "data", kind, "*.json"))):
         with open(p, encoding="utf-8") as f:
             out.append(json.load(f))
     return out
+
+
+@functools.lru_cache(maxsize=1)
+def error_cards():
+    """The error messages Vint knows, one file each (vint/data/errors, CONTRIBUTING.md)."""
+    return _files("errors")
+
+
+@functools.lru_cache(maxsize=1)
+def term_cards():
+    """The notions it can define, one file each (vint/data/terms, CONTRIBUTING.md)."""
+    return _files("terms")
 
 
 def error_of(question, lang):
@@ -63,10 +73,89 @@ def error_of(question, lang):
     return max(found, key=lambda x: x[0])[1] if found else None
 
 
+def errors_apart(question, lang):
+    """The two messages of "what is the difference between connection refused and connection timed out?", or []."""
+    from vint.family import fold
+    f, k = fold(question), lang.upper()
+    if not re.search(r"\bdifferences?\b|\bvs\.?(?= )|\bversus\b|\b(?:or|ou)\b", f):
+        return []
+    found = [(m.start(), c) for c in error_cards() if k in c["name"] for m in [re.search("|".join(rf"(?<!\w){re.escape(s)}(?!\w)" for s in c["says"]), f)] if m]
+    return [c for _, c in sorted(found, key=lambda x: x[0])] if len(found) == 2 else []
+
+
 def _error(c, fr):
     k = "FR" if fr else "EN"
     return "\n".join([f"**{c['name'][k]}**" + (" : " if fr else ": ") + c["means"][k], ("Ce que ce message écarte : " if fr else "What this message rules out: ") + c["rules_out"][k],
                       "À vérifier :" if fr else "To check:"] + [f"{n}. {x}" for n, x in enumerate(c["check"][k], 1)]), c["source"]
+
+
+# asks what something is; what stands between that and the notion, then after it ("what is a VLAN in simple words?")
+DEFINES = (r"(?:what(?:'s| is| are|s)(?: exactly)?|what exactly is|tell me (?:about|what)|define|definition (?:of|de|du)|meaning of|explain\w*(?: to me| me)?|(?:the |une? |la )?differences? between|(?:la |une )?difference entre"
+           r"|(?:c'est|c est|cest) quoi|qu'est[- ]ce qu\w*(?: c'est qu\w*)?|c'est quoi (?:la )?difference entre|expliqu\w*(?:[- ]moi)?|defini\w*|parle[- ]moi (?:de|du|des)|a quoi (?:ca )?ser(?:t|vent)|(?:je )?(?:ne )?comprends? (?:pas|rien a)|(?:don't|do not) (?:get|understand)|what does)")
+LINK = r"[\s:]+(?:(?:a|an|the|is|un|une|le|la|les|l'|d'un|d'une|du|de|des|en fait|simply|exactement) ?)*"
+SO_ENDS = (r"(?=\s*(?:$|[?.!,;:()/=]|(?:and|et|or|ou|vs\.?|versus|like|comme|in|en|for|pour|to|exactly|exactement|simply|simplement|concretement|please|stp|svp|means?|do(?:es)?|used|sert|servent|address\w*|adresses?|work\w*|quand|when|if|si|with|avec|on|sur|actually|really|vraiment|stand)\b))")
+MEANS = r"\s+(?:means?(?=\s*(?:$|[?.!,]|(?:in|for|here|exactly|please)\b))|(?:ca )?(?:signifie|veut dire)|c'est quoi|(?:ca )?(?:sert a|fait) quoi|stands? for|kesako)"
+AGAINST = r"(?:\s+(?:vs\.?|versus|ou|or)\s+|\s*/\s*)"
+
+
+def terms_of(question, lang):
+    """The cards of the notions a question asks to define: "c'est quoi un VLAN ?", "TCP vs UDP", "NAT ?". A notion that is
+    only named is none ("my VPN drops every hour"), and one of two that is not known leaves both to the model."""
+    from vint.family import fold
+    f, k = fold(question).strip(), lang.upper()
+    said = sorted(((s, c) for c in term_cards() for s in c["says"] if k in c["name"]), key=lambda x: -len(x[0]))
+    if not said:
+        return []
+    one = "|".join(re.escape(s) for s, _ in said)
+    card = lambda s: next(c for x, c in said if x == s)  # noqa: E731
+    apart = re.search(r"\bdifferences?\b.{0,40}?\b(?:between|entre)\b(.+)", f)
+    if m := apart or re.search(rf"^(\S.*?){AGAINST}(\S.*)$", f):
+        sides = re.split(r"\s+(?:and|et|&)\s+", m.group(1), maxsplit=1) if apart else list(m.groups())
+        found = [re.search(rf"(?<![\w-])(?:{one})(?![\w-])", x) for x in sides]
+        short = [len(re.sub(rf"(?<![\w-])(?:{one})(?![\w-])|\b(?:a|an|the|un|une|le|la|les|l|address|adresse|what|is|c'est|quoi|exactly|exactement)\b|\W", "", x)) < 8 for x in sides]
+        if len(sides) == 2 and all(found) and all(short) and found[0].group() != found[1].group():
+            return list({c["id"]: c for c in (card(x.group()) for x in found)}.values())
+        if apart:
+            return []  # one side at least is not known: half an answer to "what is the difference"
+    m = re.search(rf"\b{DEFINES}{LINK}(?<![\w-])({one})(?![\w-]){SO_ENDS}", f) or re.search(rf"\b{DEFINES}{LINK}[a-z-]+ ({one})(?![\w-]){SO_ENDS}", f) or re.search(rf"(?<![\w-])({one}){MEANS}", f) or re.fullmatch(rf"(?:(?:a|an|the|un|une|le|la|les|l')\s*)?({one})\s*[?!.]*", f)
+    return [card(m.group(1))] if m else []
+
+
+def _term(c, fr):
+    k = "FR" if fr else "EN"
+    colon = " : " if fr else ": "
+    return "\n".join([f"**{c['name'][k]}**{colon}{c['what'][k]}", ("Exemple" if fr else "Example") + colon + c["example"][k],
+                      ("À ne pas confondre avec" if fr else "Not to be confused with") + colon + c["confused"][k]]), c["source"]
+
+
+# what a card holds: what the service is, its ports, its risk, what to do about it
+DANGER = r"(?:danger\w*|risk\w*|risque\w*|safe\w*|secur\w*|protect\w*|proteg\w*|expos\w*|encrypt\w*|chiffr\w*|clear ?text|en clair|vulnerab\w*)"
+HELD = (rf"\b(?:{DANGER}|default|usual\w*|standard|normal\w*|defaut|habituel\w*|purpose|used|sert|servent|utilise\w*|definition"
+        r"|means?|meaning|signifie|explain\w*|expliqu\w*|private|privee?s?|public|publi(?:que|c)s?|reserved?|reservee?s?|type|kind|sorte|class\w*|classe|routable|loopback|local|say|says|dit|stand|banner|banniere|answers?|repond|port|ports|number|numero|protocol\w*|service\w*|server|serveur|address|adresse|ip)\b")
+REASON = r"\b(?:why|how|pourquoi|comment)\b"
+
+
+SERVES = (r"\bwhat(?:'s| is|s)\b[^?.!]{0,25}\b(?:for|used for)\b|\bwhat does\b[^?.!]{0,25}\b(?:do|mean)\b|\b(?:a quoi (?:ca |il |elle )?sert|(?:ca )?sert a quoi|(?:ca )?veut dire quoi|que veut dire)\b")
+LOOSE = ("rules", "devices", "connected", "ports", "attempts", "reachable")  # what vint/host/look.py finds from a few common words, against "flush the DNS cache"
+
+
+def about(question):
+    """Whether a question is about the services and addresses it names, or only names them on its way to something else:
+    "why can't my docker container reach the other one" is not answered by what the Docker API is. The words left once the
+    names, the numbers and what a card holds are taken away are counted; one is let through, a few when it says "what is it for"."""
+    from vint.cli import STOP
+    from vint.family import fold
+    from vint.host import ask, subject, unread
+    f = re.sub(ADDRESS, " ", re.sub(r"[\"“«][^\"”»]{0,200}[\"”»]", " ", fold(question)))  # what is quoted (a banner) is given, not asked
+    if re.search(REASON, f) and not re.search(rf"\b{DANGER}\b", f):
+        return False
+    if re.search(r"\b[a-z][\w.-]*\s?=\s?(?=\S)", fold(question)):
+        return False  # "what does AllowedIPs = 10.8.0.0/24 do?": the setting is asked about, not the value it has
+    room = 4 if re.search(SERVES, f) else 1
+    f = re.sub(HELD, " ", subject.without_names(re.sub(r"\brfc[ -]?\d+\b", " ", f)))
+    plain = lambda w: w in STOP or w in ask.FILLER or w in unread.PLAIN  # noqa: E731
+    left = {w for w in re.findall(r"[a-z][a-z0-9'-]*", f) if not plain(w) and not all(plain(p) for p in re.split(r"['-]", w) if p)}
+    return len(left) <= room
 
 
 class NoModel:
@@ -105,12 +194,19 @@ def _service(e, port, proto, fr, guessed=False):
     return "\n".join(lines), e.get("Source") or ("dictionnaire de services de tcpcat" if fr else "tcpcat's service dictionary")
 
 
-def cards(question, tools, fr):
-    """[(text, source)]: what the local dictionaries hold on what the question names."""
+def cards(question, tools, fr, listed=""):
+    """[(text, source)]: what the local dictionaries hold on what the question asks about, and on the services of a scan
+    that came with it (`listed`)."""
     from vint.host import subject
     out = []
+    if two := errors_apart(question, "fr" if fr else "en"):
+        return [_error(c, fr) for c in two]
     if (c := error_of(question, "fr" if fr else "en")) is not None:
         return [_error(c, fr)]  # what failed, not what the service named beside it is
+    if found := terms_of(question, "fr" if fr else "en"):
+        return [_term(c, fr) for c in found]
+    if not listed and not about(question):
+        return []
     for n in dict.fromkeys(int(x) for x in re.findall(r"\brfc[ -]?(\d{1,5})\b", question, re.I)):
         out.append((tools.rfc(n), "index de l'éditeur des RFC" if fr else "the RFC Editor's index"))
     for a in dict.fromkeys(re.findall(ADDRESS, question, re.I)):
@@ -131,12 +227,12 @@ def cards(question, tools, fr):
     return [x for x in dict.fromkeys(out)][:SHOWN]
 
 
-def answer(question, tools, lang, chat=False):
+def answer(question, tools, lang, chat=False, listed=""):
     """(text, status) of a question no exact engine computed."""
     fr = lang == "fr"
     if chat:
         return HELLO[lang] + "\n\n" + INSTEAD[lang], "chat"
-    found = cards(question, tools, fr)
+    found = cards(question, tools, fr, listed)
     if not found:
         return NEEDS_MODEL[lang] + "\n\n" + INSTEAD[lang], "no_answer"
     sources = ", ".join(dict.fromkeys(s for _, s in found))

@@ -1,0 +1,24 @@
+{
+  "id": "mtu",
+  "says": [
+    "mtu",
+    "maximum transmission unit"
+  ],
+  "name": {
+    "EN": "MTU (maximum transmission unit)",
+    "FR": "MTU (taille maximale d'un paquet)"
+  },
+  "what": {
+    "EN": "The largest packet a link carries in one piece. A router may cut a larger IPv4 packet; otherwise it drops it, and a message tells the sender. When a firewall blocks that message, small packets can go through while large transfers hang.",
+    "FR": "Le plus gros paquet qu'un lien transporte d'un seul tenant. Un routeur peut découper un paquet IPv4 trop gros ; sinon il le jette, et un message prévient l'expéditeur. Quand un pare-feu bloque ce message, les petits paquets peuvent passer pendant que les gros transferts se figent."
+  },
+  "example": {
+    "EN": "1500 bytes on Ethernet. A tunnel adds its own headers, so less is left inside.",
+    "FR": "1500 octets sur Ethernet. Un tunnel ajoute ses propres en-têtes : il reste moins de place à l'intérieur."
+  },
+  "confused": {
+    "EN": "The MSS, the most data TCP accepts in one segment: usually the MTU minus 40 bytes in IPv4, or 60 in IPv6.",
+    "FR": "Le MSS, le plus de données que TCP accepte dans un segment : en général la MTU moins 40 octets en IPv4, ou 60 en IPv6."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc1191"
+}

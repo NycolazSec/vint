@@ -1,0 +1,30 @@
+{
+  "id": "subnet",
+  "says": [
+    "subnet",
+    "subnets",
+    "subnetwork",
+    "sub-network",
+    "sous-reseau",
+    "sous-reseaux",
+    "sous reseau",
+    "sous reseaux"
+  ],
+  "name": {
+    "EN": "Subnet",
+    "FR": "Sous-réseau"
+  },
+  "what": {
+    "EN": "A slice of a network: a block of addresses that share the same first bits. Machines of one subnet talk to each other directly; to leave it, they go through a router.",
+    "FR": "Une part d'un réseau : un bloc d'adresses qui ont les mêmes premiers bits. Les machines d'un même sous-réseau se parlent directement ; pour en sortir, elles passent par un routeur."
+  },
+  "example": {
+    "EN": "`192.168.1.0/24` cut in two gives `192.168.1.0/25` and `192.168.1.128/25`. Ask me `Split 192.168.1.0/24 into 4 networks`.",
+    "FR": "`192.168.1.0/24` coupé en deux donne `192.168.1.0/25` et `192.168.1.128/25`. Demande-moi `Découpe 192.168.1.0/24 en 4 réseaux`."
+  },
+  "confused": {
+    "EN": "The subnet mask, which says how long the shared part is; and the VLAN, which separates machines at the switch, whatever their addresses.",
+    "FR": "Le masque de sous-réseau, qui dit la longueur de la partie commune ; et le VLAN, qui sépare les machines sur le switch, quelles que soient leurs adresses."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc950"
+}

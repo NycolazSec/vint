@@ -6,15 +6,16 @@ Everything here can be tried in a minute, on any system, without a model:
 git clone https://github.com/NycolazSec/vint && cd vint
 python -m venv .venv && .venv/bin/pip install -e . pytest
 .venv/bin/vint "Split 10.0.0.0/24 into 4 networks"
-.venv/bin/python -m pytest -q tests/test_without.py tests/test_errors.py
+.venv/bin/python -m pytest -q tests/test_errors.py tests/test_terms.py
 ```
 
-Pick what suits you. The first two need no Python.
+Pick what suits you. The first three need no Python.
 
 | What | Where | How long |
 |---|---|---|
 | **Answer a networking question** in your own words | [qa/](qa/) | 10 minutes, from the browser |
 | **Teach Vint an error message** | one JSON file | 15 minutes |
+| **Explain a notion to Vint** | one JSON file | 15 minutes |
 | **Say what it got wrong** | [an issue](https://github.com/NycolazSec/vint/issues/new) with the question and the answer | 2 minutes |
 | **Fix what it misread** | `vint/solve`, `vint/host`, `vint/diag` | an evening |
 
@@ -47,6 +48,33 @@ Messages people are waiting for are in the
 [open issues](https://github.com/NycolazSec/vint/labels/error%20message). You
 can also write the file from the browser: GitHub runs the check for you.
 
+## Explain a notion to Vint
+
+`What is NAT?`, `c'est quoi un VLAN ?`: the notions Vint can define are in
+[`vint/data/terms/`](vint/data/terms), one file each.
+
+1. Copy [`nat.json`](vint/data/terms/nat.json) to
+   `vint/data/terms/<your-notion>.json`.
+2. Fill it in, for someone who meets the word for the first time:
+
+   | Field | What goes there |
+   |---|---|
+   | `id` | the name of the file |
+   | `says` | the ways people write it, in small letters, without accents |
+   | `name` | the notion, with what the letters stand for |
+   | `what` | what it is and what it is for, in two or three sentences |
+   | `example` | one concrete example, with an address, a port or a command |
+   | `confused` | what people often take it for, and the difference |
+   | `source` | the official page: the RFC, the manual or the project's own documentation |
+
+   `EN` is needed, `FR` is welcome.
+3. Run `.venv/bin/python -m pytest -q tests/test_terms.py`: it finds your file
+   by itself and checks it, no test to write.
+4. Try it: `.venv/bin/vint "What is <your notion>?"`.
+
+The notions that are still missing are in the
+[open issues](https://github.com/NycolazSec/vint/labels/notion).
+
 ## Fix what it misread
 
 Vint answers with rules that read a question whole, or say they did not. When
@@ -66,7 +94,7 @@ The whole suite takes about a minute with `pip install pytest-xdist`, then
 - **Answers in [qa/](qa/) are written by people**, without an AI tool or
   machine translation: the model learns from them. See
   [qa/CONTRIBUTING.md](qa/CONTRIBUTING.md).
-- For code and error messages, use the tools you like, but check every fact and
+- For code, error messages and notions, use the tools you like, but check every fact and
   command against its source, and say in the pull request what you ran.
 - No real addresses, names or keys in an example: `192.0.2.0/24`,
   `198.51.100.0/24` and `203.0.113.0/24` exist for that.

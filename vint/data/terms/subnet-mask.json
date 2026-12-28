@@ -1,0 +1,30 @@
+{
+  "id": "subnet-mask",
+  "says": [
+    "subnet mask",
+    "subnet masks",
+    "netmask",
+    "network mask",
+    "masque de sous-reseau",
+    "masque de sous reseau",
+    "masque reseau",
+    "masque sous reseau"
+  ],
+  "name": {
+    "EN": "Subnet mask",
+    "FR": "Masque de sous-réseau"
+  },
+  "what": {
+    "EN": "It says which part of an address names the network and which part names the machine. A machine uses it to know whether another one is on its own network, or has to be reached through the gateway.",
+    "FR": "Il dit quelle partie d'une adresse désigne le réseau, et quelle partie désigne la machine. Une machine s'en sert pour savoir si une autre est sur son réseau, ou s'il faut passer par la passerelle."
+  },
+  "example": {
+    "EN": "`255.255.255.0`, also written `/24`: the first three numbers are the network, the last one is left for the machines.",
+    "FR": "`255.255.255.0`, aussi écrit `/24` : les trois premiers nombres sont le réseau, le dernier est laissé aux machines."
+  },
+  "confused": {
+    "EN": "The gateway, the router that leads to other networks. A mask is no machine's address: it only cuts one in two.",
+    "FR": "La passerelle, le routeur qui mène aux autres réseaux. Un masque n'est l'adresse d'aucune machine : il en coupe une en deux."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc950"
+}

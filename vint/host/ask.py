@@ -8,6 +8,7 @@ word that changes nothing. One word left over, and no command is given: Unclear 
 
 Clauses are read apart ("allow ssh only from 10.0.0.5 and block port 3306" says two things of two ports); a clause
 without a verb goes on with the one before it ("80, 443 and 22")."""
+import functools
 import ipaddress
 import re
 from dataclasses import dataclass, field
@@ -24,7 +25,7 @@ LIMIT = r"\b(?:limit(?:e|er|ez|ing)?|restrein\w+|restreign\w+|restrict(?:ing)?|r
 VERB = f"(?:{OPEN}|{SHUT}|{LIMIT})"
 VERBS = (OPEN.split("|\\b(?:seule")[0], SHUT, LIMIT)
 EXCEPT = r"\b(?:sauf|a part|excepte|hormis|except(?: for)?|but not|other than|apart from|unless|mais pas|but)\b"
-REST = r"\b(?:tout(?! le monde)(?!es? les (?:ports|adresses|ips?))|tous|toutes?|le reste|les autres|everything|anything|all|the rest|every)\b"
+REST = r"\b(?:tout(?! le monde)(?!es? les (?:ports|adresses|ips?))|tous|toutes?|le reste|les autres|everything|anything|all|the rest|every)\b|\b(?:connexions entrantes|trafic entrant) par defaut\b|\b(?:incoming|inbound) (?:connections|traffic) by default\b"
 EVERYONE = r"\b(?:tout le monde|n'importe (?:qui|ou)|toutes? les? (?:adresses|ips?|monde)|everyone|everybody|anyone|anybody|anywhere|the world)\b"
 ONLY = r"\b(?:seule?s?|seulement|uniquement|juste|exclusivement|only|just|exclusively|nothing but)\b|\b(?:n'|ne )(?:\w+ )?(?:laiss\w+|autoris\w+|accept\w+|gard\w+|ouvr\w+)(?: plus)?(?: (?:passer|entrer|ouverts?))? que\b|\bque\b(?= (?:depuis|a |aux? |pour |par |de(?:puis)? ))"
 NEGATED = r"\b(?:n'|ne )\s?\w+ pas\b|\bne pas\b|\bdo(?:n't| not)\b|\bjamais\b|\bnever\b"
@@ -43,7 +44,7 @@ RANGE = re.compile(r"\b\d{2,5}\s*(?:-|:|\ba\b|\bto\b|\bau\b)\s*\d{2,5}\b")
 # asks to look, for a reason, or for an opinion: no rule is to be written
 LOOKS = (r"\b(?:savoir|voir|sais|verifi\w+|check|see|tell|know|find out|teste?r?|regarde\w*|comprendre|understand|is|does|did|est-ce que|qu'est-ce)\b[^.?!,;]{0,24}\b(?:si|s'il|if|whether|quel\w*|qui|which|what|ce que|pourquoi|why|(?:mon|le|the|my) (?:pare-?feu|firewall))\b"
          r"|\b(?:est-ce que|does|is|did|has)\b (?:mon |le |la |the |my |ufw|iptables|nftables|firewalld|windows)[^.?!]{0,30}" + VERB + r"|\b(?:lister|liste|list|affiche\w*|show|see|voir) (?:moi |me )?(?:les |the |mes |my )?(?:regles|rules|ports)\b")
-OPINION = r"\bpourquoi\b|\bwhy\b|\bfaut-il\b|\bdois-je\b|\bshould i\b|\best-ce que je dois\b|\best-ce qu.il faut\b|\bdifference\b|\best-ce (?:que c'est )?(?:grave|dangereux|risque|utile|normal)\b|\ba quoi (?:ca )?sert\b|\bc'est quoi\b|\bwhat is\b|\bconsequences?\b|\bque se passe\b|\bwhat happens\b"
+OPINION = r"\bdo i (?:still |really )?(?:need|have) to (?:leave|keep)\b|\best-ce que je dois (?:laisser|garder)\b|\bpourquoi\b|\bwhy\b|\bfaut-il\b|\bdois-je\b|\bshould i\b|\best-ce que je dois\b|\best-ce qu.il faut\b|\bdifference\b|\best-ce (?:que c'est )?(?:grave|dangereux|risque|utile|normal)\b|\ba quoi (?:ca )?sert\b|\bc'est quoi\b|\bwhat is\b|\bconsequences?\b|\bque se passe\b|\bwhat happens\b"
 STANDS = r"\b(?:est|sont|etait|semble|parait|is|are|was|seems|stays)(?:[- ](?:il|elle|ils|elles|it|they|deja|bien|toujours|encore|already|still|not|pas|tout|all))* (?:ouvert\w*|ferme\w*|bloque\w*|autorise\w*|interdit\w*|refuse\w*|open|closed|blocked|allowed|denied|refused)\b"
 BROKEN = r"\b(?:lent\w*|slow\w*|coupures?|se coupe\w*|drops? out|ne marche (?:pas|plus)|ne fonctionne (?:pas|plus)|marche (?:pas|plus)|doesn'?t work|does not work|panne|rame)\b|\bs'ouvr\w+|\bslow to open\b"
 LOGIN = r"\broot\b|\bmots? de passe\b|\bpasswords?\b|\bmdp\b|\bcles?\b|\bkeys?\b|\bauthenti\w+\b|\blogins?\b"
@@ -69,9 +70,20 @@ dont each every everyone everything exact exactly except follow following for fr
 me my need new no now of ok okay old on one only open or our out_ please port ports protocol remote remotely rest rule rules running s server servers service services set setup shell should show so
 some still such syntax sysadmin thanks thank that the them then there these they thing things this through_ to too traffic up us use using via want wanted way we web what will with would write you your yours
 may might exact precis precise clean simple simplement simply vite quickly quick rapidement maintenant toujours always rien nothing d'abord first firewall ufw firewalld nftables nft iptables windows defender netsh powershell pare-feu tcp udp
-publique public internet acceder accede accedent joindre atteindre puisse puissent reach access connect who whom else others anyone j m n t d l c qu ne mais ping_ monde_ world exterieur outside dehors autoriser bloquer accessible accessibles joignable reachable externe externes external configure configurer configuration config regler regle ecris ecrire montre montrer montres montrez cherche
+publique public internet acceder accede accedent joindre atteindre puisse puissent reach access connect who whom else others anyone j m n t d l c qu ne mais ping_ monde_ world exterieur outside dehors autoriser bloquer whats wanna gonna accessible accessibles joignable reachable externe externes external configure configurer configuration config regler regle ecris ecrire montre montrer montres montrez cherche
 """.split()) - {"vers_", "ssh_", "box_", "default_", "out_", "through_", "monde_", "ping_"}
 
+
+# who the port is for, when nothing says that it is for them alone: "so my friends can join my server"
+NETWORK_IS = re.compile(rf"{MY_LAN}(?:\s+(?:is|est|en|on|in|qui est|which is|at|a))?\s*[(:,]?\s*(?=\d{{1,3}}(?:\.\d{{1,3}}){{3}}/\d)")
+TOWARDS = re.compile(r"\b(?:into|onto|to|on|sur|vers|dans)\s+(?:my|the|mon|ma|le|la|this|ce|cette)\s+(?:raspberry pi|raspberry|raspi|r?pi|nas|vm|vps|box linux|linux box|homelab|laptop|desktop|pc)\b")
+PURPOSE = re.compile(r"\b(?:so(?: that)?|pour que|afin que)\s+(?:my |mes |some |the |les |des |other |d'autres |a few |quelques )*(?:friends?|buddies|mates|players|people|others|amis?|potes?|copains|joueurs|gens|autres)\s+(?:can|could|puissent|peuvent|may)\s+"
+                     r"(?:join|play|connect|come|get|rejoindre|jouer|se connecter|venir|acceder)(?: (?:on|to|in|into|with|sur|a|au|avec|my|me|mon|moi|the|le|it|server|serveur|world|monde|game|jeu|online|en ligne))*")
+
+# the firewall itself put to work, nothing being said of a port: closed to all but SSH, or the machine is lost
+TURN_ON = re.compile(r"\b(?:(?:if i |si je )?(?:run|do|type|lance|fais|tape|execute) )?(?:sudo )?ufw enable\b(?: (?:over|via|through|par|en) ssh)?|\b(?:enabl(?:e|ing)|turn(?:ing)? on|switch(?:ing)? on|activat(?:e|ing)|activer?|activez|allum\w+|mettre en (?:route|marche|service))\s+(?:the |my |a |le |mon |un )?(?:ufw|firewall|pare-?feu|pare feu)\b(?: (?:ufw|firewall))?"
+                     r"|\bturn(?:ing)? (?:the |my )?(?:ufw|firewall)(?: firewall)? on\b")
+SAFELY = re.compile(r"\b(?:am i|will i|will it|would it|do i|does it|va|vais|ca va|est-ce que (?:ca|je))\b[^.?!,;]{0,20}\b(?:lock\w*|cut\w*|kick\w*|lose|coup\w*|perd\w*|bloqu\w*|enferm\w*)\b[^.?!,;]*|\b(?:without|sans)\s+(?:locking|cutting|losing|getting locked|kicking|being locked|me couper|perdre|couper|me bloquer|bloquer|m'enfermer|me fermer|me faire jeter)\b(?:(?! (?:and|et|puis|then) )[^.?!,;])*")
 
 STATE = "§"  # stands in the text for what was said of the state
 
@@ -150,10 +162,20 @@ def _by_source(c):
     return None if more is None else [Clause(head, c.opens, c.shuts, c.limits)] + more
 
 
+@functools.lru_cache(maxsize=512)
+def _slip(w):
+    """A letter missing or doubled in a word that changes nothing: "comand", "adress". Only long ones, and only that slip:
+    a word that says what to do is never guessed."""
+    if len(w) < 5 or not w.isalpha():
+        return False
+    once = re.sub(r"(.)\1", r"\1", w)
+    return any(len(x) > 5 and re.sub(r"(.)\1", r"\1", x) == once for x in FILLER)
+
+
 def left_over(text):
     """The words of a clause that are neither a verb, a service, a port, an address nor a word that changes nothing."""
     rest = ADDRESS.sub(" ", text)
-    for p in (MY_LAN, MY_OWN, EVERYONE, NEGATED, NO_LONGER, STANDS, *VERBS, ONLY, EXCEPT, WALL, r"\b(?:serveur|machine|poste|pc) locale?\b|\blocal (?:server|machine|pc)\b"):
+    for p in (MY_LAN, MY_OWN, EVERYONE, NEGATED, NO_LONGER, STANDS, *VERBS, ONLY, EXCEPT, WALL, r"\b(?:serveur|machine|poste|pc) locale?\b|\blocal (?:server|machine|pc)\b", r"(?<=connexions entrantes )par defaut\b|(?<=trafic entrant )par defaut\b|(?<=incoming connections )by default\b|(?<=inbound connections )by default\b|(?<=incoming traffic )by default\b|(?<=inbound traffic )by default\b"):
         rest = re.sub(p, " ", rest)
     rest = sub.without_names(rest)
     rest = re.sub(r"\bports?\s+(?:tcp |udp )?\d{1,5}(?:\s*/\s*(?:tcp|udp))?", " ", rest)
@@ -163,6 +185,8 @@ def left_over(text):
         if not w or w in FILLER or re.fullmatch(r"\d{1,5}(?:/(?:tcp|udp))?", w) and 0 < int(w.split("/")[0]) < 65536:
             continue
         if all(x in FILLER or not x for x in re.split(r"['’-]", w)):
+            continue
+        if _slip(w):
             continue
         out.append(w)
     return out
@@ -237,10 +261,26 @@ def read(question, subject, lang="en"):
     """The Policy a message asks for; Unclear when it asks for one and holds words not understood; None otherwise."""
     from vint.host.wall import EXAMPLE_LAN, Policy, Rule
     f = sub.without_versions(fold(question)).strip()
+    f = TOWARDS.sub(" ", NETWORK_IS.sub(" ", f)).strip()  # "from my home network 10.8.0.0/24" is that address, not an example's
+    if not re.search(ONLY, f):  # "only my friends" is a limit, and it stays in the text
+        f = PURPOSE.sub(" ", f).strip()
     t, said = tool(f, subject.system)
     named = said or bool(re.search(WALL, f))
     if re.search(LOOKS, f) or re.search(OPINION, f) or re.search(LOGIN, f) or not named and (re.search(BROKEN, f) or re.search(ROUTER, f)):
         return None
+    if t != "windows" and TURN_ON.search(f):
+        told = TURN_ON.sub(" ", f)
+        rest = SAFELY.sub(" ", told)
+        found, places = _ports(told), ADDRESS.findall(told) + SIX.findall(told)  # what the lost access is about counts too: "without losing access on port 2222"
+        ssh = next((s.port for s in found if s.id == "ssh" and s.said_port), 0) or next((s.port for s in found if s.id != "ssh" and s.said_port), 22)
+        others = {s.port for s in found if s.id != "ssh"} - {ssh}
+        source = re.search(r"\b(?:from|depuis)\s+(?:only )?(?:the |l')?(?:address |adresse |ip )?(\d{1,3}(?:\.\d{1,3}){3}(?:/\d{1,2})?)(?![\d.])", told)
+        plain = sub.OWN_PORT.sub(" ", ADDRESS.sub(" ", rest))
+        words = left_over(plain)
+        if not words and not re.search(VERB, plain) and not others and len(places) == (1 if source else 0):
+            return Policy([Rule(True, ssh, "tcp", source.group(1) if source else "", "SSH")], refuse_rest=True, tool=t, said_tool=said, ssh=ssh)
+        if not re.search(VERB, plain):
+            return Unclear(words or [x.group(0) for x in ADDRESS.finditer(told)] or [str(p) for p in sorted(others)], tool=t)
     clauses, unknown = [], []
     for c in _clauses(re.sub(IN_PLACE, f" , {STATE} , ", f)):
         apart = _by_source(c)

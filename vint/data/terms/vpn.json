@@ -1,0 +1,26 @@
+{
+  "id": "vpn",
+  "says": [
+    "vpn",
+    "vpns",
+    "virtual private network",
+    "reseau prive virtuel"
+  ],
+  "name": {
+    "EN": "VPN (virtual private network)",
+    "FR": "VPN (réseau privé virtuel)"
+  },
+  "what": {
+    "EN": "A private network that crosses one that is not yours, most often through an encrypted tunnel over the internet. It links a machine to a network, or two networks, and routes decide what goes through it.",
+    "FR": "Un réseau privé qui traverse un réseau qui n'est pas le tien, le plus souvent par un tunnel chiffré sur Internet. Il relie une machine à un réseau, ou deux réseaux, et ce sont les routes qui décident de ce qui y passe."
+  },
+  "example": {
+    "EN": "From a café, WireGuard brings you to your home network, without opening each of your services to the internet.",
+    "FR": "Depuis un café, WireGuard te ramène sur ton réseau de la maison, sans ouvrir chacun de tes services à Internet."
+  },
+  "confused": {
+    "EN": "Anonymity. The other end of the VPN sees where the traffic you send through it goes.",
+    "FR": "L'anonymat. L'autre bout du VPN voit où va le trafic que tu lui confies."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc4949"
+}
