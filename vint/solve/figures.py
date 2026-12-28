@@ -413,11 +413,14 @@ def mss(q):
     v = mtu - (60 if v6 else 40)
     said = re.sub(r"\b(?:no|without(?: any)?|sans|aucune?|pas d') ?(?:(?:ip|ipv4|tcp) )?options?\b", " ", f)
     options = re.search(r"\b(\d{1,2})[ -]?(?:bytes?|octets?)(?: (?:of|de|d'|in|for|en))?(?: (?:the |les |des )?tcp)? ?options?\b|\boptions?(?: tcp)?(?: (?:of|de|are|is|take|takes|font|prennent|sont))? ?[:=]? ?(\d{1,2}) ?(?:bytes?|octets?)", said)
-    whole = re.search(r"\b(?:en-tetes?|headers?) tcp(?: (?:de|of|is|=|a|fait))? ?(\d{1,2})\b|\btcp headers?(?: (?:of|is|=))? ?(\d{1,2})\b|\b(\d{1,2})[ -]?(?:bytes?|octets?)(?: (?:of|de|d'))? (?:en-tetes? tcp|tcp headers?)\b", f)
+    ip = re.search(r"\b(?:en-tetes?|headers?) ip(?:v[46])?(?: (?:de|of|is|=|a|fait))? ?(\d{1,2})\b|\bip(?:v[46])? headers?(?: (?:length|size))?(?: (?:of|is|=))? ?(\d{1,2})\b|\b(\d{1,2})[ -]?(?:bytes?|octets?)(?: (?:of|de|d'))? (?:en-tetes? ip|ip(?:v[46])? headers?)\b", f)
+    if ip and int(ip[1] or ip[2] or ip[3]) != (40 if v6 else 20):
+        return None  # IP options: not the usual header
+    whole = re.search(r"\b(?:en-tetes?|headers?) tcp(?: (?:de|of|is|=|a|fait|mesure))? ?(\d{1,2})\b|\btcp headers?(?: (?:length|size))?(?: (?:of|is|=))? ?(\d{1,2})\b|\b(\d{1,2})[ -]?(?:bytes?|octets?)(?: (?:of|de|d'))? (?:en-tetes? tcp|tcp headers?)\b", f)
     longer = int(whole[1] or whole[2] or whole[3]) - 20 if whole else 0  # a header of 32 bytes: 12 of options
     if options or longer or re.search(r"\boptions?\b", said):
         o = int(options[1] or options[2]) if options else longer
-        if options and longer and o != longer:
+        if options and whole and o != longer:
             return None
         if not 0 < o <= 40 or o % 4 or "mss" in f or re.search(r"\bip(?:v4)? options?\b|\boptions? ip(?:v4)?\b", f):
             return None

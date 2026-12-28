@@ -128,3 +128,53 @@ def test_the_only_one_let_in(q):
                                "allow 192.168.50.0/24 but not 192.168.50.7 to port 22, ufw", "ufw: allow 443 assuming incoming is already default deny and SSH is on 2222"])
 def test_asked_again_when_it_can_be_read_two_ways(q):
     assert rules(q) is None
+
+
+# found by a second reader on 2026-12-28: each got the plain sum, as if the condition were not there
+@pytest.mark.parametrize("q, never", [
+    ("My gateway is .1 on 192.168.1.0/24. Can I use .254 if my printer is already using .254?", "is fine"),
+    ("Can I use .255 instead of .1 as the gateway on 192.168.1.0/24?", "is fine"),
+    ("Quelles adresses pour le lien entre 2 routeurs en 10.0.0.0/30 si .2 est déjà prise par le NAS ?", "10.0.0.2 de l'autre"),
+    ("What is the 1st available address in 10.0.0.0/30 if .1 and .2 are reserved?", "**10.0.0.1**"),
+    ("If I reserve the first usable address for the gateway and the last usable address for my NAS on 10.0.0.0/30, how many usable addresses are left?", "**1**"),
+    ("What is the /120 network for 2001:db8::192.0.2.33?", "2001:db8::100/120"),
+    ("Ports 3000-3005 forwarded to 3003-3008, which external port maps to internal port 3003?", "**3006**"),
+    ("Les ports 30000 à 30009 vont vers 25000 à 25009 sauf le dernier, où arrive le port 30009 ?", "**25009**"),
+    ("Will 24 cameras at 10 Mb/s each fit if split evenly across two 100 Mb/s links?", "2.1 Gb/s"),
+    ("1 MB queued on a 1,000 megabit upload, how much latency?", "8 s more"),
+    ("Why does ping -f -l 1472 fail with fragmentation needed even though my interface MTU is 1500?", "nothing to set"),
+    ("13 laptops plus a gateway and a server, smallest IPv4 subnet?", "**/28**"),
+    ("Je veux 3 sous-réseaux égaux dans 10.0.0.0/24 sauf .128 à .255, les plus grands possibles ?", "**Des /26**"),
+    ("How many /26s are free in 10.0.0.0/24 if the last /26 is reserved, and what is the last free one?", "10.0.0.192/26**"),
+    ("10 cameras at 10 Mb/s each of video payload on a 100 Mb/s link, will they fit with headers?", "**Yes"),
+    ("4 caméras à 5 Mb/s chacune sur un lien de 100 Mb/s, ça sature ?", "**Oui"),
+    ("Mon résolveur affiche encore un TTL de 15 minutes, encore combien de temps ?", "15 s au plus"),
+    ("I cached the old DNS record 10 minutes ago with an initial TTL of 300 seconds. How much longer until it expires?", "5 min more"),
+    ("What uptime do I get with 30 minutes of downtime per year, do I meet 99.9%?", "1.8 s"),
+    ("99,9 % de disponibilité sur 30 jours, combien de coupure par an au même taux ?", "43 min"),
+    ("A 5 MB buffer is empty on a 20 Mb/s link, how much queue delay right now?", "2 s more"),
+    ("Mon PC et mon NAS ont chacun 5 Mo en attente devant moi sur le même lien à 20 Mb/s, quel délai total ?", "**2 s de plus**"),
+    ("MTU 1500, TCP header length is 32 bytes, what is the maximum TCP payload?", "**1460"),
+    ("MTU 1500, en-tête IPv4 de 24 octets et en-tête TCP de 20 octets, combien de données TCP ?", "**1460"),
+    ("MTU 1500, TCP header 20 bytes including 12 bytes of TCP options, how much TCP payload?", "**1448"),
+    ("Quelle est la forme courte du préfixe /64 de 2001:0db8:1:2:3:4:5:6 ?", "2001:db8:1:2:3:4:5:6"),
+    ("Pings 10 ms 20 ms 30 ms 500 ms, moyenne et médiane sans le dernier ?", "**140 ms**"),
+    ("the port range 30000-30009 goes to 25000-25009 but 30007 is taken, where does 30007 arrive?", "**25007**"),
+    ("99.9% uptime on both servers, how many minutes down per year?", "0.1%"),
+    ("If I give the last usable address to the gateway on 10.0.0.0/29 and the NAS takes one, how many are left?", "**5**")])
+def test_a_condition_is_not_passed_over(q, never):
+    lang = "fr" if any(w in q for w in ("é", "è", "ê", "à ")) else "en"
+    assert never not in (text(q, lang) or ""), text(q, lang)
+
+
+@pytest.mark.parametrize("q, lang, has", [
+    ("How much downtime does an uptime of 99.9% allow per day?", "en", "**1 min 26.4 s**: 0.1% of 1 d"),
+    ("Can a 100 Mb/s link handle 8 cameras at 5 Mb/s each?", "en", "**Yes**: 8 × 5 Mb/s = 40 Mb/s"),
+    ("4 caméras à 5 Mb/s chacune sur un lien de 100 Mb/s, ça sature ?", "fr", "**Ça passe** : 4 × 5 Mb/s = 20 Mb/s"),
+    ("100 MB queued on a 7 Mb/s link, what delay?", "en", "**≈ 1 min 54.3 s more**"),
+    ("1 MB queued on a 1,000 megabit upload, how much latency?", "en", "**8 ms more**"),
+    ("Quelle est la forme courte du préfixe /64 de 2001:0db8:1:2:3:4:5:6 ?", "fr", "**2001:db8:1:2::/64**"),
+    ("Pings 10 ms 20 ms 30 ms 500 ms, moyenne et médiane ?", "fr", "entre les deux du milieu"),
+    ("MTU 1500, TCP header length is 32 bytes, what is the maximum TCP payload?", "en", "**1448 bytes of data**")])
+def test_the_value_with_its_condition(q, lang, has):
+    assert has in (text(q, lang) or ""), text(q, lang)

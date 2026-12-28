@@ -1,8 +1,9 @@
 """Sums people meet while they set up a network: the tenth usable address, what a full queue adds to a ping, whether
 24 cameras fit on one link, which inner port a range of forwards leads to, how long an old DNS answer stays.
 
-Each reader answers only when every number of the question has been used, and returns None otherwise: a number passed
-over is how a right sum becomes the answer to another question."""
+Each reader answers only when every number of the question has been used and no word adds a condition ("except",
+"already taken", "two links"), and returns None otherwise: what is passed over is how a right sum becomes the answer to
+another question."""
 import ipaddress
 import math
 import re
@@ -10,15 +11,25 @@ from fractions import Fraction
 
 from vint.solve.figures import _given, _hosts, _n, _say
 from vint.solve.netcalc import IP6, usable
-from vint.solve.num import duration, in_unit, quantities
+from vint.solve.num import duration, in_unit, number, quantities
 from vint.solve.sums import NUM, _each, _left, _num
 
 ADDRESS = r"\d{1,3}(?:\.\d{1,3}){3}(?: ?/ ?\d{1,2})?"
 
 
-def _bare(f):
-    """The question without its addresses and prefixes."""
-    return re.sub(rf"{ADDRESS}|(?<![\w.])/ ?\d{{1,2}}\b|(?<![\w.])\.\d{{1,3}}\b", lambda m: " " * len(m[0]), f)
+# what the plain sum does not count: something left out, taken, shared, or there twice
+MORE = re.compile(r"\b(?:already|deja|except\w*|exclu\w*|sauf|hors|hormis|a part|apart from|other than|but|mais|reserv\w*|taken|occup\w*|pris|prise|prises|in use|used by|utilisee? par|instead|au lieu|plutot|"
+                  r"without|sans|unless|besides|en plus|free|libres?|both|another|second|two|three|four|deux|trois|quatre|half|moitie|split\w*|across|share\w*|partag\w*|reparti\w*|(?<=\S )(?:if my|si mon|si ma|si le|si la))\b")
+
+
+def _bare(f, short=False):
+    """The question without its addresses and prefixes. `short`: without ".254" either, for a reader that uses it."""
+    return re.sub(rf"{ADDRESS}|(?<![\w.])/ ?\d{{1,2}}\b" + (r"|(?<![\w.])\.\d{1,3}\b" if short else ""), lambda m: " " * len(m[0]), f)
+
+
+def _about(s, shown):
+    """≈ before a duration that had to be rounded."""
+    return shown if (s * (10 if s >= 1 else 10 ** 4)).denominator == 1 else "≈ " + shown.replace("≈ ", "")
 
 
 def nth_address(q):
@@ -26,7 +37,8 @@ def nth_address(q):
     f = q.fold
     g = _given(q)
     m = re.search(r"\b(\d{1,5})(?:st|nd|rd|th|e|eme|er|ere) (?:usable |valid |available |host |assignable )*(?:address|ip|host|adresse|hote)(?: (?:utilisable|valide|disponible))?\b", f)
-    if not g or not m or len(g[0]) != 1 or g[0][0][1] is None or not g[0][0][1] <= 30 or _left(_bare(f)):
+    asked = re.sub(r"\b(?:is (?:that|it)|est-ce|c'est|soit) \.\d{1,3} (?:or|ou) \.\d{1,3}\b", " ", f)  # "is that .137 or .138?"
+    if not g or not m or len(g[0]) != 1 or g[0][0][1] is None or not g[0][0][1] <= 30 or MORE.search(f) or _left(_bare(asked)):
         return None  # "10th" is no number of its own here
     n, net = int(m[1]), ipaddress.ip_network(f"{g[0][0][0]}/{g[0][0][1]}", strict=False)
     if not 1 <= n <= usable(net.prefixlen):
@@ -41,15 +53,17 @@ def queue_delay(q):
     m = re.search(r"\b(\d+(?:[.,]\d+)?) ?(mega|giga|kilo)?bits? (?:upload|download|link|line|connection|uplink)\b", f)
     x = quantities(q.text, q.lang)
     d, r = [v for v in x if v.dim == "data" and not (m and m.start() <= v.start < m.end())], [v for v in x if v.dim == "rate"]
-    if not re.search(r"\b(?:queue\w*|buffer\w*|backlog|file d'attente|en attente|tampon)\b", f) or not re.search(r"\b(?:latency|delay|wait|latence|delai|attente|retard|lag)\b", f) or len(d) != 1 or len(r) + bool(m) != 1:
+    if not re.search(r"\b(?:queued|waiting|ahead|backlog|buffered|en attente|devant|in (?:the|its|my|a) (?:queue|buffer)|dans (?:la file|le tampon|sa file))\b", f) or MORE.search(f) or re.search(r"\b(?:each|chacune?|chaque|per|par|empty|vide|capacity|capacite|up to|jusqu'a|size|taille|max\w*)\b", f):
+        return None
+    if not re.search(r"\b(?:latency|delay|wait|latence|delai|attente|retard|lag)\b", f) or len(d) != 1 or len(r) + bool(m) != 1:
         return None
     if _left(f, (d[0].start, d[0].end), *[(v.start, v.end) for v in r], *([m.span()] if m else [])):
         return None
-    rate = r[0].value if r else _num(m[1]) * {"kilo": 10 ** 3, "mega": 10 ** 6, "giga": 10 ** 9, None: 1}[m[2]]
+    rate = r[0].value if r else number(m[1], q.lang) * {"kilo": 10 ** 3, "mega": 10 ** 6, "giga": 10 ** 9, None: 1}[m[2]]
     if not rate:
         return None
     s = d[0].value / rate
-    shown = f"{_n(s * 1000, q)} ms" if s < 1 and (s * 1000).denominator == 1 else duration(s, q.lang)
+    shown = f"{_n(s * 1000, q)} ms" if s < 1 and (s * 1000).denominator == 1 else _about(s, duration(s, q.lang))
     return _say(q, [q.t(f"**{shown} de plus** : {in_unit(d[0].value, 'Mb', q.lang)} à écouler à {in_unit(rate, 'Mb/s', q.lang)}.", f"**{shown} more**: {in_unit(d[0].value, 'Mb', q.lang)} to send at {in_unit(rate, 'Mb/s', q.lang)}."),
                     q.t("- C'est ce qui fait bondir le ping pendant un envoi. Une limite de débit un peu sous le débit réel, avec SQM (`cake`, `fq_codel`), empêche cette file de se remplir.",
                         "- That is what makes a ping jump during an upload. A rate limit a little under the real rate, with SQM (`cake`, `fq_codel`), keeps that queue from filling.")], s, "division")
@@ -60,7 +74,7 @@ def pings(q):
     f = q.fold
     want = [k for k, w in (("mean", r"\b(?:mean|average|moyenne)\b"), ("median", r"\b(?:median|mediane)\b")) if re.search(w, f)]
     x = [v for v in quantities(q.text, q.lang) if v.dim == "time"]
-    if "median" not in want or len(x) < 3 or not re.search(r"\bpings?\b|\blaten\w*\b|\bms\b", f):
+    if "median" not in want or len(x) < 3 or not re.search(r"\bpings?\b|\blaten\w*\b|\bms\b", f) or MORE.search(f) or re.search(r"\b(?:ignor\w*|drop\w*|remov\w*|enlev\w*|retir\w*|first|last|premiere?s?|derniere?s?|worst|best|pire|meilleur)\b", f):
         return None
     rest = _left(f, *[(v.start, v.end) for v in x])
     if any(n != str(len(x)) for n in rest) or any(v.unit != "ms" for v in x):
@@ -73,9 +87,10 @@ def pings(q):
     head = [q.t(f"moyenne **{show(mean)}**", f"mean **{show(mean)}**")] if "mean" in want else []
     head.append(q.t(f"médiane **{show(med)}**", f"median **{show(med)}**"))
     line = ", ".join(head)
+    middle = q.t("celle du milieu, une fois rangées", "the one in the middle once sorted") if k % 2 else q.t("entre les deux du milieu, une fois rangées", "halfway between the two in the middle once sorted")
     return _say(q, [line[0].upper() + line[1:] + ".", q.t(f"- Moyenne : {' + '.join(_n(v, q) for v in ms)} = {_n(sum(ms), q)}, divisé par {k}.", f"- Mean: {' + '.join(_n(v, q) for v in ms)} = {_n(sum(ms), q)}, divided by {k}.") if "mean" in want else "",
-                    q.t(f"- Médiane : celle du milieu, une fois rangées : {', '.join(_n(v, q) for v in ms)}. Un ping isolé très long la change peu, alors qu'il tire la moyenne vers le haut.",
-                        f"- Median: the one in the middle once sorted: {', '.join(_n(v, q) for v in ms)}. One very long ping hardly moves it, while it pulls the mean up.")], med, "mean and median")
+                    q.t(f"- Médiane : {middle} : {', '.join(_n(v, q) for v in ms)}. Un ping isolé très long la change peu, alors qu'il tire la moyenne vers le haut.",
+                        f"- Median: {middle}: {', '.join(_n(v, q) for v in ms)}. One very long ping hardly moves it, while it pulls the mean up.")], med, "mean and median")
 
 
 def streams_fit(q):
@@ -84,14 +99,22 @@ def streams_fit(q):
     r = [v for v in quantities(q.text, q.lang) if v.dim == "rate"]
     if len(r) != 2 or not re.search(r"\b(?:passe|passent|tient|tiennent|fits?|suffi\w*|enough|handle|ok|sature\w*|too much|trop)\b", f) or re.search(r"\b(?:hours?|heures?|days?|jours?)\b", f):
         return None
-    each = _each(f, r[0])
+    if MORE.search(f) or re.search(r"\b(?:links|liens|ports|lines|lignes|headers?|en-tetes?|overhead|surcout)\b", f):
+        return None
+    pipe = [v for v in r if re.match(r"[ -]*(?:ethernet |fiber |wan |uplink )?(?:link|lien|uplink|port|line|ligne|connection|connexion|upload|switch)\b", f[v.end:]) or re.search(r"\b(?:link|lien|uplink|port|line|ligne|connection|connexion|upload)(?: (?:of|de|a|at|is|en|fait))? $", f[:v.start])]
+    if len(pipe) != 1:
+        return None  # which one is the link?
+    flow = next(v for v in r if v is not pipe[0])
+    each = _each(f, flow)
     if each is None or _left(f, each[1], *[(v.start, v.end) for v in r]):
         return None
-    n, (one, link) = each[0], (r[0].value, r[1].value)
+    n, (one, link) = each[0], (flow.value, pipe[0].value)
     total, u = n * one, lambda v: in_unit(v, "Gb/s" if v >= 10 ** 9 else "Mb/s", q.lang)
     ok = total <= link
     tight = ok and total * 10 > link * 9
-    return _say(q, [q.t(f"**{'Oui' if ok else 'Non'}{', mais tout juste' if tight else ''}** : {n} × {u(one)} = {u(total)}, pour un lien de {u(link)}.", f"**{'Yes' if ok else 'No'}{', but only just' if tight else ''}**: {n} × {u(one)} = {u(total)}, for a {u(link)} link."),
+    turned = re.search(r"\b(?:sature\w*|too much|trop)\b", f)  # "does it saturate?": yes would mean the opposite
+    fr, en = (("Ça passe", "It fits") if ok else ("Ça ne passe pas", "It does not fit")) if turned else (("Oui", "Yes") if ok else ("Non", "No"))
+    return _say(q, [q.t(f"**{fr}{', mais tout juste' if tight else ''}** : {n} × {u(one)} = {u(total)}, pour un lien de {u(link)}.", f"**{en}{', but only just' if tight else ''}**: {n} × {u(one)} = {u(total)}, for a {u(link)} link."),
                     q.t("- Les en-têtes ajoutent environ 6 %, et une image qui bouge beaucoup dépasse souvent le débit moyen : reste sous 70 à 80 % du lien.", "- Headers add about 6%, and a busy picture often goes over the average rate: stay under 70 to 80% of the link."),
                     "" if ok else q.t(f"- Il faut un lien plus rapide jusqu'à l'enregistreur, ou des flux de {u(link * Fraction(8, 10) / n)} au plus.", f"- It takes a faster link to the recorder, or streams of {u(link * Fraction(8, 10) / n)} at most.")], ok, "multiplication")
 
@@ -104,11 +127,11 @@ def port_of_a_range(q):
     if len(got) != 2 or not re.search(r"\bports?\b", f) or not re.search(r"\b(?:which|what|where|quel|ou|lequel)\b", f):
         return None
     rest = _left(f, *[m.span() for m in got])
-    if len(rest) != 1:
+    if len(rest) != 1 or MORE.search(f):
         return None
     (a, b), (c, d), x = map(int, got[0].groups()), map(int, got[1].groups()), int(rest[0])
-    if not (0 < a < b < 65536 and 0 < c < d < 65536 and b - a == d - c):
-        return None
+    if not (0 < a < b < 65536 and 0 < c < d < 65536 and b - a == d - c) or max(a, c) <= min(b, d):
+        return None  # two ranges that overlap: a port may be on either side
     if a <= x <= b:
         y, back = c + x - a, False
     elif c <= x <= d:
@@ -122,15 +145,15 @@ def port_of_a_range(q):
 def ttl_left(q):
     """"my resolver still gives the old address with TTL 1320, how much longer": 22 minutes."""
     f = q.fold
-    t = list(re.finditer(r"\bttl\b[^.?!\d]{0,12}(\d{1,6})\b(?: ?(?:s|seconds?|secondes?)\b)?", f))
-    if len(t) != 1 or not re.search(r"\b(?:old|ancien\w*|still|encore|toujours|cache\w*)\b", f) or not re.search(r"\b(?:how (?:much )?long\w*|combien de temps|more|encore combien|until when|jusqu'a quand)\b", f) or re.search(r"\bping|\bttl=", f):
+    t = list(re.finditer(r"\bttl\b[^.?!\d]{0,12}(\d{1,6})\b(?! ?(?:m|h|d|j|min\w*|hours?|heures?|days?|jours?)\b)(?: ?(?:s|seconds?|secondes?)\b)?", f))
+    if len(t) != 1 or not re.search(r"\b(?:old|ancien\w*|still|encore|toujours|cache\w*)\b", f) or not re.search(r"\b(?:how (?:much )?long\w*|combien de temps|more|encore combien|until when|jusqu'a quand)\b", f) or re.search(r"\bping|\bttl=|\binitial\w*\b|\boriginal\w*\b|\bstart\w*\b|\bi cached\b|\bmis en cache\b", f) or MORE.search(re.sub(r"\b(?:but|mais)\b", " ", f)):  # "the authority has the new one, but my resolver…"
         return None
     since = re.search(r"\b(?:il y a|depuis) \d+ (?:min\w*|heures?|h|s|secondes?)\b|\b\d+ (?:min\w*|hours?|seconds?) ago\b", f)
     if _left(f, t[0].span(), *([since.span()] if since else [])):
         return None
     s = int(t[0][1])
     return _say(q, [q.t(f"**Encore {duration(Fraction(s), q.lang)} au plus** : le TTL montré par un résolveur est ce qui reste, en secondes.", f"**{duration(Fraction(s), q.lang)} more at most**: the TTL a resolver shows is what is left, in seconds."),
-                    q.t("- Redemande-lui : le nombre doit baisser. S'il ne bouge pas, c'est le serveur qui fait autorité qui répond, et il a encore l'ancienne valeur.", "- Ask it again: the number should go down. If it does not move, the answer comes from the authoritative server, and it still has the old value."),
+                    q.t("- Redemande-lui : le nombre doit baisser. S'il repart toujours du même, tu interroges sans doute le serveur qui fait autorité : c'est alors là qu'il faut corriger l'adresse.", "- Ask it again: the number should go down. If it always starts from the same one, you are probably asking the authoritative server: that is then where the address has to be changed."),
                     q.t("- Le navigateur et la machine peuvent garder la leur un peu plus.", "- The browser and the machine may keep theirs a little longer.")], s, "seconds", "https://www.rfc-editor.org/rfc/rfc1035#section-3.2.1")
 
 
@@ -140,7 +163,7 @@ def link_addresses(q):
     g = _given(q)
     if not g or len(g[0]) != 1 or g[0][0][1] not in (30, 31) or g[1] or not re.search(r"\b(?:which|what|quelles?)\b[^?]{0,40}\b(?:address\w*|ips?|adresses?)\b", f) or not re.search(r"\b(?:link|between|lien|liaison|entre|point|side|cote|ends?|bouts?)\b", f):
         return None
-    if re.search(r"\b(?:other|autre|far|remote|en face|broadcast|diffusion|my side is|mon cote est)\b", f) or any(x != "2" for x in _left(_bare(f))):
+    if MORE.search(re.sub(r"\b(?:between|entre|link|lien|liaison)(?: (?:the|my|mes|les|le|la|de|of))? (?:two|deux)\b", " ", f)) or re.search(r"\b(?:other|autre|far|remote|en face|broadcast|diffusion|my side is|mon cote est)\b", f) or any(x != "2" for x in _left(_bare(f))):
         return None
     net = ipaddress.ip_network(f"{g[0][0][0]}/{g[0][0][1]}", strict=False)
     a, b = list(net.hosts())
@@ -154,10 +177,13 @@ def gateway_choice(q):
     f = q.fold
     g = _given(q)
     m = re.findall(r"(?<![\w.])\.(\d{1,3})\b", f)
-    if not g or len(g[0]) != 1 or g[0][0][1] is None or not 24 <= g[0][0][1] <= 30 or not re.search(r"\b(?:gateway|passerelle|router|routeur|box)\b", f) or not re.search(r"\b(?:have to|must|always|need to|can i|forcement|oblige\w*|toujours|doit|puis-je|peux)\b", f) or len(set(m)) != 2 or _left(_bare(f)):
+    pick = re.search(r"\b(?:can i|could i|may i|je peux|puis-je|on peut|peut-on)(?: \w+){0,2} \.(\d{1,3})\b|\b(?:or|ou) \.(\d{1,3})\b", f)
+    if not g or len(g[0]) != 1 or g[0][0][1] is None or not 24 <= g[0][0][1] <= 30 or not re.search(r"\b(?:gateway|passerelle|router|routeur|box)\b", f) or not re.search(r"\b(?:have to|must|always|need to|can i|forcement|oblige\w*|toujours|doit|puis-je|peux)\b", f) or len(m) != 2 or m[0] == m[1] or not pick or (pick[1] or pick[2]) != m[1] or MORE.search(f) or re.search(r"\b(?:if|si|uses?|using|utilise|has|a pris)\b", f) or _left(_bare(f, True)):
         return None
     net = ipaddress.ip_network(f"{g[0][0][0]}/{g[0][0][1]}", strict=False)
-    want = [ipaddress.ip_address(str(net[0]).rsplit(".", 1)[0] + "." + x) for x in dict.fromkeys(m)][1]
+    if int(m[1]) > 255:
+        return None
+    want = ipaddress.ip_address(str(net[0]).rsplit(".", 1)[0] + "." + m[1])
     if want not in net or want in (net[0], net[-1]):
         return None
     return _say(q, [q.t(f"**Oui, {want} convient** : n'importe quelle adresse de {net[1]} à {net[-2]} peut être la passerelle. Le .1 et le .254 ne sont que des habitudes.", f"**Yes, {want} is fine**: any address from {net[1]} to {net[-2]} can be the gateway. The .1 and the .254 are only habits."),
@@ -168,21 +194,25 @@ def gateway_choice(q):
 def one_six(q):
     """The shortest writing of an IPv6 address, or the /64 it is in."""
     f = q.fold
-    got = re.findall(r"(?<![\w:])((?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4})(?![\w:])", f)
+    got = re.findall(r"(?<![\w:])((?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4})(?![\w:]|\.\d)", f)
     if len(got) != 1:
         return None
     try:
         a = ipaddress.IPv6Address(got[0])
     except ValueError:
         return None
-    if re.search(r"\b(?:short\w*|compress\w*|court\w*|abreg\w*|simplif\w*|canonical|canonique)\b", f):
+    p = re.findall(r"(?<![\w:])/ ?(\d{1,3})\b|(?<=[0-9a-f:])/(\d{1,3})\b", f)
+    p = [int(x or y) for x, y in p]
+    block = len(p) == 1 and re.search(r"\b(?:network|prefix\w*|reseau|prefixe|subnet)\b", f)
+    if len(p) > 1 or MORE.search(f):
+        return None
+    if not block and re.search(r"\b(?:short\w*|compress\w*|court\w*|abreg\w*|simplif\w*|canonical|canonique)\b", f):
         zeros = max((len(z) for z in re.findall(r"(?:0(?: |$))+", " ".join(str(int(x, 16)) if int(x, 16) else "0" for x in a.exploded.split(":")) + " ")), default=0) // 2
-        return _say(q, [f"**{a}**", q.t("- Les zéros en tête de chaque groupe tombent.", "- The zeros at the head of each group go."),
+        return _say(q, [f"**{a}{f'/{p[0]}' if p else ''}**", q.t("- Les zéros en tête de chaque groupe tombent.", "- The zeros at the head of each group go."),
                         q.t("- `::` remplace la plus longue suite de groupes nuls, une seule fois ; à égalité, la première.", "- `::` stands for the longest run of zero groups, once only; when two are as long, the first.") if zeros > 1 else ""], str(a), "ipaddress", "https://www.rfc-editor.org/rfc/rfc5952#section-4")
-    p = re.findall(r"(?<![\w:])/ ?(\d{1,3})\b", f)
-    if len(p) == 1 and 1 <= int(p[0]) <= 127 and re.search(r"\b(?:network|prefix\w*|reseau|prefixe|subnet)\b", f) and not re.search(r"\b(?:how many|combien|last|dernier|split|decoup\w*)\b", f) and not IP6.search(re.sub(re.escape(got[0]), " ", f)):
+    if block and 1 <= p[0] <= 127 and not re.search(r"\b(?:how many|combien|last|dernier|split|decoup\w*)\b", f) and not IP6.search(re.sub(re.escape(got[0]), " ", f)):
         net = ipaddress.ip_network(f"{a}/{p[0]}", strict=False)
-        n = int(p[0])
+        n = p[0]
         return _say(q, [f"**{net}**", q.t(f"- Les {n // 16} premiers groupes, de 16 bits chacun, sont le réseau ; le reste désigne la machine.", f"- The first {n // 16} groups, of 16 bits each, are the network; the rest names the machine.") if n % 16 == 0 else ""], str(net), "ipaddress")
     return None
 
@@ -195,6 +225,8 @@ def room_and_gateway(q):
     if not m or not g or g.start() < m.end() or re.search(r"\b(?:\d{1,3}\.){3}\d|/ ?\d", f):
         return None
     if re.search(r"\+|,|\b(?:plus|and|et|avec|with)\b", f[m.end():g.start()]):  # "28 cameras plus the recorder and a gateway": vint/solve/plan.py counts them all
+        return None
+    if re.search(r"(?:[,+]|\b(?:and|et|plus|avec|with)\b) (?:an?|the|one|une?|le|la|two|deux|\d+|my|mon|ma) (?!small\w*|min\w*|plus petit|mask|masque|size|taille|subnet|sous)", f[g.end():]) or MORE.search(f):
         return None
     if not re.search(r"\b(?:min\w*|smallest|size|plus petit|taille|mask|masque|prefix\w*|prefixe)\b", f) or re.search(r"\b(?:each|chacune?|per|par|subnets|sous-reseaux|networks|printers?|imprimantes?|nas)\b", f) or _left(re.sub(r"\bipv4\b", " " * 4, f), m.span()):
         return None
@@ -211,6 +243,8 @@ def after_the_gateway(q):
     f = q.fold
     g = _given(q)
     if not g or len(g[0]) != 1 or g[0][0][1] is None or not g[0][0][1] <= 30 or g[1] or _left(_bare(f)):
+        return None
+    if len(re.findall(r"\b(?:first|last|premiere|derniere)\b", f)) > 1 or re.search(r"\b(?:nas|printers?|imprimantes?|servers?|serveurs?|dhcp|each|chaque)\b", f) or MORE.search(re.sub(r"\breserv\w*\b|\b(?:si|if) (?=je|i |la premiere|le routeur|the)", " ", f, count=2)):
         return None
     if not re.search(r"\b(?:reserv\w*|keep|give|gard\w*|donn\w*|used?|prend\w*|takes?)\b[^.?!]{0,50}\b(?:gateway|passerelle|router|routeur|box)\b|\b(?:gateway|passerelle|router|routeur|box)\b[^.?!]{0,30}\b(?:takes?|uses?|prend|utilise)\b", f) or not re.search(r"\b(?:combien|how many)\b", f) or not re.search(r"\b(?:rest\w*|left|remain\w*)\b", f):
         return None
@@ -231,14 +265,20 @@ def uptime(q):
         return None
     if _left(f, m.span(), *[(v.start, v.end) for v in t]):
         return None
-    year = re.search(r"\b(?:year|an|annee|yearly)\b", f)
-    whole = t[0].value if t else Fraction(365 * 86400) if year else None
+    if MORE.search(f) or re.search(r"\b(?:servers|serveurs|redundan\w*|redondan\w*|(?:what|which|quelle?) (?:uptime|availability|disponibilite)|meet|respecte\w*|tiens|tenu)\b", f):
+        return None
+    spans = {"day": 1, "week": 7, "month": 30, "year": 365}
+    said = {k for k, w in (("day", r"(?:per|a|each) day|daily" if not q.fr else r"par jour|quotidien\w*"), ("week", r"(?:per|a|each) week|weekly" if not q.fr else r"par semaine"),
+                           ("month", r"(?:per|a|each) month|monthly" if not q.fr else r"par mois"), ("year", r"years?|yearly|annual\w*" if not q.fr else r"an|annee|annuel\w*")) if re.search(rf"\b(?:{w})\b", f)}
+    if t and (said or re.match(r"\s*(?:of |de |d')?(?:down\w*|outages?|coupures?|pannes?|arrets?|indispo\w*)\b", f[t[0].end:])) or len(said) > 1:
+        return None  # a duration that was measured, or two periods
+    whole = t[0].value if t else Fraction(spans[said.pop()] * 86400) if said else None
     p = _num(m[1])
     if whole is None or not 0 < p < 100 or whole < 60:
         return None
     down = whole * (100 - p) / 100
     minutes = down / 60
-    said = duration(down, q.lang)
+    said = _about(down, duration(down, q.lang))
     unit, count = (q.t("minutes", "minutes"), minutes) if re.search(r"\bminutes?\b", f) else (q.t("heures", "hours"), minutes / 60) if re.search(r"\b(?:hours?|heures?)\b", f) else ("", None)
     more = f" ({_n(count, q)} {unit})" if unit and count >= 1 and 1000 % count.denominator == 0 else ""  # in the unit asked for, when it is written exactly
     return _say(q, [f"**{said}**{more}" + q.t(f" : {_n(100 - p, q)} % de {duration(whole, q.lang)}.", f": {_n(100 - p, q)}% of {duration(whole, q.lang)}."),
@@ -250,7 +290,7 @@ def last_of_many(q):
     f = q.fold
     g = _given(q)
     m = re.search(r"\b(?:how many|combien de) ?/ ?(\d{1,2})s?\b", f)
-    if not g or not m or len(g[0]) != 1 or g[0][0][1] is None or not re.search(r"\b(?:last|dernier|derniere)\b", f) or _left(_bare(re.sub(r"(/ ?\d{1,2})s\b", r"\1 ", f))):
+    if not g or not m or len(g[0]) != 1 or g[0][0][1] is None or not re.search(r"\b(?:last|dernier|derniere)\b", f) or MORE.search(f) or _left(_bare(re.sub(r"(/ ?\d{1,2})s\b", r"\1 ", f))):
         return None
     base, p = ipaddress.ip_network(f"{g[0][0][0]}/{g[0][0][1]}", strict=False), int(m[1])
     if not base.prefixlen < p <= 32:
@@ -267,7 +307,7 @@ def equal_and_biggest(q):
     f = q.fold
     g = _given(q)
     m = re.search(r"\b(\d{1,4}) (?:equal|even|identical|same[- ]size\w*) (?:subnets?|networks?|blocks?|parts)\b|\b(\d{1,4}) (?:sous[- ]reseaux|reseaux|blocs|parts) (?:egaux|egales|identiques|de (?:la )?meme taille)\b", f)
-    if not g or not m or len(g[0]) != 1 or g[0][0][1] is None or g[1] or not re.search(r"\b(?:biggest|largest|need|want|plus grands?|plus gros|faut|veux)\b", f) or _left(_bare(f), m.span()):
+    if not g or not m or len(g[0]) != 1 or g[0][0][1] is None or g[1] or not re.search(r"\b(?:biggest|largest|need|want|plus grands?|plus gros|faut|veux)\b", f) or MORE.search(f) or _left(_bare(f), m.span()):
         return None
     n, base = int(m[1] or m[2]), ipaddress.ip_network(f"{g[0][0][0]}/{g[0][0][1]}", strict=False)
     if n < 2 or n & (n - 1) == 0 and not re.search(r"\b(?:biggest|largest|plus grands?|plus gros)\b", f):  # 2, 4, 8…: the usual split answers
@@ -287,11 +327,13 @@ def why_1472(q):
     f = q.fold
     if not re.search(r"\bping\b", f) or not re.search(r"\b1472\b", f) or not re.search(r"\b1500\b", f) or not re.search(r"\b(?:why|pourquoi)\b", f) or re.search(r"\bipv6\b|\bmss\b|\btunnel\b", f):
         return None
-    if set(_left(_bare(f))) - {"1472", "1473", "1500"}:
+    if set(_left(_bare(f))) - {"1472", "1473", "1500"} or re.search(r"\b1472\b[^.?!,;]{0,25}\b(?:fail\w*|refus\w*|echou\w*|ne|doesn't|does not|lost|perdu\w*|needs?|time\w*)\b", f):
         return None
+    if not re.search(r"\b1472\b[^.?!]{0,25}\b(?:pass\w*|works?|ok|goes|through|marche|fonctionne|max\w*|limit\w*|largest|biggest)\b|\b(?:max\w*|limit\w*|largest|biggest|up to|jusqu'a|only|seulement|que)\b[^.?!]{0,25}\b1472\b", f):
+        return None  # said to go through, not only tried
     return _say(q, [q.t("**Elle l'est bien : 1472 + 8 + 20 = 1500.** Le nombre donné à `ping` ne compte que les données. S'y ajoutent l'en-tête ICMP (8 octets) et l'en-tête IPv4 (20 octets).", "**It is: 1472 + 8 + 20 = 1500.** The number given to `ping` only counts the data. The ICMP header (8 bytes) and the IPv4 header (20 bytes) come on top."),
-                    q.t("- 1500 octets est la MTU habituelle d'Ethernet, donc ton chemin est en ordre : rien à régler.", "- 1500 bytes is Ethernet's usual MTU, so your path is in order: nothing to set."),
-                    q.t("- En TCP, il reste 1500 − 20 − 20 = 1460 octets de données par paquet.", "- In TCP, 1500 − 20 − 20 = 1460 bytes of data are left in each packet.")], 1500, "addition", "https://www.rfc-editor.org/rfc/rfc792")
+                    q.t("- Si 1472 passe jusqu'au bout, le chemin accepte des paquets de 1500 octets, la MTU habituelle d'Ethernet : rien à régler de ce côté.", "- If 1472 goes all the way, the path takes packets of 1500 bytes, Ethernet's usual MTU: nothing to set there."),
+                    q.t("- En TCP sans option, il reste 1500 − 20 − 20 = 1460 octets de données par paquet.", "- In TCP without options, 1500 − 20 − 20 = 1460 bytes of data are left in each packet.")], 1500, "addition", "https://www.rfc-editor.org/rfc/rfc792")
 
 
 READERS = (nth_address, queue_delay, pings, streams_fit, port_of_a_range, ttl_left, link_addresses, gateway_choice, one_six, room_and_gateway, after_the_gateway, uptime, last_of_many, equal_and_biggest, why_1472)
