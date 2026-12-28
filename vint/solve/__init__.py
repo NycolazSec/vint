@@ -178,6 +178,10 @@ def _exercise(question, history, lang):
     r = ranges.answer(question, lang)  # a range without some others: the blocks that remain
     if r is not None:
         return r
+    from vint.solve import figures
+    r = figures.answer(question, lang, first=True)
+    if r is not None:
+        return r
     from vint.solve import plan
     r = plan.answer(question, lang)  # devices to address: the whole list counted, the growth added, then the subnet
     if r is not None:
@@ -207,6 +211,11 @@ def _exercise(question, history, lang):
         return r
     if r is None:
         r = follow_up(question, history, lang)
+    if r is None:
+        from vint.solve import figures
+        r = figures.answer(question, lang)  # a small sum with every value given: two addresses and a mask, a DHCP range, a PoE budget
+        if r is not None:
+            return r
     if r is None:
         from vint.solve import netops
         r = netops.untold(question, history, lang)

@@ -1,0 +1,33 @@
+{
+  "id": "why-port-80-with-https",
+  "asks": [
+    "80",
+    "443|https",
+    "need*|both|why|still|close|necessary|besoin|pourquoi|encore|les deux|fermer|garder|keep"
+  ],
+  "unless": "docker|proxy manager|open http|nmap|letsencrypt|timeout|forward|redirig*|scan*|refused|container*|conteneur*|two websites|deux sites",
+  "examples": {
+    "EN": [
+      "why do I need port 80 if my site is https only?"
+    ],
+    "FR": [
+      "pourquoi garder le port 80 si mon site est en https ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**To send visitors on to HTTPS, and often to get the certificate.** Someone who types the name, or follows an old link, may arrive on port 80; a server there answers with one line, \"go to https\", and nothing else.",
+      "- Let's Encrypt's most common check (HTTP-01) uses port 80 and no other.\n- Closing it does not make the site safer: the same server program answers on both. Visitors just get an error.\n- What must not happen is to serve the site itself, or a login page, over port 80. Add the HSTS header on 443, so that browsers come straight to HTTPS next time.",
+      "If you do close it, renew the certificate by DNS (DNS-01) or on port 443 (TLS-ALPN-01)."
+    ],
+    "FR": [
+      "**Pour renvoyer les visiteurs vers HTTPS, et souvent pour obtenir le certificat.** Quelqu'un qui tape le nom, ou suit un vieux lien, peut arriver sur le port 80 ; un serveur y répond d'une ligne, « va en https », et rien d'autre.",
+      "- La vérification la plus courante de Let's Encrypt (HTTP-01) passe par le port 80 et aucun autre.\n- Le fermer ne rend pas le site plus sûr : c'est le même serveur qui répond sur les deux. Les visiteurs reçoivent juste une erreur.\n- Ce qu'il ne faut pas, c'est servir le site lui-même, ou une page de connexion, sur le port 80. Ajoute l'en-tête HSTS sur le 443, pour que les navigateurs viennent directement en HTTPS la fois suivante.",
+      "Si tu le fermes quand même, renouvelle le certificat par le DNS (DNS-01) ou sur le port 443 (TLS-ALPN-01)."
+    ]
+  },
+  "source": [
+    "https://letsencrypt.org/docs/allow-port-80/",
+    "https://letsencrypt.org/docs/challenge-types/"
+  ]
+}

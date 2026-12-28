@@ -7,7 +7,7 @@ import ipaddress
 import re
 
 SIDE = r"\bwan\b|\b(?:adresse|ip)s? (?:ip )?(?:publique|externe|internet)s?\b|\b(?:public|external|internet) (?:ip|address)\b|\bcote internet\b|\binternet side\b"
-FORWARD = r"\bport[ -]?forward\w*\b|\bforward\w*\b|\bredirections?\b|\bredirig\w+\b|\bnat\b|\bheberg\w+\b|\bhost(?:ing)?\b|\bdepuis (?:internet|l'exterieur)\b|\bfrom (?:the )?(?:internet|outside)\b|\b(?:open|ouvr\w+)\b[^.?!]{0,20}\bports?\b"
+FORWARD = r"\bport[ -]?forward\w*\b|\bforward\w*\b|\bredirections?\b|\bredirig\w+\b|\bnat\b|\bheberg\w+\b|\bjoin\w*\b|\brejoin\w+\b|\bhost(?:ing)?\b|\bdepuis (?:internet|l'exterieur)\b|\bfrom (?:the )?(?:internet|outside)\b|\b(?:open|ouvr\w+)\b[^.?!]{0,20}\bports?\b"
 SHARED = ipaddress.ip_network("100.64.0.0/10")
 PRIVATE = [ipaddress.ip_network(x) for x in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")]
 

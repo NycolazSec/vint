@@ -1,0 +1,32 @@
+{
+  "id": "failed-ssh-logins",
+  "asks": [
+    "failed password|invalid user|auth.log|failed login*|tentatives|brute force|bruteforce|login attempts",
+    "mean*|got in|hacked|worr*|normal|inquiet*|veut dire|pirate*|danger*|entre|compromised|full of|plein"
+  ],
+  "unless": "accepted|fail2ban not|how many|combien|permission denied",
+  "examples": {
+    "EN": [
+      "my auth.log is full of failed password for invalid user, did someone get in?"
+    ],
+    "FR": [
+      "mon auth.log est plein de failed password, quelqu'un est entré ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No: a \"Failed password\" line is an attempt that was refused.** Any SSH server on the internet receives them all day, from programs that try common names and passwords everywhere.",
+      "What would show an entry is an **accepted** login you do not recognise:\n```bash\nsudo journalctl -u ssh -u sshd | grep Accepted\nlast -a | head -20\n```\nLook at the user, the address and the time of each.",
+      "To make these attempts pointless:\n- use SSH keys, then `PasswordAuthentication no` in the SSH configuration, after you have tested the key in a second session;\n- allow SSH only from your address, or through a VPN, if you can;\n- fail2ban blocks the addresses that insist, which mostly keeps the log quiet."
+    ],
+    "FR": [
+      "**Non : une ligne « Failed password » est un essai refusé.** Tout serveur SSH sur Internet en reçoit toute la journée, de programmes qui essaient partout des noms et des mots de passe courants.",
+      "Ce qui montrerait une entrée, c'est une connexion **acceptée** que tu ne reconnais pas :\n```bash\nsudo journalctl -u ssh -u sshd | grep Accepted\nlast -a | head -20\n```\nRegarde l'utilisateur, l'adresse et l'heure de chacune.",
+      "Pour rendre ces essais inutiles :\n- des clés SSH, puis `PasswordAuthentication no` dans la configuration de SSH, une fois la clé testée dans une seconde session ;\n- SSH autorisé seulement depuis ton adresse, ou par un VPN, si tu peux ;\n- fail2ban bloque les adresses qui insistent, ce qui calme surtout le journal."
+    ]
+  },
+  "source": [
+    "https://man.openbsd.org/sshd_config#PasswordAuthentication",
+    "https://man7.org/linux/man-pages/man1/last.1.html"
+  ]
+}

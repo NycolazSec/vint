@@ -1,0 +1,32 @@
+{
+  "id": "localhost-in-container",
+  "asks": [
+    "localhost|127.0.0.1",
+    "container*|conteneur*|docker"
+  ],
+  "unless": "-p|publish*|publi*|ports:|only|seulement|uniquement|browser|navigateur|expose|network_mode|host network",
+  "examples": {
+    "EN": [
+      "inside a docker container, does localhost mean the host?",
+      "my container can't reach a service on localhost of the host"
+    ],
+    "FR": [
+      "dans un conteneur docker, localhost c'est la machine ou le conteneur ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The container itself.** Each container has its own network, with its own `localhost`: a program there that calls `localhost:5432` looks for port 5432 in the same container.",
+      "To reach the machine that runs Docker, use the name `host.docker.internal`. Docker Desktop knows it; with Docker on Linux, add it:\n```bash\ndocker run --add-host host.docker.internal=host-gateway IMAGE\n```",
+      "The program on the machine has to listen on an address the container can reach, not on `127.0.0.1` alone. To reach another container, use its service name instead."
+    ],
+    "FR": [
+      "**Le conteneur lui-même.** Chaque conteneur a son propre réseau, avec son propre `localhost` : un programme qui y appelle `localhost:5432` cherche le port 5432 dans le même conteneur.",
+      "Pour joindre la machine qui fait tourner Docker, utilise le nom `host.docker.internal`. Docker Desktop le connaît ; avec Docker sous Linux, ajoute-le :\n```bash\ndocker run --add-host host.docker.internal=host-gateway IMAGE\n```",
+      "Le programme de la machine doit écouter sur une adresse que le conteneur peut joindre, pas sur `127.0.0.1` seulement. Pour joindre un autre conteneur, utilise plutôt le nom de son service."
+    ]
+  },
+  "source": [
+    "https://docs.docker.com/reference/cli/docker/container/run/#add-host"
+  ]
+}

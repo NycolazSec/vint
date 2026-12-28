@@ -1,0 +1,34 @@
+{
+  "id": "why-minus-two",
+  "asks": [
+    "subtract*|minus|take away|take off|less|enlev*|retir*|soustr*|moins",
+    "2|two|deux",
+    "host*|hote*|subnet*|sous-reseau*|address*|adresse*|machine*",
+    "why|pourquoi|reason|raison"
+  ],
+  "unless": "/31|/32|ipv6",
+  "examples": {
+    "EN": [
+      "why do we subtract 2 from the number of hosts?"
+    ],
+    "FR": [
+      "pourquoi on enlève 2 adresses pour compter les hôtes ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Because two addresses of an IPv4 network belong to no machine**: the first one names the network, the last one speaks to every machine in it (broadcast).",
+      "Example, `192.168.1.0/24`: 256 addresses, `192.168.1.0` is the network and `192.168.1.255` the broadcast, so 254 are left for machines, `.1` to `.254`. Your router takes one of those.",
+      "Two exceptions: a /31 joins two routers and uses both of its addresses (RFC 3021), and a /32 is one single address. IPv6 has no broadcast."
+    ],
+    "FR": [
+      "**Parce que deux adresses d'un réseau IPv4 ne sont à aucune machine** : la première désigne le réseau, la dernière s'adresse à toutes ses machines (broadcast).",
+      "Exemple, `192.168.1.0/24` : 256 adresses, `192.168.1.0` est le réseau et `192.168.1.255` le broadcast, il en reste donc 254 pour les machines, de `.1` à `.254`. Ta box en prend une.",
+      "Deux exceptions : un /31 relie deux routeurs et utilise ses deux adresses (RFC 3021), et un /32 est une seule adresse. L'IPv6 n'a pas de broadcast."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc3021",
+    "https://www.rfc-editor.org/rfc/rfc1122#section-3.2.1.3"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "gateway-for-a-static-address",
+  "asks": [
+    "default gateway|gateway|passerelle",
+    "static|fixed|manual*|statique|fixe|manuel*",
+    "what|which|quelle|quoi|put|mets|mettre|enter|find|trouver"
+  ],
+  "unless": "error|erreur|unreachable|two gateways",
+  "examples": {
+    "EN": [
+      "what do I put as default gateway for a static ip?"
+    ],
+    "FR": [
+      "je mets quoi comme passerelle pour une IP fixe ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Your router's own address on your network**, often `192.168.1.1` or `192.168.0.1`. Do not guess it: read it on a machine that already works.",
+      "- Linux: `ip route | grep default`\n- macOS: `route -n get default`\n- Windows: `ipconfig`, line \"Default Gateway\"",
+      "The gateway has to be in the same network as the address you set: with `192.168.1.50` and mask `255.255.255.0`, a gateway in `192.168.1.x`. Copy the mask from the same machine, take an address nobody uses, outside the range the router hands out, and for the DNS put the router's address or a public resolver."
+    ],
+    "FR": [
+      "**L'adresse de ta box sur ton réseau**, souvent `192.168.1.1` ou `192.168.0.1`. Ne la devine pas : lis-la sur une machine qui marche déjà.",
+      "- Linux : `ip route | grep default`\n- macOS : `route -n get default`\n- Windows : `ipconfig`, ligne « Passerelle par défaut »",
+      "La passerelle doit être dans le même réseau que l'adresse que tu fixes : avec `192.168.1.50` et le masque `255.255.255.0`, une passerelle en `192.168.1.x`. Reprends le masque de la même machine, choisis une adresse que personne n'utilise, hors de la plage que distribue la box, et pour le DNS mets l'adresse de la box ou un résolveur public."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1122#section-3.3.1"
+  ]
+}

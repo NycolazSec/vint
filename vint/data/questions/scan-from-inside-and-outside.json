@@ -1,0 +1,33 @@
+{
+  "id": "scan-from-inside-and-outside",
+  "asks": [
+    "nmap|scan*",
+    "public ip|public address|ip publique|adresse publique|from outside|de l'exterieur|wan ip",
+    "different|not the same|instead of|differ*|d'autres|other ports|pas pareil|pas les memes|alors que|private|local|192.168.*|10.*"
+  ],
+  "unless": "closed (reset)|cgnat",
+  "examples": {
+    "EN": [
+      "why does nmap show different ports on my public ip and on my private ip?"
+    ],
+    "FR": [
+      "pourquoi nmap montre d'autres ports sur mon IP publique que sur mon IP locale ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Because it is not the same machine that answers.** Your private address is the computer itself; your public address belongs to the router, which answers for it, and passes on only the ports you forwarded.",
+      "- On the private address: everything the computer listens on, as its neighbours see it.\n- On the public one: the router's own services and your forwards.",
+      "And scanning your public address **from home** misleads: many routers treat that traffic as coming from inside, and show their admin page, which the internet may not see. For what strangers really see, scan from another network: a phone's connection, or a rented server."
+    ],
+    "FR": [
+      "**Parce que ce n'est pas la même machine qui répond.** Ton adresse privée, c'est l'ordinateur lui-même ; ton adresse publique est celle de la box, qui répond à sa place et ne transmet que les ports redirigés.",
+      "- Sur l'adresse privée : tout ce que l'ordinateur écoute, vu par ses voisins.\n- Sur l'adresse publique : les services de la box et tes redirections.",
+      "Et scanner ton adresse publique **depuis chez toi** trompe : beaucoup de box traitent ce trafic comme venant de l'intérieur, et montrent leur page d'administration, qu'Internet ne voit peut-être pas. Pour ce que voient vraiment des inconnus, scanne depuis un autre réseau : la connexion d'un téléphone, ou un serveur loué."
+    ]
+  },
+  "source": [
+    "https://nmap.org/book/man-port-scanning-basics.html",
+    "https://www.rfc-editor.org/rfc/rfc3022"
+  ]
+}

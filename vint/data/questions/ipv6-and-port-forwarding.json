@@ -1,0 +1,32 @@
+{
+  "id": "ipv6-and-port-forwarding",
+  "asks": [
+    "ipv6",
+    "port forward*|forward*|redirig*|redirection*",
+    "need|have to|do i|still|just|or|faut|dois|encore|ou|comment|how"
+  ],
+  "unless": "ipv4 only|docker|sysctl|ip_forward|forwarding=1|vpn|wireguard",
+  "examples": {
+    "EN": [
+      "do I still have to port forward with ipv6?"
+    ],
+    "FR": [
+      "en IPv6, il faut encore rediriger des ports ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No forward, but a rule in the router's firewall.** With IPv6 each machine has a public address of its own, so there is nothing to translate. The router still refuses what comes in unasked, which is a good thing: allow the port, to that machine only.",
+      "- Give the address of the machine itself (`ip -6 addr show scope global`), not the router's, and not a temporary one: those change.\n- The machine's own firewall has to allow the port too.\n- If your provider changes your IPv6 prefix, the address changes with it: dynamic DNS keeps the name right.",
+      "People who only have IPv4 cannot reach it that way: for them, the IPv4 forward is still needed."
+    ],
+    "FR": [
+      "**Pas de redirection, mais une règle dans le pare-feu de la box.** En IPv6, chaque machine a sa propre adresse publique : il n'y a rien à traduire. La box refuse quand même ce qui arrive sans avoir été demandé, et c'est une bonne chose : autorise le port, vers cette machine seulement.",
+      "- Donne l'adresse de la machine elle-même (`ip -6 addr show scope global`), pas celle de la box, ni une adresse temporaire : celles-là changent.\n- Le pare-feu de la machine doit aussi autoriser le port.\n- Si ton opérateur change ton préfixe IPv6, l'adresse change avec lui : un DNS dynamique garde le nom à jour.",
+      "Ceux qui n'ont que l'IPv4 ne peuvent pas la joindre ainsi : pour eux, la redirection IPv4 reste nécessaire."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc6092"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "tailscale-internet-traffic",
+  "asks": [
+    "tailscale",
+    "all my|all traffic|internet traffic|everything|whole traffic|tout mon|tout le trafic|trafic internet|go through|passe par"
+  ],
+  "unless": "exit node doesn't|slow|lent",
+  "examples": {
+    "EN": [
+      "does all my internet traffic go through tailscale?"
+    ],
+    "FR": [
+      "avec tailscale, tout mon trafic internet passe par lui ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No.** By default, Tailscale only carries the traffic between your own devices (their 100.x.y.z addresses). Your browsing keeps going straight out through your usual connection.",
+      "That changes only if you choose it: a device can be offered as an **exit node**, and another one set to use it. All the internet traffic of that one then leaves from the exit node.",
+      "To see it: `tailscale status` shows whether an exit node is in use."
+    ],
+    "FR": [
+      "**Non.** Par défaut, Tailscale ne transporte que le trafic entre tes propres appareils (leurs adresses 100.x.y.z). Ta navigation continue de sortir directement par ta connexion habituelle.",
+      "Cela ne change que si tu le choisis : un appareil peut être proposé comme **nœud de sortie** (exit node), et un autre réglé pour s'en servir. Tout le trafic Internet de celui-là sort alors par le nœud de sortie.",
+      "Pour le voir : `tailscale status` montre si un nœud de sortie est utilisé."
+    ]
+  },
+  "source": [
+    "https://tailscale.com/kb/1103/exit-nodes"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "dns-tcp-and-udp",
+  "asks": [
+    "dns|53",
+    "tcp",
+    "udp",
+    "both|or|need*|only|les deux|ou|besoin|faut|allow*|open*|ouvrir|autoris*"
+  ],
+  "unless": "over https|doh|dot|game|syn|nft|nftables|iptables|firewalld|rule|regle",
+  "examples": {
+    "EN": [
+      "do I need both tcp and udp 53 for a dns server?"
+    ],
+    "FR": [
+      "faut-il ouvrir le port 53 en TCP et en UDP pour un serveur DNS ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes, both.** Most questions go over UDP; when an answer is too big for it, the client asks again over TCP. With UDP alone, most names work and a few fail, which is hard to track down.",
+      "Open them to your own network only:\n```bash\nsudo ufw allow from 192.168.1.0/24 to any port 53 proto udp\nsudo ufw allow from 192.168.1.0/24 to any port 53 proto tcp\n```\n(with your range). Test each: `dig @SERVER example.com` and `dig +tcp @SERVER example.com`.",
+      "Never leave a home resolver open to the internet: strangers use it to flood others. Only a server that publishes a domain of its own has to answer everyone."
+    ],
+    "FR": [
+      "**Oui, les deux.** La plupart des questions passent en UDP ; quand une réponse est trop grosse, le client redemande en TCP. Avec l'UDP seul, la plupart des noms marchent et quelques-uns échouent, ce qui est difficile à trouver.",
+      "Ouvre-les à ton réseau seulement :\n```bash\nsudo ufw allow from 192.168.1.0/24 to any port 53 proto udp\nsudo ufw allow from 192.168.1.0/24 to any port 53 proto tcp\n```\n(avec ta plage). Teste chacun : `dig @SERVEUR example.com` et `dig +tcp @SERVEUR example.com`.",
+      "Ne laisse jamais un résolveur de maison ouvert à Internet : des inconnus s'en servent pour saturer les autres. Seul un serveur qui publie son propre domaine doit répondre à tout le monde."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc7766"
+  ]
+}

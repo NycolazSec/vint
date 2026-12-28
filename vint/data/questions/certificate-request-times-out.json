@@ -1,0 +1,31 @@
+{
+  "id": "certificate-request-times-out",
+  "asks": [
+    "letsencrypt|let's encrypt|lets encrypt|certbot|acme",
+    "timeout|timed out|fail*|error|challenge|unauthorized|likely firewall|echou*|erreur|port*|delai"
+  ],
+  "unless": "rate limit|too many|wildcard|expired",
+  "examples": {
+    "EN": [
+      "let's encrypt says timeout during connect (likely firewall problem)"
+    ],
+    "FR": [
+      "certbot échoue avec timeout during connect, il faut ouvrir quoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Port 80 has to be reachable from the internet**, not only 443: Let's Encrypt's usual check (HTTP-01) comes in on port 80 and no other. A timeout means its request was dropped on the way.",
+      "1. Open **80/tcp** in the server's firewall **and** in the hosting provider's, or forward it on the router.\n2. Check that the name points to this server, in IPv4 **and** IPv6: `dig +short A NAME` and `dig +short AAAA NAME`. An old AAAA address is a common cause.\n3. Test from another network: `curl -I http://NAME`.\n4. Then `sudo certbot renew --dry-run`, which does not count against the limits.",
+      "If port 80 cannot be opened, prove the name by DNS (DNS-01), which needs no port at all, or use a client that does TLS-ALPN-01 on 443."
+    ],
+    "FR": [
+      "**Le port 80 doit être joignable depuis Internet**, pas seulement le 443 : la vérification habituelle de Let's Encrypt (HTTP-01) arrive sur le port 80 et aucun autre. Un délai dépassé veut dire que sa demande a été jetée en route.",
+      "1. Ouvre **80/tcp** dans le pare-feu du serveur **et** dans celui de l'hébergeur, ou redirige-le sur la box.\n2. Vérifie que le nom pointe vers ce serveur, en IPv4 **et** en IPv6 : `dig +short A NOM` et `dig +short AAAA NOM`. Une vieille adresse AAAA est une cause courante.\n3. Teste depuis un autre réseau : `curl -I http://NOM`.\n4. Puis `sudo certbot renew --dry-run`, qui ne compte pas dans les limites.",
+      "Si le port 80 ne peut pas être ouvert, prouve le nom par le DNS (DNS-01), qui ne demande aucun port, ou prends un client qui fait TLS-ALPN-01 sur le 443."
+    ]
+  },
+  "source": [
+    "https://letsencrypt.org/docs/challenge-types/"
+  ]
+}

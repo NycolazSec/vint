@@ -1,0 +1,32 @@
+{
+  "id": "play-at-home-without-internet",
+  "asks": [
+    "internet|connexion|connection",
+    "goes down|is down|tombe*|coupe*|goes out|without internet|sans internet|cut|panne|offline",
+    "my own server|mon propre serveur|serveur a la maison|serveur chez moi|local server|lan|nas|at home|chez moi|a la maison|reseau local",
+    "wifi|wi-fi|play|jouer|still|encore|toujours|acced*|access*|peux|can"
+  ],
+  "unless": "vpn|vps|cloud",
+  "examples": {
+    "EN": [
+      "if my internet goes down, can I still use my own server at home over wifi?"
+    ],
+    "FR": [
+      "si Internet tombe, je peux encore jouer en wifi sur mon propre serveur à la maison ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes, as long as the router is on.** Your devices and the server talk inside the house, by Wi-Fi or cable; the line to the provider has no part in it.",
+      "- Use the server's private address (`192.168.1.20`), or a local name: a public name needs a DNS server outside.\n- Some programs ask for the internet anyway: a game that checks the account online (Minecraft with `online-mode=true`), a service with a login elsewhere, a phone that drops a Wi-Fi without internet and goes to 4G.\n- Try it once by unplugging the router's line, before you need it."
+    ],
+    "FR": [
+      "**Oui, tant que la box est allumée.** Tes appareils et le serveur se parlent dans la maison, par le Wi-Fi ou par câble ; la ligne de l'opérateur n'y est pour rien.",
+      "- Utilise l'adresse privée du serveur (`192.168.1.20`) ou un nom local : un nom public demande un serveur DNS extérieur.\n- Certains programmes veulent quand même Internet : un jeu qui vérifie le compte en ligne (Minecraft avec `online-mode=true`), un service dont la connexion passe ailleurs, un téléphone qui quitte un Wi-Fi sans Internet pour la 4G.\n- Essaie une fois en débranchant la ligne de la box, avant d'en avoir besoin."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1918",
+    "https://minecraft.wiki/w/Server.properties"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "open-filtered-udp",
+  "asks": [
+    "open filtered",
+    "udp",
+    "mean*|working|works|veut dire|marche|signifie|ouvert|true|which|what|or|is it|quoi"
+  ],
+  "examples": {
+    "EN": [
+      "51820/udp open|filtered, does this mean wireguard is working?"
+    ],
+    "FR": [
+      "open|filtered en UDP, ça veut dire que le port est ouvert ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**It means nmap cannot tell.** `open|filtered` is what it writes when a UDP port sends nothing back: either a program received the probe and stayed silent, or a firewall dropped it. A closed port usually answers, so this is not a \"no\" either.",
+      "WireGuard, for one, never answers a message it does not recognise: this result is what a working one gives, and what a blocked one gives too. Many UDP services do the same.",
+      "To settle it, use the real client. For WireGuard, on the server: `sudo wg show` must print a recent `latest handshake` once a client has tried. For other services, `sudo nmap -sU -sV -p PORT HOST` sends the right question to those it knows."
+    ],
+    "FR": [
+      "**Cela veut dire que nmap ne peut pas trancher.** Il écrit `open|filtered` quand un port UDP ne renvoie rien : soit un programme a reçu l'essai et s'est tu, soit un pare-feu l'a jeté. Un port fermé répond en général : ce n'est donc pas un « non » non plus.",
+      "WireGuard, par exemple, ne répond jamais à un message qu'il ne reconnaît pas : ce résultat est celui d'un WireGuard qui marche, et aussi celui d'un WireGuard bloqué. Beaucoup de services UDP font pareil.",
+      "Pour trancher, utilise le vrai client. Pour WireGuard, sur le serveur : `sudo wg show` doit afficher un `latest handshake` récent une fois qu'un client a essayé. Pour d'autres services, `sudo nmap -sU -sV -p PORT MACHINE` pose la bonne question à ceux qu'il connaît."
+    ]
+  },
+  "source": [
+    "https://nmap.org/book/scan-methods-udp-scan.html",
+    "https://www.wireguard.com/protocol/"
+  ]
+}

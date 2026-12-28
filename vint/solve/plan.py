@@ -45,7 +45,7 @@ def _lines(raw):
     return [words_to_digits(x) for x in raw.replace("\u00a0", " ").replace("\u202f", " ").split("\n")]
 
 
-ONE = (r"(?:imprimante|printer|routeur|router|passerelle|gateway|serveur|server|switch|commutateur|nas|camera|caméra|borne|point d'accès|point d'acces|access point|pare-feu|firewall|téléphone|telephone|phone|box|scanner|tv|télé|console"
+ONE = (r"(?:imprimante|printer|recorder|enregistreur|nvr|routeur|router|passerelle|gateway|serveur|server|switch|commutateur|nas|camera|caméra|borne|point d'accès|point d'acces|access point|pare-feu|firewall|téléphone|telephone|phone|box|scanner|tv|télé|console"
        r"|raspberry|poste|pc|ordinateur|computer|laptop|machine|copieur|photocopieuse|vidéoprojecteur|projector)")
 
 

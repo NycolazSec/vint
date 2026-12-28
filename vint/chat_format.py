@@ -40,7 +40,8 @@ _FR = re.compile(r"[éèêàùçôîâûœ]|\b(le|la|les|des|du|une|est|c'est|ce
                  r"quels|quelles|combien|mon|ma|mes|sur|dans|pour|avec|je|j|qu|il|elle|sert|sont|faut|chez|"
                  r"moi|veut|dire|explique|donne|entre|et|ou|en|au|aux|pas|peut|dois|c|identifie|convertis|adresse|adresses|"
                  r"utilisables|plage|masque|ouvert|ouverts|scanne|regarde|vérifie|verifie|vient|renvoie|fait|parle|dit|mot|passe|de|d|l|"
-                 r"lesquel\w*|laquelle|lequel|parmi|elles|ils|aussi|voici|merci|bonjour|ces|cette|qui|que|mais|tous|toutes|tout|ont|exposent)\b", re.I)
+                 r"lesquel\w*|laquelle|lequel|parmi|elles|ils|aussi|voici|merci|bonjour|ces|cette|qui|que|mais|tous|toutes|tout|ont|exposent|"
+                 r"dessine|reseaux?|serveurs?|pare-?feu|routeurs?|sauf|sans|ouvre|ferme|autorise|bloque|decoupe|corriger)\b", re.I)
 _EN = re.compile(r"\b(the|is|are|what|whats|how|why|which|who|my|in|for|with|does|do|can|should|of|to|"
                  r"and|or|it|this|that|from|explain|give|me|between|runs|used|mean|means|there|i|i'm|"
                  r"many|much|not|be|vs|about|tell|summarize|summarise|got|get|returns|identify|convert|address|addresses|"

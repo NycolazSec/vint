@@ -1,0 +1,32 @@
+{
+  "id": "ports-on-a-new-server",
+  "asks": [
+    "fresh|new|brand new|just got|neuf|nouveau|nouvel|just rented|viens de louer|viens de prendre",
+    "vps|server|serveur|ubuntu|debian",
+    "port*|firewall|pare-feu|secure|securis*|lock*"
+  ],
+  "unless": "game|minecraft|forward*|redirig*|windows|mail|smtp|outgoing|times out|timeout|error|timed out|refused",
+  "examples": {
+    "EN": [
+      "which ports should I close on a fresh ubuntu vps?"
+    ],
+    "FR": [
+      "quels ports fermer sur un VPS neuf ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Refuse everything that comes in, then open only what you use.** On a new server, that is SSH, then 80 and 443 if you host a site.",
+      "1. See what listens: `sudo ss -ltnup`. What is on `127.0.0.1` cannot be reached from outside.\n2. Allow SSH first, then turn the firewall on:\n```bash\nsudo ufw allow 22/tcp\nsudo ufw default deny incoming\nsudo ufw default allow outgoing\nsudo ufw enable\n```\n3. If SSH listens on another port, put that number instead of 22, or you lock yourself out. Keep your session open and test a second one before you close it.\n4. Remove what you do not use: a program that is stopped needs no rule.",
+      "Then use SSH keys and turn password logins off, let the security updates install themselves, and look from your own computer: `tcpcat SERVER -p -`. Ports that Docker publishes go around ufw: publish them on `127.0.0.1`."
+    ],
+    "FR": [
+      "**Refuse tout ce qui entre, puis n'ouvre que ce que tu utilises.** Sur un serveur neuf, c'est SSH, puis 80 et 443 si tu héberges un site.",
+      "1. Regarde ce qui écoute : `sudo ss -ltnup`. Ce qui est sur `127.0.0.1` n'est pas joignable de l'extérieur.\n2. Autorise SSH d'abord, puis allume le pare-feu :\n```bash\nsudo ufw allow 22/tcp\nsudo ufw default deny incoming\nsudo ufw default allow outgoing\nsudo ufw enable\n```\n3. Si SSH écoute sur un autre port, mets ce numéro à la place de 22, sinon tu te coupes l'accès. Garde ta session ouverte et teste-en une seconde avant de la fermer.\n4. Retire ce que tu n'utilises pas : un programme arrêté n'a besoin d'aucune règle.",
+      "Passe ensuite aux clés SSH en coupant les mots de passe, laisse les mises à jour de sécurité s'installer seules, et regarde depuis ton ordinateur : `tcpcat SERVEUR -p -`. Les ports que Docker publie contournent ufw : publie-les sur `127.0.0.1`."
+    ]
+  },
+  "source": [
+    "https://ubuntu.com/server/docs/how-to/security/firewalls/"
+  ]
+}

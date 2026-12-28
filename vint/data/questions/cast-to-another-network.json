@@ -1,0 +1,30 @@
+{
+  "id": "cast-to-another-network",
+  "asks": [
+    "cast*|chromecast|airplay|discover*|decouv*|mdns|bonjour",
+    "separate|vlan*|guest|another network|different network|isolat*|separe*|autre reseau|invite|iot"
+  ],
+  "examples": {
+    "EN": [
+      "can I put my tv on a separate network and still cast to it?"
+    ],
+    "FR": [
+      "ma TV est sur un autre réseau, je peux encore caster dessus ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes, with two things more**: something that carries the discovery from one network to the other, and rules that let the casting itself through.",
+      "- **Discovery**: phones find a TV by mDNS, messages sent to `224.0.0.251` on UDP 5353 that a router does not pass on. An mDNS repeater on the router (Avahi's \"reflector\", often an option called \"mDNS\" or \"Bonjour\") copies them across.\n- **Rules**: allow new connections from your main network to the TV's address, and refuse new ones from the separate network to yours. Replies come back by themselves.",
+      "Most guest networks of home routers cannot do this: they cut everything. It takes a router with VLANs and its own rules. The cameras need none of it: leave them cut off, and out of the internet too if you watch them at home only."
+    ],
+    "FR": [
+      "**Oui, avec deux choses de plus** : de quoi transporter la découverte d'un réseau à l'autre, et des règles qui laissent passer la diffusion elle-même.",
+      "- **La découverte** : un téléphone trouve une TV par mDNS, des messages envoyés à `224.0.0.251` en UDP 5353 qu'un routeur ne transmet pas. Un répéteur mDNS sur le routeur (le « reflector » d'Avahi, souvent une option appelée « mDNS » ou « Bonjour ») les recopie.\n- **Les règles** : autorise les nouvelles connexions de ton réseau principal vers l'adresse de la TV, et refuse celles du réseau séparé vers le tien. Les réponses reviennent toutes seules.",
+      "Le réseau invité de la plupart des box ne sait pas faire cela : il coupe tout. Il faut un routeur avec des VLAN et ses propres règles. Les caméras n'ont besoin de rien de tout ça : laisse-les coupées du reste, et d'Internet aussi si tu ne les regardes que chez toi."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc6762"
+  ]
+}

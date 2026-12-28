@@ -103,7 +103,7 @@ FUNCTION = set("""est sont suis etre avoir ont nos vos leur leurs une des les au
 entre vers chez quand comme donc mais car ainsi alors aussi tres trop moins peu bien mal tout tous toute toutes cela
 celui celle ceux elle elles ils nous vous lui quoi quel quelle quels quelles faut dois doit doivent pouvez pouvons
 marche fonctionne fonctionner comment pourquoi veut dire sert signifie definition difference differences exemple
-exemples aide aider besoin question svp merci bonjour salut oui non depuis encore toujours jamais rien
+exemples dit dire disent dites say says said tell tells told aide aider besoin question svp merci bonjour salut oui non depuis encore toujours jamais rien
 chose choses truc trucs fois maintenant vraiment which what when where who how does work works
 mean means used use using between should could would will can the and for not but you your our their there here
 etc""".split())

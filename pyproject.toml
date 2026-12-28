@@ -30,7 +30,7 @@ include = ["vint", "vint.*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-vint = ["data/*", "data/errors/*.json", "data/terms/*.json", "neural/*.json", "models/*.json", "models/*/*/model.json", "models/*/*/card.md"]
+vint = ["data/*", "data/errors/*.json", "data/terms/*.json", "data/questions/*.json", "neural/*.json", "models/*.json", "models/*/*/model.json", "models/*/*/card.md"]
 
 [tool.setuptools.dynamic]
 version = { attr = "vint.__version__" }

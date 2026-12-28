@@ -1,0 +1,32 @@
+{
+  "id": "ping-works-service-does-not",
+  "asks": [
+    "ping*",
+    "but|mais|yet|alors que|pourquoi|why",
+    "ssh|website|site|http*|web|rdp|service|port|connect*|connecter"
+  ],
+  "unless": "no route to host|google*|dns|name|nom|8.8.8.8|1.1.1.1|vpn|wireguard|tunnel|doesn't respond to ping|does not respond to ping|no reply to ping|repond pas au ping|can't ping|cannot ping|ms|latency|latence|mtu|unreachable|pas d'internet|no internet|refused|timed out|timeout|permission|from windows|windows|not ping",
+  "examples": {
+    "EN": [
+      "why can I ping my server but not ssh to it?"
+    ],
+    "FR": [
+      "pourquoi je peux ping mon serveur mais pas me connecter en ssh ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**A ping proves that the machine is there, not that the service answers.** Ping uses ICMP, which has no port; SSH or a website needs a TCP port that a program listens on, and that the firewall lets in.",
+      "The error says which one is missing:\n- **Connection refused**: nothing listens on that port. On the server: `sudo ss -ltnp`, then `sudo systemctl status ssh` (`sshd` on some systems).\n- **Timed out**: a firewall drops it, on the server (`sudo ufw status`) or at the hosting provider.\n- **Permission denied**: the network is fine, the key or the password is not.",
+      "Check the port too: `ssh -p 2222 user@SERVER` if SSH was moved. From outside, `tcpcat SERVER -p 22` says whether it is open, closed or filtered."
+    ],
+    "FR": [
+      "**Un ping prouve que la machine est là, pas que le service répond.** Le ping passe par ICMP, qui n'a pas de port ; SSH ou un site a besoin d'un port TCP sur lequel un programme écoute, et que le pare-feu laisse entrer.",
+      "Le message d'erreur dit ce qui manque :\n- **Connection refused** : rien n'écoute sur ce port. Sur le serveur : `sudo ss -ltnp`, puis `sudo systemctl status ssh` (`sshd` sur certains systèmes).\n- **Timed out** : un pare-feu jette la demande, sur le serveur (`sudo ufw status`) ou chez l'hébergeur.\n- **Permission denied** : le réseau va bien, c'est la clé ou le mot de passe.",
+      "Vérifie aussi le port : `ssh -p 2222 utilisateur@SERVEUR` si SSH a été déplacé. De l'extérieur, `tcpcat SERVEUR -p 22` dit s'il est ouvert, fermé ou filtré."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc792"
+  ]
+}

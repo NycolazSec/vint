@@ -1,0 +1,34 @@
+{
+  "id": "no-answer-to-ping",
+  "asks": [
+    "website|site|server|serveur|service*|http*|port*|page",
+    "ping*",
+    "respond*|repl*|answer*|repond*|reponse|ignore*|fails|blocked|bloque*",
+    "not|n't|pas|no|normal|ignore*|fails|blocked|bloque*"
+  ],
+  "unless": "but not|mais pas me|name not found|dns|unreachable|ssh|google*|8.8.8.8|1.1.1.1|vpn|wireguard|tunnel|name resolution|windows|loss|perte|perd*|gateway|passerelle|router|box|traceroute|nobody|down|panne|marche plus|works anymore",
+  "examples": {
+    "EN": [
+      "my website works but the server does not respond to ping, is that normal?"
+    ],
+    "FR": [
+      "mon site marche mais le serveur ne répond pas au ping, c'est normal ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes, that is common.** Ping uses ICMP, a website uses TCP on ports 80 and 443: a firewall, on the server or at the hosting provider, can let one in and drop the other.",
+      "So a ping without an answer does not prove that a machine is down. Test the service itself: `curl -I https://SERVER`, or `tcpcat SERVER -p 80,443`.",
+      "To let ping in, look at the provider's firewall first, then the server's. It costs little and helps to diagnose. Do not block all ICMP: some of its messages are needed, those on packet size for instance."
+    ],
+    "FR": [
+      "**Oui, c'est courant.** Le ping passe par ICMP, un site par TCP sur les ports 80 et 443 : un pare-feu, sur le serveur ou chez l'hébergeur, peut laisser entrer l'un et jeter l'autre.",
+      "Un ping sans réponse ne prouve donc pas qu'une machine est arrêtée. Teste le service lui-même : `curl -I https://SERVEUR`, ou `tcpcat SERVEUR -p 80,443`.",
+      "Pour laisser entrer le ping, regarde d'abord le pare-feu de l'hébergeur, puis celui du serveur. Cela coûte peu et aide au dépannage. Ne bloque pas tout ICMP : certains de ses messages sont nécessaires, ceux sur la taille des paquets par exemple."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc792",
+    "https://www.rfc-editor.org/rfc/rfc1191"
+  ]
+}

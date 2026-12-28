@@ -1,0 +1,33 @@
+{
+  "id": "localhost-between-containers",
+  "asks": [
+    "localhost|127.0.0.1",
+    "container*|conteneur*|docker|compose",
+    "compose|same network|meme reseau|another container|other container|autre conteneur|two containers|deux conteneurs|two different containers|upstream|backend|database|base de donnees",
+    "refuse*|can't|cannot|502|fail*|error|erreur|marche pas|connect*|joindre|reach|why|pourquoi"
+  ],
+  "unless": "-p|ports:|publish*|publi*|browser|navigateur|127.0.0.1:*:*",
+  "examples": {
+    "EN": [
+      "my app and postgres are in the same compose file, the app connects to localhost:5432 and gets connection refused, why?"
+    ],
+    "FR": [
+      "mon application et Postgres sont dans le même compose, elle se connecte à localhost:5432 et la connexion est refusée, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**In a container, `localhost` is that container, not its neighbour.** The app looks for the database inside itself, where nothing listens: the connection is refused.",
+      "Use the name of the service, as written in the Compose file, and the port the program listens on in its own container:\n```yaml\nservices:\n  app:\n    environment:\n      DATABASE_URL: postgres://user:password@db:5432/app\n  db:\n    image: postgres\n```\nThe same goes for a reverse proxy: `http://app:9000`, not `http://localhost:9000`.",
+      "- The number is the container's, not the one published on the machine: with `5433:5432`, it stays 5432 between containers. No `ports:` is needed for that.\n- The other program has to listen on `0.0.0.0` in its container, not on `127.0.0.1`."
+    ],
+    "FR": [
+      "**Dans un conteneur, `localhost` est ce conteneur, pas son voisin.** L'application cherche la base en elle-même, où rien n'écoute : la connexion est refusée.",
+      "Utilise le nom du service, tel qu'il est écrit dans le fichier Compose, et le port sur lequel le programme écoute dans son propre conteneur :\n```yaml\nservices:\n  app:\n    environment:\n      DATABASE_URL: postgres://user:password@db:5432/app\n  db:\n    image: postgres\n```\nPareil pour un reverse proxy : `http://app:9000`, pas `http://localhost:9000`.",
+      "- Le numéro est celui du conteneur, pas celui publié sur la machine : avec `5433:5432`, il reste 5432 entre conteneurs. Aucun `ports:` n'est nécessaire pour cela.\n- L'autre programme doit écouter sur `0.0.0.0` dans son conteneur, pas sur `127.0.0.1`."
+    ]
+  },
+  "source": [
+    "https://docs.docker.com/compose/how-tos/networking/"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "game-tcp-or-udp",
+  "asks": [
+    "game|jeu|games|jeux",
+    "tcp",
+    "udp",
+    "or|both|which|ou|les deux|lequel|quel|pick|choose|choisir"
+  ],
+  "unless": "difference|vs|slow",
+  "examples": {
+    "EN": [
+      "the game says open port 7777, tcp or udp or both?"
+    ],
+    "FR": [
+      "pour un jeu, j'ouvre le port en TCP ou en UDP ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The game's documentation decides**: a rule for one protocol does nothing for the other. Most fast games carry the play itself over UDP; some also use TCP, for the list of servers or remote control.",
+      "If the page does not say, look on the machine while the server runs:\n- Linux: `sudo ss -lnup` (UDP) and `sudo ss -lntp` (TCP)\n- Windows: `Get-NetUDPEndpoint -LocalPort 7777` and `Get-NetTCPConnection -LocalPort 7777`",
+      "The protocol whose list shows the game's port is the one to open. Opening both works too, and adds little risk if nothing listens on the other; avoid it for remote control ports (RCON), which should stay closed."
+    ],
+    "FR": [
+      "**C'est la documentation du jeu qui tranche** : une règle pour un protocole ne fait rien pour l'autre. La plupart des jeux rapides font passer la partie en UDP ; certains utilisent aussi le TCP, pour la liste des serveurs ou le contrôle à distance.",
+      "Si la page ne le dit pas, regarde sur la machine pendant que le serveur tourne :\n- Linux : `sudo ss -lnup` (UDP) et `sudo ss -lntp` (TCP)\n- Windows : `Get-NetUDPEndpoint -LocalPort 7777` et `Get-NetTCPConnection -LocalPort 7777`",
+      "Le protocole dont la liste montre le port du jeu est celui à ouvrir. Ouvrir les deux marche aussi, et ajoute peu de risque si rien n'écoute sur l'autre ; évite-le pour les ports de contrôle à distance (RCON), qui doivent rester fermés."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc6335"
+  ]
+}

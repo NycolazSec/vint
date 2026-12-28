@@ -1,0 +1,31 @@
+{
+  "id": "test-a-udp-port",
+  "asks": [
+    "udp",
+    "test*|check*|verif*|tester|try",
+    "port*|open|ouvert",
+    "outside|exterieur|online|remote*|how|comment|tcp"
+  ],
+  "unless": "open filtered|game says|difference|dns",
+  "examples": {
+    "EN": [
+      "how do I test if a udp port is open from outside?"
+    ],
+    "FR": [
+      "comment tester si un port UDP est ouvert depuis l'extérieur ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**With the service's own client, from another network.** UDP has no greeting: a port that is open but receives a message it does not understand often stays silent, just like a blocked one. That is why most test sites only do TCP.",
+      "1. From a phone's connection or a server elsewhere, use the real client (the game, WireGuard, `dig @ADDRESS NAME` for DNS).\n2. At the same time, see on the machine whether the packets arrive: `sudo tcpdump -ni any udp port 51820`. Packets come in: the router and the way there are fine, look at the program or its firewall. Nothing: the forward or the provider.\n3. Or `sudo nmap -sU -sV -p 51820 ADDRESS`: `open` is certain, `closed` too, `open|filtered` means no answer, so not settled."
+    ],
+    "FR": [
+      "**Avec le vrai client du service, depuis un autre réseau.** L'UDP n'a pas de salutation : un port ouvert qui reçoit un message qu'il ne comprend pas se tait souvent, comme un port bloqué. C'est pourquoi la plupart des sites de test ne font que du TCP.",
+      "1. Depuis la connexion d'un téléphone ou un serveur ailleurs, utilise le vrai client (le jeu, WireGuard, `dig @ADRESSE NOM` pour le DNS).\n2. En même temps, regarde sur la machine si les paquets arrivent : `sudo tcpdump -ni any udp port 51820`. Des paquets arrivent : la box et le chemin vont bien, regarde le programme ou son pare-feu. Rien : la redirection ou l'opérateur.\n3. Ou `sudo nmap -sU -sV -p 51820 ADRESSE` : `open` est certain, `closed` aussi, `open|filtered` veut dire pas de réponse, donc pas tranché."
+    ]
+  },
+  "source": [
+    "https://nmap.org/book/scan-methods-udp-scan.html"
+  ]
+}

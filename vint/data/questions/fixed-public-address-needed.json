@@ -1,0 +1,33 @@
+{
+  "id": "fixed-public-address-needed",
+  "asks": [
+    "static|fixed|fixe|statique",
+    "public ip|public address|ip publique|adresse publique|ip address from my isp|static ip|ip fixe",
+    "host*|heberg*|website|site|server|serveur",
+    "need*|require*|must|have to|faut|besoin|necessaire|obligatoire|obligatoirement|forcement"
+  ],
+  "unless": "gateway|passerelle|lan|vps|cgnat|cg-nat",
+  "examples": {
+    "EN": [
+      "do I need a static public ip to host a website at home?"
+    ],
+    "FR": [
+      "il faut une IP publique fixe pour héberger un site chez soi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No, but you need one that can be reached.** If your public address changes from time to time, a dynamic DNS service keeps a name pointing to the current one: a small program, or the router itself, tells it about each change.",
+      "What you cannot do without is a public address of your own. Compare the internet (WAN) address on your router's page with the one a \"what is my IP\" site shows: if they differ, your provider shares its addresses (CGNAT), and no forward will work. Then ask the provider for a public IPv4 address, use IPv6, or go through a tunnel or a small rented server.",
+      "Then forward ports 80 and 443 to the machine, and check that the provider does not block them."
+    ],
+    "FR": [
+      "**Non, mais il en faut une qui soit joignable.** Si ton adresse publique change de temps en temps, un service de DNS dynamique garde un nom qui pointe vers la bonne : un petit programme, ou la box elle-même, lui signale chaque changement.",
+      "Ce dont tu ne peux pas te passer, c'est d'une adresse publique à toi. Compare l'adresse Internet (WAN) sur la page de ta box avec celle qu'affiche un site du genre « quelle est mon adresse IP » : si elles diffèrent, ton opérateur partage ses adresses (CGNAT), et aucune redirection ne marchera. Demande alors une adresse IPv4 publique à l'opérateur, utilise l'IPv6, ou passe par un tunnel ou un petit serveur loué.",
+      "Redirige ensuite les ports 80 et 443 vers la machine, et vérifie que l'opérateur ne les bloque pas."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc6598"
+  ]
+}

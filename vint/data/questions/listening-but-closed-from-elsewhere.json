@@ -1,0 +1,33 @@
+{
+  "id": "listening-but-closed-from-elsewhere",
+  "asks": [
+    "listen*|ecoute*|ss|netstat",
+    "nmap|scan*|from my laptop|from another|from outside|remote*|depuis un autre|de l'exterieur",
+    "closed|ferme*|refused"
+  ],
+  "unless": "all 1000|udp|filtered|filtre*",
+  "examples": {
+    "EN": [
+      "ss shows the port listening but nmap from another machine says closed, why?"
+    ],
+    "FR": [
+      "ss montre que le port écoute mais nmap dit fermé depuis un autre PC, pourquoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Most likely the program listens on `127.0.0.1` only.** It then answers the machine itself and nobody else; from another one, the system refuses, which nmap calls \"closed\".",
+      "Look at the address in `sudo ss -ltnp`:\n- `127.0.0.1:3000` or `[::1]:3000`: this machine only. Change the program's setting (`host`, `bind`, `listen`) to `0.0.0.0` or to the machine's own address.\n- `0.0.0.0:3000` or `*:3000`: it does listen on the network. Then check that you scanned the right address, over IPv4 or IPv6 like the program, and whether a firewall rejects (`reject` gives \"closed\", `drop` gives \"filtered\").",
+      "Before you open it, ask who needs it: a database or an admin page is often right to stay on `127.0.0.1`."
+    ],
+    "FR": [
+      "**Le programme n'écoute sans doute que sur `127.0.0.1`.** Il répond alors à la machine elle-même et à personne d'autre ; depuis une autre, le système refuse, ce que nmap appelle « closed ».",
+      "Regarde l'adresse dans `sudo ss -ltnp` :\n- `127.0.0.1:3000` ou `[::1]:3000` : cette machine seulement. Change le réglage du programme (`host`, `bind`, `listen`) pour `0.0.0.0` ou pour l'adresse de la machine.\n- `0.0.0.0:3000` ou `*:3000` : il écoute bien sur le réseau. Vérifie alors que tu as scanné la bonne adresse, en IPv4 ou en IPv6 comme le programme, et si un pare-feu rejette (`reject` donne « closed », `drop` donne « filtered »).",
+      "Avant de l'ouvrir, demande-toi qui en a besoin : une base de données ou une page d'administration a souvent raison de rester sur `127.0.0.1`."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man7/ip.7.html",
+    "https://nmap.org/book/man-port-scanning-basics.html"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "scan-service-names",
+  "asks": [
+    "nmap|scan*",
+    "but|mais|actually|really|running|vraiment|fait tourner|en fait|alors que|instead",
+    "port*|/tcp|service*",
+    "says|dit|calls|named|name|nom|labels|shows|affiche|appelle",
+    "cslistener|ppp|http-proxy|sun-answerbook|commplex-main|abyss|upnp|irdmi|unknown|wrong|service name|nom du service|not running|what is|c'est quoi"
+  ],
+  "unless": "closed|filtered|refused|offline|different ports|public ip|listening|open to|yes|no|error",
+  "examples": {
+    "EN": [
+      "nmap says cslistener on port 9000 but I run portainer there, what is it?"
+    ],
+    "FR": [
+      "nmap affiche cslistener sur le port 9000 alors que j'ai portainer, c'est quoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**That name is a guess from the port number, not what runs there.** Without `-sV`, nmap looks the number up in a list of usual names (`nmap-services`) and prints it. Nobody checked the program.",
+      "To know what really answers, ask for the versions:\n```bash\nnmap -sV -p 9000 HOST\n```\n`tcpcat HOST -p 9000 -sV` does the same. On the machine itself: `sudo ss -ltnp 'sport = :9000'` gives the program.",
+      "The number still tells which port is open: that part is certain."
+    ],
+    "FR": [
+      "**Ce nom est deviné d'après le numéro du port, ce n'est pas ce qui tourne dessus.** Sans `-sV`, nmap cherche le numéro dans une liste de noms habituels (`nmap-services`) et l'affiche. Personne n'a vérifié le programme.",
+      "Pour savoir ce qui répond vraiment, demande les versions :\n```bash\nnmap -sV -p 9000 MACHINE\n```\n`tcpcat MACHINE -p 9000 -sV` fait la même chose. Sur la machine elle-même : `sudo ss -ltnp 'sport = :9000'` donne le programme.",
+      "Le numéro dit quand même quel port est ouvert : cette partie est certaine."
+    ]
+  },
+  "source": [
+    "https://nmap.org/book/man-version-detection.html"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "two-servers-one-router",
+  "asks": [
+    "two|both|2|second|another|deux|autre|a deux",
+    "server*|serveur*|host*|heberg*|machine*|pc*|game*|jeu*",
+    "same|meme",
+    "port*",
+    "router|box|network|reseau|house|home|connection|connexion|forward*|redirig*|maison|public ip|ip publique"
+  ],
+  "unless": "443|https|website*|site*|domain*|domaine*|docker|container*|conteneur*|ssh and|bind|already",
+  "examples": {
+    "EN": [
+      "can two game servers use the same port behind the same router?"
+    ],
+    "FR": [
+      "on est deux à héberger un serveur de jeu sur la même box avec le même port, c'est possible ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Not with the same external port.** The router sends each external port (with its protocol, TCP or UDP) to one machine only: with two forwards for the same one, only one can win.",
+      "Give each server its own external port, for example 25565 to the first machine and 25566 to the second. The internal port can stay the same on both, since they have different private addresses.",
+      "Players then add the port to the address: `YOUR_PUBLIC_ADDRESS:25566`. Some games do not let them: change the port in that server's settings, or use a VPN between players."
+    ],
+    "FR": [
+      "**Pas avec le même port externe.** La box envoie chaque port externe (avec son protocole, TCP ou UDP) vers une seule machine : de deux redirections pour le même, une seule peut gagner.",
+      "Donne à chaque serveur son port externe, par exemple 25565 vers la première machine et 25566 vers la seconde. Le port interne peut rester le même sur les deux, puisqu'elles ont des adresses privées différentes.",
+      "Les joueurs ajoutent alors le port à l'adresse : `TON_ADRESSE_PUBLIQUE:25566`. Certains jeux ne le permettent pas : change le port dans les réglages de ce serveur, ou passe par un VPN entre joueurs."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc3022"
+  ]
+}

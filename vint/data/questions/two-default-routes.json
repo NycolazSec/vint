@@ -1,0 +1,30 @@
+{
+  "id": "two-default-routes",
+  "asks": [
+    "two default routes|2 default routes|deux routes par defaut|default routes|plusieurs routes par defaut|metric*|metrique*",
+    "wifi|wi-fi|ethernet|both|les deux|lte|4g|at once|en meme temps|network cards|two nics|two interfaces|cartes reseau|deux interfaces",
+    "metric*|metrique*|which|laquelle|lequel|both|les deux"
+  ],
+  "unless": "bgp|ospf|rip|eigrp",
+  "examples": {
+    "EN": [
+      "linux has two default routes, wifi metric 600 and ethernet metric 100, does it use both at once?"
+    ],
+    "FR": [
+      "Linux a deux routes par défaut, Wi-Fi métrique 600 et Ethernet métrique 100 : il utilise les deux en même temps ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No, only one: the route with the lowest metric.** Between 100 and 600, everything that leaves for the internet takes the one at 100.",
+      "- The other one waits. It takes over once the first disappears, when the cable is unplugged for instance. If the cable stays plugged and the internet behind it is down, the route remains and nothing switches by itself.\n- To see which one is taken: `ip route get 192.0.2.1`.\n- The two speeds do not add up. Sharing the traffic needs a multipath route (`nexthop`), and even then one download stays on one link."
+    ],
+    "FR": [
+      "**Non, une seule : la route dont la métrique est la plus basse.** Entre 100 et 600, tout ce qui part vers Internet prend celle à 100.",
+      "- L'autre attend. Elle prend le relais quand la première disparaît, câble débranché par exemple. Si le câble reste branché et que l'Internet derrière est en panne, la route demeure et rien ne bascule tout seul.\n- Pour voir laquelle est prise : `ip route get 192.0.2.1`.\n- Les deux débits ne s'additionnent pas. Partager le trafic demande une route à plusieurs chemins (`nexthop`), et même là, un téléchargement reste sur un seul lien."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man8/ip-route.8.html"
+  ]
+}

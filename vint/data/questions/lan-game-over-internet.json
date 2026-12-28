@@ -1,0 +1,32 @@
+{
+  "id": "lan-game-over-internet",
+  "asks": [
+    "lan game|jeu en lan|jeu lan|play lan|lan party|partie lan|jouer en lan",
+    "internet|online|friend*|ami*|pote*|remote*|distance|router|box"
+  ],
+  "unless": "ping|latency|latence|lag",
+  "examples": {
+    "EN": [
+      "how do I play a lan game with a friend over the internet?"
+    ],
+    "FR": [
+      "comment jouer à un jeu en LAN avec un pote par Internet ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**With a private virtual network**: each of you installs the same program, joins the same network, and gets an address there. No port to open on the router in most cases.",
+      "- **ZeroTier** acts like a cable between you: it carries broadcasts, so a game that looks for servers on the LAN has a chance to find them by itself.\n- **Tailscale** or **WireGuard** carry traffic by address and not broadcasts: the game must let you type the other player's address (the one given by the VPN).",
+      "Invite only people you trust: they reach what your PC shares, like someone on your home network. Your firewall may also ask you to allow the game."
+    ],
+    "FR": [
+      "**Avec un réseau privé virtuel** : chacun installe le même programme, rejoint le même réseau, et y reçoit une adresse. Aucun port à ouvrir sur la box dans la plupart des cas.",
+      "- **ZeroTier** se comporte comme un câble entre vous : il transporte les diffusions (broadcast), un jeu qui cherche les parties sur le réseau local a donc une chance de les trouver seul.\n- **Tailscale** ou **WireGuard** transportent par adresse, pas les diffusions : le jeu doit permettre de taper l'adresse de l'autre joueur (celle donnée par le VPN).",
+      "N'invite que des gens de confiance : ils atteignent ce que ton PC partage, comme quelqu'un sur ton réseau. Ton pare-feu peut aussi te demander d'autoriser le jeu."
+    ]
+  },
+  "source": [
+    "https://docs.zerotier.com/",
+    "https://tailscale.com/kb/1082/firewall-ports"
+  ]
+}

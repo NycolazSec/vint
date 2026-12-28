@@ -1,0 +1,32 @@
+{
+  "id": "vm-nat-or-bridged",
+  "asks": [
+    "virtualbox|vmware|hyper-v|vm|virtual machine|machine virtuelle|proxmox|utm",
+    "nat|bridge*|pont|host-only",
+    "nat|bridge*|pont|reach*|access*|acced*|connect*|joindre|ssh"
+  ],
+  "unless": "docker|vlan|wsl",
+  "examples": {
+    "EN": [
+      "virtualbox nat or bridged, which one to reach the vm from my pc?"
+    ],
+    "FR": [
+      "VirtualBox : NAT ou accès par pont pour accéder à la VM depuis mon PC ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Bridged, if the VM should be like one more machine on your network**: it gets its own address from the router, and your PC and the others reach it directly.",
+      "- **NAT** (VirtualBox's default): the VM goes out through the PC, and nothing comes in. For one service, keep NAT and forward a port to it, for example 2222 on the PC to 22 in the VM: `VBoxManage modifyvm \"NAME\" --natpf1 \"ssh,tcp,127.0.0.1,2222,,22\"` with the VM off, then `ssh -p 2222 user@127.0.0.1`.\n- **Host-only**: the PC and the VM only, no internet by itself.",
+      "Bridged also exposes the VM to everyone on that network: on a shared or public Wi-Fi, which may refuse it anyway, prefer NAT with a forward."
+    ],
+    "FR": [
+      "**Accès par pont, si la VM doit être comme une machine de plus sur ton réseau** : elle reçoit sa propre adresse de la box, et ton PC et les autres la joignent directement.",
+      "- **NAT** (le réglage par défaut de VirtualBox) : la VM sort par le PC, et rien n'y entre. Pour un seul service, garde le NAT et redirige un port vers elle, par exemple 2222 sur le PC vers 22 dans la VM : `VBoxManage modifyvm \"NOM\" --natpf1 \"ssh,tcp,127.0.0.1,2222,,22\"` avec la VM éteinte, puis `ssh -p 2222 utilisateur@127.0.0.1`.\n- **Réseau privé hôte** : le PC et la VM seulement, sans Internet à lui seul.",
+      "Le pont expose aussi la VM à tous ceux de ce réseau : sur un Wi-Fi partagé ou public, qui peut d'ailleurs le refuser, préfère le NAT avec une redirection."
+    ]
+  },
+  "source": [
+    "https://www.virtualbox.org/manual/ch06.html"
+  ]
+}

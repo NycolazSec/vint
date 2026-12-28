@@ -1,0 +1,31 @@
+{
+  "id": "tailscale-and-port-forwarding",
+  "asks": [
+    "tailscale",
+    "port forward*|forward*|open* port*|open* a port|router|redirig*|redirection*|ouvrir|box"
+  ],
+  "unless": "exit node|subnet router|slow|lent|derp",
+  "examples": {
+    "EN": [
+      "do I still need port forwarding with tailscale?"
+    ],
+    "FR": [
+      "avec tailscale, je dois encore rediriger des ports sur la box ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No, not for your own devices.** Each one opens its connection outwards and Tailscale helps them meet, so no port has to be forwarded in most cases. When no direct path is found, traffic goes through a relay, encrypted but slower.",
+      "- Only devices in your Tailscale network, or people you share with, can connect. For strangers (a public website, players without Tailscale), a port forward or a public proxy is still needed.\n- To help direct connections on a difficult network, UDP 41641 can be opened: it is optional.",
+      "If you had forwarded ports for the same use before, remove them from the router."
+    ],
+    "FR": [
+      "**Non, pas pour tes propres appareils.** Chacun ouvre sa connexion vers l'extérieur et Tailscale les aide à se trouver : aucun port à rediriger dans la plupart des cas. Quand aucun chemin direct n'existe, le trafic passe par un relais, chiffré mais plus lent.",
+      "- Seuls les appareils de ton réseau Tailscale, ou les personnes avec qui tu partages, peuvent se connecter. Pour des inconnus (un site public, des joueurs sans Tailscale), il faut toujours une redirection ou un proxy public.\n- Pour aider les connexions directes sur un réseau difficile, l'UDP 41641 peut être ouvert : c'est facultatif.",
+      "Si tu avais redirigé des ports pour le même usage, retire-les de la box."
+    ]
+  },
+  "source": [
+    "https://tailscale.com/kb/1082/firewall-ports"
+  ]
+}

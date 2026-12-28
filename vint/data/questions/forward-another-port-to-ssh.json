@@ -1,0 +1,34 @@
+{
+  "id": "forward-another-port-to-ssh",
+  "asks": [
+    "forward*|redirig*|redirection*",
+    "2222|2200|2022|another port|different port|other port|autre port",
+    "22|ssh",
+    "router|box|raspberry|pi|server|serveur"
+  ],
+  "unless": "blocked|refused|timed out|scan|nmap|docker|-l |tunnel|lan only|only on my lan|local network|reseau local|without the router|sans la box",
+  "examples": {
+    "EN": [
+      "can I forward port 2222 on my router to 22 on my raspberry pi, and how do I ssh to it?"
+    ],
+    "FR": [
+      "je peux rediriger le port 2222 de la box vers le 22 de mon Raspberry ? comment je m'y connecte ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes: external port 2222, internal port 22, TCP, to the Pi's private address.** Then, from outside, give the port to SSH:",
+      "```bash\nssh -p 2222 user@YOUR_PUBLIC_ADDRESS\n```\nWith `scp` it is `-P 2222`, a capital letter. At home, it is still `ssh user@192.168.1.20`, with its own address.",
+      "- Give the Pi an address that does not change (a reservation in the router), or the forward will one day point elsewhere.\n- 2222 only keeps the logs quieter: scanners find it too. What protects is SSH keys, with `PasswordAuthentication no` once the key works.\n- For your own use only, a VPN on the router or on the Pi avoids opening SSH at all."
+    ],
+    "FR": [
+      "**Oui : port externe 2222, port interne 22, en TCP, vers l'adresse privée du Raspberry.** Ensuite, de l'extérieur, donne le port à SSH :",
+      "```bash\nssh -p 2222 utilisateur@TON_ADRESSE_PUBLIQUE\n```\nAvec `scp`, c'est `-P 2222`, en majuscule. Chez toi, c'est toujours `ssh utilisateur@192.168.1.20`, avec sa propre adresse.",
+      "- Donne au Raspberry une adresse qui ne change pas (une réservation dans la box), sinon la redirection visera un jour une autre machine.\n- Le 2222 rend seulement le journal plus calme : les scanners le trouvent aussi. Ce qui protège, ce sont des clés SSH, avec `PasswordAuthentication no` une fois la clé testée.\n- Pour ton seul usage, un VPN sur la box ou sur le Raspberry évite d'ouvrir SSH."
+    ]
+  },
+  "source": [
+    "https://man.openbsd.org/ssh#p",
+    "https://www.rfc-editor.org/rfc/rfc3022"
+  ]
+}

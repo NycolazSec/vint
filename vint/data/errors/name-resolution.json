@@ -1,0 +1,39 @@
+{
+  "id": "name-resolution",
+  "says": [
+    "temporary failure in name resolution",
+    "could not resolve host",
+    "could not resolve hostname",
+    "name or service not known",
+    "nodename nor servname provided",
+    "echec temporaire dans la resolution du nom",
+    "nom ou service inconnu"
+  ],
+  "name": {
+    "EN": "Name resolution failed",
+    "FR": "Le nom n'a pas pu être traduit en adresse"
+  },
+  "means": {
+    "EN": "The machine could not turn the name into an address: nothing was sent to the server yet. \"Temporary failure\" says that no DNS server answered; \"not known\" says that one did, and has no such name.",
+    "FR": "La machine n'a pas pu traduire le nom en adresse : rien n'est encore parti vers le serveur. « Temporary failure » dit qu'aucun serveur DNS n'a répondu ; « not known » dit qu'un serveur a répondu, et qu'il ne connaît pas ce nom."
+  },
+  "rules_out": {
+    "EN": "The server itself, its port and its firewall: they were not reached. If a ping to an address, without any name, works, your connection is fine too.",
+    "FR": "Le serveur lui-même, son port et son pare-feu : ils n'ont pas été contactés. Si un ping vers une adresse, sans nom, marche, ta connexion va bien aussi."
+  },
+  "check": {
+    "EN": [
+      "See which DNS server the machine asks: `resolvectl status`, or `cat /etc/resolv.conf`",
+      "Ask another one: `dig @RESOLVER example.com`, with the address of a public resolver. It answers: the machine's own DNS server is the fault. It does not: a firewall blocks port 53, UDP or TCP",
+      "If the setting is wrong or empty, put the router's address or a public resolver, in the network settings rather than in `/etc/resolv.conf`, which is often rewritten",
+      "In a container, restart it after a change of DNS on the machine: it keeps the one it started with"
+    ],
+    "FR": [
+      "Regarde à quel serveur DNS la machine s'adresse : `resolvectl status`, ou `cat /etc/resolv.conf`",
+      "Demande à un autre : `dig @RESOLVER example.com`, avec l'adresse d'un résolveur public. Il répond : c'est le serveur DNS de la machine qui est en cause. Il ne répond pas : un pare-feu bloque le port 53, en UDP ou en TCP",
+      "Si le réglage est faux ou vide, mets l'adresse de la box ou un résolveur public, dans les réglages réseau plutôt que dans `/etc/resolv.conf`, qui est souvent réécrit",
+      "Dans un conteneur, redémarre-le après un changement de DNS sur la machine : il garde celui du démarrage"
+    ]
+  },
+  "source": "https://man7.org/linux/man-pages/man3/getaddrinfo.3.html"
+}

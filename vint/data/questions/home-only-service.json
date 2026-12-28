@@ -1,0 +1,33 @@
+{
+  "id": "home-only-service",
+  "asks": [
+    "chez moi|at home|home network|local network|reseau local|my lan|lan only|from home|inside my house|a la maison",
+    "only|seulement|uniquement|que",
+    "accessible|reachable|access*|available|joignable|visible|expose*"
+  ],
+  "unless": "ufw|firewalld|iptables|nftables|allow|autoris*|ssh|wifi|from the internet too|vlan|guest|invite|windows|--host|port checker",
+  "examples": {
+    "EN": [
+      "how do I keep my dashboard accessible only at home?"
+    ],
+    "FR": [
+      "comment faire pour que ça reste accessible seulement chez moi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Behind a home router, that is the case as long as nothing lets it out**: over IPv4, the router refuses what comes from the internet unless a port is forwarded. So check, more than add:",
+      "1. On the router, no forward for this port, and none added on its own by UPnP.\n2. No tunnel or public reverse proxy that serves it.\n3. In IPv6, the router's firewall stays on: each machine has a public address there.\n4. If it runs in Docker, give the machine's private address in front of the port, `192.168.1.20:9443:9443`: ufw does not hold back what Docker publishes.",
+      "Then test from outside, with a phone off Wi-Fi, or `tcpcat YOUR_PUBLIC_ADDRESS -p 9443` from another network: it must be closed or filtered. Keep a strong password anyway: every device at home can still reach it. On a rented server, there is no home router in front: use a firewall rule or a VPN."
+    ],
+    "FR": [
+      "**Derrière une box, c'est le cas tant que rien ne le laisse sortir** : en IPv4, la box refuse ce qui vient d'Internet sauf si un port est redirigé. Il s'agit donc de vérifier, plus que d'ajouter :",
+      "1. Sur la box, aucune redirection pour ce port, et aucune ajoutée toute seule par UPnP.\n2. Aucun tunnel ni proxy inverse public qui le serve.\n3. En IPv6, le pare-feu de la box reste allumé : chaque machine y a une adresse publique.\n4. S'il tourne dans Docker, mets l'adresse privée de la machine devant le port, `192.168.1.20:9443:9443` : ufw ne retient pas ce que Docker publie.",
+      "Teste ensuite de l'extérieur, avec un téléphone hors Wi-Fi, ou `tcpcat TON_ADRESSE_PUBLIQUE -p 9443` depuis un autre réseau : il doit être fermé ou filtré. Garde quand même un bon mot de passe : tous les appareils de la maison peuvent l'atteindre. Sur un serveur loué, il n'y a pas de box devant : utilise une règle de pare-feu ou un VPN."
+    ]
+  },
+  "source": [
+    "https://docs.docker.com/engine/network/packet-filtering-firewalls/",
+    "https://www.rfc-editor.org/rfc/rfc6092"
+  ]
+}

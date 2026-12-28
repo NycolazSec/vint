@@ -1,0 +1,32 @@
+{
+  "id": "docker-random-port",
+  "asks": [
+    "docker run|-p 80|-p 443|docker",
+    "random*|picked|chose|assigned|aleatoire*|au hasard|a choisi|32768|49153|instead of|high port",
+    "port*"
+  ],
+  "unless": "->|expose|ufw|firewall*|conflict|already|deja|localhost",
+  "examples": {
+    "EN": [
+      "docker gave my container a random port, is that normal?"
+    ],
+    "FR": [
+      "docker a choisi un port au hasard, c'est normal ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes, that is what `-p 80` asks for.** With a single number, you give the container's port, and Docker picks a free one on the machine. `docker ps` or `docker port CONTAINER` shows which.",
+      "To choose it, give both, the machine's first:\n```bash\ndocker run -d -p 8080:80 IMAGE\n```",
+      "The port picked is open on every address of the machine, like any published port. For this machine alone: `-p 127.0.0.1:8080:80`."
+    ],
+    "FR": [
+      "**Oui, c'est ce que demande `-p 80`.** Avec un seul nombre, tu donnes le port du conteneur, et Docker en prend un libre sur la machine. `docker ps` ou `docker port CONTENEUR` dit lequel.",
+      "Pour le choisir, donne les deux, celui de la machine d'abord :\n```bash\ndocker run -d -p 8080:80 IMAGE\n```",
+      "Le port choisi est ouvert sur toutes les adresses de la machine, comme tout port publié. Pour cette machine seulement : `-p 127.0.0.1:8080:80`."
+    ]
+  },
+  "source": [
+    "https://docs.docker.com/engine/network/port-publishing/"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "compose-internal-port",
+  "asks": [
+    "ports:|port mapping|publish*|publi*",
+    "only|just|seulement|uniquement|seul|que",
+    "backend|container*|conteneur*|service*|app|api",
+    "need*|does|do i|necessary|required|remove|besoin|utile|faut|faut-il|necessaire|dois|doit"
+  ],
+  "unless": "ufw|firewall*|pare-feu|browser|navigateur|address|adresse|127.0.0.1|localhost|lan|outside|exterieur|udp",
+  "examples": {
+    "EN": [
+      "does my database need ports: if only the backend container uses it?"
+    ],
+    "FR": [
+      "faut-il un ports: pour postgres si seul le conteneur du backend s'en sert ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No, leave `ports:` out.** Containers on the same Docker network reach each other without it, by service name and by the port inside the container (`db:5432` for a service called `db`).",
+      "`ports:` opens the port on the machine, on every address unless you say otherwise. Without it, the database cannot be reached from the network at all, which is what you want here.",
+      "To reach it yourself from the machine, publish it there only: `ports: [\"127.0.0.1:5432:5432\"]`."
+    ],
+    "FR": [
+      "**Non, enlève `ports:`.** Les conteneurs d'un même réseau Docker se joignent sans lui, par le nom du service et le port interne au conteneur (`db:5432` pour un service appelé `db`).",
+      "`ports:` ouvre le port sur la machine, et sur toutes ses adresses si tu ne précises rien. Sans lui, la base ne peut pas être jointe depuis le réseau : c'est ce que tu veux ici.",
+      "Pour la joindre toi-même depuis la machine, publie-la pour elle seule : `ports: [\"127.0.0.1:5432:5432\"]`."
+    ]
+  },
+  "source": [
+    "https://docs.docker.com/compose/how-tos/networking/",
+    "https://docs.docker.com/engine/network/port-publishing/"
+  ]
+}

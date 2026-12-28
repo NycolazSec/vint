@@ -473,10 +473,13 @@ def exercise(tools, history, question, mode=None):
     None when it is neither, or in tcpcat's report modes."""
     if mode in ("report", "analysis"):
         return None
-    from vint import host
+    from vint import faq, host
     from vint.provenance import language
     from vint.solve import solve
     lang = language(question, history, tools.lang)
+    r = host.pasted(question, lang) or faq.answer(question, lang)  # a line of ss, then a question many people ask, with its card
+    if r is not None:
+        return r
     r = solve(question, history, lang) if not host.comes_first(question) else host.read(question, history, lang) or solve(question, history, lang)
     return r if r is not None else host.read(question, history, lang)  # then the user's own machine and services
 

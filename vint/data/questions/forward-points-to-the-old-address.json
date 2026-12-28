@@ -1,0 +1,34 @@
+{
+  "id": "forward-points-to-the-old-address",
+  "asks": [
+    "forward*|redirig*|redirection*|ouvert|opened|port",
+    "reboot*|restart*|redemarr*|new ip|new address|nouvelle ip|nouvelle adresse|got another",
+    "192.168.*|10.*",
+    "can't|cannot|no longer|stopped|peuvent plus|plus rentrer|marche plus|fonctionne plus|plus se connecter|now"
+  ],
+  "unless": "docker|container*|conteneur*|vps",
+  "examples": {
+    "EN": [
+      "I forwarded port 25565 to 192.168.1.42 but after a reboot the server is 192.168.1.57 and friends can't join"
+    ],
+    "FR": [
+      "j'ai redirigé le port 25565 vers 192.168.1.42, mais après un redémarrage le serveur est en 192.168.1.57 et mes amis ne peuvent plus entrer"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The router still forwards the port to the old address.** The server got another one when it asked again; the rule did not follow.",
+      "1. In the router, reserve one address for that machine (\"static lease\", \"address reservation\"): it is recognised by its MAC address and always gets the same one.\n2. Make the port forward point to that address.\n3. Restart the server's network, check with `ip -4 addr` (Windows: `ipconfig`), then let a friend try.",
+      "At home, check first that the game answers on the new address: if it does not, the forward is not the only fault."
+    ],
+    "FR": [
+      "**La box redirige toujours le port vers l'ancienne adresse.** Le serveur en a reçu une autre en redémandant ; la règle, elle, n'a pas suivi.",
+      "1. Dans la box, réserve une adresse à cette machine (« bail statique », « réservation d'adresse ») : elle la reconnaît à son adresse MAC et lui donne toujours la même.\n2. Fais pointer la redirection vers cette adresse.\n3. Relance le réseau du serveur, vérifie avec `ip -4 addr` (Windows : `ipconfig`), puis fais essayer un ami.",
+      "Chez toi, vérifie d'abord que le jeu répond à la nouvelle adresse : sinon, la redirection n'est pas seule en cause."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc2131",
+    "https://www.rfc-editor.org/rfc/rfc3022"
+  ]
+}

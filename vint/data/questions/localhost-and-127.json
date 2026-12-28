@@ -1,0 +1,32 @@
+{
+  "id": "localhost-and-127",
+  "asks": [
+    "localhost",
+    "127.0.0.1",
+    "same|difference|vs|always|pareil|meme|toujours|differ*|identique*"
+  ],
+  "unless": "docker|container*|conteneur*|listen*|bind*|0.0.0.0|connect*|refused|works|marche",
+  "examples": {
+    "EN": [
+      "is localhost the same as 127.0.0.1?"
+    ],
+    "FR": [
+      "localhost et 127.0.0.1, c'est pareil ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Nearly always, but not exactly.** `127.0.0.1` is an address; `localhost` is a name for \"this machine\", which can lead to `127.0.0.1` (IPv4) or to `::1` (IPv6).",
+      "It matters when a program listens on only one of the two: `http://localhost:3000` can fail where `http://127.0.0.1:3000` works, because the browser tried `::1` first. `getent hosts localhost` and the file `/etc/hosts` show what the name gives; `sudo ss -ltnp` shows which address the program listens on.",
+      "Some programs treat the name in a way of their own: MySQL's client on Linux uses a socket file for `localhost`, and the network for `127.0.0.1`."
+    ],
+    "FR": [
+      "**Presque toujours, mais pas tout à fait.** `127.0.0.1` est une adresse ; `localhost` est un nom pour « cette machine », qui peut mener à `127.0.0.1` (IPv4) ou à `::1` (IPv6).",
+      "Cela compte quand un programme n'écoute que sur l'une des deux : `http://localhost:3000` peut échouer là où `http://127.0.0.1:3000` marche, parce que le navigateur a d'abord essayé `::1`. `getent hosts localhost` et le fichier `/etc/hosts` montrent ce que donne le nom ; `sudo ss -ltnp` montre sur quelle adresse le programme écoute.",
+      "Certains programmes traitent ce nom à leur façon : le client de MySQL sous Linux utilise un fichier socket pour `localhost`, et le réseau pour `127.0.0.1`."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc6761#section-6.3"
+  ]
+}

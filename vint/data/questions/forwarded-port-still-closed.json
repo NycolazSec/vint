@@ -1,0 +1,34 @@
+{
+  "id": "forwarded-port-still-closed",
+  "asks": [
+    "forward*|redirig*|redirection*|opened|open|ouvert|ouvrir",
+    "router|box|livebox|freebox|modem|port*",
+    "closed|ferme*|not working|doesn't work|marche pas|can't join|not reachable|not open|pas ouvert",
+    "test*|checker|check*|canyouseeme|from outside|exterieur|friend*|ami*|pote*|still|toujours"
+  ],
+  "unless": "ssh key|vps|ufw|aws|docker|/tcp|nmap|cgnat|100.*|filtered|security group|only|seulement|refused|timed out|timeout|after a reboot|after a restart|new address|apres un redemarrage|apres le redemarrage",
+  "examples": {
+    "EN": [
+      "I forwarded the port on my router but port checkers still say closed"
+    ],
+    "FR": [
+      "j'ai ouvert le port sur ma box mais il est toujours fermé sur les sites de test"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**A port checker says \"open\" only if every step on the way works**, the last one being a program that answers. In this order:",
+      "1. **The program is running**, and listens on the network, not on `127.0.0.1`: `sudo ss -ltnup` on Linux, `Get-NetTCPConnection -State Listen` on Windows.\n2. **The forward points to the right machine**: its current private address, the right port, and the right protocol. A site that tests TCP says nothing of a UDP game.\n3. **The machine's own firewall** lets the port in.\n4. **The router really has your public address**: compare the internet (WAN) address on its page with the one a \"what is my IP\" site shows. If they differ, your provider or a second router translates addresses in front of it, and a forward on this one receives nothing.",
+      "Test from outside, with a phone off Wi-Fi: from home, the test often fails even when everything is right."
+    ],
+    "FR": [
+      "**Un site de test ne dit « ouvert » que si chaque étape du chemin marche**, la dernière étant un programme qui répond. Dans cet ordre :",
+      "1. **Le programme tourne**, et écoute sur le réseau, pas sur `127.0.0.1` : `sudo ss -ltnup` sous Linux, `Get-NetTCPConnection -State Listen` sous Windows.\n2. **La redirection vise la bonne machine** : son adresse privée actuelle, le bon port, et le bon protocole. Un site qui teste en TCP ne dit rien d'un jeu en UDP.\n3. **Le pare-feu de la machine elle-même** laisse entrer le port.\n4. **La box a vraiment ton adresse publique** : compare l'adresse Internet (WAN) de sa page avec celle qu'affiche un site du genre « quelle est mon adresse IP ». Si elles diffèrent, ton opérateur ou un second routeur traduit les adresses devant elle, et une redirection sur celle-ci ne reçoit rien.",
+      "Teste de l'extérieur, avec un téléphone hors Wi-Fi : depuis chez toi, le test échoue souvent même quand tout est bon."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc6598",
+    "https://nmap.org/book/man-port-scanning-basics.html"
+  ]
+}

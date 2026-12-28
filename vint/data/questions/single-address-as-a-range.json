@@ -1,0 +1,29 @@
+{
+  "id": "single-address-as-a-range",
+  "asks": [
+    "/32|cidr",
+    "aws|security group|just my|only my|single|my home ip|one ip|seulement mon|une seule|juste mon|groupe de securite"
+  ],
+  "unless": "how many|combien|route*|bgp|wireguard|allowedips|one cidr|ufw|loopback|summar*|aggregat*",
+  "examples": {
+    "EN": [
+      "aws security group wants a cidr for just my ip, do I add /32?"
+    ],
+    "FR": [
+      "un groupe de sécurité AWS demande un CIDR pour mon IP seulement, je mets /32 ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes: `/32` is one single IPv4 address**, for example `203.0.113.10/32`. For IPv6, one address is `/128`.",
+      "- Put the address the internet sees, not `192.168.x.x`: ask a \"what is my IP\" site, or `curl https://checkip.amazonaws.com`.\n- A home address can change: if you are locked out one day, that is the first thing to look at, and the rule has to be updated.\n- If your provider shares its addresses among customers, some strangers have the same one: keep SSH keys, do not count on the address alone."
+    ],
+    "FR": [
+      "**Oui : `/32`, c'est une seule adresse IPv4**, par exemple `203.0.113.10/32`. En IPv6, une seule adresse s'écrit `/128`.",
+      "- Mets l'adresse que voit Internet, pas `192.168.x.x` : demande à un site du genre « quelle est mon adresse IP », ou `curl https://checkip.amazonaws.com`.\n- Une adresse de particulier peut changer : si tu es bloqué un jour, c'est la première chose à regarder, et la règle est à mettre à jour.\n- Si ton opérateur partage ses adresses entre clients, des inconnus ont la même : garde des clés SSH, ne compte pas sur l'adresse seule."
+    ]
+  },
+  "source": [
+    "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html"
+  ]
+}

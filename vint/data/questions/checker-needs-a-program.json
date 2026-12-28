@@ -1,0 +1,32 @@
+{
+  "id": "checker-needs-a-program",
+  "asks": [
+    "port checker*|port check*|test de port*|site de test|checker",
+    "running|started|on|launched|lance*|allume*|tourn*|demarre*",
+    "have to|has to|need*|must|does|doit|dois|faut|besoin"
+  ],
+  "unless": "forwarded|redirige",
+  "examples": {
+    "EN": [
+      "does my server have to be running for a port checker to say open?"
+    ],
+    "FR": [
+      "le serveur doit tourner pour qu'un test de port dise ouvert ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes.** A TCP port is open only while a program listens on it. The forward on the router and the firewall rule open the way; with nobody at the end, the test says closed, even though both are right.",
+      "So start the server, check that it listens (`sudo ss -ltnp` on Linux, `Get-NetTCPConnection -State Listen` on Windows), then run the test, from outside your network.",
+      "With UDP it is different: most of these sites only test TCP, and a UDP program often stays silent when it does not understand the message. There, trust the program's own client."
+    ],
+    "FR": [
+      "**Oui.** Un port TCP n'est ouvert que pendant qu'un programme écoute dessus. La redirection sur la box et la règle du pare-feu ouvrent le chemin ; s'il n'y a personne au bout, le test dit fermé, même si les deux sont bonnes.",
+      "Lance donc le serveur, vérifie qu'il écoute (`sudo ss -ltnp` sous Linux, `Get-NetTCPConnection -State Listen` sous Windows), puis fais le test, hors de ton réseau.",
+      "En UDP, c'est différent : la plupart de ces sites ne testent que le TCP, et un programme UDP se tait souvent quand il ne comprend pas le message. Là, fie-toi au vrai client du programme."
+    ]
+  },
+  "source": [
+    "https://nmap.org/book/man-port-scanning-basics.html"
+  ]
+}

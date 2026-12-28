@@ -1,0 +1,31 @@
+{
+  "id": "deny-incoming-and-outgoing",
+  "asks": [
+    "deny incoming|default deny|block incoming|deny*",
+    "apt|update*|outgoing|internet|download*|browse|sortant*|mises a jour|still work*|marche encore"
+  ],
+  "unless": "docker|allow outgoing|only allow|deny outgoing|route|bloque* tout sauf",
+  "examples": {
+    "EN": [
+      "if ufw default deny incoming is on, will apt update still work?"
+    ],
+    "FR": [
+      "avec ufw default deny incoming, apt update marche encore ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Yes.** \"Deny incoming\" refuses connections that others start towards your machine. `apt` starts its own, outwards, and the firewall recognises the replies as part of it: they come back without any rule.",
+      "What would break it is `default deny outgoing`: then DNS (53), HTTP (80) and HTTPS (443) have to be allowed out.",
+      "To see both settings: `sudo ufw status verbose`, line `Default:`. By default, ufw refuses what comes in and allows what goes out."
+    ],
+    "FR": [
+      "**Oui.** « Deny incoming » refuse les connexions que d'autres ouvrent vers ta machine. `apt` ouvre les siennes, vers l'extérieur, et le pare-feu reconnaît les réponses comme en faisant partie : elles reviennent sans aucune règle.",
+      "Ce qui le casserait, c'est `default deny outgoing` : il faudrait alors autoriser en sortie le DNS (53), HTTP (80) et HTTPS (443).",
+      "Pour voir les deux réglages : `sudo ufw status verbose`, ligne `Default:`. Par défaut, ufw refuse ce qui entre et autorise ce qui sort."
+    ]
+  },
+  "source": [
+    "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "pihole-for-the-whole-house",
+  "asks": [
+    "pi-hole|pihole|adguard|adguard home",
+    "all|every|whole|entire|tous|toute|every device|network|appareils|maison"
+  ],
+  "unless": "unbound|blocked|not blocking|block list|slow|port 53 already|address already",
+  "examples": {
+    "EN": [
+      "how do I make every device use my pi-hole?"
+    ],
+    "FR": [
+      "comment faire pour que tous les appareils de la maison utilisent Pi-hole ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Have the router hand out Pi-hole's address as the DNS server.** Every device asks the router for its settings (DHCP): change it there once, and they all follow.",
+      "1. Give the Pi-hole machine an address that does not change (a reservation in the router).\n2. In the router's DHCP or LAN settings, put that address as **the only DNS server**. A second one, such as 8.8.8.8, would be used too, and let ads through.\n3. Reconnect the devices, or wait for them to renew their address.\n4. If your network has IPv6, change the DNS server announced there as well: otherwise devices go around it.",
+      "If the router does not let you choose, turn its DHCP off and Pi-hole's on, never both together. Check from a device: `nslookup pi.hole` must give the Pi-hole's address. Browsers with their own DNS (\"secure DNS\") bypass it."
+    ],
+    "FR": [
+      "**Fais distribuer l'adresse de Pi-hole par la box, comme serveur DNS.** Chaque appareil demande ses réglages à la box (DHCP) : change-le là une fois, et tous suivent.",
+      "1. Donne à la machine de Pi-hole une adresse qui ne change pas (une réservation dans la box).\n2. Dans les réglages DHCP ou réseau local de la box, mets cette adresse comme **seul serveur DNS**. Un second, comme 8.8.8.8, serait utilisé aussi, et laisserait passer les publicités.\n3. Reconnecte les appareils, ou attends qu'ils renouvellent leur adresse.\n4. Si ton réseau a l'IPv6, change aussi le serveur DNS annoncé là : sinon les appareils le contournent.",
+      "Si la box ne te laisse pas choisir, coupe son DHCP et active celui de Pi-hole, jamais les deux ensemble. Vérifie depuis un appareil : `nslookup pi.hole` doit donner l'adresse de Pi-hole. Les navigateurs qui ont leur propre DNS (« DNS sécurisé ») passent à côté."
+    ]
+  },
+  "source": [
+    "https://docs.pi-hole.net/main/post-install/"
+  ]
+}

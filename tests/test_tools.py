@@ -266,6 +266,6 @@ def test_scan_never_swaps_a_named_service():
                        {"ip": "192.0.2.5", "port": 8080, "state": "OPEN", "service": "http", "version": ""},
                        {"ip": "192.0.2.5", "port": 31337, "state": "OPEN", "service": "http", "version": ""}]}
     lines = t.scan_summary("192.0.2.5", rep).splitlines()
-    assert lines[1] == "7000/tcp airtunes 1.0 → not in tcpcat's dictionary"
+    assert lines[1].startswith("7000/tcp airtunes 1.0 → AirPlay") and "Cassandra" not in lines[1]
     assert "8080/tcp http → " in lines[2] and "restricted" in lines[2]  # the port's usual web service
     assert lines[3].startswith("31337/tcp http → ") and "public" in lines[3]
