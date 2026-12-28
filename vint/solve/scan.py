@@ -767,7 +767,7 @@ def _tables(text, found, s):
 # ------------------------------------------------------------------ text lines (nmap, tcpcat, masscan, prose)
 NOISE = re.compile(r"^(?:starting nmap|nmap scan report|host is up|port\s+state(?:\s+service)?|not shown|all \d+ scanned ports|"
                    r"nmap done|service detection performed|service info|mac address|read data files|other addresses|"
-                   r"rdns record|scanned at|warning:|# nmap|\[\*\]|\[i\]|\[~\]|(?:netid\s+)?state\s+recv-q|proto\s+recv-q|"
+                   r"rdns record|scanned at|warning:|# nmap|\[\*\]|\[i\]|\[~\]|(?:netid\s+)?state\s+recv-q|command\s+pid\s+user\s+fd\s+type\s+device|proto\s+recv-q|"
                    r"active internet connections|connexions actives|connexions internet actives|proto\s+(?:local address|adresse locale)|"
                    r"os details|device type|running:|network distance|traceroute|hop\s+rtt)", re.I)
 ROW = re.compile(rf"^\s*(?:[-*•·>]\s*)?(?:(?P<host>{IPV4}|{NAME}|\[[0-9A-Fa-f:]+\]):)?(?P<port>\d{{1,6}})(?:\s*-\s*(?P<to>\d{{1,6}}))?/(?P<proto>tcp|udp|sctp)\b"
@@ -864,6 +864,9 @@ NETSTAT = re.compile(r"^\s*(?P<proto>tcp[46]{0,2}|udp[46]{0,2})\s+\d+\s+\d+\s+(?
                      r"(?P<state>[A-Z][A-Z_]*[12]?)?\s*(?P<pid>\d+/\S.*|-)?\s*$")
 NETSTAT_WIN = re.compile(r"^\s*(?P<proto>TCP|UDP)\s+(?P<local>\S+)\s+(?P<peer>\S+)\s*(?P<state>LISTENING|LISTEN|ESTABLISHED|TIME_WAIT|"
                          r"CLOSE_WAIT|SYN_SENT|SYN_RECEIVED|FIN_WAIT_[12]|LAST_ACK|CLOSING|CLOSED|[ÉE]COUTE|ETABLI|ATTENTE_FERMETURE)?\s*(?P<pid>\d+)?\s*$")
+# lsof -nP -iTCP -sTCP:LISTEN (macOS, BSD, Linux): COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME [(STATE)]
+LSOF = re.compile(r"^\s*(?P<cmd>\S+)\s+(?P<pid>\d+)\s+\S+\s+\S+\s+IPv[46]\s+\S+\s+\S+\s+(?P<proto>TCP|UDP)\s+"
+                  r"(?P<local>[^\s>-]\S*?)(?:->(?P<peer>\S+))?(?:\s+\((?P<state>[A-Z_]+)\))?\s*$")
 LISTENING = ("LISTEN", "LISTENING", "UNCONN", "ÉCOUTE", "ECOUTE")
 PROCESS = {  # the program that listens -> the service of the tcpcat dictionary
     "sshd": "ssh", "dropbear": "ssh", "systemd-resolve": "dns", "systemd-resolved": "dns", "dnsmasq": "dns", "named": "dns",
@@ -940,6 +943,13 @@ def _lines(text, found, s):
         if m:
             proto = m.group("proto").lower().rstrip("46")
             if _listening(found, s, a, proto, m.group("local"), m.group("peer"), m.group("state"), m.group("pid"), "netstat", l):
+                s.spans.append((a, b))
+                continue
+        m = LSOF.match(l)
+        if m:  # a socket of lsof: listening when TCP says LISTEN, or UDP has no peer; a connection is no port
+            state = m.group("state") or ("" if m.group("peer") else "UNCONN" if m.group("proto") == "UDP" else "")
+            if state and _listening(found, s, a, m.group("proto").lower(), m.group("local"), m.group("peer") or "*:*", state,
+                                    f'{m.group("pid")}/{m.group("cmd")}', "lsof", l):
                 s.spans.append((a, b))
                 continue
         m = REPORT.match(l)

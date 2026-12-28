@@ -111,6 +111,23 @@ def test_macos_netstat_addresses():
     assert [(e.port, e.bind) for e in s.entries] == [(22, ["*"]), (631, ["127.0.0.1"])] and s.connections == 1
 
 
+def test_macos_lsof_listening_ports():
+    text = ("COMMAND     PID  USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME\n"
+            "ControlCe   612  me      9u  IPv4 0x5e1a2b3c4d5e6f70      0t0  TCP *:7000 (LISTEN)\n"
+            "postgres   1204  me      7u  IPv6 0x5e1a2b3c4d5e6f71      0t0  TCP [::1]:5432 (LISTEN)\n"
+            "redis-ser  1310  me      6u  IPv4 0x5e1a2b3c4d5e6f72      0t0  TCP 127.0.0.1:6379 (LISTEN)\n"
+            "Safari      900  me     12u  IPv4 0x5e1a2b3c4d5e6f73      0t0  TCP 10.0.0.5:50000->203.0.113.9:443 (ESTABLISHED)\n")
+    s = scan.read(text)
+    assert [(e.port, e.bind, e.source) for e in s.entries] == [(7000, ["*"], "lsof"), (5432, ["::1"], "lsof"), (6379, ["127.0.0.1"], "lsof")]
+    assert s.connections == 1 and not s.unread
+
+
+def test_lsof_udp_without_peer_is_listening():
+    s = scan.read("COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME\n"
+                  "mDNSRespo 300 root 8u IPv4 0x1 0t0 UDP *:5353\n")
+    assert [(e.port, e.proto) for e in s.entries] == [(5353, "udp")]
+
+
 # ------------------------------------------------------------------ port ranges and spans
 @pytest.mark.parametrize("seed", range(5))
 def test_a_range_of_ports_is_each_port(seed):

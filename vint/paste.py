@@ -15,7 +15,7 @@ from vint.solve.scan import MAX_TEXT
 TOGETHER = 0.08  # seconds: a paste gives its next line at once, a hand never does
 WAIT = 2.0  # seconds before saying that the pipe is still empty
 # the first line of a scan, never of a question: a header of nmap, ss, netstat or tcpcat, a row "22/tcp open", JSON, XML
-SCAN = re.compile(r"\s*(?:#? ?(?:Starting )?Nmap\b|PORT\s+STATE\b|Netid\s|State\s+Recv-Q|Active Internet connections|Proto\s+Recv-Q|(?:tcp|udp)[46]?\s+(?:LISTEN|UNCONN|\d)|LISTEN\s"
+SCAN = re.compile(r"\s*(?:#? ?(?:Starting )?Nmap\b|PORT\s+STATE\b|Netid\s|State\s+Recv-Q|Active Internet connections|Proto\s+Recv-Q|COMMAND\s+PID\s+USER\s+FD\s|(?:tcp|udp)[46]?\s+(?:LISTEN|UNCONN|\d)|LISTEN\s"
                   r"|Host: \S+ \(|\d{1,5}/(?:tcp|udp)\s+(?:open|closed|filtered)\b[^?]*$|\[[*+~]\] |[\[{]\s*(?:$|[\"{\[])|<\?xml|<nmaprun)", re.I)
 
 
