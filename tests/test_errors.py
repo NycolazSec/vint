@@ -62,3 +62,8 @@ def test_a_message_with_its_card_is_never_asked_back(monkeypatch):
     monkeypatch.setattr(without, "error_cards", lambda: [c])
     r = ask()
     assert r.status == "sourced" and "No route." in r.segs[0]["text"]
+
+
+@pytest.mark.parametrize("q", ["Connection   refused", "Connection \x1b[31mrefused\x1b[0m","Connection\nrefused","Connection \x1b[Krefused"])
+def test_a_messy_message_finds_its_card(q):
+    assert without.error_of(q, "en")["id"] == "connection-refused"

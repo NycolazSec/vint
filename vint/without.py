@@ -67,6 +67,8 @@ def term_cards():
 def error_of(question, lang):
     """The card of the error message a question quotes, the longest match first; None when it quotes none we know."""
     from vint.family import fold
+    remove_color = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", question)
+    question = " ".join(remove_color.split())
     f, k = fold(question), lang.upper()
     found = [(len(s), c) for c in error_cards() for s in c["says"] if re.search(rf"(?<!\w){re.escape(s)}(?!\w)", f) and k in c["name"]]
     return max(found, key=lambda x: x[0])[1] if found else None
