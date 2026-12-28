@@ -3,12 +3,13 @@
   "asks": [
     "docker ps|docker container ls",
     "*/tcp|port*",
-    "without|no arrow|only shows|just shows|only says|just says|expose|sans|fleche|arrow|juste|seulement|no 0.0.0.0|not mapped|empty|vide"
+    "without|no arrow|only shows|just shows|only says|just says|expose|sans|fleche|arrow|juste|seulement|no 0.0.0.0|not mapped|empty|vide|published|publie|timeout|times out"
   ],
   "unless": "->|ufw|firewall*",
   "examples": {
     "EN": [
-      "docker ps shows 80/tcp without an arrow, how do I open the site?"
+      "docker ps shows 80/tcp without an arrow, how do I open the site?",
+      "docker ps shows 80/tcp under PORTS but the page times out from my laptop, is that port published?"
     ],
     "FR": [
       "docker ps affiche 80/tcp sans flèche, comment j'accède au site ?"

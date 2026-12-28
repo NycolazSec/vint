@@ -9,12 +9,17 @@ import re
 
 from vint.family import fold
 
-FINE = (r"\b(?:ca|c'|cela|ce) ?(?:passe|suffit|va(?! (?:se |s'|le |la |les |en |tout |me |lui )?\w+(?:er|ir|re|oir)\b)|le fait)\b|\bc'est (?:ok|bon|sur|safe|acceptable|normal|suffisant|securise|bien)\b|\best[- ]ce (?:que c'est )?(?:ok|sur|normal|acceptable|raisonnable|suffisant|securise|safe|bien)\b|\b(?:puis-je|je peux|on peut|peut-on|j'ai le droit de)\b"
+FINE = (r"\b(?:ca|c'|cela|ce) ?(?:passe|suffit|va(?! (?:se |s'|le |la |les |en |tout |me |lui )?\w+(?:er|ir|re|oir)\b)|le fait)\b|\bc'est (?:ok|bon|sur(?! (?:quel|le|la|un|une|mon|ma|mes|les|ton|son|internet|port|ce|cette|\d))|safe|acceptable|normal|suffisant|securise|bien)\b|\best[- ]ce (?:que c'est )?(?:ok|sur(?! (?:quel|le|la|un|une|mon|ma|mes|les|ton|son|internet|port|ce|cette|\d))|normal|acceptable|raisonnable|suffisant|securise|safe|bien)\b|\b(?:puis-je|je peux|on peut|peut-on|j'ai le droit de)\b"
         r"|\bsans (?:danger|risque|probleme|crainte)\b|\bpas (?:grave|dangereux|risque|de danger|de risque)\b|\bis (?:it|this|that) (?:\w+ )?(?:safe|ok|okay|fine|secure|alright|all right|normal|enough|acceptable|reasonable|good)\b|\b(?:can|should|do) i (?:safely |need to |have to )?(?:leave|expose|open|keep|put|run|just|forward|port forward)\b"
         r"|\b(?:dois-je|faut-il|je dois|il faut) (?:exposer|ouvrir|laisser|rediriger)\b"
         r"|\b(?:safe|ok|okay|fine|alright) (?:to|if|like that)\b|\benough\b|\bsuffi\w+\b|\bnot (?:dangerous|bad|a problem|risky)\b|\b(?:ok|normal|safe) ?\?|\b(?:laisser|exposer|garder) [^.?!]{0,40}\bok\b")
 BAD = (r"\bgraves?\b|\bdangere\w+|\brisque\w*\b|\binquiet\w*|\b(?:un|le|pose|poser|aucun|de) (?:probleme|souci)\b|\bfaut-il (?:le |la |l'|les )?(?:fermer|bloquer|couper|cacher|proteger)\b|\b(?:dois-je|je dois|faut que je|il faut)\b[^.?!]{0,20}\b(?:fermer|bloquer|couper|cacher|proteger|m'inquieter)\b"
        r"|\bca craint\b|\bcraignos\b|\bc.est chaud\b|\bdanger\w*\b|\brisk\w*\b|\bsketchy\b|\bdodgy\b|\bbad\b|\bworr\w+|\ba problem\b|\bshould i (?:close|block|hide|worry|protect|shut)\b|\bunsafe\b|\binsecure\b|\bserious\b")
+# other questions with the words of a verdict: what is not a service (a key, a password, an agent), what is taken away, the
+# size of a machine, a page whose port says nothing of it
+OTHER = re.compile(r"\b(?:private keys?|cles? privees?|api keys?|tokens?|jetons?|secrets?|credentials|identifiants|ssh[- ]agent|agent forward\w*|x11 forward\w*|cgnat|cg-nat|no public ip|without a public ip|sans ip publique|private subnet)\b"
+                   r"|\b(?:disabl\w*|desactiv\w*|turn\w* off|remov\w*|supprim\w*|enlev\w*|retir\w*)\b|\b(?:ram|cpus?|memory|memoire|disks?|disques?|cores?|coeurs?)\b")
+UNSAID = re.compile(r"\b(?:admin\w*|management|dashboard|tableau de bord|panel|panneau|unauthenticated|no password|without (?:a )?password|sans mot de passe|sans authentification)\b")
 ASKED = r"\?|\best-ce\b|\bis it\b|\bis this\b|\bshould i\b|\bcan i\b|\bdois-je\b|\bpuis-je\b|\bpeut-on\b|\bfaut-il\b|\bc'est (?:grave|dangereux|risque|ok|bon|normal|sur|safe)\b|\bca (?:passe|craint)\b"
 # "vaultwarden, expose or vpn", "expose jellyfin without vpn": a choice said without asking
 CHOICE = re.compile(r"\bexpos\w+\b.*\b(?:or|ou|vs|versus|without|sans) (?:an? |un |use (?:a )?)?(?:vpn|tailscale|wireguard|tunnel)\b|\b(?:vpn|tailscale|wireguard|tunnel) (?:or|ou|vs|versus) .*\bexpos\w+\b")
@@ -45,6 +50,8 @@ def turned(f):
 
 def asks(question, subject):
     f = fold(question)
+    if OTHER.search(f) and not subject.taken or UNSAID.search(f) and subject.services and all(s.id in ("http", "https", "http-alt") or s.entry is None for s in subject.services):
+        return False
     if subject.services and len(f) < 160 and CHOICE.search(f):
         return True
     if re.search(r"\bforward\w*|\bredirig\w*|\bredirections?\b", f) and not (len(subject.services) == 1 and re.search(r"^(?:can|should|may|dois-je|puis-je|peut-on|faut-il|est-ce que je peux|je peux)\b", f) and not re.search(r"\b(?:two|both|same|deux|meme|another|autre|to|vers|instead)\b", f)) and not re.search(r"\b(?:safe\w*|risk\w*|risque\w*|danger\w*|secur\w*|bad|grave|craint|ok|unsafe)\b", f):

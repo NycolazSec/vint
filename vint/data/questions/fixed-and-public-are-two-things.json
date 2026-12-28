@@ -1,0 +1,32 @@
+{
+  "id": "fixed-and-public-are-two-things",
+  "asks": [
+    "fixed ip|static ip|fixed address|static address|ip fixe|adresse fixe|ip statique|adresse statique",
+    "public*|publique",
+    "difference|same|vs|versus|mix*|melange*|confon*|pareil|meme chose|confuse*"
+  ],
+  "unless": "reserv*|need|besoin|host*|heberg*|vps",
+  "examples": {
+    "EN": [
+      "what is the difference between a static IP and a public IP?"
+    ],
+    "FR": [
+      "différence entre une IP fixe et une IP publique ? je mélange les deux"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Fixed says whether it changes; public says whether the internet can reach it.** The two have nothing to do with each other, and all four cases exist.",
+      "| | Fixed | Can change |\n|---|---|---|\n| **Public** | a rented server, a business line | most home connections |\n| **Private** | a NAS set by hand, or with a DHCP reservation | your phone on Wi-Fi |",
+      "- For a machine at home, you want a fixed *private* address: the port forward then always finds it.\n- For the whole house, the public address is the router's. If it changes, a dynamic DNS name follows it.\n- `192.168.x.x`, `10.x.x.x` and `172.16.x.x` to `172.31.x.x` are always private."
+    ],
+    "FR": [
+      "**Fixe dit si elle change ; publique dit si Internet peut l'atteindre.** Les deux n'ont rien à voir, et les quatre cas existent.",
+      "| | Fixe | Peut changer |\n|---|---|---|\n| **Publique** | un serveur loué, une ligne professionnelle | la plupart des accès à la maison |\n| **Privée** | un NAS réglé à la main, ou avec une réservation DHCP | ton téléphone en Wi-Fi |",
+      "- Pour une machine à la maison, il te faut une adresse *privée* fixe : la redirection de port la retrouve toujours.\n- Pour toute la maison, l'adresse publique est celle de la box. Si elle change, un nom de DNS dynamique la suit.\n- `192.168.x.x`, `10.x.x.x` et `172.16.x.x` à `172.31.x.x` sont toujours privées."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1918#section-3"
+  ]
+}

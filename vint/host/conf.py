@@ -48,6 +48,8 @@ def wants(question, subject):
     if not (re.search(ASKS, f) or re.search(ORDER, f)) or re.search(NO, f) or subject.system in ("windows", "macos") or re.search(r"\b(?:docker|conteneurs?|containers?|compose|kubernetes|k8s)\b", f):
         return None  # files and commands of a Linux machine: elsewhere they are others
     what = next((k for k, p in WHAT if re.search(p, f)), "")
+    if what == "port" and re.search(r"\bforward\w*|\bredirig\w*|\bredirections?\b|\btunnel\w*", f):
+        return None  # "set up SSH port forwarding": SSH stays where it is
     s = subject.one
     if what in ("keyonly", "noroot") and re.search(r"\bssh\b", f) and (s is None or s.id != "ssh"):
         s = sub.services("ssh")[0]  # "la connexion root en ssh", "les clés ssh": SSH is what is to be set, not a way in

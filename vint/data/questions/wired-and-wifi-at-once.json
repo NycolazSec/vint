@@ -1,0 +1,33 @@
+{
+  "id": "wired-and-wifi-at-once",
+  "asks": [
+    "wifi|wi-fi|wireless|sans fil",
+    "wired|ethernet|cable|cabled|filaire|dock",
+    "both|two|same time|en meme temps|deux|simultane*|a la fois",
+    "ip|ips|address*|adresse*|conflict*|conflit*|normal|used|utilise*|which|lequel"
+  ],
+  "unless": "speed|slower|plus lent|vlan*|metric*|metrique*|route*|access point|borne|router's|bond*|agreg*|same ip|meme ip",
+  "examples": {
+    "EN": [
+      "can my laptop have a wired and a wifi IP at the same time, or is that an address conflict?"
+    ],
+    "FR": [
+      "mon portable a une IP en Wi-Fi et une autre en filaire en même temps, c'est normal ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**That is normal: each network card has its own address.** A conflict is the reverse, one address on two machines.",
+      "- The system uses one card for the internet, nearly always the cable: its route has the lower metric. `ip route` (Linux), `route print` (Windows) or `route -n get default` (macOS) shows which.\n- Unplug the cable and it goes over to Wi-Fi; open downloads may stop, since the address changes.\n- For a server, give out one address only, the cable's, and turn Wi-Fi off: otherwise it may be reached on one and answer by the other.",
+      "In the router's list, the same computer appears twice, with two MAC addresses."
+    ],
+    "FR": [
+      "**C'est normal : chaque carte réseau a sa propre adresse.** Un conflit, c'est l'inverse : une adresse sur deux machines.",
+      "- Le système utilise une seule carte pour Internet, presque toujours le câble : sa route a la métrique la plus basse. `ip route` (Linux), `route print` (Windows) ou `route -n get default` (macOS) montre laquelle.\n- Débranche le câble et il passe au Wi-Fi ; les téléchargements en cours peuvent s'arrêter, puisque l'adresse change.\n- Pour un serveur, ne donne qu'une adresse, celle du câble, et coupe le Wi-Fi : sinon on peut le joindre par l'une et il répond par l'autre.",
+      "Dans la liste de la box, le même ordinateur apparaît deux fois, avec deux adresses MAC."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc1122#section-3.3.4"
+  ]
+}

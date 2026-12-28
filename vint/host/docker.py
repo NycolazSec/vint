@@ -95,8 +95,9 @@ def _page(web, at, p, fr, bound=""):
     """Where to open the page: the address given in the question, or how to put it together. `bound`: the only address
     the port is published on."""
     if bound.startswith("127."):
-        return (f"Dans le navigateur, si c'est un site : `{web}://localhost:{p}`, sur la machine elle-même seulement : `{bound}` devant le port le réserve à elle." if fr else
-                f"In the browser, if it is a website: `{web}://localhost:{p}`, on the machine itself only: `{bound}` in front of the port keeps it for that machine.")
+        host = "localhost" if bound == "127.0.0.1" else bound
+        return (f"Dans le navigateur, si c'est un site : `{web}://{host}:{p}`, sur la machine elle-même seulement : `{bound}` devant le port le réserve à elle (avec un Docker plus ancien que 28.0.0, une machine du même réseau local pouvait quand même l'atteindre)." if fr else
+                f"In the browser, if it is a website: `{web}://{host}:{p}`, on the machine itself only: `{bound}` in front of the port keeps it for that machine (with a Docker older than 28.0.0, a machine of the same local network could still reach it).")
     if bound and bound != "0.0.0.0":
         return (f"Dans le navigateur, si c'est un site : `{web}://{bound}:{p}`, la seule adresse où ce port est publié (pas `localhost`)." if fr else
                 f"In the browser, if it is a website: `{web}://{bound}:{p}`, the only address this port is published on (not `localhost`).")

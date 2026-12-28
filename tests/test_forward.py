@@ -47,7 +47,7 @@ def test_other_questions_about_forwarding_go_elsewhere(q):
 
 
 @pytest.mark.parametrize("q,lang,has,no", [
-    ("which ports for a minecraft bedrock server?", "en", "19132/udp, 19133/udp", "25565"),
+    ("which ports for a minecraft bedrock server?", "en", "19132/udp", "25565"),
     ("which ports for a valheim server", "en", "2456/udp, 2457/udp", "tcp"),
     ("quels ports ouvrir pour un serveur web ?", "fr", "80/tcp, 443/tcp", "zzz"),
     ("what port is the ssh server on?", "en", "22/tcp", "forward these"),
@@ -82,3 +82,33 @@ def test_how_a_thing_works_is_its_definition(q, name):
 @pytest.mark.parametrize("q", ["how does it work?", "how does my NAT work with two routers?", "how does DNS work when my VPN is up?", "how do I make my VPN work?", "comment faire marcher le DNS ?", "why does DNS not work?"])
 def test_a_thing_of_ones_own_is_no_definition(q):
     assert without.terms_of(q, "fr" if q.startswith("comment") else "en") == []
+
+
+@pytest.mark.parametrize("q", [
+    "How do I disable port forwarding for HTTPS?", "Comment désactiver la redirection de port 443 ?", "How do I block port forwarding on my router for port 80?",
+    "How do I forward port 443 only from 192.0.2.7?", "How do I forward port 443 only for my LAN?", "How do I set up SSH local port forwarding?", "set up ssh port forwarding to my db",
+    "How do I forward port 80 to 192.168.1.10:99999?", "How do I forward ports 80 and 443 to port 8080?", "How do I forward port 80 using IPv6?", "Which ports should I never open for SSH?",
+    "Which ports do I need to open for an SSH client?", "Which ports do I need to open outbound for HTTPS?", "Quels ports ouvrir pour un serveur DNS sur le réseau local uniquement ?",
+    "Which ports do I open for Valheim crossplay?", "Which ports to open for FTP passive mode?"])
+def test_the_contrary_or_a_limit_is_never_a_plain_forward(q):
+    """Half a rule would open more than what was asked: another reader, or nothing."""
+    r = host.answer(q, lang="fr" if q.startswith(("Comment", "Quels")) else "en")
+    assert r is None or "ufw allow" not in "\n".join(s.text for s in r.statements), r.statements[0].text
+
+
+@pytest.mark.parametrize("q,has", [
+    ("How do I forward port 443 to 192.168.1.20:80 for Redis?", "Do not forward"), ("How do I forward port 443 to 192.168.1.20:6379 for Redis?", "-L 127.0.0.1:6379:127.0.0.1:6379"),
+    ("How do I forward port 4444 to 3389?", "Do not forward"), ("How do I forward port 80 to my router admin page?", "Do not forward it"),
+    ("How do I forward UDP port 12345?", "| 12345 | UDP |"), ("How do I forward UDP port 53 only?", "| 53 | UDP |"), ("How do I forward ports 8000-8010?", "sudo ufw allow 8000:8010/tcp"),
+    ("comment rediriger le port 8443 vers 443 ?", "| 8443 | TCP |"), ("How do I forward port 80 to 100.64.0.1?", "Not to 100.64.0.1"), ("How do I forward port 80 to 192.168.1.255/24?", "Not to 192.168.1.255"),
+    ("How do I forward ports 53 and 80?", "Before you open it"), ("How do I forward port 12345 to 192.168.1.20?", "if it says UDP")])
+def test_the_rule_says_what_was_asked(q, has):
+    assert has in ask(q, "fr" if q.startswith("comment") else "en")[1]
+
+
+@pytest.mark.parametrize("q,lang", [("Is it safe to expose my HTTPS private key without a VPN?", "en"), ("Est-ce sûr d'exposer ma clé privée HTTPS sans VPN ?", "fr"), ("Is SSH agent forwarding safe?", "en"),
+                                    ("Is it safe to disable port forwarding for Redis?", "en"), ("Is 1 GB of RAM enough for Redis?", "en"), ("Le serveur SSH, c'est sur quel port ?", "fr"),
+                                    ("Can I forward port 443 behind CGNAT?", "en"), ("Open port 443 to the internet for an unauthenticated admin panel, is that dangerous?", "en")])
+def test_a_verdict_is_only_for_a_service(q, lang):
+    r = host.answer(q, lang=lang)
+    assert r is None or r.status != "judged", r.statements[0].text

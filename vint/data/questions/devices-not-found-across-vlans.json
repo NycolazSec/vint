@@ -1,13 +1,14 @@
 {
   "id": "devices-not-found-across-vlans",
   "asks": [
-    "vlan*|guest network|reseau invite|iot network|subnet*|sous-reseau*|isole*|isolated",
+    "vlan*|guest network|reseau invite|iot network|subnet*|sous-reseau*|isole*|isolated|second router|two routers|deuxieme routeur|second routeur|deux routeurs|another router",
     "airplay|chromecast|casting|cast|printer*|imprimante*|enceinte*|speaker*|sonos|homekit|bonjour|mdns|avahi",
-    "find*|found|see|sees|show*|discover*|appear*|disappear*|trouve*|voit|voir|vois|apparai*|disparu*|detect*"
+    "find*|found|see|sees|show*|discover*|appear*|disappear*|trouve*|voit|voir|vois|apparai*|disparu*|detect*|stopped working|stopped|marche plus|ne marche plus"
   ],
   "examples": {
     "EN": [
-      "since I put my speakers in an IoT VLAN my phone does not find them for AirPlay, but I can ping them"
+      "since I put my speakers in an IoT VLAN my phone does not find them for AirPlay, but I can ping them",
+      "I installed a second router upstairs and printer discovery stopped working there, why? it no longer appears"
     ],
     "FR": [
       "depuis que mes enceintes sont dans un VLAN séparé, mon téléphone ne les trouve plus en AirPlay, mais le ping passe"

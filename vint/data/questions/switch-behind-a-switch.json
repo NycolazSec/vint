@@ -1,0 +1,32 @@
+{
+  "id": "switch-behind-a-switch",
+  "asks": [
+    "switch|switchs|switches|commutateur*",
+    "behind another|another switch|second switch|two switches|switch to a switch|derriere un autre|autre switch|deuxieme switch|second commutateur|deux switchs|deux switches|cascade|daisy chain*|daisy-chain*",
+    "can|ok|fine|possible|peux|peut|puis-je|slow*|ralent*|limit*|combien|how many|probleme|problem"
+  ],
+  "unless": "vlan*|trunk|lacp|bond*|agreg*|aggregat*|two cables|deux cables|loop|boucle|stp|spanning|double*",
+  "examples": {
+    "EN": [
+      "can I plug a switch behind another switch to avoid running a second cable to the garage?"
+    ],
+    "FR": [
+      "est-ce que je peux mettre un switch derrière un autre switch pour ne pas tirer un second câble ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**You can, and there is nothing to set.** One cable between the two, any port of each, and everything stays on the same network.",
+      "- **The cable between them is shared**: at 1 Gb/s, all the devices of the garage together get 1 Gb/s towards the rest. For cameras and a PC, that is plenty; for a NAS, put it on the same switch as those who use it most.\n- **One cable only.** A second one between the same two switches makes a loop, and stops the whole network unless they know how to deal with it.\n- Three or four in a row work too. A star, each plugged into the main one, is easier to repair.",
+      "100 metres at most for each copper cable, and each switch starts again from zero."
+    ],
+    "FR": [
+      "**Oui, tu peux, et il n'y a rien à régler.** Un câble entre les deux, sur n'importe quel port de chacun, et tout reste sur le même réseau.",
+      "- **Le câble entre les deux est partagé** : à 1 Gb/s, tous les appareils du garage ont ensemble 1 Gb/s vers le reste. Pour des caméras et un PC, c'est largement assez ; pour un NAS, mets-le sur le même switch que ceux qui s'en servent le plus.\n- **Un seul câble.** Un second entre les deux mêmes switchs fait une boucle, et arrête tout le réseau s'ils ne savent pas la gérer.\n- Trois ou quatre à la suite marchent aussi. En étoile, chacun branché sur le principal, c'est plus facile à dépanner.",
+      "100 mètres au plus pour chaque câble en cuivre, et chaque switch repart de zéro."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc5556#section-2"
+  ]
+}

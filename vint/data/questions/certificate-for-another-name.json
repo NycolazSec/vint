@@ -1,0 +1,32 @@
+{
+  "id": "certificate-for-another-name",
+  "asks": [
+    "certificat|certificate|cert|ssl|tls",
+    "only valid for|valid for|valid only|valable uniquement|valable pour|valable que pour|valable seulement|not valid for|wrong name|another name|autre nom|different name|name mismatch|err_cert_common_name*"
+  ],
+  "unless": "https://1*|wildcard|self-signed|auto-signe|private address|expire*|days|jours|letsencrypt fails",
+  "examples": {
+    "EN": [
+      "my browser says the certificate is only valid for nas.example.com when I open https://server.example.com, what is wrong?"
+    ],
+    "FR": [
+      "le navigateur dit certificat valable uniquement pour nas.example.com quand j'ouvre https://serveur.example.com, qu'est-ce qui coince ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**The server showed the certificate of another site.** The name you typed is not in it, so the browser refuses. The network works: you did reach a server.",
+      "1. See what it shows for that name:\n```bash\nopenssl s_client -connect server.example.com:443 -servername server.example.com </dev/null 2>/dev/null | openssl x509 -noout -ext subjectAltName\n```\n2. **The name is missing**: ask for a certificate that holds it too (`certbot --expand -d nas.example.com -d server.example.com`, or one more line in Caddy or your proxy).\n3. **A certificate exists for it**: the web server has no site under that name and falls back on its first one. Check `server_name` (nginx) or `ServerName` (Apache), then reload.\n4. The DNS name may also point to the wrong machine: `dig +short server.example.com`.",
+      "Opening it by its address and accepting the warning only hides the problem."
+    ],
+    "FR": [
+      "**Le serveur a montré le certificat d'un autre site.** Le nom que tu as tapé n'y est pas, donc le navigateur refuse. Le réseau marche : tu as bien atteint un serveur.",
+      "1. Regarde ce qu'il montre pour ce nom :\n```bash\nopenssl s_client -connect serveur.example.com:443 -servername serveur.example.com </dev/null 2>/dev/null | openssl x509 -noout -ext subjectAltName\n```\n2. **Le nom n'y est pas** : demande un certificat qui le contient aussi (`certbot --expand -d nas.example.com -d serveur.example.com`, ou une ligne de plus dans Caddy ou ton proxy).\n3. **Un certificat existe pour lui** : le serveur web n'a pas de site à ce nom et se rabat sur le premier. Vérifie `server_name` (nginx) ou `ServerName` (Apache), puis recharge.\n4. Le nom DNS peut aussi mener à la mauvaise machine : `dig +short serveur.example.com`.",
+      "L'ouvrir par son adresse et accepter l'avertissement ne fait que cacher le problème."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc9525#section-6",
+    "https://nginx.org/en/docs/http/configuring_https_servers.html"
+  ]
+}

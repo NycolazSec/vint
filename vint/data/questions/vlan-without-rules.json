@@ -1,0 +1,33 @@
+{
+  "id": "vlan-without-rules",
+  "asks": [
+    "vlan*",
+    "camera*|iot|connected|objets|smart|printer*|imprimante*|guest*|invites|domotique",
+    "point|sert|sers|useless|inutile|worth|interet|why|pourquoi|bother",
+    "rout*|communi*|each other|entre eux|rules|regles|talk|firewall|pare-feu"
+  ],
+  "unless": "airplay|cast|chromecast|mdns|how do i|comment",
+  "examples": {
+    "EN": [
+      "what is the point of a VLAN for my cameras if my router lets all the VLANs talk to each other anyway?"
+    ],
+    "FR": [
+      "à quoi sert un VLAN pour les caméras si mon routeur fait communiquer tous les VLAN entre eux ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**On its own, not much: a VLAN separates, and it is the router's rules that protect.** It gives you the place to write them, which a single network does not have.",
+      "What to write, in this order:\n1. Let the cameras reach the router's DHCP, and its time server (NTP) if it has one.\n2. Allow your own network to open connections to the cameras (or only the recorder to do so).\n3. Refuse the cameras any new connection to your other networks.\n4. Refuse them the internet too, unless you use the maker's app.",
+      "To check, from a device plugged into the cameras' VLAN: a ping to your NAS has to fail, while you still see the pictures from your PC. Even without rules, one thing already changes: broadcasts from one VLAN no longer reach the other."
+    ],
+    "FR": [
+      "**Seul, à pas grand-chose : un VLAN sépare, et ce sont les règles du routeur qui protègent.** Il donne l'endroit où les écrire, ce qu'un réseau unique n'a pas.",
+      "Ce qu'il faut écrire, dans cet ordre :\n1. Laisse aux caméras le DHCP du routeur, et son serveur de temps (NTP) s'il en a un.\n2. Autorise ton réseau à ouvrir des connexions vers les caméras (ou seulement l'enregistreur).\n3. Refuse aux caméras toute nouvelle connexion vers tes autres réseaux.\n4. Refuse-leur aussi Internet, sauf si tu utilises l'application du fabricant.",
+      "Pour vérifier, depuis un appareil branché dans le VLAN des caméras : un ping vers ton NAS doit échouer, alors que tu vois toujours les images depuis ton PC. Même sans règles, une chose change déjà : les diffusions d'un VLAN n'arrivent plus dans l'autre."
+    ]
+  },
+  "source": [
+    "https://docs.netgate.com/pfsense/en/latest/vlan/index.html"
+  ]
+}

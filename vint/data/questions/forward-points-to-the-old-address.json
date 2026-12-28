@@ -9,7 +9,8 @@
   "unless": "docker|container*|conteneur*|vps",
   "examples": {
     "EN": [
-      "I forwarded port 25565 to 192.168.1.42 but after a reboot the server is 192.168.1.57 and friends can't join"
+      "I forwarded port 25565 to 192.168.1.42 but after a reboot the server is 192.168.1.57 and friends can't join",
+      "after a reboot my server got 192.168.0.117 instead of .110 and now the router still forwards to .110, how do I stop this happening again?"
     ],
     "FR": [
       "j'ai redirigé le port 25565 vers 192.168.1.42, mais après un redémarrage le serveur est en 192.168.1.57 et mes amis ne peuvent plus entrer"

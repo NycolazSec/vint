@@ -5,7 +5,7 @@
     "ports",
     "never|jamais|should not|shouldn't|dangerous|dangereux|risky|risques|worst|avoid|eviter|not be open|pas ouvrir|pas etre"
   ],
-  "unless": "docker compose|compose|scan|nmap|found|trouve|result*",
+  "unless": "docker compose|compose|scan|nmap|found|trouve|result*|outbound|outgoing|sortie|sortant*|block*|bloqu*|usb",
   "examples": {
     "EN": [
       "which ports should never be open to the internet?"

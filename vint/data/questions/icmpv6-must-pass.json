@@ -1,16 +1,18 @@
 {
   "id": "icmpv6-must-pass",
   "asks": [
-    "icmpv6|icmp v6|ipv6-icmp|icmp for ipv6",
+    "icmpv6|icmp v6|ipv6-icmp|icmp for ipv6|icmp en ipv6|icmp in ipv6|icmp on ipv6|icmp over ipv6|ipv6 icmp|icmp ipv6",
     "block*|bloqu*|drop*|allow*|autoris*|filter*|filtr*|safe|need*|faut|should",
     "why|pourquoi|should|can|peut|faut|ipv6|safe|work*|marche*|related|lie"
   ],
   "examples": {
     "EN": [
-      "I blocked all ICMPv6 on my firewall and now IPv6 works only half the time, can it be related?"
+      "I blocked all ICMPv6 on my firewall and now IPv6 works only half the time, can it be related?",
+      "should I block all ICMP on IPv6 so nobody can ping the server?"
     ],
     "FR": [
-      "j'ai bloqué tout l'ICMPv6 sur mon pare-feu et l'IPv6 marche une fois sur deux, ça peut être lié ?"
+      "j'ai bloqué tout l'ICMPv6 sur mon pare-feu et l'IPv6 marche une fois sur deux, ça peut être lié ?",
+      "bloquer tout ICMP en IPv6 pour que personne ne puisse ping le serveur, bonne idée ?"
     ]
   },
   "answer": {

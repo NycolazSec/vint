@@ -1,0 +1,33 @@
+{
+  "id": "visitors-come-in",
+  "asks": [
+    "outbound|outgoing|egress|sortie|sortant*",
+    "inbound|incoming|visitor*|visiteur*|clients|people|people's|users|gens|entree|from outside",
+    "allow*|rule*|regle*|autoris*|open*|ouvert*",
+    "still|not|can't|cannot|toujours pas|pas|wrong|sens|direction|which way|which one"
+  ],
+  "unless": "established|nacl*|network acl*|ephemeral|smtp|port 25|nat|replies|answers|reponses|vpn",
+  "examples": {
+    "EN": [
+      "I allowed 443 outbound on my server but visitors still can't connect, is that the wrong direction?"
+    ],
+    "FR": [
+      "j'ai autorisé le 443 en sortie sur le serveur mais les visiteurs n'arrivent toujours pas à se connecter, c'est pas le bon sens ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Wrong direction: visitors come in.** The direction is that of the first packet, seen from the server. They start the connection, so it takes an **inbound** rule to port 443.",
+      "```bash\nsudo ufw allow in 443/tcp\n```\n- In a cloud console: security group → *inbound* rules → TCP 443 from anywhere.\n- The answers go out by themselves: the firewall remembers the connection.\n- An **outbound** rule to 443 is for what the server itself fetches: updates, an external API.",
+      "Then check that the site listens (`sudo ss -ltnp | grep 443`) and test from another network: `nc -vz example.com 443`."
+    ],
+    "FR": [
+      "**Mauvais sens : les visiteurs entrent.** Le sens est celui du premier paquet, vu du serveur. Ce sont eux qui ouvrent la connexion, il faut donc une règle **en entrée** vers le port 443.",
+      "```bash\nsudo ufw allow in 443/tcp\n```\n- Dans la console d'un hébergeur : groupe de sécurité → règles *entrantes* → TCP 443 depuis partout.\n- Les réponses repartent seules : le pare-feu retient la connexion.\n- Une règle **en sortie** vers 443 sert à ce que le serveur va chercher lui-même : mises à jour, API extérieure.",
+      "Vérifie ensuite que le site écoute (`sudo ss -ltnp | grep 443`) et teste depuis un autre réseau : `nc -vz example.com 443`."
+    ]
+  },
+  "source": [
+    "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html"
+  ]
+}

@@ -116,15 +116,21 @@ WHICH_PORTS = (r"\b(?:what|which|whats|quels?|quelles?)\b[^.?!]{0,12}\bports?\b[
                r"|\b(?:what|which|quels?)\b ports? (?:for|pour|does|do|is|are|utilise)\b[^?!]{0,50}\b(?:servers?|serveurs?|hosting|host|heberg\w+)\b")
 
 
+# a warning asked for, a client that calls out, a network of one's own, a mode whose ports the card does not hold
+NOT_A_LIST = re.compile(r"\b(?:never|jamais|shouldn't|should not|ne (?:pas|dois|doit|faut)|avoid|eviter|clients?|outbound|outgoing|egress|sortie|sortants?|crossplay|cross-play|relay|passive|passif)\b"
+                        r"|\b(?:lan|local|locale?ment|locally|localhost) (?:only|uniquement|seulement|network)\b|\breseau local\b|\ben local\b")
+
+
 def _ports_of(q, f, subj, history, fr):
     """"Hosting a Valheim server, which ports do I forward?": the ports of its card, with their protocol, and where to open them."""
     s = subj.one
-    if s is None or s.entry is None or s.said_port or subj.earlier or not re.search(WHICH_PORTS, f) or len(subj.services) != 1 or ask.tool(f)[1] or re.search(r"\bclos\w*|\bferm\w*|\bblock\w*|\bbloqu\w*|\bdocker\b|\bcontainers?\b|\bconteneurs?\b", f):
+    if s is None or s.entry is None or s.said_port or subj.earlier or not re.search(WHICH_PORTS, f) or NOT_A_LIST.search(f) or s.id == "tailscale" or len(subj.services) != 1 or ask.tool(f)[1] or re.search(r"\bclos\w*|\bferm\w*|\bblock\w*|\bbloqu\w*|\bdocker\b|\bcontainers?\b|\bconteneurs?\b", f):
         return None
     e, lang, k = s.entry, "fr" if fr else "en", "FR" if fr else "EN"
-    ports = [(p, "tcp") for p in e["Ports"] or []] + [(p, "udp") for p in e["UDP"] or []]
-    if e["ID"] in ("http", "https"):
-        ports = [(80, "tcp"), (443, "tcp")]  # a website is both: 80 sends visitors to 443, and proves the name to Let's Encrypt
+    ports = forward.USUAL.get(e["ID"]) or [(p, "tcp") for p in e["Ports"] or []] + [(p, "udp") for p in e["UDP"] or []]
+    web = e["ID"] in ("http", "https")
+    if web:
+        ports = [(443, "tcp")] if re.search(r"\bhttps\b[^.?!]{0,20}\b(?:only|uniquement|seulement)\b|\b(?:only|uniquement|seulement|que) (?:the |le |du )?https\b", f) else [(80, "tcp"), (443, "tcp")]
     if not ports or len(ports) > 8:
         return None
     name, listed = s.name(lang), ", ".join(f"{p}/{x}" for p, x in ports)
@@ -140,6 +146,8 @@ def _ports_of(q, f, subj, history, fr):
         rules = "\n".join(f"sudo ufw allow {p}/{x}" for p, x in ports)
         out.append(((f"1. Sur la box, redirige ces ports, avec ce protocole, vers l'adresse privée de la machine (réserve-la pour qu'elle ne change pas).\n2. Dans le pare-feu de la machine, par exemple avec ufw :\n" if fr else
                      f"1. On the router, forward these ports, with this protocol, to the machine's private address (reserve it so that it does not change).\n2. In the machine's own firewall, with ufw for instance:\n") + _code(rules.split("\n")), "INFERRED"))
+        if web:
+            out.append((("Le site passe par 443 ; 80 ne sert qu'à y envoyer les visiteurs, et à certaines demandes de certificat (HTTP-01)." if fr else "The site goes through 443; 80 only sends visitors there, and serves some certificate requests (HTTP-01)."), "INFERRED", ""))
         out.append(((f"Ce sont les ports par défaut : si tu les as changés dans les réglages, prends les tiens. {hint}" if fr else f"These are the default ports: if you changed them in the settings, use yours. {hint}").strip(), "RETRIEVED_FACT", e["ID"]))
     r = _solution("guided", out, method="ports of a service")
     r.data = {"ports": e["ID"]}
@@ -403,7 +411,7 @@ def _proved(q, f, subj, history, fr):
 
 def _look(q, f, subj, history, fr):
     v = look.find(q, subj)
-    if v is None or v.key in ("rules", "devices", "connected", "ports", "path") and (re.search(r"\b(?:why|pourquoi)\b", f) or error_of(q, "fr" if fr else "en")):
+    if v is None or v.key in ("rules", "devices", "connected", "ports", "path") and (re.search(r"\b(?:why|pourquoi)\b", f) or error_of(q, "fr" if fr else "en")) or v.key == "listener" and re.search(r"\bpermission denied\b|\bpublickey\b|\bpermission refusee\b", f):
         return None  # a reason, or a message that says what failed: neither is seen by listing rules or machines
     told = _already_told(f, v, subj, history, fr)
     if told is not None:

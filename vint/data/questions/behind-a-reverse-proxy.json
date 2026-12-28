@@ -5,7 +5,7 @@
     "forward*|open*|expose*|redirig*|ouvr*|port*",
     "every|each|all|which|only|do i|need|chaque|tous|quels|seulement|faut|dois"
   ],
-  "unless": "504|502|503|error|erreur|websocket*|forward proxy|npm install|package*",
+  "unless": "504|502|503|error|erreur|websocket*|forward proxy|npm install|package*|know which|sait lequel|which one i|which of my",
   "examples": {
     "EN": [
       "which ports do I open if I use nginx proxy manager?",

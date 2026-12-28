@@ -1,0 +1,33 @@
+{
+  "id": "filtered-does-not-mean-running",
+  "asks": [
+    "filtered|filtre*",
+    "mean*|veut dire|signifie|is it|does it|est-ce",
+    "*/tcp|nmap|port|scan*",
+    "login|password|mot de passe|http-proxy|needs|behind a|derriere un"
+  ],
+  "unless": "udp|open filtered|how many|combien|unfiltered",
+  "examples": {
+    "EN": [
+      "nmap says 8080/tcp filtered http-proxy, does filtered mean the proxy is running but needs a login?"
+    ],
+    "FR": [
+      "nmap dit 8080/tcp filtered http-proxy, ça veut dire que le proxy tourne derrière un mot de passe ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**It means that nothing answered, neither yes nor no.** Something on the way, most often a firewall, threw the question away; nmap cannot tell whether a program runs there.",
+      "- `http-proxy` is only the usual name of port 8080, read from a list. nmap did not see any proxy.\n- A program that asks for a login would show **open**: it has to answer to ask.\n- **closed** would mean that the machine answered \"nobody here\".",
+      "To know more, look from the machine itself: `sudo ss -ltnp | grep 8080`. If a program listens there and you want to reach it, let your address in through the firewall; if you did not expect one, filtered is what you want to see."
+    ],
+    "FR": [
+      "**Cela veut dire que rien n'a répondu, ni oui ni non.** Quelque chose sur le chemin, le plus souvent un pare-feu, a jeté la question ; nmap ne peut pas dire si un programme tourne là.",
+      "- `http-proxy` n'est que le nom habituel du port 8080, lu dans une liste. nmap n'a vu aucun proxy.\n- Un programme qui demande un mot de passe serait **open** : il faut bien qu'il réponde pour demander.\n- **closed** voudrait dire que la machine a répondu « personne ici ».",
+      "Pour en savoir plus, regarde depuis la machine elle-même : `sudo ss -ltnp | grep 8080`. Si un programme y écoute et que tu veux l'atteindre, laisse entrer ton adresse dans le pare-feu ; si tu n'en attendais pas, filtered est ce que tu veux voir."
+    ]
+  },
+  "source": [
+    "https://nmap.org/book/man-port-scanning-basics.html"
+  ]
+}

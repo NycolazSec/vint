@@ -9,7 +9,7 @@ import re
 from fractions import Fraction
 
 from vint.solve.figures import ONE, _n, _say
-from vint.solve.num import duration, in_unit, quantities
+from vint.solve.num import duration, fmt, in_unit, quantities
 
 NUM = r"(\d+(?:[.,]\d+)?)"
 WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "eight": 8, "ten": 10, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "huit": 8, "dix": 10}
@@ -80,8 +80,9 @@ def together(q):
         lines.append(q.t(f"Sur un lien de {in_unit(link, 'Gb/s' if link >= 10 ** 9 else 'Mb/s', q.lang)}, " + (f"il reste {in_unit(rest, 'Mb/s', q.lang)}, en théorie." if rest >= 0 else f"il manque {in_unit(-rest, 'Mb/s', q.lang)} : chacun ralentira."),
                          f"On a {in_unit(link, 'Gb/s' if link >= 10 ** 9 else 'Mb/s', q.lang)} link, " + (f"{in_unit(rest, 'Mb/s', q.lang)} are left, in theory." if rest >= 0 else f"{in_unit(-rest, 'Mb/s', q.lang)} are missing: everyone will slow down.")))
     else:
-        lines.append(q.t("C'est le strict minimum : garde 30 % de marge pour les en-têtes et le reste de la maison, et compare à ton débit **montant**, souvent bien plus faible que le descendant.",
-                         "That is the bare minimum: keep 30% spare for headers and the rest of the house, and compare it with your **upload**, often much lower than the download."))
+        down = re.search(r"\b(?:download\w*|downstream|descendant|recoi\w*|recevoir|receiv\w*)\b", f)
+        lines.append(q.t(f"C'est le strict minimum : garde 30 % de marge pour les en-têtes et le reste du trafic, et compare à ton débit **{'descendant' if down else 'montant'}**{'' if down else ', souvent bien plus faible que le descendant'}.",
+                         f"That is the bare minimum: keep 30% spare for headers and the rest of the traffic, and compare it with your **{'download' if down else 'upload'}**{'' if down else ', often much lower than the download'}."))
     return _say(q, lines, total, "multiplication")
 
 
@@ -226,6 +227,26 @@ def cached_until(q):
     return _say(q, [q.t(f"**À {_hour(end, q)} au plus tard** : {_hour(_clock(first), q)} + {duration(Fraction(ttl), q.lang)}.", f"**At {_hour(end, q)} at the latest**: {_hour(_clock(first), q)} + {duration(Fraction(ttl), q.lang)}."),
                     q.t("Le temps part du moment où ce résolveur a pris la réponse, pas de celui où tu l'as changée. Le navigateur et la machine ont leur propre cache, un peu en plus.", "The time runs from when that resolver took the answer, not from when you changed it. The browser and the machine have caches of their own, a little on top.")],
                 end, "addition", "https://www.rfc-editor.org/rfc/rfc1035#section-3.2.1")
+
+
+def lease_seconds(q):
+    """"un bail dhcp de 86400 secondes, combien d'heures, et quand le client renouvelle si T1 est à 50 %": the two times, from
+    the start of the lease."""
+    f = q.fold
+    m = re.search(r"\b(?:bail|baux|leases?)\b[^.?!\d]{0,20}(\d{3,8}) ?(?:s|sec|secondes?|seconds?)\b|\b(\d{3,8})[ -]?(?:s|sec|secondes?|seconds?)[ -](?:dhcp )?(?:lease|bail)\b", f)
+    if not m or not re.search(r"\b(?:renouvel\w*|renew\w*|t1|heures?|hours?|jours?|days?|long|how long|combien)\b", f):
+        return None
+    x = re.search(r"\bt1\b[^.?!\d]{0,15}(\d{1,2}(?:[.,]\d+)?) ?%", f)
+    if _left(re.sub(r"\bt[12]\b", "  ", f), m.span(), *([x.span()] if x else [])):
+        return None
+    n = int(m.group(1) or m.group(2))
+    part = Fraction(x.group(1).replace(",", ".")) / 100 if x else Fraction(1, 2)
+    t1, t2 = n * part, n * Fraction(7, 8)
+    long = f"{fmt(Fraction(n, 3600), q.lang)} h" if n % 3600 == 0 else duration(Fraction(n), q.lang)
+    return _say(q, [q.t(f"**{long}, et une première demande de renouvellement au bout de {duration(t1, q.lang)}** (T1).", f"**{long}, and a first request to renew after {duration(t1, q.lang)}** (T1)."),
+                    q.t(f"- {fmt(Fraction(n), q.lang)} s / 3 600 = {fmt(Fraction(n, 3600), q.lang)} h ; T1 = {fmt(part * 100, q.lang)} % du bail.", f"- {fmt(Fraction(n), q.lang)} s / 3,600 = {fmt(Fraction(n, 3600), q.lang)} h; T1 = {fmt(part * 100, q.lang)}% of the lease."),
+                    q.t(f"- Sans réponse du serveur, le client demande à tous à partir de {duration(t2, q.lang)} (T2, 87,5 % par défaut).", f"- Without an answer from its server, the client asks them all from {duration(t2, q.lang)} on (T2, 87.5% by default).")],
+                n, "division", "https://www.rfc-editor.org/rfc/rfc2131#section-4.4.5")
 
 
 def lease_times(q):
@@ -387,4 +408,4 @@ def overlap(q):
     return _say(q, lines, n, "ipaddress", "https://docs.docker.com/engine/network/#subnet-allocation" if "docker" in f else "", checked="recomputed on the bits")
 
 
-READERS = (devices_beside_the_router, mask_decides, two_ends, overlap, ticks, recordings, together, packets, share_of_link, ping_loss, availability, port_range, cached_until, lease_times, tunnel_mtu, route_chosen)
+READERS = (devices_beside_the_router, mask_decides, two_ends, overlap, ticks, recordings, together, packets, share_of_link, ping_loss, availability, port_range, cached_until, lease_seconds, lease_times, tunnel_mtu, route_chosen)

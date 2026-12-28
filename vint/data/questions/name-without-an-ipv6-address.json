@@ -1,0 +1,32 @@
+{
+  "id": "name-without-an-ipv6-address",
+  "asks": [
+    "ipv6|curl -6|ping -6|-6",
+    "a record|enregistrement a|no aaaa|aaaa|only has an a|que un a",
+    "could not resolve*|cannot resolve|can't resolve|not resolve|resolve*|resolu*|works|marche|not found|introuvable"
+  ],
+  "unless": "old|ancien*|ftp|new server|nouveau serveur|localhost",
+  "examples": {
+    "EN": [
+      "curl -4 works but curl -6 says Could not resolve host, the DNS only has an A record, is it the firewall?"
+    ],
+    "FR": [
+      "curl -4 marche mais curl -6 dit Could not resolve host, le DNS n'a qu'un enregistrement A, c'est le pare-feu ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Not a firewall: that name has no IPv6 address.** `curl -6` asks the DNS for an AAAA record, there is none, and it stops there, before sending anything to the server.",
+      "- An **A** record holds the IPv4 address, an **AAAA** record the IPv6 one. `dig +short AAAA app.example.com` shows nothing today.\n- To serve in IPv6: give the server a public IPv6 address, check that the site listens on it (`sudo ss -ltnp` shows `[::]:443`), let 443 in for IPv6 too, and only then add the AAAA record.\n- To leave it in IPv4 only is fine as well: visitors with both use the A record.",
+      "Do not add an AAAA record before the server answers in IPv6: part of your visitors would wait, or see an error."
+    ],
+    "FR": [
+      "**Pas un pare-feu : ce nom n'a pas d'adresse IPv6.** `curl -6` demande au DNS un enregistrement AAAA, il n'y en a pas, et il s'arrête là, avant d'envoyer quoi que ce soit au serveur.",
+      "- Un enregistrement **A** contient l'adresse IPv4, un **AAAA** l'adresse IPv6. `dig +short AAAA app.example.com` ne montre rien aujourd'hui.\n- Pour servir en IPv6 : donne une adresse IPv6 publique au serveur, vérifie que le site écoute dessus (`sudo ss -ltnp` montre `[::]:443`), laisse aussi entrer le 443 en IPv6, et seulement ensuite ajoute l'AAAA.\n- Le laisser en IPv4 seulement convient aussi : les visiteurs qui ont les deux prennent l'enregistrement A.",
+      "N'ajoute pas d'AAAA avant que le serveur réponde en IPv6 : une partie de tes visiteurs attendrait, ou verrait une erreur."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc3596#section-2.1"
+  ]
+}
