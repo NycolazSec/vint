@@ -271,6 +271,10 @@ def _not_sure(u, fr):
                (("Je n'écris pas la règle à moitié : redis-moi la phrase avec le bon numéro." if fr else "I will not write half of the rule: say it again with the right number."), "INFERRED")]
     elif u.local:
         out = _locally(u, fr)
+    elif u.several:
+        out = [((f"**Plusieurs ports sous un seul nom : {u.several}.** Une règle écrite pour un seul ne suffirait pas, ou ouvrirait le mauvais." if fr else
+                 f"**Several ports under one name: {u.several}.** A rule for one of them would not be enough, or would open the wrong one."), "RETRIEVED_FACT"),
+               (("Redis-moi la phrase avec les ports voulus, par exemple « ouvre 2456/udp et 2457/udp »." if fr else "Say it again with the ports you want, for instance \"open 2456/udp and 2457/udp\"."), "INFERRED")]
     elif u.outside:
         names = (" et " if fr else " and ").join(dict.fromkeys(s.name("fr" if fr else "en") for s in u.outside))
         ports = " ".join(dict.fromkeys(str(s.port) for s in u.outside))
@@ -285,7 +289,7 @@ def _not_sure(u, fr):
                (("Redis-le simplement : les ports à ouvrir, ceux à fermer, et l'adresse autorisée s'il y en a une. Par exemple : « autorise ssh seulement depuis 192.0.2.10, et ferme le port 3306 »." if fr else
                  "Say it plainly: the ports to open, those to close, and the address allowed in if there is one. For instance: \"allow ssh only from 192.0.2.10, and close port 3306\"."), "INFERRED")]
     r = _solution("guided" if u.here else "clarify", out, method="firewall request")
-    r.missing = ["address"] if u.address else ["place"] if u.local or u.outside else list(u.words) + list(u.no_port)
+    r.missing = ["address"] if u.address else ["place"] if u.local or u.outside else ["port"] if u.several else list(u.words) + list(u.no_port)
     r.data = {"tool": u.tool, "not_understood": u.words, "careful": u.here and any(s.port == 22 or s.id in ("ssh", "openssh") for s in u.local)}
     return r
 

@@ -88,6 +88,7 @@ class Service:
     pos: int = 0
     told: bool = False  # its port was said earlier in the conversation
     guessed: bool = False  # only a port was said: this is what usually listens there
+    own_proto: bool = False  # its name says the protocol too: "dns over tls" is TCP, whatever its card holds
 
     def name(self, lang="fr"):
         if self.entry is None:
@@ -156,8 +157,16 @@ def _patterns():
     return _CACHE["p"]
 
 
-def _usual(e):
+# names that share a card with others, each with a port, or a protocol, of its own
+OF_ITS_OWN = {"imaps": (993, "tcp"), "pop3s": (995, "tcp"), "smtps": (465, "tcp"), "rexec": (512, "tcp"), "rlogin": (513, "tcp"), "rlogind": (513, "tcp"), "rsh": (514, "tcp"), "https-alt": (8443, "tcp"),
+              "whm": (2087, "tcp"), "kubernetes scheduler": (10259, "tcp"), "controller manager": (10257, "tcp"), "deluged": (58846, "tcp"), "cldap": (389, "udp"),
+              "dns over tls": (853, "tcp"), "dns-over-tls": (853, "tcp"), "dns sur tls": (853, "tcp")}
+
+
+def _usual(e, name=""):
     """(port, protocol) an entry answers on; a product with none of its own (nginx) has its protocol's (HTTP)."""
+    if name in OF_ITS_OWN:
+        return OF_ITS_OWN[name]
     for x in (e, dictionary().get(e.get("Protocol") or "")):
         if x and (x["Ports"] or x["UDP"]):
             return (x["Ports"] or x["UDP"])[0], "tcp" if x["Ports"] else "udp"
@@ -238,9 +247,9 @@ def services(text):
             if re.search(r"\b(?:tunnel|cles?|via|over|through|par|en) $", f[:m.start()]) and sid in ("ssh", "openvpn", "wireguard") or re.match(r" (?:tunnel|keys?)\b", f[m.end():]):
                 continue  # "à travers un tunnel SSH": a way to reach a service
             e = dictionary().get(sid)
-            if e and sid not in [s.id for s in found]:
-                port, proto = _usual(e)
-                found.append(Service(sid, port, proto, e, pos=m.start()))
+            port, proto = _usual(e, name) if e else (None, "tcp")
+            if e and (sid not in [s.id for s in found] or name in OF_ITS_OWN and port not in [s.port for s in found if s.id == sid]):
+                found.append(Service(sid, port, proto, e, pos=m.start(), own_proto=name in OF_ITS_OWN))
                 if (x := OWN_PORT.match(f, m.end())) and 0 < int(x.group(1)) < 65536:
                     own[int(x.group(1))] = (found[-1], x.start(1))
     said = ports(f)

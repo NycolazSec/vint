@@ -1,5 +1,7 @@
 """The second reader of firewall requests: a word it does not know, a turn that is not written down with its meaning, or
 rules that are not those of the first reader, and the request is asked again."""
+import re
+
 import pytest
 
 from vint import host
@@ -34,6 +36,29 @@ MISREAD = [
     "ufw allow dns and udp 123",
     "ufw allow tcp ports 8080 and 8443 and udp port 8443",
     "ufw for 10.42.0.7 deny ssh and allow https"]
+
+# the fourth review: what both readers shared, the names of services and the words removed before reading, misled them both
+MISREAD += [
+    "ufw autorise l'accès au port 5432 de l'ip 10.0.4.10",
+    "ufw bloque les connexions au port 3306 de l'adresse 10.2.0.8",
+    "avec iptables bloque l'accès à vnc de 192.0.2.112",
+    "allow ssh with Windows Firewall and open https on ubuntu with ufw",
+    "ufw open http on my NAS and https on my VPS",
+    "ouvre ssh avec ufw puis bloque telnet avec firewalld",
+    "autorise ssh sous linux et bloque rdp sous windows",
+    "ufw allow ssh for windows",
+    "ufw allow ssh from 10.7.0.0/16 except 10.7.2.0/24, then allow ssh from 10.7.2.3",
+    "iptables block http from 192.0.2.0/24 but allow http from 192.0.2.8",
+    "ufw bloque http depuis 10.0.0.0/8 mais autorise http depuis 10.50.60.70",
+    "iptables block dns on 5354 from 10.1.0.8",
+    "ufw open remote desktop on port 3391",
+    "ufw allow ssh from my home network and my office network",
+    "ufw réserve ssh à mon réseau du bureau et à mon réseau de la maison",
+    "ufw autorise redis pour que mes amis puissent se connecter depuis cette machine",
+    "ufw allow ssh so my friends can connect from home",
+    "ufw allow web traffic on ports 80 and 123",
+    "ufw limit ssh from 10.0.9.1",
+    "ufw ferme tout sauf http mais pas ssh"]
 
 
 @pytest.mark.parametrize("q", MISREAD)
@@ -72,3 +97,48 @@ def test_a_disagreement_is_enough_to_ask():
     assert strict.doubt(q, p) == ""
     p.rules[0].allow = False
     assert strict.doubt(q, p)
+
+
+def said(r):
+    return "\n".join(x.text for x in r.statements)
+
+
+def commands(q):
+    r = host.answer(q, lang="en")
+    assert r is not None and r.status != "clarify", q
+    return said(r)
+
+
+@pytest.mark.parametrize("name,port", [("pop3s", "995/tcp"), ("imaps", "993/tcp"), ("smtps", "465/tcp"), ("rexec", "512/tcp"), ("rlogin", "513/tcp"), ("rsh", "514/tcp"), ("https-alt", "8443/tcp"), ("whm", "2087/tcp"),
+                                       ("dns over tls", "853/tcp"), ("cldap", "389/udp"), ("telnet", "23/tcp"), ("vnc", "5900/tcp"), ("snmp", "161/udp")])
+def test_a_name_opens_its_own_port_and_no_other(name, port):
+    """Several names share a card (imaps and pop3s are "mail over TLS"): the port is that of the name, not the card's first."""
+    assert re.findall(r"ufw allow (\S+)", commands(f"ufw allow {name}")) == [port]
+
+
+def test_names_of_one_card_said_together_all_count():
+    assert re.findall(r"ufw allow (\S+)", commands("ufw allow imap and imaps and pop3s")) == ["143/tcp", "993/tcp", "995/tcp"]
+    assert re.findall(r"ufw deny (\S+)", commands("ufw bloque rlogin et rsh")) == ["513/tcp", "514/tcp"]
+    text = commands("ufw open pop3s from 10.7.0.9 and block imaps")
+    assert "from 10.7.0.9 to any port 995 proto tcp" in text and "deny 993/tcp" in text and "port 993" not in text
+
+
+def test_every_name_with_a_port_of_its_own_is_in_the_dictionary():
+    assert set(subject.OF_ITS_OWN) <= {name for name, _, _ in subject._patterns()}
+
+
+@pytest.mark.parametrize("q,ports", [("ufw open valheim", ("2456/udp", "2457/udp")), ("ufw open teamspeak", ("30033/tcp", "9987/udp")), ("ufw open dns on port 5354", ("5354/tcp", "5354/udp"))])
+def test_a_name_that_stands_for_several_ports_is_asked_about_with_them(q, ports):
+    r = host.answer(q, lang="en")
+    assert r.status == "clarify" and all(p in said(r) for p in ports) and "ufw allow" not in said(r)
+
+
+def test_moving_a_service_with_its_protocol_said_is_enough():
+    assert re.findall(r"ufw allow (\S+)", commands("ufw open dns on port 5354 udp")) == ["5354/udp"]
+
+
+@pytest.mark.parametrize("q", ["Can you open port 80 on my Ubuntu server?", "How do I let HTTPS through with ufw?", "ufw open port 53 for udp", "allow DNS traffic with nftables", "block inbound SMB in Windows Defender Firewall",
+                               "ouvre les ports web 80 et 443 sur ubuntu", "ouvre le port 1194 en udp pour openvpn", "ferme le port 8081 merci d'avance", "est-ce que tu peux ouvrir https avec ufw stp",
+                               "how to open 8080 permanently on rocky linux with firewalld", "ferme telnet avec ufw", "ufw block http from 192.0.2.8 but allow http from 192.0.2.0/24"])
+def test_ordinary_sentences_are_answered(q):
+    commands(q)

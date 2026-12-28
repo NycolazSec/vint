@@ -88,7 +88,7 @@ va vers_ veut veux via vint voila voudrais vous vps y acces adresse adresses adm
 able access add address addresses all allowed also am an and another any anybody anyone are at available be block box_ by can change chain cloud coming command commands connection connections could default_ do does
 dont each every everyone everything exact exactly except follow following for from get give go good have hello hey hi home host how i id if in inbound incoming input is it its just keep like line lines machine make
 me my need new no now of ok okay old on one only open or our out_ please port ports protocol remote remotely rest rule rules running s server servers service services set setup shell should show so
-some still such syntax sysadmin thanks thank that the them then there these they thing things this through_ to too traffic up us use using via want wanted way we web what will with would write you your yours
+some still such syntax sysadmin thanks thank that the them then there these they thing things this through_ to too traffic up us use using via want wanted through d'avance way we web what will with would write you your yours
 may might exact precis precise clean simple simplement simply vite quickly quick rapidement maintenant toujours always rien nothing d'abord first firewall ufw firewalld nftables nft iptables windows defender netsh powershell pare-feu tcp udp
 publique public internet acceder accede accedent joindre atteindre puisse puissent reach access connect who whom else others anyone j m n t d l c qu ne mais ping_ monde_ world exterieur outside dehors autoriser bloquer whats wanna gonna accessible accessibles joignable reachable externe externes external configure configurer configuration config regler regle ecris ecrire montre montrer montres montrez cherche
 """.split()) - {"vers_", "ssh_", "box_", "default_", "out_", "through_", "monde_", "ping_", "make", "change", "personne", "rien", "nothing", "else"}
@@ -117,6 +117,7 @@ class Unclear:
     local: list = field(default_factory=list)  # services asked for "en local": from this machine, or from the network?
     here: bool = False  # "sur localhost": this machine, no doubt about it
     no_port: list = field(default_factory=list)  # numbers no port has: 0, 65536
+    several: str = ""  # a service with several ports, and which they are
     outside: list = field(default_factory=list)  # services to refuse "from outside": the local network, which is to stay in, is not said
 
 
@@ -334,7 +335,7 @@ def _ports(text):
             known.add(n)
     said, out = _protocols(text, found), []
     for s in found:
-        both = s.entry and s.port in (s.entry["Ports"] or []) and s.port in (s.entry["UDP"] or [])
+        both = s.entry and not s.own_proto and s.port in (s.entry["Ports"] or []) and s.port in (s.entry["UDP"] or [])
         # nothing said of it: a service that answers on both (DNS) is let in, or refused, on both
         kinds = said.get(s.port) or ([s.proto, "udp" if s.proto == "tcp" else "tcp"] if both else [s.proto])
         out += [sub.Service(s.id, s.port, k, s.entry, s.said_port, s.pos) for k in dict.fromkeys(kinds)]
@@ -572,7 +573,7 @@ def read(question, subject, lang="en"):
         return None
     p.untouched = [s for s in p.untouched if s.port not in {r.port for r in p.rules}]
     if words := strict.doubt(question, p):
-        return Unclear([words], tool=t)  # a second reader, which passes over nothing, does not find these very rules
+        return Unclear([] if isinstance(words, strict.Several) else [words], tool=t, several=words if isinstance(words, strict.Several) else "")  # a second reader, which passes over nothing, does not find these very rules
     p.ssh = next((r.port for r in p.rules if r.name in ("SSH", "OpenSSH")), 0)
     p.lockout = locks_out(p)
     return p

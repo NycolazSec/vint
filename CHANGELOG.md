@@ -2,7 +2,7 @@
 
 Vint's language model is not released: these are the states of the code.
 
-## Unreleased
+## 3.3.1 - 2026-12-28
 
 - Firewall requests now have two readers (`vint/host/strict.py`). A third review of
   722 requests, made to be hard, got commands for 458 of them, and 165 were wrong:
@@ -11,6 +11,13 @@ Vint's language model is not released: these are the states of the code.
   any word it does not know and at any turn that is not written down with its meaning.
   Commands are given only when both find the same rules; otherwise the request is
   asked again. The 27 forms of that review are all asked again now.
+- Fixed: a fourth review, of 440 requests, looked for what the two readers share, and
+  found 50 clear errors there. `pop3s` opened the port of `imaps`, since both are on one
+  card: each name now has its own port, and a name that stands for several (Valheim,
+  TeamSpeak) is asked about, with its ports. `le port 5432 de 10.0.4.10` took the server
+  for a client. Two firewalls, two systems or two machines in one sentence got the rules
+  of one. An address let in from a refused network stayed refused. DNS moved to another
+  port lost UDP. Nine ordinary sentences that were asked again are now answered.
 - Fixed: about 240 more firewall sentences, written by hand after 3.3.0, showed nine
   forms still misread. `ni A ni B ne doivent accéder à ssh` let both in; `A may reach
   ssh, B may not` refused both; `A can only use ssh` limited who may use ssh, not
