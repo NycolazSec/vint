@@ -575,7 +575,7 @@ def test_no_is_an_exclusion_not_a_word_too_many():
     text = ask("ufw allow https, no ssh", lang="en").text
     assert "sudo ufw allow 443/tcp" in text and "allow 22" not in text and "SSH (22): left alone" in text
     assert "allow 22" not in ask("ufw allow https no ssh", lang="en").text
-    assert "sudo ufw allow 443/tcp" in ask("allow https with ufw, no one else", lang="en").text
+    assert ask("allow https with ufw, no one else", lang="en").status == "clarify"  # than whom? nobody was named
 
 
 @pytest.mark.parametrize("q", ["How do I change the SSH port to 2228, localhost only?", "I want to move ssh to port 2228, only from 127.0.0.1", "je veux passer ssh sur le port 2228, en local uniquement"])
