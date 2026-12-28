@@ -3,6 +3,8 @@ each as the block WireGuard wants."""
 import ipaddress
 import re
 
+from vint.solve.ranges import AFTER, TAKE
+
 SOURCE = "https://man7.org/linux/man-pages/man8/wg.8.html"
 ASKS = r"\ballowed ?-?ips\b"
 ONLY = r"\b(?:only|just|nothing but|seulement|uniquement|juste|que)\b"
@@ -15,6 +17,8 @@ def lines(f, fr):
     """[(text, origin, source)], or None when the message does not ask what to write."""
     if not re.search(ASKS, f) or not re.search(r"\b(?:what|which|how|quoi|quel\w*|comment|put|write|set|mets?|mettre|ecrire)\b", f) or re.search(ASKS + r"\s*=", f):
         return None
+    if re.search(AFTER, f) or re.search(TAKE, f):
+        return None  # everything but some ranges: a calculation (vint/solve/ranges.py)
     found = list(ADDRESS.finditer(f))
     whole = not found and re.search(ALL, f)
     if not whole and (not found or not re.search(ONLY, f) or not re.search(THROUGH, f)):

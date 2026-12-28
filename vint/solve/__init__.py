@@ -174,6 +174,10 @@ def _exercise(question, history, lang):
     if r is not None:
         r.knowledge = ""
         return r
+    from vint.solve import ranges
+    r = ranges.answer(question, lang)  # a range without some others: the blocks that remain
+    if r is not None:
+        return r
     from vint.solve import plan
     r = plan.answer(question, lang)  # devices to address: the whole list counted, the growth added, then the subnet
     if r is not None:

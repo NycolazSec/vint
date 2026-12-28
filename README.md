@@ -21,7 +21,7 @@ Offline, in milliseconds, in English and French. The network and security assist
 ## Try it in your browser
 
 **[nycolazsec.github.io/vint](https://nycolazsec.github.io/vint/)**: the program itself runs
-inside the page (about 9 MB the first time), with no server and no account. The
+inside the page (about 11 MB the first time), with no server and no account. The
 questions of the table below open there with their answer.
 
 ## Try it in one command
@@ -48,6 +48,7 @@ your own machine.
 | [`What is NAT?`](https://nycolazsec.github.io/vint/#q=What+is+NAT%3F), [`TCP vs UDP`](https://nycolazsec.github.io/vint/#q=TCP+vs+UDP), [`What does AllowedIPs do?`](https://nycolazsec.github.io/vint/#q=What+does+AllowedIPs+do%3F) | a short definition, an example, what people confuse it with, and the official source |
 | [`Can other machines reach a container started with -p 8080:80?`](https://nycolazsec.github.io/vint/#q=Can+other+machines+reach+a+container+started+with+-p+8080%3A80%3F) | who gets in, why ufw does not stop them, and the `-p` that keeps it to your machine |
 | [`How do I delete ufw rule 3?`](https://nycolazsec.github.io/vint/#q=How+do+I+delete+ufw+rule+3%3F), [`Keep my nftables rules after a reboot`](https://nycolazsec.github.io/vint/#q=Keep+my+nftables+rules+after+a+reboot) | the commands for the firewall you named, from its manual |
+| [`AllowedIPs for everything except 192.168.1.0/24`](https://nycolazsec.github.io/vint/#q=AllowedIPs+for+everything+except+192.168.1.0%2F24) | the shortest list of ranges, computed twice, and when `0.0.0.0/0` is enough |
 | [`My database listens on 0.0.0.0:3306, who can reach it?`](https://nycolazsec.github.io/vint/#q=My+database+listens+on+0.0.0.0%3A3306%2C+who+can+reach+it%3F) | what that address lets in, from your network and from the internet |
 | [`I can't connect to my server over ssh: connection refused`](https://nycolazsec.github.io/vint/#q=I+can%27t+connect+to+my+server+over+ssh%3A+connection+refused) | the likely cause, what the message rules out, the next test to run |
 | [`Draw: internet - firewall - switch - web server and database`](https://nycolazsec.github.io/vint/#q=Draw%3A+internet+-+firewall+-+switch+-+web+server+and+database) | the diagram, in the page; cut a link and see what stops working |
