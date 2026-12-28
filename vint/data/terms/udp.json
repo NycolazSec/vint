@@ -1,0 +1,24 @@
+{
+  "id": "udp",
+  "says": [
+    "udp",
+    "user datagram protocol"
+  ],
+  "name": {
+    "EN": "UDP",
+    "FR": "UDP"
+  },
+  "what": {
+    "EN": "It sends separate messages, without opening a connection, without confirming that they arrived and without putting them back in order. The application deals with that if it needs to.",
+    "FR": "Il envoie des messages séparés, sans ouvrir de connexion, sans confirmer leur arrivée et sans les remettre dans l'ordre. L'application s'en charge si elle en a besoin."
+  },
+  "example": {
+    "EN": "DNS questions, calls and online games: waiting for a lost packet to be sent again would often cost more than doing without it.",
+    "FR": "Les questions DNS, les appels, les jeux en ligne : attendre le renvoi d'un paquet perdu coûterait souvent plus que s'en passer."
+  },
+  "confused": {
+    "EN": "TCP, which opens a connection and sends again what is lost. A port number exists in both: 53/udp and 53/tcp are two ports.",
+    "FR": "TCP, qui ouvre une connexion et renvoie ce qui se perd. Un même numéro de port existe dans les deux : 53/udp et 53/tcp sont deux ports."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc768"
+}

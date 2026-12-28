@@ -1,0 +1,29 @@
+{
+  "id": "port-forwarding",
+  "says": [
+    "port forwarding",
+    "port forward",
+    "port forwards",
+    "redirection de port",
+    "redirection de ports",
+    "redirection des ports",
+    "ouverture de port"
+  ],
+  "name": {
+    "EN": "Port forwarding",
+    "FR": "Redirection de port"
+  },
+  "what": {
+    "EN": "A rule on the router: what arrives from the internet on one port is sent to one machine of the network. It is needed because, with NAT, the router does not know which device a new connection is for.",
+    "FR": "Une règle sur la box : ce qui arrive d'Internet sur un port est envoyé à une machine du réseau. Elle est nécessaire parce qu'avec le NAT, la box ne sait pas à quel appareil une nouvelle connexion est destinée."
+  },
+  "example": {
+    "EN": "Port 25565 of the router goes to `192.168.1.20`, where the game server runs. The machine's own firewall has to let it in too.",
+    "FR": "Le port 25565 de la box va vers `192.168.1.20`, où tourne le serveur de jeu. Le pare-feu de la machine doit aussi le laisser entrer."
+  },
+  "confused": {
+    "EN": "A firewall rule on the machine. The two add up, and both are needed.",
+    "FR": "Une règle de pare-feu sur la machine. Les deux s'ajoutent, et il faut les deux."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc3022"
+}

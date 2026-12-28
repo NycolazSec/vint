@@ -1893,6 +1893,10 @@ def notes(scan, shown, lang):
     return out
 
 
+SERVES = (r"\bwhat(?:'s| is|s)\b[^?.!]{0,25}\b(?:for|used for)\b|\bwhat does\b[^?.!]{0,25}\bdo\b|\bwhat(?:'s| is|s) (?:it|this|that)\b|\b(?:a quoi (?:ca )?sert|(?:ca )?sert a quoi|c'est quoi|(?:ca )?veut dire quoi|que veut dire|(?:this|that|the|cette) (?:line|ligne))\b|\bwhat does (?:it|this|that)\b[^?.!]{0,20}\bmean\b"
+       r"|\b(?:is|est)\b[^?.!]{0,40}\b(?:something|un truc|installed|installe\w*|legit\w*|malware|virus)\b")
+
+
 def answer(question, history=(), lang="fr"):
     """The Solution for what a question asks of scan results (its own or the conversation's), or None."""
     if not question or len(question) > MAX_TEXT:
@@ -1916,6 +1920,8 @@ def _answer(question, history, lang, _given=None):
         scan = given
         scan.initial = list(scan.entries)  # "les données initiales", "par rapport à avant": before the real changes
         rest = outside(question, scan)
+        if len(scan.entries) == 1 and re.search(SERVES, fold(rest)):
+            return None  # "I see `631/tcp open ipp`, what's ipp for?": what the service is, not whether it is open
     else:
         f = fold(question)
         if re.search(rf"/\d{{1,3}}\b|\bmasque|\bmask\b|\bsous-reseau|\bsubnet", f):

@@ -1,0 +1,25 @@
+{
+  "id": "wan",
+  "says": [
+    "wan",
+    "wide area network",
+    "reseau etendu"
+  ],
+  "name": {
+    "EN": "WAN (wide area network)",
+    "FR": "WAN (réseau étendu)"
+  },
+  "what": {
+    "EN": "The network outside, over long distances. On a home router, the WAN side is the line to the provider, and the WAN address is the one the internet sees, unless the provider does NAT too.",
+    "FR": "Le réseau de l'extérieur, sur de longues distances. Sur une box, le côté WAN est la ligne vers le fournisseur, et l'adresse WAN est celle que voit Internet, sauf si le fournisseur fait aussi du NAT."
+  },
+  "example": {
+    "EN": "The WAN socket goes to the fibre or cable box; the router's status page shows the WAN address.",
+    "FR": "La prise WAN va vers la fibre ou le modem ; la page d'état de la box montre l'adresse WAN."
+  },
+  "confused": {
+    "EN": "The LAN, the devices on your side of the router.",
+    "FR": "Le LAN, les appareils de ton côté de la box."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc4949"
+}

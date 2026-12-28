@@ -71,6 +71,9 @@ def prose(text):
 def detect_lang(text, default="en"):
     """'fr' or 'en' from a few frequent words of the user's own (pasted data does not count); `default` when nothing tells."""
     words = prose(text)
+    if not words.strip():  # one line of data with its question around it: "`22/tcp filtered ssh` ça veut dire quoi ?"
+        rest = re.sub(r"`[^`]*`|\d+/(?:tcp|udp)\s+\S+(?:\s+\S+)?", " ", text).strip()
+        words = rest if "\n" not in rest and "?" in rest else ""
     fr, en = len(_FR.findall(words)), len(_EN.findall(words))
     return "fr" if fr > en else "en" if en > fr else default
 

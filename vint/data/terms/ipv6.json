@@ -1,0 +1,25 @@
+{
+  "id": "ipv6",
+  "says": [
+    "ipv6",
+    "ip v6",
+    "ip version 6"
+  ],
+  "name": {
+    "EN": "IPv6",
+    "FR": "IPv6"
+  },
+  "what": {
+    "EN": "The version of IP with addresses of 128 bits instead of 32. There are enough of them for each device to have a public one, so NAT is not needed to share a line.",
+    "FR": "La version d'IP dont les adresses font 128 bits au lieu de 32. Il y en a assez pour que chaque appareil ait la sienne, publique, sans avoir besoin du NAT pour partager une ligne."
+  },
+  "example": {
+    "EN": "`2001:db8::10`, where `::` stands for a run of zeros.",
+    "FR": "`2001:db8::10`, où `::` remplace une suite de zéros."
+  },
+  "confused": {
+    "EN": "More safety, or less. The risks are much the same as with IPv4: a firewall, on the router or on the machine, decides what comes in.",
+    "FR": "Plus de sécurité, ou moins. Les risques sont à peu près ceux d'IPv4 : un pare-feu, sur la box ou sur la machine, décide de ce qui entre."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc8200"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "private-address",
+  "says": [
+    "private address",
+    "private addresses",
+    "private ip",
+    "private ips",
+    "private ip address",
+    "private ip addresses",
+    "adresse privee",
+    "adresses privees",
+    "adresse ip privee",
+    "adresses ip privees",
+    "ip privee",
+    "ip privees",
+    "rfc1918"
+  ],
+  "name": {
+    "EN": "Private address",
+    "FR": "Adresse privée"
+  },
+  "what": {
+    "EN": "An IPv4 address anyone may use inside their own network, and that is not routed on the internet. Two homes can use the same one, until they are linked, by a VPN for instance.",
+    "FR": "Une adresse IPv4 que chacun peut utiliser dans son propre réseau, et qui n'est pas routée sur Internet. Deux maisons peuvent avoir la même, tant qu'on ne les relie pas, par un VPN par exemple."
+  },
+  "example": {
+    "EN": "Three blocks: `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16`.",
+    "FR": "Trois blocs : `10.0.0.0/8`, `172.16.0.0/12` et `192.168.0.0/16`."
+  },
+  "confused": {
+    "EN": "A public address, the only one of its kind in the world, which the internet can route.",
+    "FR": "Une adresse publique, unique au monde, qu'Internet sait router."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc1918"
+}

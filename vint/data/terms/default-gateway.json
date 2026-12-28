@@ -1,0 +1,26 @@
+{
+  "id": "default-gateway",
+  "says": [
+    "default gateway",
+    "gateway",
+    "passerelle",
+    "passerelle par defaut"
+  ],
+  "name": {
+    "EN": "Default gateway",
+    "FR": "Passerelle par défaut"
+  },
+  "what": {
+    "EN": "The router a machine hands its packets to when it knows no better way to the destination. Without it, the machine reaches its own network, and little else.",
+    "FR": "Le routeur à qui une machine confie ses paquets quand elle ne connaît pas de meilleur chemin vers la destination. Sans lui, elle joint son propre réseau, et guère plus."
+  },
+  "example": {
+    "EN": "On `192.168.1.0/24`, it is often `192.168.1.1`: the router's own address on that network.",
+    "FR": "Sur `192.168.1.0/24`, c'est souvent `192.168.1.1` : l'adresse de la box sur ce réseau."
+  },
+  "confused": {
+    "EN": "The DNS server, which gives addresses for names. The router often plays both parts at home, but one can fail without the other.",
+    "FR": "Le serveur DNS, qui donne l'adresse d'un nom. La box joue souvent les deux rôles à la maison, mais l'un peut tomber en panne sans l'autre."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc1122"
+}

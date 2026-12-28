@@ -38,6 +38,8 @@ def roles(q):
     a l'adresse 10.0.0.1"); a gateway, a DNS server or a mask named there wins over a mere "adresse"."""
     out, last = [], 0
     for m in N.CIDR.finditer(q.text):
+        if m.group(1) == "0.0.0.0" and m.group(2) == "0" and not re.search(HOST + r"\W*$", q.fold[last:m.start()]):
+            continue  # every address there is, or the default route: no machine's own
         clause = re.split(CLAUSE, q.fold[last:m.start()])[-1]
         if not clause.strip(" :=") and last:  # "Passerelle :" then the value
             clause = q.fold[last:m.start()]

@@ -1,0 +1,25 @@
+{
+  "id": "allowed-ips",
+  "says": [
+    "allowedips",
+    "allowed ips",
+    "allowed-ips"
+  ],
+  "name": {
+    "EN": "AllowedIPs (WireGuard)",
+    "FR": "AllowedIPs (WireGuard)"
+  },
+  "what": {
+    "EN": "The addresses that belong behind a peer. It works both ways: what goes to these addresses is sent to that peer, and only these addresses are accepted as the source of what comes from it.",
+    "FR": "Les adresses qui se trouvent derrière un pair. Cela joue dans les deux sens : ce qui va vers ces adresses est envoyé à ce pair, et seules ces adresses sont acceptées comme source de ce qui vient de lui."
+  },
+  "example": {
+    "EN": "On a laptop started with `wg-quick`, `AllowedIPs = 10.8.0.0/24` sends only the VPN's network through the tunnel; `AllowedIPs = 0.0.0.0/0, ::/0` sends everything. `wg-quick` makes the routes from it; `wg` alone does not.",
+    "FR": "Sur un portable lancé avec `wg-quick`, `AllowedIPs = 10.8.0.0/24` n'envoie dans le tunnel que le réseau du VPN ; `AllowedIPs = 0.0.0.0/0, ::/0` y envoie tout. `wg-quick` en tire les routes ; `wg` seul ne le fait pas."
+  },
+  "confused": {
+    "EN": "A firewall. It does not say which ports or services may be used through the tunnel.",
+    "FR": "Un pare-feu. Il ne dit pas quels ports ni quels services on peut utiliser à travers le tunnel."
+  },
+  "source": "https://man7.org/linux/man-pages/man8/wg.8.html"
+}

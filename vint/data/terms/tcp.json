@@ -1,0 +1,24 @@
+{
+  "id": "tcp",
+  "says": [
+    "tcp",
+    "transmission control protocol"
+  ],
+  "name": {
+    "EN": "TCP",
+    "FR": "TCP"
+  },
+  "what": {
+    "EN": "It carries a stream of bytes in order: a connection is opened first, what arrives is acknowledged, and what is lost is sent again. If nothing gets through any more, the connection ends with an error.",
+    "FR": "Il transporte une suite d'octets dans l'ordre : une connexion s'ouvre d'abord, ce qui arrive est confirmé, et ce qui se perd est renvoyé. Si plus rien ne passe, la connexion se termine par une erreur."
+  },
+  "example": {
+    "EN": "Web pages, SSH, e-mail and databases: a missing byte would spoil the result.",
+    "FR": "Les pages web, SSH, le courriel, les bases de données : un octet manquant gâcherait le résultat."
+  },
+  "confused": {
+    "EN": "UDP, which sends without opening a connection and without checking that anything arrived.",
+    "FR": "UDP, qui envoie sans ouvrir de connexion et sans vérifier que quoi que ce soit est arrivé."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc9293"
+}

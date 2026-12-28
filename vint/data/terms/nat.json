@@ -1,0 +1,27 @@
+{
+  "id": "nat",
+  "says": [
+    "nat",
+    "network address translation",
+    "traduction d'adresses",
+    "source nat",
+    "snat"
+  ],
+  "name": {
+    "EN": "NAT (network address translation)",
+    "FR": "NAT (traduction d'adresses)"
+  },
+  "what": {
+    "EN": "A router rewrites addresses as packets cross it. At home, it changes the ports too, so that all your devices share one public address, and it keeps a table to send each answer back to the right one.",
+    "FR": "Un routeur réécrit les adresses des paquets qui le traversent. À la maison, il change aussi les ports, pour que tous tes appareils partagent une même adresse publique, et garde une table pour renvoyer chaque réponse au bon."
+  },
+  "example": {
+    "EN": "`192.168.1.20:51000` leaves as `203.0.113.7:40001`; the answer to `203.0.113.7:40001` goes back to `192.168.1.20:51000`.",
+    "FR": "`192.168.1.20:51000` sort en `203.0.113.7:40001` ; la réponse à `203.0.113.7:40001` revient à `192.168.1.20:51000`."
+  },
+  "confused": {
+    "EN": "A firewall. NAT translates addresses; deciding who may come in is the firewall's job, even when one device does both.",
+    "FR": "Un pare-feu. Le NAT traduit des adresses ; décider qui peut entrer, c'est le travail du pare-feu, même quand un seul appareil fait les deux."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc3022"
+}

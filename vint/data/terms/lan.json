@@ -1,0 +1,26 @@
+{
+  "id": "lan",
+  "says": [
+    "lan",
+    "local area network",
+    "local network",
+    "reseau local"
+  ],
+  "name": {
+    "EN": "LAN (local network)",
+    "FR": "LAN (réseau local)"
+  },
+  "what": {
+    "EN": "The network inside: the devices of one home or one office, by cable or Wi-Fi. They reach each other without going through the internet.",
+    "FR": "Le réseau de l'intérieur : les appareils d'une maison ou d'un bureau, en câble ou en Wi-Fi. Ils se joignent sans passer par Internet."
+  },
+  "example": {
+    "EN": "The LAN sockets of a router, and addresses such as `192.168.1.20`.",
+    "FR": "Les prises LAN d'une box, et des adresses comme `192.168.1.20`."
+  },
+  "confused": {
+    "EN": "The WAN, the other side of the router: the line to the provider.",
+    "FR": "Le WAN, l'autre côté de la box : la ligne vers le fournisseur."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc4949"
+}

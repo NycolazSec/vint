@@ -1,0 +1,27 @@
+{
+  "id": "firewall",
+  "says": [
+    "firewall",
+    "firewalls",
+    "pare-feu",
+    "parefeu",
+    "pare feu"
+  ],
+  "name": {
+    "EN": "Firewall",
+    "FR": "Pare-feu"
+  },
+  "what": {
+    "EN": "It lets traffic through or stops it, by rules: where it comes from, where it goes, which port it uses, and for some what it holds. A common setting refuses what comes in, except what you allow.",
+    "FR": "Il laisse passer le trafic ou l'arrête, selon des règles : d'où il vient, où il va, quel port il utilise, et pour certains ce qu'il contient. Un réglage courant refuse ce qui entre, sauf ce que tu autorises."
+  },
+  "example": {
+    "EN": "`sudo ufw allow from 192.0.2.10 to any port 22 proto tcp` lets `192.0.2.10` reach port 22, the usual one of SSH.",
+    "FR": "`sudo ufw allow from 192.0.2.10 to any port 22 proto tcp` laisse `192.0.2.10` joindre le port 22, celui de SSH d'habitude."
+  },
+  "confused": {
+    "EN": "An antivirus, which reads files. Traffic a firewall lets through is allowed, not harmless.",
+    "FR": "Un antivirus, qui lit les fichiers. Ce qu'un pare-feu laisse passer est autorisé, pas sans danger."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc4949"
+}

@@ -471,7 +471,7 @@ def exercise(tools, history, question, mode=None):
     from vint.provenance import language
     from vint.solve import solve
     lang = language(question, history, tools.lang)
-    r = solve(question, history, lang)
+    r = solve(question, history, lang) if not host.comes_first(question) else host.read(question, history, lang) or solve(question, history, lang)
     return r if r is not None else host.read(question, history, lang)  # then the user's own machine and services
 
 

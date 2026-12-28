@@ -40,12 +40,17 @@ def turned(f):
 
 def asks(question, subject):
     f = fold(question)
+    if re.search(r"\bforward\w*|\bredirig\w*|\bredirections?\b", f) and not re.search(r"\b(?:safe\w*|risk\w*|risque\w*|danger\w*|secur\w*|bad|grave|craint|ok|unsafe)\b", f):
+        return False  # "can I forward two ports to 443 on two machines?": whether it can be done, not whether it is wise
     return bool(subject.services and len(f) < 320 and re.search(ASKED, f) and not re.search(NOT_THIS, f) and turned(f))
 
 
 def _places(subject):
     """The service and its place, for each: two services of one message may not be in the same one."""
     return [(s, subject.place_of(s)) for s in subject.services if s.entry is not None][:3]
+
+
+SHARED = {"smb", "netbios"}  # critical on the internet, and made for the local network: a NAS shares its files this way
 
 
 def of(entry, place, guards, weak=False):
@@ -62,6 +67,8 @@ def of(entry, place, guards, weak=False):
         if "source" in guards:
             return "limit" if exposure == "private" else "yes"
         return {"private": "no", "restricted": "limit", "public": "yes"}[exposure]
+    if place == "lan" and entry["ID"] in SHARED and not weak:
+        return "limit"
     if place == "lan":
         return "no" if risk == "critical" and exposure == "private" and not guards & {"password", "source"} else "limit" if exposure == "private" else "yes"
     return ""

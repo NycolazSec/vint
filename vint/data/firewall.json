@@ -1,0 +1,286 @@
+{
+ "_": "What people do with a firewall beside opening and closing ports (vint/host/manage.py): the commands, by tool, with the manual they come from. {n} is the number of a rule, {i} a network interface; the question's own when it gives them.",
+ "order": {
+  "ufw": {
+   "commands": [
+    "sudo ufw status numbered",
+    "sudo ufw insert 1 deny from ADDRESS"
+   ],
+   "read": {
+    "EN": "Rules are read from the top, and the first one that matches decides. A plain `ufw allow` or `ufw deny` goes at the end: put the more precise rule first, with `insert 1`.",
+    "FR": "Les règles sont lues de haut en bas, et la première qui correspond décide. Un `ufw allow` ou `ufw deny` simple se met à la fin : place la règle la plus précise en premier, avec `insert 1`."
+   },
+   "source": "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html"
+  },
+  "iptables": {
+   "commands": [
+    "sudo iptables -L INPUT -n -v --line-numbers",
+    "sudo iptables -I INPUT 1 -s ADDRESS -j ACCEPT"
+   ],
+   "read": {
+    "EN": "A chain is read from the top, and the first rule that accepts, drops or rejects the packet decides. `-A` adds at the end, so after a DROP that already took it; `-I INPUT 1` puts the rule on top. In the list, the counters show which rule the packets stop at.",
+    "FR": "Une chaîne est lue de haut en bas, et la première règle qui accepte, jette ou refuse le paquet décide. `-A` ajoute à la fin, donc après un DROP qui l'a déjà pris ; `-I INPUT 1` met la règle en tête. Dans la liste, les compteurs montrent à quelle règle les paquets s'arrêtent."
+   },
+   "source": "https://man7.org/linux/man-pages/man8/iptables.8.html"
+  },
+  "nftables": {
+   "commands": [
+    "sudo nft -a list ruleset",
+    "sudo nft insert rule inet filter input ip saddr ADDRESS accept"
+   ],
+   "read": {
+    "EN": "A chain is read from the top, and the first `accept`, `drop` or `reject` that matches ends it. `add` puts a rule at the end, `insert` at the beginning. A drop is final; an accept is not, if another chain of the same hook comes after it. Replace `inet filter input` with the names of your own table and chain.",
+    "FR": "Une chaîne est lue de haut en bas, et le premier `accept`, `drop` ou `reject` qui correspond y met fin. `add` met une règle à la fin, `insert` au début. Un drop est définitif ; un accept ne l'est pas, si une autre chaîne du même hook passe après. Remplace `inet filter input` par les noms de ta table et de ta chaîne."
+   },
+   "source": "https://www.netfilter.org/projects/nftables/manpage.html"
+  },
+  "windows": {
+   "commands": [
+    "Get-NetFirewallRule -Direction Inbound -Enabled True -Action Block | Format-Table DisplayName, Profile"
+   ],
+   "read": {
+    "EN": "There is no order: a rule that blocks wins over a rule that allows, whichever was written first. This lists the inbound rules that block; to let a port through, change or turn off the one that stops it.",
+    "FR": "Il n'y a pas d'ordre : une règle qui bloque l'emporte sur une règle qui autorise, quelle que soit la plus ancienne. Cette commande liste les règles entrantes qui bloquent ; pour laisser passer un port, change ou désactive celle qui l'arrête."
+   },
+   "source": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/rules"
+  }
+ },
+ "v6": {
+  "ufw": {
+   "commands": [
+    "sudo ufw status numbered"
+   ],
+   "read": {
+    "EN": "Nothing was opened twice: a rule written without an address holds for IPv4 and for IPv6, and ufw shows one line for each. The `(v6)` one is the IPv6 half. Keep both, unless you do not use IPv6 (`IPV6=` in `/etc/default/ufw`).",
+    "FR": "Rien n'est ouvert deux fois : une règle écrite sans adresse vaut pour l'IPv4 et pour l'IPv6, et ufw montre une ligne pour chacune. Celle marquée `(v6)` est la moitié IPv6. Garde les deux, sauf si tu n'utilises pas l'IPv6 (`IPV6=` dans `/etc/default/ufw`)."
+   },
+   "source": "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html"
+  }
+ },
+ "numbers": {
+  "ufw": {
+   "commands": [
+    "sudo ufw status numbered"
+   ],
+   "read": {
+    "EN": "The number in brackets is the one `sudo ufw delete NUMBER` takes. The list needs ufw to be active.",
+    "FR": "Le numéro entre crochets est celui que prend `sudo ufw delete NUMÉRO`. La liste demande qu'ufw soit actif."
+   },
+   "source": "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html"
+  },
+  "nftables": {
+   "commands": [
+    "sudo nft -a list ruleset"
+   ],
+   "read": {
+    "EN": "`-a` prints `# handle N` at the end of each rule: `sudo nft delete rule FAMILY TABLE CHAIN handle N` takes that number.",
+    "FR": "`-a` écrit `# handle N` au bout de chaque règle : `sudo nft delete rule FAMILLE TABLE CHAÎNE handle N` prend ce numéro."
+   },
+   "source": "https://www.netfilter.org/projects/nftables/manpage.html"
+  },
+  "iptables": {
+   "commands": [
+    "sudo iptables -L -n -v --line-numbers"
+   ],
+   "read": {
+    "EN": "The first column is the rule's place in its chain, the one `sudo iptables -D CHAIN NUMBER` takes. `-n` prints addresses and ports as numbers, without waiting for DNS.",
+    "FR": "La première colonne est la place de la règle dans sa chaîne, celle que prend `sudo iptables -D CHAÎNE NUMÉRO`. `-n` écrit adresses et ports en chiffres, sans attendre le DNS."
+   },
+   "source": "https://man7.org/linux/man-pages/man8/iptables.8.html"
+  }
+ },
+ "delete": {
+  "ufw": {
+   "commands": [
+    "sudo ufw status numbered",
+    "sudo ufw delete {n}"
+   ],
+   "read": {
+    "EN": "The numbers move up after each deletion: list the rules again before the next one.",
+    "FR": "Les numéros se décalent après chaque suppression : affiche de nouveau la liste avant la suivante."
+   },
+   "source": "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html"
+  },
+  "firewalld": {
+   "commands": [
+    "sudo firewall-cmd --list-all",
+    "sudo firewall-cmd --permanent --remove-port=PORT/tcp",
+    "sudo firewall-cmd --reload"
+   ],
+   "read": {
+    "EN": "firewalld has no numbers: a rule goes away by its content (`--remove-port`, `--remove-service`, `--remove-rich-rule`).",
+    "FR": "firewalld n'a pas de numéros : une règle s'enlève par son contenu (`--remove-port`, `--remove-service`, `--remove-rich-rule`)."
+   },
+   "source": "https://firewalld.org/documentation/man-pages/firewall-cmd.html"
+  },
+  "nftables": {
+   "commands": [
+    "sudo nft -a list ruleset",
+    "sudo nft delete rule FAMILY TABLE CHAIN handle {n}"
+   ],
+   "read": {
+    "EN": "`-a` prints the handle at the end of each rule: `inet filter input handle 7`, for instance, is what the second command needs.",
+    "FR": "`-a` affiche l'identifiant (handle) au bout de chaque règle : la deuxième commande a besoin, par exemple, de `inet filter input handle 7`."
+   },
+   "source": "https://www.netfilter.org/projects/nftables/manpage.html"
+  },
+  "iptables": {
+   "commands": [
+    "sudo iptables -L {c} -n -v --line-numbers",
+    "sudo iptables -D {c} {n}"
+   ],
+   "read": {
+    "EN": "The numbers move up after each deletion: list the rules again before the next one.",
+    "FR": "Les numéros se décalent après chaque suppression : affiche de nouveau la liste avant la suivante."
+   },
+   "source": "https://man7.org/linux/man-pages/man8/iptables.8.html"
+  },
+  "windows": {
+   "commands": [
+    "Get-NetFirewallRule -Direction Inbound -Enabled True | Format-Table Name, DisplayName, Action",
+    "Remove-NetFirewallRule -Name \"RULE_NAME\""
+   ],
+   "read": {
+    "EN": "`Disable-NetFirewallRule` turns a rule off without losing it.",
+    "FR": "`Disable-NetFirewallRule` désactive une règle sans la perdre."
+   },
+   "source": "https://learn.microsoft.com/en-us/powershell/module/netsecurity/remove-netfirewallrule"
+  }
+ },
+ "keep": {
+  "ufw": {
+   "commands": [
+    "sudo ufw status verbose",
+    "sudo systemctl is-enabled ufw"
+   ],
+   "read": {
+    "EN": "ufw keeps its rules by itself. `sudo ufw enable` also starts it at boot: if the status is \"inactive\" after a reboot, that is what is missing.",
+    "FR": "ufw garde ses règles tout seul. `sudo ufw enable` le lance aussi au démarrage : si l'état est « inactive » après un redémarrage, c'est ce qui manque."
+   },
+   "source": "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html"
+  },
+  "firewalld": {
+   "commands": [
+    "sudo firewall-cmd --runtime-to-permanent"
+   ],
+   "read": {
+    "EN": "Without `--permanent`, a change lasts until the next reload or reboot. This command keeps the rules in place now. To write a new one for good: add `--permanent`, then `sudo firewall-cmd --reload`.",
+    "FR": "Sans `--permanent`, un changement tient jusqu'au prochain rechargement ou redémarrage. Cette commande garde les règles en place en ce moment. Pour en écrire une durable : ajoute `--permanent`, puis `sudo firewall-cmd --reload`."
+   },
+   "source": "https://firewalld.org/documentation/configuration/runtime-versus-permanent.html"
+  },
+  "nftables": {
+   "commands": [
+    "sudo nft list ruleset > rules.new && sed -i '1i flush ruleset' rules.new",
+    "test -s rules.new && sudo nft -c -f rules.new && sudo cp --backup=numbered rules.new /etc/nftables.conf",
+    "sudo systemctl enable nftables"
+   ],
+   "read": {
+    "EN": "On Debian and Ubuntu, the `nftables` service loads `/etc/nftables.conf` at boot. The second command replaces that file only if the rules were read and are valid, and keeps the old one beside it. If Docker or fail2ban also write rules, take theirs out of `rules.new` first: they add them back themselves.",
+    "FR": "Sur Debian et Ubuntu, le service `nftables` charge `/etc/nftables.conf` au démarrage. La deuxième commande ne remplace ce fichier que si les règles ont été lues et sont valides, et garde l'ancien à côté. Si Docker ou fail2ban écrivent aussi des règles, retire d'abord les leurs de `rules.new` : ils les remettent eux-mêmes."
+   },
+   "source": "https://www.netfilter.org/projects/nftables/manpage.html"
+  },
+  "iptables": {
+   "commands": [
+    "sudo apt install iptables-persistent",
+    "sudo netfilter-persistent save"
+   ],
+   "read": {
+    "EN": "On Debian and Ubuntu: the rules go to `/etc/iptables/rules.v4` and `rules.v6`, and come back at boot. Run the second command again after each change. ufw and iptables-persistent do not go together: keep one.",
+    "FR": "Sur Debian et Ubuntu : les règles vont dans `/etc/iptables/rules.v4` et `rules.v6`, et reviennent au démarrage. Relance la deuxième commande après chaque changement. ufw et iptables-persistent ne vont pas ensemble : garde l'un des deux."
+   },
+   "source": "https://manpages.debian.org/bookworm/netfilter-persistent/netfilter-persistent.8.en.html"
+  },
+  "windows": {
+   "commands": [
+    "Get-NetFirewallRule -PolicyStore PersistentStore -Direction Inbound -Enabled True | Format-Table DisplayName, Action"
+   ],
+   "read": {
+    "EN": "Windows keeps its rules by itself: those of this list are still there after a restart.",
+    "FR": "Windows garde ses règles tout seul : celles de cette liste sont encore là après un redémarrage."
+   },
+   "source": "https://learn.microsoft.com/en-us/powershell/module/netsecurity/get-netfirewallrule"
+  }
+ },
+ "count": {
+  "nftables": {
+   "commands": [
+    "sudo nft list ruleset"
+   ],
+   "read": {
+    "EN": "Only a rule that holds the word `counter` counts, and shows `counter packets … bytes …`. It goes before the verdict and changes nothing to it: `tcp dport 22 counter accept` in place of `tcp dport 22 accept`.",
+    "FR": "Seule une règle qui contient le mot `counter` compte, et affiche `counter packets … bytes …`. Il se met avant le verdict et n'y change rien : `tcp dport 22 counter accept` à la place de `tcp dport 22 accept`."
+   },
+   "source": "https://www.netfilter.org/projects/nftables/manpage.html"
+  },
+  "iptables": {
+   "commands": [
+    "sudo iptables -L -n -v --line-numbers"
+   ],
+   "read": {
+    "EN": "After the rule's number, `pkts` and `bytes` say what each rule matched. `sudo iptables -Z CHAIN` would put the counters of a chain back to zero.",
+    "FR": "Après le numéro de la règle, `pkts` et `bytes` disent ce que chaque règle a pris. `sudo iptables -Z CHAÎNE` remettrait à zéro les compteurs d'une chaîne."
+   },
+   "source": "https://man7.org/linux/man-pages/man8/iptables.8.html"
+  },
+  "ufw": {
+   "commands": [
+    "sudo ufw show raw"
+   ],
+   "read": {
+    "EN": "ufw has no counters of its own: this prints those of the iptables rules it writes.",
+    "FR": "ufw n'a pas de compteurs à lui : ceci affiche ceux des règles iptables qu'il écrit."
+   },
+   "source": "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html"
+  }
+ },
+ "zone": {
+  "firewalld": {
+   "commands": [
+    "sudo firewall-cmd --get-active-zones",
+    "sudo firewall-cmd --get-zone-of-interface={i}"
+   ],
+   "read": {
+    "EN": "The first command gives every zone in use with its interfaces. `no zone` for an interface: the default zone applies (`--get-default-zone`).",
+    "FR": "La première commande donne chaque zone utilisée avec ses interfaces. `no zone` pour une interface : la zone par défaut s'applique (`--get-default-zone`)."
+   },
+   "source": "https://firewalld.org/documentation/man-pages/firewall-cmd.html"
+  }
+ },
+ "log": {
+  "ufw": {
+   "commands": [
+    "sudo ufw logging on",
+    "sudo journalctl -k --grep 'UFW BLOCK' --since '1 hour ago'"
+   ],
+   "read": {
+    "EN": "One line for each packet refused: `SRC=` is where it came from, `DPT=` the port it wanted.",
+    "FR": "Une ligne par paquet refusé : `SRC=` dit d'où il vient, `DPT=` le port qu'il visait."
+   },
+   "source": "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html"
+  },
+  "firewalld": {
+   "commands": [
+    "sudo firewall-cmd --set-log-denied=all",
+    "sudo journalctl -k --since '1 hour ago' | grep -i REJECT"
+   ],
+   "read": {
+    "EN": "`--set-log-denied=off` stops it: a machine on the internet is refused things all day long.",
+    "FR": "`--set-log-denied=off` l'arrête : une machine sur Internet refuse des paquets toute la journée."
+   },
+   "source": "https://firewalld.org/documentation/man-pages/firewall-cmd.html"
+  },
+  "windows": {
+   "commands": [
+    "Set-NetFirewallProfile -Profile Domain,Private,Public -LogBlocked True",
+    "Get-Content $env:windir\\System32\\LogFiles\\Firewall\\pfirewall.log -Tail 40"
+   ],
+   "read": {
+    "EN": "Windows does not log refused connections until it is told to: the first command starts it, and nothing from before is in the file. Each `DROP` line gives the addresses and the ports, not the name of the rule.",
+    "FR": "Windows ne note pas les connexions refusées tant qu'on ne le lui demande pas : la première commande le met en route, et rien de ce qui précède n'est dans le fichier. Chaque ligne `DROP` donne les adresses et les ports, pas le nom de la règle."
+   },
+   "source": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/configure-logging"
+  }
+ }
+}

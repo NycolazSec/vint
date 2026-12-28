@@ -1,0 +1,28 @@
+{
+  "id": "cgnat",
+  "says": [
+    "cgnat",
+    "cgn",
+    "carrier-grade nat",
+    "carrier grade nat",
+    "large scale nat",
+    "nat operateur"
+  ],
+  "name": {
+    "EN": "CGNAT (carrier-grade NAT)",
+    "FR": "CGNAT (NAT chez l'opérateur)"
+  },
+  "what": {
+    "EN": "The provider does NAT too, so that many customers share its public addresses. A port forwarded on your own router is then not enough: what comes from the internet stops at the provider first.",
+    "FR": "Le fournisseur fait lui aussi du NAT, pour que de nombreux clients partagent ses adresses publiques. Une redirection de port sur ta box ne suffit alors pas : ce qui vient d'Internet s'arrête d'abord chez le fournisseur."
+  },
+  "example": {
+    "EN": "The internet side of the router shows `100.64.1.20`: `100.64.0.0/10` is the block set aside for this use.",
+    "FR": "Le côté Internet de la box montre `100.64.1.20` : `100.64.0.0/10` est le bloc réservé à cet usage."
+  },
+  "confused": {
+    "EN": "The NAT of your own router, which you control. There, with a public address and firewalls that agree, a port forward is enough.",
+    "FR": "Le NAT de ta propre box, que tu contrôles. Là, avec une adresse publique et des pare-feu d'accord, une redirection de port suffit."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc6598"
+}

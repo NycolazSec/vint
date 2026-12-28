@@ -38,14 +38,18 @@ WEAK = (r"\b(?:sans|aucune?|pas de|no|without|with no|without any) (?:\w+ )?(?:m
         r"|\b(?:mots? de passe|mdp|passwords?|identifiants?|login|credentials)\b[^.?!,;]{0,25}\b(?:partage\w*|shared|faibles?|weak|par defaut|default|habituels?|usual|reutilis\w+|reused|connu\w*)\b"
         r"|\b(?:default|shared|weak|usual|reused|old|vieux|vieil|ancien) (?:\w+ )?(?:mots? de passe|mdp|passwords?|credentials|login)\b|\blets? (?:anyone|everyone|anybody)\b|\blaisse (?:n'importe qui|tout le monde)\b")
 # words of the dictionary's names that name something else in a sentence
-NOT_NAMES = {"web", "server", "serveur", "api", "game", "source", "mail", "http server", "secure", "files", "remote", "consul", "vault", "nomad", "rust", "spegel", "agent", "proxy", "socks", "monitoring", "service", "database", "base de donnees",
+NOT_NAMES = {"turn", "web", "server", "serveur", "api", "game", "source", "mail", "http server", "secure", "files", "remote", "consul", "vault", "nomad", "rust", "spegel", "agent", "proxy", "socks", "monitoring", "service", "database", "base de donnees",
              "tcp", "udp", "tls", "ssl", "domain", "www", "submission", "submissions", "ordonnanceur", "oracle",
              "windows", "tunnel", "vpn", "ai", "ia", "node", "queue", "cluster", "printer", "imprimante", "camera", "routeur", "router", "smart home", "caddy", "courier"}
-KNOWN_AS = {"docker": "docker-api", "postgres": "postgresql", "mongo": "mongodb", "mosquitto": "mqtt", "samba": "smb", "bureau a distance": "rdp", "remote desktop": "rdp", "sql server": "mssql", "k8s": "kube-apiserver", "kubernetes": "kube-apiserver",
+KNOWN_AS = {"turn server": "stun-turn", "serveur turn": "stun-turn", "docker": "docker-api", "postgres": "postgresql", "mongo": "mongodb", "mosquitto": "mqtt", "samba": "smb", "bureau a distance": "rdp", "remote desktop": "rdp", "sql server": "mssql", "k8s": "kube-apiserver", "kubernetes": "kube-apiserver",
             "elastic": "elasticsearch", "apache2": "apache", "httpd": "apache", "sshd": "ssh", "wireguard": "wireguard", "openvpn": "openvpn", "maria db": "mariadb", "open webui": "open-webui", "home page": "http"}
 PORT = re.compile(r"\b(?:ports?|port n[o°]?)\s*(?:tcp|udp)?\s*(?:n[o°]\s*)?(\d{1,5})\b|(?<![\d.:/])(\d{1,5})\s*/\s*(tcp|udp)\b|(?:(?<=[a-z\]])|(?<=\.\d)|(?<=\.\d\d)|(?<=\.\d\d\d)):(\d{2,5})\b"
-                  r"|\b(?:le|du|au|mon|son|the|my)\s+(\d{2,5})\b(?!\s*(?:%|euros?|h\b|heures?|hours?|jours?|days?|ans?|years?|go\b|gb\b|mo\b|mb\b|ko\b|kb\b|ghz|mhz|g\b|metres?|m\b|personnes|people|machines|clients|postes|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\b)")
+                  r"|\b(?:le|du|au|mon|son|the|my)\s+(\d{2,5})\b(?!\s*(?:%|megas?\b|m[eé]gas?|gigas?\b|mbps|mb/s|mbit\w*|mbits?/s|gbps|gbit\w*|kbps|ms\b|euros?|h\b|heures?|hours?|jours?|days?|ans?|years?|go\b|gb\b|mo\b|mb\b|ko\b|kb\b|ghz|mhz|g\b|metres?|m\b|personnes|people|machines|clients|postes|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\b)")
 
+
+# "udp 5353", "is it bad to have 5432 open"
+COUNTED = frozenset("file fichier socket tab onglet connexion connection session machine account compte minute hour heure jour day euro".split())  # "opening 3000 connections" is no port
+PORT_TOO = re.compile(r"()\b(?:opening|exposing|closing|forwarding|leaving|exposer|ouvrir|fermer|rediriger|laisser) (?:up )?(\d{3,5})\b(?![\d.:/])(?! ?%)|\b(tcp|udp)\s+(\d{1,5})\b(?![\d.:/])|(?<![\d.:/-])()(\d{3,5})\s+(?:(?:est|is|was|left)\s+)?(?:open|ouverte?)\b(?!\s+source)")
 
 # "debian 12", "windows 11", "ubuntu 24.04 lts": a system, never a port
 VERSIONED = re.compile(r"\b(debian|ubuntu|windows(?: server)?|win|centos(?: stream)?|rhel|red ?hat|fedora|alma(?:linux)?|rocky(?: linux)?|mac ?os|proxmox(?: ve)?|raspbian|mint|opensuse|alpine|python|php|java)( ?\d+(?:\.\d+)*(?: lts)?)(?![\d/])")
@@ -184,6 +188,12 @@ def ports(f):
         p = next((int(g) for g in (m.group(1), m.group(2), m.group(4), m.group(5)) if g), 0)
         if 0 < p < 65536 and p not in [x[0] for x in out]:
             out.append((p, m.group(3) or "", m.start()))
+    for m in PORT_TOO.finditer(f):
+        if (w := re.match(r" ?([a-z]+)", f[m.end():])) and w.group(1).rstrip("s") in COUNTED:
+            continue
+        p = int(m.group(2) or m.group(4) or m.group(6))
+        if 0 < p < 65536 and p not in [x[0] for x in out]:
+            out.append((p, m.group(3) or "", m.start()))
     for m in re.finditer(r"\bports?\s+(\d{1,5}(?:\s*(?:,|et|and|&|ou|or)\s*\d{1,5})+)", f):  # "les ports 80, 443 et 22"
         for n in re.finditer(r"\d{1,5}", m.group(1)):
             p = int(n.group())
@@ -192,11 +202,15 @@ def ports(f):
     return sorted(out, key=lambda x: x[2])
 
 
+# "postgres on 5433", "ssh is on port 4822": what comes right after a name is that service's own port
+OWN_PORT = re.compile(r"(?: (?:server|service|daemon|serveur))?(?: (?:is|est|runs?|running|tourne|listens?|listening|ecoute))* (?:on|sur) (?:port |le port |le )?(\d{2,5})\b(?![.:/\d-])(?! ?(?:%|mbps|gbps|mb|gb|go|mo|ms|minutes?|hours?|heures?|jours?|days?|machines?|pcs?|serveurs?|servers?|vms?)\b)")
+
+
 def services(text):
     """The services and ports a message names, in its order. A name and a port side by side are one service
     ("grafana sur le port 3000"); a tunnel or a VPN named as the way in is none."""
     f = fold(text)
-    found, taken = [], []
+    found, taken, own = [], [], {}
     for name, sid, rx in _patterns():
         for m in rx.finditer(f) if name in f else ():
             if any(a < m.end() and m.start() < b for a, b in taken):
@@ -210,9 +224,12 @@ def services(text):
             if e and sid not in [s.id for s in found]:
                 port, proto = _usual(e)
                 found.append(Service(sid, port, proto, e, pos=m.start()))
+                if (x := OWN_PORT.match(f, m.end())) and 0 < int(x.group(1)) < 65536:
+                    own[int(x.group(1))] = (found[-1], x.start(1))
     said = ports(f)
+    said += [(p, "", at) for p, (_, at) in own.items() if p not in [x[0] for x in said]]
     for p, proto, pos in said:
-        owner = next((s for s in found if s.entry and p in (s.entry["Ports"] or []) + (s.entry["UDP"] or [])), None)
+        owner = own[p][0] if p in own else next((s for s in found if s.entry and p in (s.entry["Ports"] or []) + (s.entry["UDP"] or [])), None)
         if owner is None and len(found) == 1 and len(said) == 1:
             a, b = sorted((found[0].pos, pos))
             owner = None if re.search(r",|;|\b(?:et|and|ou|or|puis|then|mais|but)\b", f[a:b]) else found[0]  # "ssh sur le port 2222", not "grafana et le port 25565"

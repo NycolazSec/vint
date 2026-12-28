@@ -1,0 +1,28 @@
+{
+  "id": "vlan",
+  "says": [
+    "vlan",
+    "vlans",
+    "virtual lan",
+    "reseau virtuel",
+    "reseaux virtuels",
+    "802.1q"
+  ],
+  "name": {
+    "EN": "VLAN (virtual LAN)",
+    "FR": "VLAN (réseau local virtuel)"
+  },
+  "what": {
+    "EN": "A local network drawn in software: one switch can carry several that do not see each other, and one can span several switches. On a link that carries more than one, a tag in each frame says which one it belongs to.",
+    "FR": "Un réseau local tracé par logiciel : un même commutateur (switch) peut en porter plusieurs qui ne se voient pas, et un VLAN peut s'étendre sur plusieurs commutateurs. Sur un lien qui en transporte plusieurs, une étiquette dans la trame dit auquel elle appartient."
+  },
+  "example": {
+    "EN": "VLAN 10 for the office and VLAN 20 for the cameras: they need a router, with its rules, to talk to each other.",
+    "FR": "VLAN 10 pour le bureau, VLAN 20 pour les caméras : il leur faut un routeur, avec ses règles, pour se parler."
+  },
+  "confused": {
+    "EN": "A subnet, which is a range of addresses. One is usually given to each VLAN, but they are two different things.",
+    "FR": "Un sous-réseau, qui est une plage d'adresses. On en donne en général un à chaque VLAN, mais ce sont deux choses différentes."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc5517"
+}

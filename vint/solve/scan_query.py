@@ -61,7 +61,7 @@ QUALITY_WORDS = (r"risqu\w*|danger\w*|grave\w*|vuln\w*|critique\w*|critical|expo
                  r"menac\w*|attaqu\w*|pirat\w*|faille\w*")
 QUALITY = re.compile(rf"\b(?:{QUALITY_WORDS})")
 MARKERS = re.compile(
-    r"\b(?:le|la|les|the) (?:plus|moins|most|least|fewest)\b|\b(?:maximum|minimum|max|min)\b|\bmoyen\w*|\baverage|\bmean\b|\bsomme\b|\bsum\b|"
+    r"\b(?:le|la|les|the) (?:plus|moins|most|least|fewest)\b|\b(?:maximum|minimum|max|min)\b|\bmoyen\w*|\baverage|\b(?:the|a|weighted|arithmetic) mean\b|\bmean (?:of|number|value|per|ports?|count|score)\b|\bsomme\b|\bsum\b|"
     r"pourcentage|pour ?cent|%|\bproportion|\bpart des\b|\bquelle part\b|\bratio\b|\bfraction\b|\bpercent\w*|\bshare of\b|"
     r"\bclasse\w*|\bclassement|\btrie[rz]?\b|\btries\b|\bordonne\w*|\brank\w*|\bsort(?:ed|ing|s)?\b|\bin (?:\w+ )?order\b|\btop\s*\d+|\bordre (?:croissant|decroissant)|"
     r"\bcommuns?\b|\ben commun\b|\bin common\b|\bpartag\w*|\bshared\b|\ba la fois\b|\bsimultanement\b|\ben meme temps\b|\bboth\b|\btous les deux\b|"
@@ -615,7 +615,7 @@ def _read(text, scan, lang, plain=False):
 
     # a statistic: median, variance, standard deviation, quartiles, percentiles, mode, weighted mean, range
     from vint.solve import scan_stats
-    if scan_stats.asks_stat(f) or (re.search(r"\bmoyen\w*|\baverage\b|\bmean\b", f) and re.search(
+    if scan_stats.asks_stat(f) or (re.search(r"\bmoyen\w*|\baverage\b|\b(?:the|a|weighted|arithmetic) mean\b|\bmean (?:of|number|value|per|ports?|count|score)\b", f) and re.search(
             r"\bnumeros?\b|\bport numbers?\b|\bpar (?:numero de )?(?:services?|ports?)\b|\bper (?:service|port)\b|\bpour chaque (?:service|port)\b|\bchaque (?:service|port)\b", f)
             and not re.search(r"\bports? par\b|\bports? per\b", f)):
         by, measure = scan_stats.distribution(f, unit, named, HOST_NOUN)
@@ -727,7 +727,7 @@ def _read(text, scan, lang, plain=False):
         return Query("best", by, where=where, by=by, measure=measure, order="asc" if least else "desc", hosts=named, text=text, notes=notes)
 
     # an average, a sum
-    if re.search(r"\bmoyen\w*|\baverage|(?<!it )(?<!this )(?<!that )(?<!they )\bmean\b", f):
+    if re.search(r"\bmoyen\w*|\baverage|\b(?:the|a|weighted|arithmetic) mean\b|\bmean (?:of|number|value|per|ports?|count|score)\b", f):
         by = "host" if re.search(rf"\b(?:par|per|by|for each|pour chaque|chaque|each)\s+(?:la |le |l')?{HOST_NOUN}\b|{HOST_NOUN}", f) or unit == "host" or len(named) >= 2 else None
         if by is None:
             return Limit(_t(lang, "je ne vois pas de quoi faire la moyenne (par machine ?)", "I cannot tell what to average (per machine?)"))

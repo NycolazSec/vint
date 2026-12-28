@@ -11,7 +11,9 @@
     "est filtre",
     "est filtered",
     "port filtre",
-    "ports filtres"
+    "ports filtres",
+    "tcp filtered",
+    "udp filtered"
   ],
   "name": {
     "EN": "A port shown as \"filtered\"",

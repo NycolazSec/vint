@@ -1,0 +1,24 @@
+{
+  "id": "arp",
+  "says": [
+    "arp",
+    "address resolution protocol"
+  ],
+  "name": {
+    "EN": "ARP",
+    "FR": "ARP"
+  },
+  "what": {
+    "EN": "On a local IPv4 network, it finds the hardware (MAC) address that goes with an IP address. A machine that does not know it yet asks the whole network \"who has this address?\", and the answer is kept for a while.",
+    "FR": "Sur un réseau local IPv4, il trouve l'adresse matérielle (MAC) qui correspond à une adresse IP. Une machine qui ne la connaît pas encore demande à tout le réseau « qui a cette adresse ? », puis garde la réponse un moment."
+  },
+  "example": {
+    "EN": "`arp -a` or `ip neigh` shows the pairs your machine remembers.",
+    "FR": "`arp -a` ou `ip neigh` montre les couples que ta machine a retenus."
+  },
+  "confused": {
+    "EN": "DNS, which finds the IP address that goes with a name. IPv6 does without ARP and uses neighbour discovery.",
+    "FR": "Le DNS, qui trouve l'adresse IP d'un nom. IPv6 se passe d'ARP et utilise la découverte de voisins."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc826"
+}

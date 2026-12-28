@@ -2,6 +2,40 @@
 
 Vint's language model is not released: these are the states of the code.
 
+## 3.2.0 - 2026-12-28
+
+**It answers the first questions people ask**
+- A glossary (`vint/data/terms`, one file each): 23 notions, from NAT and VLAN
+  to AllowedIPs, each with an example, what people confuse it with and its
+  official source. `TCP vs UDP` gives both.
+- Docker: who reaches a published port, why ufw does not stop them, which
+  number of `8080:80` is the machine's, what `EXPOSE` does not do, the missing
+  `/udp`, why a container cannot find another by its name.
+- What an address lets in: `0.0.0.0:3306`, `127.0.0.1:8000`, `[::]:80`, `*:22`.
+- Managing a firewall that is already there, for ufw, firewalld, nftables,
+  iptables and Windows: which rule wins, number the rules, delete one, keep them
+  after a reboot, count, log, open a port in one firewalld zone. Each command
+  comes with its manual (`vint/data/firewall.json`).
+- Routers: a WAN address that nobody can reach (CGNAT, double NAT), a server
+  that answers from outside but not from home, the same range at both ends of
+  a VPN, a machine that answers by address but not by name.
+- What to write in `AllowedIPs`, how to type an IPv6 address in a browser,
+  whether two IPv6 addresses are the same one.
+- Turning ufw on lets SSH in first, on the port and from the address you gave.
+
+**It says less when it is beside the point**
+- A service or an address that is only named on the way to another question no
+  longer gets its card quoted as the answer.
+
+**Fixed**
+- "A mask for 60 workstations and 3 servers" counted the servers only. Every
+  device of the sentence is counted now, "a printer and a router" included.
+- "Let 10.40.2.18 get to my postgres on 5433" opened 5432 too.
+- "My home network 10.8.0.0/24" also let 192.168.1.0/24 in.
+- "Is 192.168.0.127 valid with a /25 mask?" was read as a question about the
+  mask.
+- A network's range is no longer checked as if it were a machine's address.
+
 ## 3.1.0 - 2026-12-28
 
 **It runs without a model**

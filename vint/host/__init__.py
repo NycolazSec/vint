@@ -15,8 +15,9 @@ The service of a short follow-up ("c'est risqué ?", "comment je le protège ?")
 import re
 
 from vint.family import fold
-from vint.host import ask, conf, knowable, look, subject, unread, verdict, wall
+from vint.host import ask, conf, docker, knowable, listening, look, manage, names, overlap, subject, tunnel, unread, verdict, wall, wan
 from vint.solve.base import Solution, Statement
+from vint.without import error_of
 
 MAX = 600
 SYSTEM_TITLE = {"linux": "Linux", "macos": "macOS", "windows": "Windows", "any": ("Depuis une autre machine", "From another machine"), "outside": ("Depuis une autre machine", "From another machine")}
@@ -48,6 +49,15 @@ def read(question, history=(), lang="fr"):
     return r
 
 
+def comes_first(question):
+    """Whether a reader of this package has to see the question before the calculations and the troubleshooting do: the
+    ranges of two networks, a port mapping and a listening address are written like the settings of one machine."""
+    f = fold(question.strip())
+    if not f or len(f) > 260 or "\n" in f or re.search(SETTINGS_GIVEN, f):
+        return False
+    return overlap.read(f) is not None or listening.read(f) is not None or tunnel.lines(f, True) is not None or (docker.read(f) or ("",))[0] in ("sides", "expose", "inside", "outside", "address", "udp")
+
+
 def answer(question, history=(), lang="fr"):
     q = question.strip()
     if not q or len(q) > MAX or q.count("\n") > 3:
@@ -57,7 +67,7 @@ def answer(question, history=(), lang="fr"):
         return None  # an address with its gateway or its mask: a configuration to check (vint/diag)
     alone = subject.read(q, history, inherit=False)
     subj = subject.read(q, history) if len(f.split()) <= 14 else alone
-    for reader in (_nobody, _look, _rules, _setting, _unknowable, _verdict, _protect, _told):
+    for reader in (_nobody, _proved, _look, _rules, _setting, _unknowable, _verdict, _protect, _told):
         r = reader(q, f, subj, history, fr)
         if r is not None:
             r.lang, r.reader, r.kind = lang, "host", "host"
@@ -92,6 +102,8 @@ def _rules(q, f, subj, history, fr):
         w = conf.wants(q, subj)
         if w and w[0] == "port" and conf.PAIR.search(f):
             return None  # "passer SSH du 22 au 2244, réservé à 192.0.2.5": a move, whose rule is one of the steps
+        if error_of(q, "fr" if fr else "en"):
+            return None  # "connection refused, is that the firewall?": a message to read, not a rule to write
         return _not_sure(p, fr)
     if history:  # "i use ssh on port 2222", said earlier: each service on the port the user gave it
         moved = {s.usual: s.port for s in subject.read(q, history).services if s.told}
@@ -122,6 +134,8 @@ def _rules(q, f, subj, history, fr):
     out.append((does + (f" ({wall.SHOWN[p.tool]}{'' if p.said_tool else ', le plus courant sur Debian et Ubuntu' if fr and p.tool == 'ufw' else ', the most common on Debian and Ubuntu' if p.tool == 'ufw' else ''}) :" if fr else f" ({wall.SHOWN[p.tool]}{'' if p.said_tool else ', the most common on Debian and Ubuntu' if p.tool == 'ufw' else ''}):"), "USER_INPUT"))
     out.append((_code(lines, shell), "CALCULATED", "vint/host/wall.py"))
     notes = []
+    if ask.PURPOSE.search(f) and any(r.allow and not r.source for r in p.rules):  # people who come from elsewhere
+        notes.append("Si cette machine est chez toi, la box doit aussi rediriger ce port vers elle : la règle ci-dessus n'ouvre que la machine." if fr else "If this machine is at home, the router also has to forward this port to it: the rule above only opens the machine.")
     if p.assumed_lan:
         notes.append(f"`{wall.EXAMPLE_LAN}` est un exemple : mets l'adresse de ton réseau." if fr else f"`{wall.EXAMPLE_LAN}` is an example: put your own network's address.")
     if p.untouched:
@@ -300,16 +314,38 @@ def _show(v, subj, fr):
     return out
 
 
+def _proved(q, f, subj, history, fr):
+    """What a manual says of a firewall already there, and what two facts of the message prove together: a port that Docker publishes and who asks for it, a router whose own
+    address is not public, a machine that answers by its address and not by its name."""
+    if (got := docker.lines(f, fr)) is not None:
+        return _solution("guided", got, method="docker's documentation")
+    if (got := manage.card_in_zone(f, fr) or manage.order(f, fr) or manage.in_zone(f, subj.services if not subj.earlier else [], fr)) is not None:
+        return _solution("guided", got, method="firewall manual")
+    if (got := manage.lines(f, bool(subj.services and not subj.earlier and any(s.said_port for s in subj.services)), fr)) is not None:
+        return _solution("guided", got, method="firewall manual")
+    if (got := listening.lines(f, fr)) is not None:
+        return _solution("guided", got, method="listening address")
+    if (got := tunnel.lines(f, fr)) is not None:
+        return _solution("guided", got, method="wg's manual")
+    if (got := overlap.lines(f, fr)) is not None:
+        return _solution("guided", got, method="one range at both ends")
+    if (got := names.lines(f, fr)) is not None:
+        return _solution("guided", got, method="address against name")
+    if (got := wan.lines(f, fr)) is not None:
+        return _solution("guided", got, method="NAT loopback") if wan.hairpin(f) else _solution("", got, method="class of the address", checked="ranges of RFC 1918 and RFC 6598")
+    return None
+
+
 def _look(q, f, subj, history, fr):
     v = look.find(q, subj)
-    if v is None:
-        return None
+    if v is None or v.key in ("rules", "devices", "connected", "ports", "path") and (re.search(r"\b(?:why|pourquoi)\b", f) or error_of(q, "fr" if fr else "en")):
+        return None  # a reason, or a message that says what failed: neither is seen by listing rules or machines
     told = _already_told(f, v, subj, history, fr)
     if told is not None:
         return told
     k = knowable.kind(q)
     asked_how = re.search(r"\b(?:comment|how|commande|command)\b", f)
-    lead = [(knowable.say(k or "state", fr), "UNKNOWN")] if k or not asked_how and v.key not in ("path", "resolve", "rules", "wifi_key") else []
+    lead = [(knowable.say(k or "state", fr), "UNKNOWN")] if k or not asked_how and v.key not in ("path", "resolve", "rules", "wifi_key", "flush") else []
     s = subj.one
     if v.key == "listener" and s is not None and s.entry is not None and s.port in (s.entry["Ports"] or []) + (s.entry["UDP"] or []):  # what it is on most machines, before how to see this one
         name, what = s.name("fr" if fr else "en"), s.entry["What"]["FR" if fr else "EN"]

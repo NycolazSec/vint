@@ -140,7 +140,11 @@ def respond(brain, tools, history, question, profile, level, problem, max_time=N
     if problem.knowledge:  # another question, not about these ports: the usual way, with the open services' names only
         ask = f"{problem.knowledge} {problem.context}".strip() if getattr(problem, "context", "") else problem.knowledge
         extra = reasoning._respond(brain, tools, [], ask, profile, level, max_time, hard_deadline, mode, research, *callbacks)
-        segs = [s for s in extra.segs if "text" in s] + segs
+        said = [s for s in extra.segs if "text" in s]
+        if alone and extra.status == "no_answer":  # one line, not a page on what Vint can do: the data is read below
+            from vint.without import NEEDS_MODEL
+            said = [{"text": NEEDS_MODEL["fr" if lang == "fr" else "en"] + (" Voici ce que disent les données :" if lang == "fr" else " Here is what the data says:")}]
+        segs = said + segs
     tools.lang = lang
     tries = [t for d in done for t in d.pop("_tries")]
     res = reasoning.Result(segs, "calculated", profile.id, level, tries, 0, 0, time.time() - t0,

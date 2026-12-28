@@ -34,7 +34,7 @@ VERSIONED = {"nginx": "nginx -v", "apache": "apachectl -v", "ssh": "ssh -V", "op
 
 
 def _listener(f, s, h, q):
-    if not re.search(r"\b(?:quel(?:le)?|qui|which|what|who)\b[^.?!]{0,40}\b(?:programme|process\w*|logiciel|application|appli|service|truc|chose|program|software|app)?\b[^.?!]{0,40}\b(?:ecoute|utilise|occupe|tourne|prend|bloque|se cache|listen\w*|us(?:es|ing)|runs?|running|hold\w*|tak\w+|bound|behind|derriere)\b", f):
+    if not re.search(r"\b(?:process|program|programme|processus|app|application|pid)\b[^.?!]{0,20}\b(?:owns?|holds?|has|is on|is using|uses|behind|tient|detient|occupe|utilise|derriere)\b[^.?!]{0,20}\bport\b|\b(?:quel(?:le)?|qui|which|what|who)\b[^.?!]{0,40}\b(?:programme|process\w*|logiciel|application|appli|service|truc|chose|program|software|app)?\b[^.?!]{0,40}\b(?:ecoute|utilise|occupe|tourne|prend|bloque|se cache|listen\w*|us(?:es|ing)|runs?|running|hold\w*|tak\w+|bound|behind|derriere)\b", f):
         return None
     if s is None or not s.said_port or re.search(r"\b(?:habituel\w*|generalement|normalement|par defaut|d'habitude|usual\w*|typical\w*|normally|by default|standard)\b", f):
         return None  # "quel service écoute habituellement sur le port 22 ?": a fact, not this machine
@@ -94,21 +94,32 @@ def _devices(f, s, h, q):
         return None
     if re.search(r"\b(?:pourquoi|why|bloquer|block|empecher|prevent|changer|change|configurer|configure|fixer|statique|static)\b", f):
         return None
+    if re.search(r"\b(?:can|could|peut|pourrai\w*|est-ce que) (?:quelqu'un|someone|anyone|somebody|anybody|qui que ce soit)\b", f) and re.search(r"\b(?:see|reach|access|open|voir|acceder|atteindre|joindre)\b", f):
+        return None  # "can anyone on my network see the site?": what they can reach, not who they are
     return View("devices", ("Les appareils présents sur ton réseau, avec leur adresse", "The devices on your network, with their address"),
                 {"linux": ["ip neigh"], "macos": ["arp -a"], "windows": ["arp -a"], "any": ["tcpcat 192.168.1.0/24 --top-ports 20"]},
                 ("La page de la box, rubrique « appareils connectés », est la plus complète : elle garde aussi les noms. Remplace `192.168.1.0/24` par ton réseau.", "The router's page, under \"connected devices\", is the most complete: it keeps the names too. Replace `192.168.1.0/24` with your network."))
 
 
 def _address(f, s, h, q):
+    if re.search(r"\b(?:which|what|quels?)\b[^.?!]{0,15}\bdns(?: servers?)?\b[^.?!]{0,40}\b(?:ask\w*|us(?:e|es|ing)|query\w*|interroge\w*|utilise\w*)\b", f) and re.search(r"\b(?:my|mon|ma|i|je|j'|this|ce|cette)\b", f):
+        return View("dns", ("Le serveur DNS que ta machine utilise", "The DNS server your machine uses"), {"linux": ["resolvectl status"], "macos": ["scutil --dns | grep nameserver"], "windows": ["Get-DnsClientServerAddress"]})
     if re.search(r"\b(?:quelle est|c'est quoi|connaitre|trouver|voir|savoir|what(?:'s| is)|find|see|know|check)\b[^.?!]{0,20}\b(?:mon|ma|my)\b[^.?!]{0,12}\b(?:(?:adresse )?ip|address)\b", f):
         public = re.search(r"\bpubli\w+\b", f)
         return View("address", ("Ton adresse publique, vue d'Internet" if public else "L'adresse de ta machine sur ton réseau", "Your public address, as the Internet sees it" if public else "Your machine's address on your network"),
                     {"any": ["dig +short myip.opendns.com @resolver1.opendns.com"]} if public else {"linux": ["ip -brief address"], "macos": ["ipconfig getifaddr en0"], "windows": ["ipconfig"]})
     if re.search(r"\b(?:quel(?:le)?|connaitre|trouver|voir|savoir|what|find|which|see)\b[^.?!]{0,30}\b(?:passerelle|gateway|adresse de (?:ma |la )?box|router'?s? (?:ip|address))\b", f) and re.search(r"\b(?:ma|mon|my|la box)\b", f):
         return View("gateway", ("L'adresse de ta box (la passerelle)", "The address of your router (the gateway)"), {"linux": ["ip route show default"], "macos": ["route -n get default"], "windows": ["Get-NetRoute -DestinationPrefix 0.0.0.0/0"]})
-    if re.search(r"\b(?:quels?|connaitre|voir|savoir|which|what|see|find)\b[^.?!]{0,20}\b(?:serveurs? )?dns\b[^.?!]{0,20}\b(?:j'utilise|utilise mon|mon pc|ma machine|i use|am i using|my (?:pc|computer|machine))\b", f):
+    if re.search(r"\b(?:quels?|connaitre|voir|savoir|which|what|see|find)\b[^.?!]{0,20}\b(?:serveurs? )?dns\b[^.?!]{0,20}\b(?:j'utilise|utilise mon|mon pc|ma machine|i use|am i using|my (?:pc|computer|machine)|(?:is|does) my [^.?!]{0,20}(?:ask\w*|us(?:e|ing)|query\w*))\b", f):
         return View("dns", ("Le serveur DNS que ta machine utilise", "The DNS server your machine uses"), {"linux": ["resolvectl status"], "macos": ["scutil --dns | grep nameserver"], "windows": ["Get-DnsClientServerAddress"]})
     return None
+
+
+def _flush(f, s, h, q):
+    if not re.search(r"\b(?:flush\w*|clear\w*|empty\w*|purge\w*|reset\w*|vid(?:e|er|ez)|effac\w+|renouvel\w+)\b[^.?!]{0,25}\b(?:dns|resolver)\b", f) or re.search(r"\b(?:pourquoi|why|what is|c'est quoi)\b", f):
+        return None
+    return View("flush", ("Vider le cache DNS de la machine", "Clear the machine's DNS cache"), {"linux": ["sudo resolvectl flush-caches"], "macos": ["sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder"], "windows": ["Clear-DnsClientCache"]},
+                ("Sous Linux, la commande vaut pour systemd-resolved. Le navigateur a son propre cache, et la box aussi : redémarre-les si l'ancienne adresse revient.", "On Linux, the command is for systemd-resolved. The browser has a cache of its own, and so does the router: restart them if the old address comes back."))
 
 
 def _certificate(f, s, h, q):
@@ -163,7 +174,7 @@ def _resolve(f, s, h, q):
     return View("resolve", (f"Ce que le DNS répond pour {h}", f"What the DNS answers for {h}"), {"linux": [f"dig +short {h}{' ' + kind.upper() if kind else ''}"], "macos": [f"dig +short {h}{' ' + kind.upper() if kind else ''}"], "windows": [f"Resolve-DnsName {h}{' -Type ' + kind.upper() if kind else ''}"]})
 
 
-VIEWS = [_wifi_key, _listener, _certificate, _version, _reachable, _open_ports, _connected, _devices, _address, _rules, _path, _resolve, _attempts]
+VIEWS = [_wifi_key, _flush, _listener, _certificate, _version, _reachable, _open_ports, _connected, _devices, _address, _rules, _path, _resolve, _attempts]
 
 
 def find(question, subject):
@@ -171,7 +182,10 @@ def find(question, subject):
     f = fold(question)
     if len(f) > 240 or re.search(r"\b(?:mieux|better|vaut|choisir|choose|compar\w+|conseill\w*|recommand\w*|recommend\w*)\b", f):
         return None  # an opinion or a choice, not something to go and look at
+    serves = re.search(r"\bwhat(?:'s| is|s)\b[^?.!]{0,25}\bfor\b|\b(?:a quoi (?:ca |il |elle )?sert|(?:ca )?sert a quoi)\b", f)
     for v in VIEWS:
+        if serves and v in (_reachable, _listener):
+            continue  # "631/tcp open ipp, what's ipp for?": what it is, not whether it answers
         r = v(f, subject.one, host_in(question), question)
         if r is not None:
             return r
