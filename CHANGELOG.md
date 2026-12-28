@@ -11,7 +11,7 @@ Vint's language model is not released: these are the states of the code.
 - A range without some others: `AllowedIPs for everything except 192.168.1.0/24`,
   `exclude 10.1.0.0/16 from 10.0.0.0/8`, in IPv4 and IPv6. The shortest list of
   blocks, computed two ways, and what it changes for WireGuard.
-- 218 questions people often ask, one card each, with its official pages
+- 220 questions people often ask, one card each, with its official pages
   (`vint/data/questions`): two programs on one port, a forwarded port that
   still looks closed, ping that works when SSH does not, port 25 blocked by the
   provider, speakers that vanish behind a VLAN. When none answers, the closest
@@ -28,6 +28,22 @@ Vint's language model is not released: these are the states of the code.
   block, path MTU from a ping, UDP datagrams, PoE budget, SNR, lost dBm, the
   smallest possible ping over a distance, reverse DNS zones, `180 MB/s` against
   a 2 Gb/s line.
+- More of them, of everyday life (`vint/solve/daily.py`): the 10th address of a
+  subnet, how long a full upload queue makes everyone wait, whether 24 cameras fit
+  on one link, which inside port a forwarded range reaches, both ends of a /30, how
+  long an old DNS answer can stay, minutes of downtime for 99.9 %. Each one says
+  nothing when a number of the question is left over, or a word it does not know.
+- Fixed: `MTU 1500, no options, TCP header 20 bytes` gave 1440 instead of 1460; a
+  machine's own address, written again by `ip route get`, was read as a second
+  machine; a long question could be answered by "the model's files are missing"
+  when nobody had asked for that model.
+- Fixed: `allow everyone but 192.0.2.9 to ssh` let that address in instead of
+  keeping it out, when the service came after the exception. A second reader then
+  wrote 341 requests: 269 got commands, 81 of them did something else than asked
+  ("nobody but", "don't", "from outside", two services with two addresses, `open
+  ssh and udp port 51820`...). The 18 causes are fixed, one test each
+  (`tests/test_ask_direction.py`). A sentence that can be read two ways is asked
+  again, and no service or address you name can be missing from the rules.
 - Everyday sums (`vint/solve/sums.py`): milliseconds per tick, upload for 16
   players, disk space for cameras, packet loss, availability, ports in a range,
   when a cached DNS answer or a lease ends, the MTU left inside a tunnel, which

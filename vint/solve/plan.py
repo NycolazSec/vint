@@ -78,7 +78,7 @@ def inventory(raw):
         for sent in re.split(r"(?<=[.!?;])\s+", line):
             sent = _singles(sent)
             found = [(int(m.group(1)), m.group(2), i) for m in re.finditer(
-                r"(?<![\w.,/%-])(\d+)\s+((?:[a-zA-ZÀ-ÿ][\w'’-]*)(?:\s+(?!et\b|and\b|de plus\b|en plus\b)[a-zA-ZÀ-ÿ][\w'’-]*){0,2}?)(?=\s*(?:,|\bet\b|\band\b|\bavec\b|\bwith\b|\bplus\b|\+|\.|;|:|\?|!|$))", sent)
+                r"(?<![\w.,/%-])(\d+)\s+((?:[a-zA-ZÀ-ÿ][\w'’-]*)(?:\s+(?!et\b|and\b|de plus\b|en plus\b)[a-zA-ZÀ-ÿ][\w'’-]*){0,2}?)(?=\s*(?:,|\bet\b|\band\b|\bavec\b|\bwith\b|\bplus\b|\bon (?:one|a|the|my)\b|\bin (?:one|a|the|my)\b|\bsur un\b|\bdans un\b|\+|\.|;|:|\?|!|$))", sent)
                 if not re.match(NOT_DEVICE, fold(m.group(2)))]
             if len(found) >= 2 and re.search(r"\s(?:et|and|\+|avec|with|plus)\s", sent):
                 return [(n, w, None) for n, w, _ in found]  # the line may hold the question too: not set aside

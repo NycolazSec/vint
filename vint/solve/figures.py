@@ -241,7 +241,7 @@ def usable_list(q):
     g = _given(q)
     if not g or len(g[0]) != 1 or g[0][0][1] is None or g[1] or not re.search(r"\b(?:usable|utilisables?|valid|actually use|can i use|host addresses)\b", f) or not re.search(r"\b(?:what|which|list\w*|quel\w*|donne\w*|give|show)\b", f):
         return None
-    if re.search(r"\b(?:how many|combien|first|last|premiere?|derniere?|broadcast|mask|masque|gateway|passerelle|split|subnets|sous-reseaux|number|nombre)\b", f):
+    if re.search(r"\b(?:\d+(?:st|nd|rd|th|e|eme)|how many|combien|first|last|premiere?|derniere?|broadcast|mask|masque|gateway|passerelle|split|subnets|sous-reseaux|number|nombre)\b", f):
         return None
     net = ipaddress.ip_network(f"{g[0][0][0]}/{g[0][0][1]}", strict=False)
     p = net.prefixlen
@@ -404,16 +404,24 @@ def mss(q):
     f = q.fold
     m = re.search(r"\bmtu\b\D{0,12}(\d{3,5})\b|\b(\d{3,5})\b[^.?!\d]{0,8}\bmtu\b", f)
     said = r"\bmss\b|\btcp\b[^?]*\b(?:data|payload|donnees|utiles?)\b|\b(?:data|payload|donnees)\b[^?]*\btcp\b"
-    if not m or not re.search(said, f) or not re.search(ASKED, f) or re.search(r"\b(?:tunnel|gre|vxlan|wireguard|ipsec|openvpn|mpls|clamp\w*|sackok|timestamps? (?:on|enabled|actives?))\b", f):
+    if not m or not re.search(said, f) or not re.search(ASKED, f) or re.search(r"\b(?:tunnel|gre|vxlan|wireguard|ipsec|openvpn|mpls|clamp\w*|extension\w*|ihl|offset|vlan|q-?in-?q|sackok|timestamps? (?:on|enabled|actives?))\b", f):
         return None
     mtu = int(m.group(1) or m.group(2))
     if len(re.findall(r"(?<![\w.])\d{3,5}(?![\w.])", f)) != 1 or not 576 <= mtu <= 9216:
         return None
     v6 = "ipv6" in f
     v = mtu - (60 if v6 else 40)
-    options = re.search(r"\b(\d{1,2})[ -]?(?:bytes?|octets?)[^.?!]{0,20}\boptions?\b|\boptions?\b[^.?!\d]{0,20}(\d{1,2}) ?(?:bytes?|octets?)", f)
-    if options or re.search(r"\b(?<!no )(?<!without )(?<!without any )(?<!sans )(?<!aucune )options?\b", f):
-        o = int(options[1] or options[2]) if options else 0
+    said = re.sub(r"\b(?:no|without(?: any)?|sans|aucune?|pas d') ?(?:(?:ip|ipv4|tcp) )?options?\b", " ", f)
+    options = re.search(r"\b(\d{1,2})[ -]?(?:bytes?|octets?)(?: (?:of|de|d'|in|for|en))?(?: (?:the |les |des )?tcp)? ?options?\b|\boptions?(?: tcp)?(?: (?:of|de|are|is|take|takes|font|prennent|sont))? ?[:=]? ?(\d{1,2}) ?(?:bytes?|octets?)", said)
+    ip = re.search(r"\b(?:en-tetes?|headers?) ip(?:v[46])?(?: (?:de|of|is|=|a|fait))? ?(\d{1,2})\b|\bip(?:v[46])? headers?(?: (?:length|size))?(?: (?:of|is|=))? ?(\d{1,2})\b|\b(\d{1,2})[ -]?(?:bytes?|octets?)(?: (?:of|de|d'))? (?:en-tetes? ip|ip(?:v[46])? headers?)\b", f)
+    if ip and int(ip[1] or ip[2] or ip[3]) != (40 if v6 else 20):
+        return None  # IP options: not the usual header
+    whole = re.search(r"\b(?:en-tetes?|headers?) tcp(?: (?:de|of|is|=|a|fait|mesure))? ?(\d{1,2})\b|\btcp headers?(?: (?:length|size))?(?: (?:of|is|=))? ?(\d{1,2})\b|\b(\d{1,2})[ -]?(?:bytes?|octets?)(?: (?:of|de|d'))? (?:en-tetes? tcp|tcp headers?)\b", f)
+    longer = int(whole[1] or whole[2] or whole[3]) - 20 if whole else 0  # a header of 32 bytes: 12 of options
+    if options or longer or re.search(r"\boptions?\b", said):
+        o = int(options[1] or options[2]) if options else longer
+        if options and whole and o != longer:
+            return None
         if not 0 < o <= 40 or o % 4 or "mss" in f or re.search(r"\bip(?:v4)? options?\b|\boptions? ip(?:v4)?\b", f):
             return None
         return _say(q, [q.t(f"**{v - o} octets de données** : {mtu} − {40 if v6 else 20} (en-tête IPv{6 if v6 else 4}) − 20 (en-tête TCP) − {o} (options).", f"**{v - o} bytes of data**: {mtu} − {40 if v6 else 20} (IPv{6 if v6 else 4} header) − 20 (TCP header) − {o} (options)."),
@@ -602,7 +610,7 @@ def copy_time(q):
     d = [x for x in quantities(q.text, q.lang) if x.dim == "data" and not (r and r.start() <= x.start < r.end())]
     d = [x for x in d if not re.match(r"\s*(?:=|is|fait|vaut)", q.text[x.end:])] if len(d) > 1 else d
     v = [x for x in quantities(q.text, q.lang) if x.dim == "rate"]
-    if unit and not r and len(v) == 1 and v[0].unit.endswith(("b/s", "bps", "bit/s")) and len(d) >= 1 and re.search(r"\b(?:minutes|hours|heures)\b", f):
+    if unit and not r and len(v) == 1 and v[0].unit.endswith(("b/s", "bps", "bit/s")) and len(d) >= 1:
         rate, r = v[0].value, True
         own = re.match(r"1 ?[gmt](?:o|b)\b ?(?:=|is|fait|vaut) ?(?:[\d\s^*x×.,]|puissance|(?:to the )?power(?: of)?)*(?:octets?|bytes?|[mk](?:o|b)|bits?)?", unit[0])
         d = [x for x in d if not unit.start() <= x.start < unit.start() + own.end()]
@@ -665,8 +673,8 @@ def meaning(question, lang):
 
 def answer(question, lang, first=False):
     """The Solution of the first reader that knows this sum, or None."""
-    from vint.solve import blocks, sums
-    return _read(FIRST + blocks.READERS + sums.READERS if first else READERS, question, lang)
+    from vint.solve import blocks, daily, sums
+    return _read(FIRST + blocks.READERS + sums.READERS + daily.READERS if first else READERS, question, lang)
 
 
 def _read(readers, question, lang):

@@ -271,6 +271,13 @@ def _not_sure(u, fr):
                (("Je n'écris pas la règle à moitié : redis-moi la phrase avec le bon numéro." if fr else "I will not write half of the rule: say it again with the right number."), "INFERRED")]
     elif u.local:
         out = _locally(u, fr)
+    elif u.outside:
+        names = (" et " if fr else " and ").join(dict.fromkeys(s.name("fr" if fr else "en") for s in u.outside))
+        ports = " ".join(dict.fromkeys(str(s.port) for s in u.outside))
+        out = [((f"**Refuser {names} de l'extérieur, c'est le garder pour ton réseau local : dis-moi lequel.** Un pare-feu ne connaît pas « l'extérieur », il connaît des adresses." if fr else
+                 f"**Refusing {names} from outside means keeping it for your local network: tell me which one.** A firewall does not know \"outside\", it knows addresses."), "UNKNOWN"),
+               ((f"- Pour le garder chez toi : « autorise {ports} seulement depuis 192.168.1.0/24 », avec ton réseau (`ip -brief address` le montre).\n- Pour le fermer à tous, ton réseau compris : « ferme {ports} »." if fr else
+                 f"- To keep it at home: \"allow {ports} only from 192.168.1.0/24\", with your own network (`ip -brief address` shows it).\n- To close it to everyone, your network included: \"close {ports}\"."), "INFERRED")]
     else:
         words = ", ".join(f"« {w} »" if fr else f"“{w}”" for w in u.words[:4])
         out = [((f"**Je n'ai pas tout compris : {words}.** Une règle de pare-feu à moitié juste peut ouvrir trop, ou te couper l'accès : je préfère te demander." if fr else
@@ -278,7 +285,7 @@ def _not_sure(u, fr):
                (("Redis-le simplement : les ports à ouvrir, ceux à fermer, et l'adresse autorisée s'il y en a une. Par exemple : « autorise ssh seulement depuis 192.0.2.10, et ferme le port 3306 »." if fr else
                  "Say it plainly: the ports to open, those to close, and the address allowed in if there is one. For instance: \"allow ssh only from 192.0.2.10, and close port 3306\"."), "INFERRED")]
     r = _solution("guided" if u.here else "clarify", out, method="firewall request")
-    r.missing = ["address"] if u.address else ["place"] if u.local else list(u.words) + list(u.no_port)
+    r.missing = ["address"] if u.address else ["place"] if u.local or u.outside else list(u.words) + list(u.no_port)
     r.data = {"tool": u.tool, "not_understood": u.words, "careful": u.here and any(s.port == 22 or s.id in ("ssh", "openssh") for s in u.local)}
     return r
 

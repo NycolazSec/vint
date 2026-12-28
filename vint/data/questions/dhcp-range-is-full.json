@@ -1,0 +1,35 @@
+{
+  "id": "dhcp-range-is-full",
+  "asks": [
+    "dhcp|baux|bail|leases|obtention d'une adresse|obtaining ip*|obtaining an ip*",
+    "exhaust*|epuise*|no free|no more address*|plus d'adresse*|full|plein|pleine|ran out|run out|out of address*|out of leases",
+    "address*|adresse*|pool|range|plage|scope|new|nouveaux|nouvelle*"
+  ],
+  "unless": "relay|relais|two dhcp|deux dhcp|second dhcp|full log*|disk|disque|ipv6|dhcpv6|starvation|attack*|attaque*|how many|combien",
+  "examples": {
+    "EN": [
+      "the router says DHCP pool exhausted and new devices get no address, do I reboot it?",
+      "my DHCP range is full, what do I do?"
+    ],
+    "FR": [
+      "le routeur affiche DHCP pool exhausted et les nouveaux postes restent sur obtention d'une adresse IP, je redémarre la box ?",
+      "ma plage DHCP est pleine, je fais quoi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Every address of the range is lent: make the range longer.** Restarting is not the fix: many routers keep their leases, and one that forgets them may then lend an address a device still uses.",
+      "The devices already served keep working until their lease ends; only the new ones wait.",
+      "1. In the router's DHCP settings, move the end of the range further, for example from `.119` to `.199`, inside the same subnet and away from the fixed addresses.\n2. Shorten the lease (a few hours) where devices come and go, such as guest Wi-Fi: phones that change their MAC address take a new lease each time.\n3. Look at the list of leases: devices you do not know, or that left long ago, can be removed.\n4. If the subnet itself is full, a /24 stops at 254 machines: split it into VLANs or take a /23."
+    ],
+    "FR": [
+      "**Toutes les adresses de la plage sont prêtées : il faut allonger la plage.** Redémarrer ne règle rien : beaucoup de routeurs gardent leurs baux, et celui qui les oublie peut prêter une adresse encore utilisée.",
+      "Les appareils déjà servis continuent de marcher jusqu'à la fin de leur bail ; seuls les nouveaux attendent.",
+      "1. Dans les réglages DHCP du routeur, repousse la fin de la plage, par exemple de `.119` à `.199`, dans le même sous-réseau et loin des adresses fixes.\n2. Raccourcis le bail (quelques heures) là où les appareils vont et viennent, comme le Wi-Fi invité : un téléphone qui change d'adresse MAC prend un nouveau bail à chaque fois.\n3. Regarde la liste des baux : les appareils inconnus, ou partis depuis longtemps, peuvent être retirés.\n4. Si c'est le sous-réseau qui est plein, un /24 s'arrête à 254 machines : découpe-le en VLAN ou prends un /23."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc2131#section-4.3.1",
+    "https://www.rfc-editor.org/rfc/rfc2131#section-2.2"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "many-visitors-on-one-port",
+  "asks": [
+    "connexion*|connection*|visiteur*|visitor*|client*|people|personnes|users|utilisateurs|browsers",
+    "en meme temps|a la fois|simultane*|at once|at the same time|simultaneous*|concurrent*",
+    "seul port|un port|le port|only port|one port|single port|just port|port 443|port 80",
+    "how|comment|pourquoi|why|possible|can|peut|peuvent"
+  ],
+  "unless": "game*|jeu|jeux|two programs|two apps|two servers|two services|two sites|deux programmes|deux serveurs|deux services|deux applications|deux sites|forward*|redirig*|open|ouvrir|close|fermer|block*|bloqu*|limit*|max*|slow*|lent*|timeout|time wait|ran out|manque*|exhaust*|epuis*",
+  "examples": {
+    "EN": [
+      "how can my web server take 200 connections at once with only port 443?",
+      "how do several visitors use one port at the same time?"
+    ],
+    "FR": [
+      "comment mon serveur web peut accepter 200 connexions en même temps alors qu'il a juste le port 443 ?",
+      "plusieurs visiteurs sur un seul port à la fois, comment c'est possible ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**A port is not used up by a connection.** A TCP connection is known by four numbers together: the visitor's address and port, and the server's address and port. Only the last two are the same for everyone.",
+      "Two tabs of one browser come from the same address with two different ports, so the server tells them apart; two visitors have different addresses. The server listens on 443 once and the system keeps one entry per connection.",
+      "- See them on the server: `ss -tn state established '( sport = :443 )'`.\n- What runs out first is memory, or the number of open files the program may have (`ulimit -n`), not ports."
+    ],
+    "FR": [
+      "**Un port n'est pas consommé par une connexion.** Une connexion TCP se reconnaît à quatre nombres ensemble : l'adresse et le port du visiteur, l'adresse et le port du serveur. Seuls les deux derniers sont les mêmes pour tous.",
+      "Deux onglets d'un même navigateur viennent de la même adresse avec deux ports différents : le serveur les distingue ; deux visiteurs ont des adresses différentes. Le serveur écoute une seule fois sur le 443 et le système garde une ligne par connexion.",
+      "- Pour les voir sur le serveur : `ss -tn state established '( sport = :443 )'`.\n- Ce qui manque d'abord, c'est la mémoire, ou le nombre de fichiers que le programme peut ouvrir (`ulimit -n`), pas les ports."
+    ]
+  },
+  "source": [
+    "https://www.rfc-editor.org/rfc/rfc9293#section-3.4.1"
+  ]
+}

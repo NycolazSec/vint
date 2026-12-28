@@ -235,7 +235,7 @@ def services(text):
             taken.append((m.start(), m.end()))
             if name == "bonjour" and not re.search(r"\w", f[:m.start()]) and not re.match(r" (?:est|ecoute|tourne|is|runs|listens|sur le port)\b", f[m.end():]):
                 continue  # a greeting, not Apple's service
-            if re.search(r"(?:tunnel|cles?|via|over|through|par|en) $", f[:m.start()]) and sid in ("ssh", "openvpn", "wireguard") or re.match(r" (?:tunnel|keys?)\b", f[m.end():]):
+            if re.search(r"\b(?:tunnel|cles?|via|over|through|par|en) $", f[:m.start()]) and sid in ("ssh", "openvpn", "wireguard") or re.match(r" (?:tunnel|keys?)\b", f[m.end():]):
                 continue  # "à travers un tunnel SSH": a way to reach a service
             e = dictionary().get(sid)
             if e and sid not in [s.id for s in found]:
@@ -249,7 +249,7 @@ def services(text):
         owner = own[p][0] if p in own else next((s for s in found if s.entry and p in (s.entry["Ports"] or []) + (s.entry["UDP"] or [])), None)
         if owner is None and len(found) == 1 and len(said) == 1:
             a, b = sorted((found[0].pos, pos))
-            owner = None if re.search(r",|;|\b(?:et|and|ou|or|puis|then|mais|but)\b", f[a:b]) else found[0]  # "ssh sur le port 2222", not "grafana et le port 25565"
+            owner = None if re.search(r",|;|\+|&|\b(?:et|and|ou|or|puis|then|mais|but|plus|ainsi que|as well as|also|aussi)\b", f[a:b]) else found[0]  # "ssh sur le port 2222", not "grafana et le port 25565"
         if owner is not None and (e := _sibling(owner.entry, p, proto)):
             owner.id, owner.entry = e["ID"], e
         if owner is not None:
