@@ -12,8 +12,8 @@
     "FR": "Perte de paquets"
   },
   "what": {
-    "EN": "Packets that leave and never arrive. A web page or a file only slows down, because TCP sends again what is missing. A call or a game over UDP hears and sees the hole.",
-    "FR": "Des paquets qui partent et n'arrivent jamais. Une page web ou un fichier ralentit seulement, car TCP renvoie ce qui manque. Un appel ou un jeu en UDP entend et voit le trou."
+    "EN": "Packets that leave and never arrive. A web page or a file usually just slows down, because TCP sends again what is missing; with heavy loss, it stops. A call or a game over UDP hears and sees the hole.",
+    "FR": "Des paquets qui partent et n'arrivent jamais. Une page web ou un fichier ralentit en général seulement, car TCP renvoie ce qui manque ; avec beaucoup de pertes, il s'arrête. Un appel ou un jeu en UDP entend et voit le trou."
   },
   "example": {
     "EN": "`ping -c 100 192.168.1.1`: loss as far as your own router comes most often from the Wi-Fi or the cable, not from the provider.",

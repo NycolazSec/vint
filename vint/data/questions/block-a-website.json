@@ -1,0 +1,34 @@
+{
+  "id": "block-a-website",
+  "asks": [
+    "block*|bloqu*|filter*|filtrer|interdire",
+    "website*|web site*|site|sites|facebook|youtube|tiktok|domain|domaine|social network*|reseaux sociaux",
+    "windows|mac|block website|block a website|bloquer site|bloquer un site|how|how to|comment|on my|sur ma|sur mon|at home|chez moi|router|box|kids|children|enfants|computer|ordinateur"
+  ],
+  "unless": "ads|advert*|pub|publicite*|notification*|camera*|microphone*|from using|firewall|pare-feu|reply|replies|connections|inbound|incoming|unblock*|debloqu*|blocked|bloque|why|pourquoi|my site|mon site|visitors|visiteurs|bots|ip address|country|countries|pays|still|toujours|server|serveur|not|pas|but|mais|fail2ban|ddos",
+  "examples": {
+    "EN": [
+      "how do I block a website at home?",
+      "block a website on my router"
+    ],
+    "FR": [
+      "comment bloquer un site chez moi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**By its name, in the DNS, rather than by its address in a firewall.** Large sites have many addresses, which change, and share them with others.",
+      "- **For the whole home**: many routers have a parental control or a list of names to block. Otherwise a filter such as Pi-hole on a small machine, set as the DNS server that the router hands out.\n- **For one computer**: a line `0.0.0.0 example.com` in the file `hosts`, and one for each other name it uses, such as `www.example.com`. It is `/etc/hosts` on Linux and macOS, `C:\\Windows\\System32\\drivers\\etc\\hosts` on Windows, to be edited as administrator.",
+      "**What gets around the filter of the home**: a VPN, mobile data, another DNS server set on the device, or a browser that asks its names over HTTPS. It is enough against habit, not against somebody who wants to get through. For children, the controls built into the phone or the computer hold better."
+    ],
+    "FR": [
+      "**Par son nom, dans le DNS, plutôt que par son adresse dans un pare-feu.** Les grands sites ont beaucoup d'adresses, qui changent, et les partagent avec d'autres.",
+      "- **Pour toute la maison** : beaucoup de box ont un contrôle parental ou une liste de noms à bloquer. Sinon, un filtre comme Pi-hole sur une petite machine, donné par la box comme serveur DNS.\n- **Pour un seul ordinateur** : une ligne `0.0.0.0 example.com` dans le fichier `hosts`, et une par autre nom qu'il utilise, comme `www.example.com`. C'est `/etc/hosts` sous Linux et macOS, `C:\\Windows\\System32\\drivers\\etc\\hosts` sous Windows, à modifier en administrateur.",
+      "**Ce qui contourne le filtre de la maison** : un VPN, les données mobiles, un autre serveur DNS réglé sur l'appareil, ou un navigateur qui demande ses noms par HTTPS. C'est assez contre l'habitude, pas contre quelqu'un qui veut passer. Pour des enfants, le contrôle intégré au téléphone ou à l'ordinateur tient mieux."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man5/hosts.5.html",
+    "https://docs.pi-hole.net/"
+  ]
+}

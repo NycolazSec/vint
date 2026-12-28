@@ -1,0 +1,36 @@
+{
+  "id": "is-my-router-hacked",
+  "asks": [
+    "router|box|routeur",
+    "hacked|compromised|infected|pirate*|piratee|compromis*|infecte*",
+    "is|has|how|know|tell|est|a ete|comment|savoir|signs|signes|if|si|router hacked|routeur pirate|box piratee"
+  ],
+  "unless": "can my router be hacked|peut-on pirater|through|infected phone|telephone infecte|android tv|tv box|box tv|minecraft|website|site internet|protect*|proteger|avoid|eviter|prevent",
+  "examples": {
+    "EN": [
+      "how do I know if my router is hacked?",
+      "is my router hacked"
+    ],
+    "FR": [
+      "comment savoir si ma box est piratée ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Look at four things on the router's own page.** None of them proves it alone, but each should be explained:",
+      "1. **The DNS servers**: addresses that neither you nor your provider set. It is the usual sign, since they decide which site a name leads to.\n2. **The port forwards**: a line you never made. A game console or a camera may have asked for it by itself (UPnP).\n3. **The administration**: open from the internet, or a password that no longer works.\n4. **The version**: an update that dates back years. Known faults are what gets used.",
+      "**In doubt**: find your provider's login for the line first, since a reset erases everything. Then reset the router with its small button, install the latest update, choose new passwords for its page and for the Wi-Fi, and enter your settings again by hand: an old backup could bring the fault back. Turn off administration from the internet, and UPnP if nothing needs it. A model that gets no updates any more is to be replaced.",
+      "To see it from the outside, from another network: `tcpcat YOUR_PUBLIC_ADDRESS` tries the usual ports, and should show nothing that you did not open."
+    ],
+    "FR": [
+      "**Regarde quatre choses sur la page de la box.** Aucune ne le prouve à elle seule, mais chacune doit s'expliquer :",
+      "1. **Les serveurs DNS** : des adresses que ni toi ni ton opérateur n'avez mises. C'est le signe habituel, car ce sont eux qui décident vers quel site mène un nom.\n2. **Les redirections de ports** : une ligne que tu n'as jamais créée. Une console de jeu ou une caméra a pu la demander toute seule (UPnP).\n3. **L'administration** : ouverte depuis Internet, ou un mot de passe qui ne marche plus.\n4. **La version** : une mise à jour qui date de plusieurs années. Ce sont les failles connues qui servent.",
+      "**Dans le doute** : retrouve d'abord les identifiants de ta ligne, car une réinitialisation efface tout. Réinitialise ensuite la box avec son petit bouton, installe la dernière mise à jour, choisis de nouveaux mots de passe pour sa page et pour le Wi-Fi, et remets tes réglages à la main : une ancienne sauvegarde pourrait ramener le défaut. Coupe l'administration depuis Internet, et l'UPnP si rien n'en a besoin. Un modèle qui ne reçoit plus de mises à jour est à remplacer.",
+      "Pour voir de l'extérieur, depuis un autre réseau : `tcpcat TON_ADRESSE_PUBLIQUE` essaie les ports courants, et ne doit rien montrer que tu n'aies ouvert."
+    ]
+  },
+  "source": [
+    "https://www.cisa.gov/news-events/news/home-network-security",
+    "https://www.cisa.gov/news-events/news/securing-wireless-networks"
+  ]
+}

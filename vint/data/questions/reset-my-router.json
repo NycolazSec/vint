@@ -1,0 +1,36 @@
+{
+  "id": "reset-my-router",
+  "asks": [
+    "reset*|factory|reinitialis*|restart*|reboot*|redemarr*|remettre a zero|a zero|parametres d'usine",
+    "router|box|routeur|modem",
+    "how|how to|comment|should|faut|do i|my|ma|mon|button|bouton|factory|usine|restart router|reboot router|reset router|redemarrer box|redemarrer routeur"
+  ],
+  "unless": "dns|counter*|compteur*|android tv|tv box|box tv|decoder|decodeur|after|apres|since|depuis|every|chaque|why|pourquoi|by itself|tout seul|toute seule|keeps|random*|lost|perd*|not|pas|but|mais|address|adresse|ip|remotely|a distance|password|mot de passe",
+  "examples": {
+    "EN": [
+      "how do I reset my router?"
+    ],
+    "FR": [
+      "comment réinitialiser ma box ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Restarting and resetting are two different things.** Try the first one first.",
+      "**Restart**: unplug the power, wait half a minute, plug it back in, and give it a few minutes. You lose no setting, and it settles many passing faults.",
+      "**Before a reset**, know that it erases every setting and may leave you without internet. Note the Wi-Fi name and password, the port forwards, the reserved addresses, and above all the **login for the internet line** if your provider gave you one. Many routers can save their settings to a file, from their own page.",
+      "**Reset**: with the router on, hold the small recessed button, usually about ten seconds, until the lights change (the manual of your model says exactly).",
+      "**After it**: sign in with the password of the label or the manual, change it at once, install the updates, then put your settings back."
+    ],
+    "FR": [
+      "**Redémarrer et réinitialiser sont deux choses différentes.** Essaie d'abord la première.",
+      "**Redémarrer** : débranche le courant, attends une demi-minute, rebranche, et laisse-lui quelques minutes. Tu ne perds aucun réglage, et beaucoup de pannes passagères s'en vont.",
+      "**Avant une réinitialisation**, sache qu'elle efface tous les réglages et peut te laisser sans Internet. Note le nom et le mot de passe du Wi-Fi, les redirections de ports, les adresses réservées, et surtout les **identifiants de la ligne Internet** si ton opérateur t'en a donné. Beaucoup de box savent enregistrer leurs réglages dans un fichier, depuis leur page.",
+      "**Réinitialiser** : box allumée, garde le petit bouton enfoncé, en général une dizaine de secondes, jusqu'à ce que les voyants changent (la notice de ton modèle le dit exactement).",
+      "**Après** : entre avec le mot de passe de l'étiquette ou de la notice, change-le tout de suite, installe les mises à jour, puis remets tes réglages."
+    ]
+  },
+  "source": [
+    "https://www.cisa.gov/news-events/news/home-network-security"
+  ]
+}

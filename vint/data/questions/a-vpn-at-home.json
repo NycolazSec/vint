@@ -1,0 +1,35 @@
+{
+  "id": "a-vpn-at-home",
+  "asks": [
+    "vpn",
+    "set up|setup|install*|create|make|host*|own|monter|installer|creer|mettre en place|avoir|configurer",
+    "home|house|chez moi|maison|router|box|nas|raspberry*|own|personnel"
+  ],
+  "unless": "tv|television|televiseur*|without|sans|ssh|wireguard|openvpn|port|ports|error|erreur|not|pas|but|mais|why|pourquoi|slow|lent*|best|meilleur*|netflix|provider|fournisseur|work|travail|bureau|office|client",
+  "examples": {
+    "EN": [
+      "how do I set up a VPN at home?"
+    ],
+    "FR": [
+      "comment installer un VPN chez moi ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**First see whether your router already has one.** Many do, under VPN, often WireGuard or OpenVPN: it is the shortest way, since the router is always on and stands at the door.",
+      "Otherwise, two roads:\n- **WireGuard on a small machine that stays on** (a NAS, a Raspberry Pi): one UDP port to forward to it. You keep everything in your own hands.\n- **Tailscale** or a similar service: a program on each device, usually no port to open, and it works behind a provider that shares its addresses (CGNAT). A company then keeps the list of your devices.",
+      "**Check first** that your router has a public address of its own: ask me `am I behind CGNAT?`. If the address changes, give it a name with dynamic DNS.",
+      "Such a VPN lets you into your home from outside. It does not make you anonymous: the sites you visit see the address of the place you are in, or that of your home if you send everything through it."
+    ],
+    "FR": [
+      "**Regarde d'abord si ta box en a déjà un.** Beaucoup en ont, à la rubrique VPN, souvent WireGuard ou OpenVPN : c'est le plus court, car la box est toujours allumée et se trouve à l'entrée.",
+      "Sinon, deux chemins :\n- **WireGuard sur une petite machine toujours allumée** (un NAS, un Raspberry Pi) : un port UDP à rediriger vers elle. Tout reste entre tes mains.\n- **Tailscale** ou un service du même genre : un programme sur chaque appareil, en général aucun port à ouvrir, et cela marche derrière un opérateur qui partage ses adresses (CGNAT). Une entreprise tient alors la liste de tes appareils.",
+      "**Vérifie d'abord** que ta box a bien une adresse publique à elle : demande-moi `suis-je derrière un CGNAT ?`. Si l'adresse change, donne-lui un nom avec le DNS dynamique.",
+      "Un tel VPN te laisse entrer chez toi de l'extérieur. Il ne te rend pas anonyme : les sites que tu visites voient l'adresse de l'endroit où tu es, ou celle de ta maison si tu y fais tout passer."
+    ]
+  },
+  "source": [
+    "https://www.wireguard.com/quickstart/",
+    "https://tailscale.com/docs/reference/faq/firewall-ports"
+  ]
+}

@@ -2,12 +2,22 @@
 
 Vint's language model is not released: these are the states of the code.
 
-## Unreleased
+## 3.4.0 - 2026-12-28
 
-- The questions people ask most now have an answer: 21 new cards (open a port, block an
-  address, is this port open, a fixed address, change the DNS server, start with WireGuard,
-  host a Minecraft server, HTTPS with Let's Encrypt, scan one's own network, a good ping and
-  how to lower it...) and 11 new definitions (latency, jitter, bandwidth, packet loss, PoE...).
+The first version with work from other people. Thank you all three!
+
+- Vint reads the output of `lsof -nP -iTCP -sTCP:LISTEN`, the open ports of a Mac.
+  Contributed by @ZweeTy23 (#89).
+- An error message copied from a terminal, with its colour codes, line breaks and extra
+  spaces, finds its card. Contributed by @Vignex-tech (#92).
+- Two more error messages are explained: `413 Request Entity Too Large` (#90) and
+  `Connection reset by peer` (#107). Contributed by @YousufJumani.
+- Two more notions: the MAC address (#134) and the router (#140). Contributed by @Vignex-tech.
+- The questions people ask most now have an answer: 31 new cards (open a port, block an
+  address, is this port open, a fixed address, change the DNS server, connect with SSH and put
+  a key on the server, first steps on a new server, start with WireGuard, a VPN at home, host a
+  Minecraft server, HTTPS with Let's Encrypt, scan one's own network, reset a router, a good
+  ping and how to lower it...) and 11 new definitions (latency, jitter, bandwidth, PoE...).
 - Typed as in a search engine, `open a port on linux` or `scan my network` is read as a
   question: no question mark or question word needed.
 - A range of ports, `ufw allow 8000:8100/tcp`, and what goes out, `ufw deny out 25`, are
@@ -18,9 +28,10 @@ Vint's language model is not released: these are the states of the code.
 - A card that takes a port as its example says so (`example_value`): asked about port 443, it
   no longer answers with the command for 8080.
 - `how many ips in a /24` is counted like `how many addresses`.
-- A review read the new cards in both languages and ran 268 sentences before they went
-  online: 25 statements were made exact, and 50 questions that share the words of a card and
-  ask something else are now kept apart, each with a test.
+- Two reviews read the new cards in both languages and ran 368 sentences on them. About 50
+  statements were made exact, what can cut you off is said before the command, and 75
+  questions that share the words of a card and ask something else are kept apart, each with
+  a test.
 - Fixed: a fifth review ran 930 firewall requests, 620 of them the plain sentences of a real
   need. `What port should I open for SSH only from 10.1.4.9?` went to another reader, which
   opened it to everyone: it now keeps the address, and never writes a rule wider than what is

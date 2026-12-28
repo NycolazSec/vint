@@ -1,0 +1,38 @@
+{
+  "id": "which-port-for-a-vpn",
+  "asks": [
+    "vpn",
+    "port|ports",
+    "which|what|need*|open*|forward*|default|quel*|ouvr*|redirig*|faut|besoin|utilise*|use*|vpn port*|ports vpn|port vpn"
+  ],
+  "unless": "change*|modifi*|admin*|derriere un vpn|derriere le vpn|derriere mon vpn|bureau a distance|remote desktop|certificat*|only|443|seulement|uniquement|without|sans|blocked|bloque*|through the vpn|par le vpn|behind the vpn|plex|minecraft|torrent*|port forwarding|not|pas|but|mais|why|pourquoi|docker|wireguard|openvpn|ipsec|tailscale|scan*",
+  "examples": {
+    "EN": [
+      "which port does a VPN use?",
+      "which VPN port should I open?"
+    ],
+    "FR": [
+      "quel port ouvrir pour un VPN ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**It depends on the VPN:**",
+      "| VPN | Port to open |\n|---|---|\n| WireGuard | the `ListenPort` you write in its file, usually **51820/udp** |\n| OpenVPN | **1194/udp**, or the one of its file |\n| IPsec (IKEv2) | **500/udp** and **4500/udp**, and the ESP protocol when there is no NAT on the way |\n| L2TP over IPsec | 500/udp and 4500/udp; 1701 stays inside the tunnel |\n| Tailscale | usually none |",
+      "Open it **where the VPN server runs**: in that machine's firewall, and on the router if it is at home. A computer that only connects to a VPN normally needs nothing opened: it only has to be allowed out.",
+      "Leave PPTP (1723) alone: its encryption has been broken for years."
+    ],
+    "FR": [
+      "**Ça dépend du VPN :**",
+      "| VPN | Port à ouvrir |\n|---|---|\n| WireGuard | le `ListenPort` que tu écris dans son fichier, en général **51820/udp** |\n| OpenVPN | **1194/udp**, ou celui de son fichier |\n| IPsec (IKEv2) | **500/udp** et **4500/udp**, et le protocole ESP quand il n'y a pas de NAT en chemin |\n| L2TP sur IPsec | 500/udp et 4500/udp ; le 1701 reste dans le tunnel |\n| Tailscale | en général aucun |",
+      "Ouvre-le **là où tourne le serveur VPN** : dans le pare-feu de cette machine, et sur la box s'il est à la maison. Un ordinateur qui se connecte seulement à un VPN n'a normalement rien à ouvrir : il doit seulement pouvoir sortir.",
+      "Laisse le PPTP (1723) de côté : son chiffrement est cassé depuis des années."
+    ]
+  },
+  "source": [
+    "https://www.wireguard.com/quickstart/",
+    "https://openvpn.net/community-docs/how-to.html",
+    "https://www.rfc-editor.org/rfc/rfc7296",
+    "https://tailscale.com/docs/reference/faq/firewall-ports"
+  ]
+}

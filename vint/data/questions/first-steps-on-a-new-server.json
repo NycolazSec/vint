@@ -1,0 +1,38 @@
+{
+  "id": "first-steps-on-a-new-server",
+  "asks": [
+    "server|serveur|vps",
+    "protect*|secure*|securi*|proteg*|harden*|first thing*|first on a new|premier sur un nouveau|durcir",
+    "how|how to|comment|what|quoi|first|que faire|should|dois|faut|new|nouveau|my|mon|harden server|harden linux server|durcir serveur"
+  ],
+  "unless": "backup*|sauvegarde*|ftp|secure boot|demarrage securise|ip|port|ports|address|adresse|minecraft|mail|dns|web server|nginx|apache|mysql|postgres*|redis|ssh server|serveur ssh|ddos|windows|game|jeu|attacked|attaque|hacked|pirate|not|pas|but|mais|why|pourquoi|vpn|move|migrat*|docker",
+  "examples": {
+    "EN": [
+      "how do I secure my server?",
+      "what should I do first on a new VPS?"
+    ],
+    "FR": [
+      "comment sécuriser mon serveur ?",
+      "que faire en premier sur un nouveau VPS ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**Five things, in this order.** Keep your first SSH session open until the end, and know where your provider's console is: steps 3 and 4 can cut you off.",
+      "1. **Updates**: `sudo apt update && sudo apt upgrade`, then the automatic ones: `sudo apt install unattended-upgrades` and `sudo dpkg-reconfigure -plow unattended-upgrades`.\n2. **An account of your own**: `sudo adduser NAME`, then `sudo usermod -aG sudo NAME`, and put your SSH key on it. In a second window, log in with the key and run `sudo -v`: go on only if both work.\n3. **SSH by key only**: `PasswordAuthentication no`, `KbdInteractiveAuthentication no` and `PermitRootLogin no` in `/etc/ssh/sshd_config`. `sudo sshd -T | grep -Ei 'passwordauth|kbdinter|permitroot'` must say `no` three times (a file of `/etc/ssh/sshd_config.d/` may say otherwise), then `sudo systemctl reload ssh`, and try a new login.\n4. **The firewall** (`sudo apt install ufw` if it is missing): `sudo ufw allow 22/tcp`, or the port SSH really uses, then what you serve, then `sudo ufw enable`.\n5. **Backups** kept somewhere else, and tried once.",
+      "Then see what answers from outside, from another machine: `tcpcat 192.0.2.10` (the usual ports; `-p 1-65535` for all). A database or an administration page in that list is the first thing to close.",
+      "The commands are those of Debian and Ubuntu."
+    ],
+    "FR": [
+      "**Cinq choses, dans cet ordre.** Garde ta première session SSH ouverte jusqu'au bout, et sache où est la console de ton hébergeur : les étapes 3 et 4 peuvent te couper l'accès.",
+      "1. **Les mises à jour** : `sudo apt update && sudo apt upgrade`, puis les automatiques : `sudo apt install unattended-upgrades` et `sudo dpkg-reconfigure -plow unattended-upgrades`.\n2. **Un compte à toi** : `sudo adduser NOM`, puis `sudo usermod -aG sudo NOM`, et mets-y ta clé SSH. Dans une seconde fenêtre, connecte-toi avec la clé et lance `sudo -v` : ne continue que si les deux marchent.\n3. **SSH par clé seulement** : `PasswordAuthentication no`, `KbdInteractiveAuthentication no` et `PermitRootLogin no` dans `/etc/ssh/sshd_config`. `sudo sshd -T | grep -Ei 'passwordauth|kbdinter|permitroot'` doit dire `no` trois fois (un fichier de `/etc/ssh/sshd_config.d/` peut dire le contraire), puis `sudo systemctl reload ssh`, et essaie une nouvelle connexion.\n4. **Le pare-feu** (`sudo apt install ufw` s'il manque) : `sudo ufw allow 22/tcp`, ou le port que SSH utilise vraiment, puis ce que tu sers, puis `sudo ufw enable`.\n5. **Des sauvegardes** gardées ailleurs, et essayées une fois.",
+      "Regarde ensuite ce qui répond de l'extérieur, depuis une autre machine : `tcpcat 192.0.2.10` (les ports courants ; `-p 1-65535` pour tous). Une base de données ou une page d'administration dans cette liste est la première chose à fermer.",
+      "Les commandes sont celles de Debian et d'Ubuntu."
+    ]
+  },
+  "source": [
+    "https://ubuntu.com/server/docs/how-to/software/automatic-updates/",
+    "https://man.openbsd.org/sshd_config.5",
+    "https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html"
+  ]
+}

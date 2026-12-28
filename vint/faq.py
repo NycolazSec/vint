@@ -21,7 +21,7 @@ ASKS = (r"\?|\b(?:hows?|whys?|whats?|which|whos?|when|wheres?|can|could|do|does|
 
 
 # typed as in a search engine, with no question word: "open a port on linux", "scanner mon réseau local"
-SHORT = r"\s*(?:open|block|allow|set|change|restart|install|scan|test|check|configure|enable|disable|flush|find|lower|reduce|host|ouvrir|bloquer|autoriser|mettre|changer|redemarrer|installer|scanner|tester|verifier|configurer|activer|desactiver|vider|trouver|baisser|heberger|securiser|acceder|access|reach|joindre|secure|passer|reduire|relancer|transformer|proteger|protect)\b(?:\s+\S+){1,8}\s*$"
+SHORT = r"\s*(?:open|block|allow|set|change|restart|install|scan|test|check|configure|enable|disable|flush|find|lower|reduce|host|ouvrir|bloquer|autoriser|mettre|changer|redemarrer|installer|scanner|tester|verifier|configurer|activer|desactiver|vider|trouver|baisser|heberger|securiser|acceder|access|reach|joindre|secure|passer|reduire|relancer|transformer|proteger|protect|connect|connecter|share|partager|generate|generer|copy|copier|add|ajouter|reset|factory|reinitialiser|create|creer|install)\b(?:\s+\S+){1,8}\s*$"
 END = r"(?!\w|-(?!(?:t-)?(?:il|ils|elle|elles|on|tu|je|ce|nous|vous|moi|le|la|les)\b))"  # "faut-il" and "dois-je" are "faut" and "dois"
 
 

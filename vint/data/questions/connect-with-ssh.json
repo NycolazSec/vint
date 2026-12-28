@@ -1,0 +1,35 @@
+{
+  "id": "connect-with-ssh",
+  "asks": [
+    "ssh",
+    "connect to|connect|connecting|ssh into|ssh to|log in|login|use ssh|se connecter|connecter|connexion|utiliser ssh",
+    "how|how to|comment|server|serveur|vps|raspberry*|machine|windows|mac|linux"
+  ],
+  "unless": "without|sans|safe*|office|bureau|browser|navigateur|refused|refuse|denied|timed out|timeout|error|erreur|can't|cannot|not|pas|but|mais|why|pourquoi|key*|cle|cles|password*|mot de passe|forward*|redirection*|change*|modifier|open*|ouvrir|database*|base de donnees|vs code|vscode|jump host*|jumphost*|bastion*|rebond|root|drop*|freez*|tunnel|github|git|slow|lent*|secure*|only|seulement|allow*|autoris*|block*|bloqu*|firewall|pare-feu|vpn",
+  "examples": {
+    "EN": [
+      "how do I connect to my server with SSH?"
+    ],
+    "FR": [
+      "comment se connecter à un serveur en SSH ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**`ssh USER@192.0.2.10`**, with the name of an account of the server and its address. The command is already there on macOS, nearly every Linux, and Windows 10 and later (in PowerShell; otherwise add \"OpenSSH Client\" in the optional features).",
+      "- **The first time**, ssh shows the server's fingerprint and asks whether to go on. Compare it with the one your provider shows, or with `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` run in the server's own console (for a key said to be ED25519). Then it remembers.\n- **Another port than 22**: `ssh -p 2222 USER@192.0.2.10`.\n- **To leave**: `exit`.",
+      "The server needs an SSH service: on Debian and Ubuntu, `sudo apt install openssh-server`, which starts to listen at once: choose good passwords before. A rented server usually has it, and the provider gives the account's name, often `root` or the name of the system.",
+      "If the fingerprint is said to have **changed** one day and you did not reinstall the server, do not go on before you know why."
+    ],
+    "FR": [
+      "**`ssh UTILISATEUR@192.0.2.10`**, avec le nom d'un compte du serveur et son adresse. La commande est déjà là sous macOS, presque tous les Linux, et Windows 10 ou plus récent (dans PowerShell ; sinon, ajoute « Client OpenSSH » dans les fonctionnalités facultatives).",
+      "- **La première fois**, ssh montre l'empreinte du serveur et demande s'il faut continuer. Compare-la à celle que donne ton hébergeur, ou à `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` lancé dans la console du serveur (pour une clé dite ED25519). Ensuite, il s'en souvient.\n- **Un autre port que le 22** : `ssh -p 2222 UTILISATEUR@192.0.2.10`.\n- **Pour sortir** : `exit`.",
+      "Le serveur a besoin d'un service SSH : sous Debian et Ubuntu, `sudo apt install openssh-server`, qui se met à écouter aussitôt : choisis de bons mots de passe avant. Un serveur loué l'a en général, et l'hébergeur donne le nom du compte, souvent `root` ou le nom du système.",
+      "Si un jour l'empreinte est dite **changée** alors que tu n'as pas réinstallé le serveur, ne continue pas avant de savoir pourquoi."
+    ]
+  },
+  "source": [
+    "https://man.openbsd.org/ssh.1",
+    "https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse"
+  ]
+}

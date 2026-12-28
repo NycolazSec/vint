@@ -1,0 +1,34 @@
+{
+  "id": "share-a-folder-on-the-network",
+  "asks": [
+    "share|sharing|partager|partage",
+    "folder*|file|files|dossier*|fichier*|directory|repertoire*",
+    "network|reseau|computers|ordinateurs|two pc*|deux pc|pc|lan|home|maison|windows|mac|linux"
+  ],
+  "unless": "google drive|onedrive|dropbox|bluetooth|by email|by mail|par mail|par courriel|internet|outside|exterieur|error|erreur|denied|refuse*|not|pas|but|mais|why|pourquoi|slow|lent*|docker|vpn|port|ports|safe*|vlan*|disappear*|see",
+  "examples": {
+    "EN": [
+      "how do I share a folder on my home network?"
+    ],
+    "FR": [
+      "comment partager un dossier sur le réseau ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**With the sharing built into the system (SMB): Windows, macOS and Linux all speak it.** Only on a network you trust, for accounts with a password, and **never with port 445 open to the internet**: from outside, go through a VPN.",
+      "- **Windows**: right-click the folder, Properties, Sharing. Set the home network to \"Private\" in the settings.\n- **macOS**: System Settings, General, Sharing, File Sharing, then add the folder. For a Windows computer, turn on SMB for the account in the options.\n- **Debian, Ubuntu**: `sudo apt install samba`, a block for the folder in `/etc/samba/smb.conf`, then `sudo smbpasswd -a USER` for an account of the machine, `testparm` to check, and `sudo systemctl restart smbd`.",
+      "**From the other computer**: `\\\\192.168.1.20\\SHARE` in the Windows file explorer, with the name of the share, `smb://192.168.1.20` in the Finder (Go, Connect to Server) or in the Linux file manager."
+    ],
+    "FR": [
+      "**Avec le partage intégré au système (SMB) : Windows, macOS et Linux le parlent tous.** Seulement sur un réseau de confiance, pour des comptes avec un mot de passe, et **jamais avec le port 445 ouvert sur Internet** : de l'extérieur, passe par un VPN.",
+      "- **Windows** : clic droit sur le dossier, Propriétés, Partage. Règle le réseau de la maison sur « Privé » dans les paramètres.\n- **macOS** : Réglages Système, Général, Partage, Partage de fichiers, puis ajoute le dossier. Pour un ordinateur Windows, active SMB pour le compte dans les options.\n- **Debian, Ubuntu** : `sudo apt install samba`, un bloc pour le dossier dans `/etc/samba/smb.conf`, puis `sudo smbpasswd -a UTILISATEUR` pour un compte de la machine, `testparm` pour vérifier, et `sudo systemctl restart smbd`.",
+      "**Depuis l'autre ordinateur** : `\\\\192.168.1.20\\PARTAGE` dans l'explorateur de Windows, avec le nom du partage, `smb://192.168.1.20` dans le Finder (Aller, Se connecter au serveur) ou dans le gestionnaire de fichiers de Linux."
+    ]
+  },
+  "source": [
+    "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/file-sharing-over-a-network-in-windows",
+    "https://support.apple.com/guide/mac-help/set-up-file-sharing-on-mac-mh17131/mac",
+    "https://ubuntu.com/server/docs/how-to/samba/file-server/"
+  ]
+}
