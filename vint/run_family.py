@@ -110,6 +110,11 @@ def answer_once(brain, tools, history, q, model="auto", level=None, online=False
     about = q if problem is None or leads else problem.knowledge
     short = shorten(history) if shorten else history
     choice, analysis = family.choose(model, level, about or q, short, tools, online, max_time, per_try)
+    if model in (None, "auto") and without.is_on(brain) and not registry.of(choice.profile).own and not relay.runs(choice.profile):
+        # nobody chose the open model, and it is not here: the dictionaries and engines answer, as for any other question
+        own = family.get("nova")
+        choice.why.append(f"{choice.profile.title} needs a model that is not installed: {own.title}")
+        choice = family.Choice(own, own.cap(choice.level), choice.why)
     engine = registry.of(choice.profile)  # what answers from here on: kept with the answer
     told, spent, reading = False, [], 0.0
     if engine.own:

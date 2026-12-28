@@ -26,19 +26,21 @@ def on():
     return (os.environ.get("VINT_RELAY") or "on").lower() not in ("off", "0", "no")
 
 
-def target():
-    """The profile that takes over, or None when its model cannot run here (not installed, no memory left)."""
-    profile = family.get(TARGET)
-    engine = registry.of(profile)
-    if engine.own:
-        return None
-    c = client(engine)
+def runs(profile):
+    """Whether the open model of a profile can run here: installed, and with memory left."""
+    c = client(registry.of(profile))
     try:
         if not c.running:
             c.check()
     except EngineError:
-        return None
-    return profile
+        return False
+    return True
+
+
+def target():
+    """The profile that takes over, or None when its model cannot run here (not installed, no memory left)."""
+    profile = family.get(TARGET)
+    return profile if not registry.of(profile).own and runs(profile) else None
 
 
 def beside(res, question):

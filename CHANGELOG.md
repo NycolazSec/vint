@@ -28,6 +28,15 @@ Vint's language model is not released: these are the states of the code.
   block, path MTU from a ping, UDP datagrams, PoE budget, SNR, lost dBm, the
   smallest possible ping over a distance, reverse DNS zones, `180 MB/s` against
   a 2 Gb/s line.
+- More of them, of everyday life (`vint/solve/daily.py`): the 10th address of a
+  subnet, how long a full upload queue makes everyone wait, whether 24 cameras fit
+  on one link, which inside port a forwarded range reaches, both ends of a /30, how
+  long an old DNS answer can stay, minutes of downtime for 99.9 %. Each one says
+  nothing when a number of the question is left over.
+- Fixed: `MTU 1500, no options, TCP header 20 bytes` gave 1440 instead of 1460; a
+  machine's own address, written again by `ip route get`, was read as a second
+  machine; a long question could be answered by "the model's files are missing"
+  when nobody had asked for that model.
 - Everyday sums (`vint/solve/sums.py`): milliseconds per tick, upload for 16
   players, disk space for cameras, packet loss, availability, ports in a range,
   when a cached DNS answer or a lease ends, the MTU left inside a tunnel, which

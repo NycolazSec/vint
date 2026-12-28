@@ -57,7 +57,7 @@ capacite sature saturation trafic augmente diminue minimum maximum moyenne-ponde
 calcule calculer donne quelle quelles quels combien utilisable hostname netmask network subnet average median gateway
 latency throughput bandwidth packets usable addresses""".split()
 # real words one letter away from a word of VOCABULARY: never corrected
-KEEP = set("""porte portes forme formes former terme termes sorte parte perte pertes mettre lettre metre metres
+KEEP = set("""manque manques manquent marque marques porte portes forme formes former terme termes sorte parte perte pertes mettre lettre metre metres
 moyen moyens moyennes medianes masques reseaux routeurs serveurs services machines octet bit bits hote hotes adresse
 calculs calcul donnee donnees donner donnez quel quelle quelles quels""".split())
 

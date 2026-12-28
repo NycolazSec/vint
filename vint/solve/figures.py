@@ -241,7 +241,7 @@ def usable_list(q):
     g = _given(q)
     if not g or len(g[0]) != 1 or g[0][0][1] is None or g[1] or not re.search(r"\b(?:usable|utilisables?|valid|actually use|can i use|host addresses)\b", f) or not re.search(r"\b(?:what|which|list\w*|quel\w*|donne\w*|give|show)\b", f):
         return None
-    if re.search(r"\b(?:how many|combien|first|last|premiere?|derniere?|broadcast|mask|masque|gateway|passerelle|split|subnets|sous-reseaux|number|nombre)\b", f):
+    if re.search(r"\b(?:\d+(?:st|nd|rd|th|e|eme)|how many|combien|first|last|premiere?|derniere?|broadcast|mask|masque|gateway|passerelle|split|subnets|sous-reseaux|number|nombre)\b", f):
         return None
     net = ipaddress.ip_network(f"{g[0][0][0]}/{g[0][0][1]}", strict=False)
     p = net.prefixlen
@@ -411,9 +411,14 @@ def mss(q):
         return None
     v6 = "ipv6" in f
     v = mtu - (60 if v6 else 40)
-    options = re.search(r"\b(\d{1,2})[ -]?(?:bytes?|octets?)[^.?!]{0,20}\boptions?\b|\boptions?\b[^.?!\d]{0,20}(\d{1,2}) ?(?:bytes?|octets?)", f)
-    if options or re.search(r"\b(?<!no )(?<!without )(?<!without any )(?<!sans )(?<!aucune )options?\b", f):
-        o = int(options[1] or options[2]) if options else 0
+    said = re.sub(r"\b(?:no|without(?: any)?|sans|aucune?|pas d') ?(?:(?:ip|ipv4|tcp) )?options?\b", " ", f)
+    options = re.search(r"\b(\d{1,2})[ -]?(?:bytes?|octets?)(?: (?:of|de|d'|in|for|en))?(?: (?:the |les |des )?tcp)? ?options?\b|\boptions?(?: tcp)?(?: (?:of|de|are|is|take|takes|font|prennent|sont))? ?[:=]? ?(\d{1,2}) ?(?:bytes?|octets?)", said)
+    whole = re.search(r"\b(?:en-tetes?|headers?) tcp(?: (?:de|of|is|=|a|fait))? ?(\d{1,2})\b|\btcp headers?(?: (?:of|is|=))? ?(\d{1,2})\b|\b(\d{1,2})[ -]?(?:bytes?|octets?)(?: (?:of|de|d'))? (?:en-tetes? tcp|tcp headers?)\b", f)
+    longer = int(whole[1] or whole[2] or whole[3]) - 20 if whole else 0  # a header of 32 bytes: 12 of options
+    if options or longer or re.search(r"\boptions?\b", said):
+        o = int(options[1] or options[2]) if options else longer
+        if options and longer and o != longer:
+            return None
         if not 0 < o <= 40 or o % 4 or "mss" in f or re.search(r"\bip(?:v4)? options?\b|\boptions? ip(?:v4)?\b", f):
             return None
         return _say(q, [q.t(f"**{v - o} octets de données** : {mtu} − {40 if v6 else 20} (en-tête IPv{6 if v6 else 4}) − 20 (en-tête TCP) − {o} (options).", f"**{v - o} bytes of data**: {mtu} − {40 if v6 else 20} (IPv{6 if v6 else 4} header) − 20 (TCP header) − {o} (options)."),
@@ -665,8 +670,8 @@ def meaning(question, lang):
 
 def answer(question, lang, first=False):
     """The Solution of the first reader that knows this sum, or None."""
-    from vint.solve import blocks, sums
-    return _read(FIRST + blocks.READERS + sums.READERS if first else READERS, question, lang)
+    from vint.solve import blocks, daily, sums
+    return _read(FIRST + blocks.READERS + sums.READERS + daily.READERS if first else READERS, question, lang)
 
 
 def _read(readers, question, lang):

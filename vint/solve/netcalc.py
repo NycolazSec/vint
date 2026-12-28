@@ -716,7 +716,7 @@ def sizes(q):
         return S("mtu", lang, f"MSS = {mtu} − {o} − 40 = **{tm - 40} {q.t('octets', 'bytes')}** {q.t('en IPv4 dans le tunnel ;', 'for IPv4 inside the tunnel;')} {mtu} − {o} − 60 = **{tm - 60}** {q.t('en IPv6', 'for IPv6')}",
                  (q.t(f"Surcoût usuel de {named} sur {'IPv6' if v6 else 'IPv4'} : {o} octets, donc un MTU de {tm} dans le tunnel.", f"Usual {named} overhead over {'IPv6' if v6 else 'IPv4'}: {o} bytes, so an MTU of {tm} inside the tunnel."), "RETRIEVED_FACT", "vint/tools.py TUNNELS"), value=F(tm - 40), method="MSS")
     # cut or not?
-    if re.search(r"fragment|\bdecoupe|\btient|\bpasse(?:-t-il|r)?\b|\bfits?\b", f) and mtu and not re.search(r"combien|how many|nombre", f) and "?" in q.text:
+    if re.search(r"fragment|\bdecoupe|\btient|\bpasse(?:-t-il|r)?\b|\bfits?\b", f) and mtu and not re.search(r"combien|how many|nombre|\btailles?\b[^?]{0,20}fragments?|\bsizes?\b[^?]{0,20}fragments?|fragments? sizes?", f) and "?" in q.text:
         big = [int(x.given) for x in sizes_ if x.given.denominator == 1 and int(x.given) != mtu and int(x.given) not in heads] + [int(x) for x in re.findall(r"(\d{2,6})[- ](?:octets?|bytes?)", f) if int(x) != mtu and int(x) not in heads]
         same = not big and len(re.findall(rf"(?<!\d){mtu}(?!\d)", f)) > 1
         if big or same:
@@ -728,7 +728,7 @@ def sizes(q):
                      q.t("Le paquet tient dans le MTU, il passe entier." if ok else "Le paquet dépasse le MTU : en IPv4 il est découpé (ou refusé si l'indicateur « ne pas fragmenter » est mis) ; en IPv6, les routeurs ne découpent jamais.",
                          "The packet fits in the MTU and goes through whole." if ok else "The packet is larger than the MTU: IPv4 cuts it (or drops it when \"don't fragment\" is set); IPv6 routers never cut."), value=not ok, method="size compared with the MTU")
     # fragments
-    if re.search(r"fragment", f) and re.search(r"combien|how many|nombre", f):
+    if re.search(r"fragment", f) and re.search(r"combien|how many|nombre|\btailles?\b[^?]{0,20}fragments?|\bsizes?\b[^?]{0,20}fragments?|fragments? sizes?", f):
         big = [int(x.given) for x in sizes_ if x.given.denominator == 1 and x.unit not in ("bits",) and int(x.given) != mtu and x.given > 100]
         m = re.search(r"(\d{3,6})[- ](?:octets?|bytes?)", f)
         if not big and m and int(m.group(1)) != mtu:
@@ -749,6 +749,7 @@ def sizes(q):
         n = math.ceil(data / per)
         last = data - per * (n - 1)
         return S("mtu", lang, q.t(f"**{n} fragments** : {w(data, q)} octets de données, {w(per, q)} au plus par fragment.", f"**{n} fragments**: {w(data, q)} bytes of data, at most {w(per, q)} in each."),
+                 q.t(f"Taille des paquets, en-têtes compris : {n - 1} de {w(per + head, q)} octets et un de {w(last + head, q)}." if n > 2 else f"Taille des paquets, en-têtes compris : {w(per + head, q)} et {w(last + head, q)} octets.", f"Packet sizes, headers included: {n - 1} of {w(per + head, q)} bytes and one of {w(last + head, q)}." if n > 2 else f"Packet sizes, headers included: {w(per + head, q)} and {w(last + head, q)} bytes."),
                  q.t(f"Par fragment : ({mtu} − {head}) arrondi au multiple de 8 inférieur = {per} octets. {w(data, q)} / {per} = {written(F(data, per), lang)}, arrondi au-dessus. Le dernier porte {last} octets.",
                      f"Per fragment: ({mtu} − {head}) rounded down to a multiple of 8 = {per} bytes. {w(data, q)} / {per} = {written(F(data, per), lang)}, rounded up. The last one carries {last} bytes."),
                  (q.t("En-tête IPv4 de 20 octets, sans option." if not v6 else "En-tête IPv6 de 40 octets et en-tête de fragmentation de 8.", "20-byte IPv4 header, no options." if not v6 else "40-byte IPv6 header plus an 8-byte fragment header."), "ASSUMPTION"), value=F(n), method="fragmentation")
@@ -777,6 +778,8 @@ def sizes(q):
                      value=F(v), method="MSS", checked="each MSS computed again from its MTU", data={"mtu_before": was, "mtu": mtu})
         return S("mtu", lang, f"MSS = {mtu} − {f'{over} − ' if over else ''}{h} = **{v} {q.t('octets', 'bytes')}**", (q.t(f"En-têtes {'IPv6 (40)' if v6 else 'IPv4 (20)'} et TCP (20), sans option.", f"{'IPv6 (40)' if v6 else 'IPv4 (20)'} and TCP (20) headers, without options."), "ASSUMPTION"), value=F(v), method="MSS")
     # MTU inside or outside a tunnel
+    if len(heads) == 1 and re.search(r"\b(?:en-tetes?|headers?) tcp\b|\btcp (?:headers?|en-tetes?)\b", f) and not named:
+        return None  # the TCP header alone is given: the IP header counts too (figures.mss)
     if heads and (mtu or sizes_) and re.search(r"mtu", f):
         out = re.search(r"minim|besoin|\bneed|require|must|doit|underlay|sous-jacent|physique necessaire|transporter|carry", f) and not re.search(r"reste|\bleft\b|interieur|inside|inner mtu|interne", f)
         inner = [int(x.given) for x in sizes_ if int(x.given) not in heads and x.given >= 500]

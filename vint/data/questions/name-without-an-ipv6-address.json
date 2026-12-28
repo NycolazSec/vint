@@ -5,7 +5,7 @@
     "a record|enregistrement a|no aaaa|aaaa|only has an a|que un a",
     "could not resolve*|cannot resolve|can't resolve|not resolve|resolve*|resolu*|works|marche|not found|introuvable"
   ],
-  "unless": "old|ancien*|ftp|new server|nouveau serveur|localhost|aaaa resolves|aaaa works|aaaa exists|aaaa is there|has an aaaa|has a aaaa|aaaa est resolu|aaaa existe|aaaa marche|aaaa est resolue|aaaa resout|a un aaaa|aaaa record exists|aaaa record resolves|both a and aaaa|aaaa resolu|aaaa resolus|aaaa resolue|aaaa ok|aaaa answers|aaaa repond",
+  "unless": "old|ancien*|ftp|new server|nouveau serveur|localhost|aaaa resolves|aaaa works|aaaa exists|aaaa is there|has an aaaa|has a aaaa|aaaa est resolu|aaaa existe|aaaa marche|aaaa est resolue|aaaa resout|a un aaaa|aaaa record exists|aaaa record resolves|both a and aaaa|aaaa resolu|aaaa resolus|aaaa resolue|aaaa ok|aaaa answers|aaaa repond|added an aaaa|added a aaaa|added the aaaa|ajoute un aaaa|ajoute l'aaaa|ajoute le aaaa|just hangs|hangs|times out|timed out|timeout|expire|slow|lent|lente",
   "examples": {
     "EN": [
       "curl -4 works but curl -6 says Could not resolve host, the DNS only has an A record, is it the firewall?"

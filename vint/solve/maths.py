@@ -603,7 +603,7 @@ def integers(q):
             even = n % 2 == 0
             yes = even if re.search(r"\bpair\b|\beven\b", f) else not even
             return S("arithmetic", lang, (q.t("**Oui**", "**Yes**") if yes else q.t("**Non**", "**No**")) + q.t(f" : {w(n)} est {'pair' if even else 'impair'}.", f": {w(n)} is {'even' if even else 'odd'}."), value=yes, method="parity")
-    m = re.search(rf"(?:reste|quotient|remainder|division euclidienne).*?{N} (?:par|by|et) {N}", f)
+    m = None if re.search(r"\b(?:dhcp|baux|bail|leases?|adresses?|address\w*|ip|routeur|router|box|ports?)\b", f) else re.search(rf"\b(?:reste|quotient|remainder|division euclidienne)\b.*?{N} (?:par|by|et) {N}", f)
     if m:
         a, b = number(m.group(1), lang), number(m.group(2), lang)
         if a.denominator == b.denominator == 1 and b > 0:

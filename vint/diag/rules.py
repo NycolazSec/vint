@@ -95,7 +95,8 @@ def check(q, s):
         return None
     if len(s.hosts) > 1:  # several machines: only a conflict between them is read here
         seen = [ip for ip, _ in s.hosts]
-        twice = sorted({ip for ip in seen if seen.count(ip) > 1} - {ip for ip, _ in s.gateways} - set(s.dns))
+        again = re.findall(r"\bsrc (\d+(?:\.\d+){3})\b", q.fold)  # "ip route get" writes the machine's own address again: no second machine
+        twice = sorted({ip for ip in seen if seen.count(ip) - again.count(ip) > 1} - {ip for ip, _ in s.gateways} - set(s.dns))
         if not (s.judged and twice):
             return None
         c = Check("conflict", conflict=twice, settings=s)
