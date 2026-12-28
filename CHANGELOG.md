@@ -2,6 +2,11 @@
 
 Vint's language model is not released: these are the states of the code.
 
+## Unreleased
+
+- The privacy page of the local chat said that no third-party model was used. Astral and
+  Zenith write with an open model, Qwen, on your machine: the page now says so.
+
 ## 3.4.0 - 2026-12-28
 
 The first version with work from other people. Thank you all three!

@@ -1,5 +1,6 @@
 """The page in a real browser: Vint Atlas (tests/atlas_page.mjs), the scan card (tests/scan_page.mjs) and the comparison of several scans (tests/snapshot_page.mjs); skipped without node and Chrome."""
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -46,3 +47,17 @@ def test_scan_comparison_in_a_browser():
     finally:
         server.terminate()
         server.wait()
+
+
+def test_the_privacy_page_names_whose_models_write():
+    """It said "no third-party LLM" while Astral and Zenith wrote with an open model of someone else."""
+    from vint import family
+    from vint.neural import registry
+    with open(os.path.join(HERE, "..", "vint", "data", "web.html"), encoding="utf-8") as f:
+        said = re.findall(r'priv: \[\["[^"]*", "([^"]*)"\]', f.read())
+    assert len(said) == 2  # French, then English
+    for text, third in zip(said, ("modèle libre d'un tiers", "third-party open model")):
+        for name, profile in family.profiles().items():
+            engine = registry.of(profile)
+            assert profile.title.replace("Vint ", "") in text, name
+            assert engine.own or third in text and re.match(r"[A-Za-z]+", engine.title).group() in text, name
