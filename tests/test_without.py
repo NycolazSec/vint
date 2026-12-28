@@ -59,6 +59,12 @@ def test_what_needs_a_model_is_said_not_guessed(brain, q, lang):
     assert got == "no_answer" and text.startswith(without.NEEDS_MODEL[lang])
 
 
+def test_a_port_alone_names_nothing_for_sure(brain):
+    q = 'What is on port 7000/tcp? It answers with the banner "AirTunes/1005.13.5".'
+    assert "does not prove" in said(brain, q)[1] and "ne prouve pas" in said(brain, "C'est quoi le port 7000 ?")[1]
+    assert "does not prove" not in said(brain, "What is Cassandra?")[1]
+
+
 def test_every_example_it_offers_works(brain):
     import re
     for lang in ("en", "fr"):

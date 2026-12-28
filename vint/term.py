@@ -72,10 +72,15 @@ def render(text, width=80):
     return "\n".join(out)
 
 
+def width():
+    """Columns of the terminal; 80 when it does not say (Python 3.10 then gives 0)."""
+    return shutil.get_terminal_size().columns or 80
+
+
 def shown(text, stream=None):
     """The text as it is printed on `stream`."""
     stream = stream or sys.stdout
     if not stream.isatty():
         return text
-    text = render(text, shutil.get_terminal_size().columns)
+    text = render(text, width())
     return re.sub(r"\033\[\d+m", "", text) if os.environ.get("NO_COLOR") else text

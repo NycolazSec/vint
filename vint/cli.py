@@ -21,7 +21,7 @@ from collections import Counter
 import numpy as np
 from tokenizers import Tokenizer
 
-from vint import NAME, __version__, term
+from vint import NAME, __version__, paste, term
 from vint.chat_format import EFFORTS, detect_lang, render, system_for
 from vint.config import Config
 from vint.weights import resolve, weights_file
@@ -598,6 +598,8 @@ def main():
     weights = resolve(a.weights)
     if weights is None and a.complete:
         raise SystemExit("vint: --complete needs weights (--weights <directory>), and no version of the model is released yet")
+    if not a.complete:
+        a.question = paste.one_text(a.question, a.json)
     if a.model or a.reasoning or weights is None:  # without weights, the exact engines answer (vint/without.py)
         from vint.run_family import main as family_main
         return family_main(a, allow)
@@ -620,7 +622,7 @@ def main():
     history = []
     effort = a.effort
     if a.json:
-        questions = [" ".join(a.question)] if a.question else (line.strip() for line in sys.stdin)
+        questions = [paste.with_piped(" ".join(a.question))] if a.question else paste.lines()
         seed = os.environ.get("VINT_SEED")  # benchmarks: one fixed draw per question, whatever the order
         for q in questions:
             if q:
@@ -630,7 +632,7 @@ def main():
                 print(json.dumps(answer_json(brain, tools, q, effort, a.mode), ensure_ascii=False), flush=True)
         return
     if a.question:
-        answer(brain, tools, history, " ".join(a.question), a.hide_think, effort=effort, mode=a.mode, exact=True)
+        answer(brain, tools, history, paste.with_piped(" ".join(a.question)), a.hide_think, effort=effort, mode=a.mode, exact=True)
         return
     print(f"{BOLD}{NAME}{RESET} — the tcpcat AI ({brain.engine.backend}, effort {effort}). "
           "Ctrl-D quits, /reset clears the history, /effort low|medium|high|max changes how hard it thinks.")
@@ -638,7 +640,7 @@ def main():
         print(f"It may scan: {', '.join(tools.allow)}")
     while True:
         try:
-            q = input(f"\n{BOLD}you> {RESET}").strip()
+            q = paste.ask(f"\n{BOLD}you> {RESET}", f"{DIM}(several lines: add your question if you like, then an empty line to send){RESET}")
         except (EOFError, KeyboardInterrupt):
             print()
             return

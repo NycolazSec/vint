@@ -1,8 +1,8 @@
 # Changelog
 
-Vint is not released: these are the states of the code.
+Vint's language model is not released: these are the states of the code.
 
-## 3.1
+## 3.1.0 - 2026-12-28
 
 **It runs without a model**
 - A fresh clone answers: subnets, firewall rules, verdicts, scans, network
@@ -12,6 +12,10 @@ Vint is not released: these are the states of the code.
   what a message proves, what it rules out, what to check.
 - Rows of devices ("internet - firewall - switch"), lists of ports ("open
   ports: 22, 80"), "is this address in that network?" and "divide" are read.
+- A scan is one text, however it comes: `nmap -sV HOST | vint "What should I
+  fix first?"`, `vint < scan.txt`, or pasted into the conversation.
+- A port alone ("what is on port 7000?") names what is usual there, and says
+  that the number does not prove what answers.
 - The MTU said to be a tunnel's own ("WireGuard MTU 1420") no longer has the
   tunnel's overhead taken off a second time.
 

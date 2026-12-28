@@ -39,9 +39,13 @@ message proves something, and rules something out. Vint knows the ones in
    | `source` | the official page: the standard, the manual or the project's own documentation |
 
    `EN` is needed, `FR` is welcome: leave it out if you do not write French.
-3. Run `python -m pytest -q tests/test_errors.py`: it checks the file, no test
-   to write.
-4. Try it: `vint "the message, as you would paste it"`.
+3. Run `.venv/bin/python -m pytest -q tests/test_errors.py`: it finds your file
+   by itself and checks it, no test to write.
+4. Try it: `.venv/bin/vint "the message, as you would paste it"`.
+
+Messages people are waiting for are in the
+[open issues](https://github.com/NycolazSec/vint/labels/error%20message). You
+can also write the file from the browser: GitHub runs the check for you.
 
 ## Fix what it misread
 
@@ -54,8 +58,8 @@ it reads one wrongly:
   *not* be read the same way;
 - a doubt stays a doubt: asking back is a good answer, a wrong command is not.
 
-`python -m pytest -q tests` takes about five minutes; what needs a model is
-skipped.
+The whole suite takes about a minute with `pip install pytest-xdist`, then
+`python -m pytest -q -n auto tests`; what needs a model is skipped.
 
 ## The rules
 

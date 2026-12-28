@@ -1,0 +1,28 @@
+name: Vint got it wrong
+description: A wrong answer, one beside the question, or a question it should have understood
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: What did you ask?
+      description: As you typed it. Replace your real addresses, names and keys (192.0.2.10 stands for any address).
+    validations:
+      required: true
+  - type: textarea
+    id: answer
+    attributes:
+      label: What did it answer?
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: A sentence is enough. A link to the manual or the standard helps.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: What `vint --version` prints

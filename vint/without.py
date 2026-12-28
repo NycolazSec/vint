@@ -85,7 +85,7 @@ def is_on(brain):
     return isinstance(brain, NoModel)
 
 
-def _service(e, port, proto, fr):
+def _service(e, port, proto, fr, guessed=False):
     ports = ", ".join([f"{p}/tcp" for p in e["Ports"] or []] + [f"{p}/udp" for p in e["UDP"] or []])
     say = lambda t: (t or {}).get("FR" if fr else "EN") or ""  # noqa: E731
     from vint.host.verdict import RISK
@@ -99,6 +99,9 @@ def _service(e, port, proto, fr):
         lines.append(("Pourquoi : " if fr else "Why: ") + say(e["Why"]))
     if say(e["Hint"]):
         lines.append(("À faire : " if fr else "What to do: ") + say(e["Hint"]))
+    if guessed:  # "What is on port 7000?": the number says what is usual there, not what runs
+        lines.insert(0, f"Service habituel du port {port}/{proto}. Le numéro seul ne prouve pas que c'est lui qui répond : la bannière ou la version d'un scan le dit." if fr else
+                     f"The usual service of port {port}/{proto}. The number alone does not prove that it is what answers there: a banner or a scan's version does.")
     return "\n".join(lines), e.get("Source") or ("dictionnaire de services de tcpcat" if fr else "tcpcat's service dictionary")
 
 
@@ -122,7 +125,7 @@ def cards(question, tools, fr):
     rest = re.sub(ADDRESS, " ", re.sub(r"\brfc[ -]?\d+\b", " ", question, flags=re.I), flags=re.I)
     for s in subject.services(rest):
         if s.entry is not None:
-            out.append(_service(s.entry, s.port, s.proto, fr))
+            out.append(_service(s.entry, s.port, s.proto, fr, s.guessed))
         elif s.said_port:
             out.append((f"**Port {s.port}**\n" + tools.port(s.port, s.proto or "tcp"), "registre de l'IANA" if fr else "IANA's registry"))
     return [x for x in dict.fromkeys(out)][:SHOWN]
