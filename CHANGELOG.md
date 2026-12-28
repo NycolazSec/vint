@@ -11,7 +11,7 @@ Vint's language model is not released: these are the states of the code.
 - A range without some others: `AllowedIPs for everything except 192.168.1.0/24`,
   `exclude 10.1.0.0/16 from 10.0.0.0/8`, in IPv4 and IPv6. The shortest list of
   blocks, computed two ways, and what it changes for WireGuard.
-- 218 questions people often ask, one card each, with its official pages
+- 220 questions people often ask, one card each, with its official pages
   (`vint/data/questions`): two programs on one port, a forwarded port that
   still looks closed, ping that works when SSH does not, port 25 blocked by the
   provider, speakers that vanish behind a VLAN. When none answers, the closest
@@ -37,6 +37,9 @@ Vint's language model is not released: these are the states of the code.
   machine's own address, written again by `ip route get`, was read as a second
   machine; a long question could be answered by "the model's files are missing"
   when nobody had asked for that model.
+- Fixed: `allow everyone but 192.0.2.9 to ssh` let that address in instead of
+  keeping it out, when the service came after the exception. What follows "but" is
+  now never let in; a sentence that can be read two ways is asked again.
 - Everyday sums (`vint/solve/sums.py`): milliseconds per tick, upload for 16
   players, disk space for cameras, packet loss, availability, ports in a range,
   when a cached DNS answer or a lease ends, the MTU left inside a tunnel, which

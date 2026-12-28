@@ -98,3 +98,33 @@ def test_a_machine_s_own_address_written_again_is_no_second_machine():
     lab = "Changed my lab from /24 to /16 and now I can't reach the remote office 10.30.40.0/24 from 10.30.2.8. ip route get 10.30.40.5 says dev eth0 src 10.30.2.8 with no via. why?"
     assert "several machines" not in (text(lab) or "")
     assert "several machines" in text("PC1: 192.168.30.20/24, PC2: 192.168.30.20/24. They keep dropping off the network, why?")
+
+
+def rules(q, lang="en"):
+    from vint import host
+    r = host.answer(q, lang=lang)
+    return None if r is None or r.status == "clarify" else r.text
+
+
+@pytest.mark.parametrize("q", [
+    "ufw rule to allow everyone but 192.168.50.7 to ssh", "ufw rule that lets everyone but 192.168.50.7 ssh into this box",
+    "ufw: allow everybody except 192.168.50.7 to reach port 443", "with ufw, allow ssh from everyone except 192.168.50.7",
+    "ufw allow ssh from anywhere but not from 192.168.50.7"])
+def test_the_address_after_but_is_kept_out(q):
+    """The service named after the exception turned the rule round: the one to keep out was the one let in."""
+    said = rules(q)
+    assert "deny from 192.168.50.7" in said and "allow from 192.168.50.7" not in said
+
+
+@pytest.mark.parametrize("q", ["block ssh for everyone but 192.168.50.7 with ufw", "block everyone but 192.168.50.7 from ssh with ufw", "don't let anyone but 192.168.50.7 ssh in, ufw",
+                               "allow nothing but ssh from 192.168.50.7 with ufw",
+                               "How do I write a ufw rule that lets only 192.168.50.7 ssh into this box assuming incoming is already default deny and there are no other allows?"])
+def test_the_only_one_let_in(q):
+    said = rules(q)
+    assert "allow from 192.168.50.7" in said and "deny from 192.168.50.7" not in said
+
+
+@pytest.mark.parametrize("q", ["limit ssh for everyone but 192.168.50.7 with ufw", "ufw allow except 192.168.50.7 port 22", "allow all but 192.168.50.7 on port 22 with ufw",
+                               "allow 192.168.50.0/24 but not 192.168.50.7 to port 22, ufw", "ufw: allow 443 assuming incoming is already default deny and SSH is on 2222"])
+def test_asked_again_when_it_can_be_read_two_ways(q):
+    assert rules(q) is None

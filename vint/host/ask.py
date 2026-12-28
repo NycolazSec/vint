@@ -57,6 +57,12 @@ IN_PLACE = (r"\b(?:est|is|already|deja) (?:deja |bien |already )?(?:actif|active
             r"(?:(?:[ ,]+(?:et |and )?(?:avec|with|en|in) " + _POLICY + r"|[ ,]+(?:et |and )?(?=[a-z ]{0,40}\b(?:defaut|default|policy|politique)\b)" + _POLICY + r")(?=\s*(?:[,.;!?]|$|\b(?:et|and|mais|but|puis|then|je|i|comment|how)\b)))?")
 HOWTO = r"\b(?:comment|commandes?|regles?|how (?:do|to|can|would)|commands?|rules?|donne\w*|give me|montre\w*|show me|ecris|write|configur\w*|je (?:veux|voudrais|souhaite|dois|cherche)|i (?:want|need|would like|have to)|i'd like|peux-tu|tu peux|peut-on|can you|aide\w*|help)\b"
 
+# "assuming incoming is already default deny and there are no other allows": what the rule is added to, whole and at the
+# end of the sentence; anything else said there stays in the text, and is asked back
+ASSUMED = re.compile(r"[ ,]*\b(?:assuming|given that|knowing that|sachant que|en supposant que) (?:that )?(?:all )?(?:the )?(?:incoming(?: traffic| connections)?|entree|le trafic entrant|tout) (?:is|est) (?:already |deja )?(?:default[- ]deny|denied by default|refusee? par defaut|bloquee? par defaut)"
+                     r"(?: (?:and|et) (?:there (?:are|is) no other (?:allows?|allow rules?|rules?)|il n'y a (?:pas d'|aucune )autres? (?:regles?|autorisations?)))?(?=\s*(?:[.?!]|$))")
+THIS_BOX = re.compile(r"\b(?:into|on|to) this (?:box|server|machine|host)\b")  # English: the machine itself, never the router
+
 # what a request may hold beside its verbs, services, ports and addresses, and that changes nothing to it
 FILLER = set("""
 permanently permanent permanente definitivement definitively
@@ -262,6 +268,7 @@ def read(question, subject, lang="en"):
     """The Policy a message asks for; Unclear when it asks for one and holds words not understood; None otherwise."""
     from vint.host.wall import EXAMPLE_LAN, Policy, Rule
     f = sub.without_versions(fold(question)).strip()
+    f = re.sub(r"\b(rules?|command) that (?:lets|allows)\b", r"\1 to allow", THIS_BOX.sub(" ", ASSUMED.sub(" ", f)))
     f = TOWARDS.sub(" ", NETWORK_IS.sub(" ", f)).strip()  # "from my home network 10.8.0.0/24" is that address, not an example's
     if not re.search(ONLY, f):  # "only my friends" is a limit, and it stays in the text
         f = PURPOSE.sub(" ", f).strip()
@@ -305,6 +312,7 @@ def read(question, subject, lang="en"):
     unknown += SIX.findall(f) + [m.group(0) for m in RANGE.finditer(ADDRESS.sub(" ", f))]
     excluded = set()
     for c in clauses:
+        c.text = c.text.replace(" , but ", " but ").replace(" , mais ", " mais ")  # joined again by _clauses: "nothing but", "everyone but"
         ports = _ports(c.text)
         if not (c.opens or c.shuts or c.limits):
             if c.not_these and ports:
@@ -341,14 +349,19 @@ def read(question, subject, lang="en"):
             p.assumed_lan = True
         if not (sources or before) and ports and (c.opens or c.limits) and re.search(f"{HERE}|{LOCALLY}", c.text):
             return Unclear([], tool=t, local=ports, here=bool(re.search(HERE, c.text)))
-        if exc and (c.opens or c.limits) and not c.shuts and ports and sources and all(s.pos < exc.start() for s in ports) and not rest:
+        # "everyone but 192.0.2.9 to ssh": the address right after the exception stays out, wherever the service is named
+        all_but_these = exc and sources and re.search(rf"(?:{EVERYONE})\s*$", c.text[:exc.start()]) and re.match(rf"\s*(?:(?:from|depuis|de|pour|for) )?{ADDRESS.pattern}", c.text[exc.end():])
+        if exc and c.limits and not c.opens and not before and re.search(EVERYONE, c.text[:exc.start()]):
+            unknown.append(c.text)  # "limit ssh for everyone but 192.0.2.9": is that one let in, or kept out?
+            continue
+        if exc and (c.opens or c.limits) and not c.shuts and ports and sources and (all(s.pos < exc.start() for s in ports) or all_but_these) and not rest:
             # "ssh pour tout le monde sauf 192.0.2.10", "ssh depuis 10.0.0.0/8 sauf 10.0.0.5": the one named last stays out
             p.rules += [Rule(False, s.port, s.proto, src, s.name(lang)) for s in ports for src in sources]
             p.rules += [Rule(True, s.port, s.proto, src, s.name(lang)) for s in ports for src in before or [""]]
             if before and (only or c.limits):
                 p.rules += [Rule(False, s.port, s.proto, "", s.name(lang)) for s in ports]
             continue
-        if before:  # "bloque tout depuis 10.0.0.5 sauf ssh": what is left out, a place or a port?
+        if before or exc and sources and not only and not c.shuts:  # "bloque tout depuis 10.0.0.5 sauf ssh": what is left out, a place or a port? Never let in what follows "but"
             unknown.append(c.text)
             continue
         if not sources and re.search(MY_OWN, c.text):

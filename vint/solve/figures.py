@@ -607,7 +607,7 @@ def copy_time(q):
     d = [x for x in quantities(q.text, q.lang) if x.dim == "data" and not (r and r.start() <= x.start < r.end())]
     d = [x for x in d if not re.match(r"\s*(?:=|is|fait|vaut)", q.text[x.end:])] if len(d) > 1 else d
     v = [x for x in quantities(q.text, q.lang) if x.dim == "rate"]
-    if unit and not r and len(v) == 1 and v[0].unit.endswith(("b/s", "bps", "bit/s")) and len(d) >= 1 and re.search(r"\b(?:minutes|hours|heures)\b", f):
+    if unit and not r and len(v) == 1 and v[0].unit.endswith(("b/s", "bps", "bit/s")) and len(d) >= 1:
         rate, r = v[0].value, True
         own = re.match(r"1 ?[gmt](?:o|b)\b ?(?:=|is|fait|vaut) ?(?:[\d\s^*x×.,]|puissance|(?:to the )?power(?: of)?)*(?:octets?|bytes?|[mk](?:o|b)|bits?)?", unit[0])
         d = [x for x in d if not unit.start() <= x.start < unit.start() + own.end()]
