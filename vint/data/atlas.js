@@ -602,7 +602,7 @@ class Atlas {
     if (!r) {
       this.el.classList.add("va-wait");
       try {
-        const res = await fetch("/api/topology", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+        const res = await fetch("api/topology", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
         r = await res.json();
         if (r.ok && key.length < 2e5) { asked.set(key, r); if (asked.size > 60) asked.delete(asked.keys().next().value); }
       } catch (e) { r = {ok: false, error: t("Calcul impossible : le serveur Vint ne répond pas. Le dessin reste modifiable.", "Cannot compute: the Vint server is not answering. The drawing can still be edited.")}; }
@@ -731,7 +731,7 @@ class Atlas {
   }
   async take(text) {  // checked by the server before anything is drawn
     let d, r; try { d = JSON.parse(text); } catch (e) { return this.note(t("Ce fichier n'est pas du JSON valide.", "This file is not valid JSON."), 3500); }
-    try { r = await (await fetch("/api/topology", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({topology: d, lang: this.opt.lang()})})).json(); } catch (e) { r = {ok: false, error: t("Le serveur Vint ne répond pas.", "The Vint server is not answering.")}; }
+    try { r = await (await fetch("api/topology", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({topology: d, lang: this.opt.lang()})})).json(); } catch (e) { r = {ok: false, error: t("Le serveur Vint ne répond pas.", "The Vint server is not answering.")}; }
     if (!r.ok) return this.note(r.error, 6000);
     this.sel = null; this.change(t("Importé", "Imported"), () => { this.top = r.topology; this.seg.pinned = r.topology.nodes.some(n => n.x != null); this.pos = null; this.auto = true; });
   }

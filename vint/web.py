@@ -158,6 +158,12 @@ class Worker(threading.Thread):
         self.info = {}
 
     def run(self):
+        self.load()
+        while True:
+            job = self.jobs.get()
+            self.answer(*job)
+
+    def load(self):
         from vint import family, resources, without
         from vint.cli import LEVELS, Brain
         from vint.neural import figures
@@ -181,9 +187,6 @@ class Worker(threading.Thread):
                                 for p in family.profiles().values()],
                      "levels": family.LEVEL_ORDER}
         self.ready.set()
-        while True:
-            job = self.jobs.get()
-            self.answer(*job)
 
     def shorten(self, history):
         """What fits in the small context of Vint's own model: the oldest exchanges are left out."""
@@ -213,7 +216,7 @@ class Worker(threading.Thread):
 
     def answer_one(self, req, events, emit):
         from vint.cli import LEVELS, answer
-        from vint import memory as kept
+        from vint import memory as kept, without
         lang = req.get("lang") if req.get("lang") in ("fr", "en") else "en"
         said = kept.command(str(req["question"]), lang)  # "retiens que...", "qu'as-tu en mémoire ?": no model
         if said is not None:
@@ -227,6 +230,8 @@ class Worker(threading.Thread):
             emit({"t": "memory", "items": len(used["memory"])})
         history = [plain(t) for t in history]
         self.tools.lang = req.get("lang") if req.get("lang") in ("fr", "en") else "en"
+        if without.is_on(self.brain):  # the classic mode is the model alone: without weights there is none
+            req = {**req, "model": "auto" if req.get("model") in (None, "", "classic") else req["model"]}
         if req.get("model") and req.get("model") != "classic":
             return self.answer_family(req, history, memory, emit, events)
         history = self.shorten(history)

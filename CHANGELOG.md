@@ -2,6 +2,17 @@
 
 Vint's language model is not released: these are the states of the code.
 
+## Unreleased
+
+- **Vint in your browser**: https://nycolazsec.github.io/vint/. The local page and
+  the exact engines, run inside the page with Python for browsers (`site/`,
+  `vint/browser.py`): no server, no account, and no other site contacted. A link
+  can hold its question: `#q=What+is+NAT%3F`.
+- Without the model, NumPy and the tokenizer are no longer loaded.
+- Fixed in the page: a password or a token could survive in the title of a
+  conversation; an address quoted from a pasted scan became a link in the
+  answer; the classic mode failed when there is no model.
+
 ## 3.2.0 - 2026-12-28
 
 **It answers the first questions people ask**

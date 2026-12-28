@@ -14,8 +14,6 @@ import os
 import re
 from types import SimpleNamespace
 
-import numpy as np
-
 BACKEND = "engines"  # Brain.engine.backend when nothing writes
 SHOWN = 3  # cards in one answer
 
@@ -158,15 +156,21 @@ def about(question):
     return len(left) <= room
 
 
+class Pieces:
+    """Stands for the model's tokenizer where a conversation is only measured: a word, a digit or a sign is one piece.
+    NumPy and the real vocabulary are for the model alone; without it, nothing has to load them."""
+
+    def encode(self, text, **_):
+        return SimpleNamespace(ids=re.findall(r"\d|[^\W\d]+|[^\w\s]", text))
+
+
 class NoModel:
-    """Takes the place of the model (vint.cli.Brain) for everything around it: it has a vocabulary, and never writes."""
+    """Takes the place of the model (vint.cli.Brain) for everything around it: it measures, and never writes."""
 
     def __init__(self):
-        from tokenizers import Tokenizer
-        from vint.cli import DATA
-        self.tok = Tokenizer.from_file(os.path.join(DATA, "tokenizer.json"))
+        self.tok = Pieces()
         self.engine, self.c = SimpleNamespace(backend=BACKEND), SimpleNamespace(context=1024)
-        self.temp, self.rng, self.deadline = 0.0, np.random.default_rng(), None
+        self.temp, self.rng, self.deadline = 0.0, None, None
         self.forbid, self.refused, self.logps, self.numbers = [], [], [], []
 
 

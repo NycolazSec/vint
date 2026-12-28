@@ -8,7 +8,7 @@ const check = (name, ok, more = "") => { console.log(`${ok ? "ok  " : "FAIL"} ${
 await p.until(() => document.getElementById("modelInfo").textContent.length > 3);
 await p.run(() => {
   model = "zenith"; reasoning = "ultra"; renderComposerBar();
-  window.calls = 0; const real = window.fetch; window.fetch = (u, o) => { if (u === "/api/topology") window.calls++; return real(u, o); };
+  window.calls = 0; const real = window.fetch; window.fetch = (u, o) => { if (u === "api/topology") window.calls++; return real(u, o); };
   window.last = () => { const x = [...document.querySelectorAll(".atlas-slot")].pop(), m = conv().messages[+x.closest(".msg").dataset.idx]; return VintAtlas.get(m.segs[+x.dataset.seg]); };
   // what is seen: the green links and devices, in words
   window.shown = () => { const a = last(), on = a.lk.map((e, i) => [e, a.top.links[i]]).filter(([e]) => e.classList.contains("on")).map(([, l]) => [l.source, l.target].sort().join("-")).sort();

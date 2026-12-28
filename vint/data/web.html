@@ -19,7 +19,7 @@
   d.dataset.motion = p.motion === "reduce" || (p.motion !== "full" && matchMedia("(prefers-reduced-motion: reduce)").matches) ? "reduce" : "full";
 })();
 </script>
-<script src="/character.js"></script>
+<script src="character.js"></script>
 <style>
 /* ======================================================================
    Vint design system
@@ -1168,12 +1168,13 @@ function netMono(html) {
   return html.split(/(<code>[\s\S]*?<\/code>|<a\b[\s\S]*?<\/a>|<[^>]+>)/).map((p, i) => i % 2 ? p : p.replace(NET_RE, '<span class="net">$1</span>')
     .replace(EMO_RE, e => `<span class="emo ${EMO[e][1]}" role="img" aria-label="${EMO[e][2]}">${ic(EMO[e][0])}</span>`)).join("");
 }
+let said = "";  // what the user wrote before the message being drawn: an address quoted from it is text, not a link Vint gives
 function inline(s) {
   const h = esc(s)
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>")
-    .replace(/(^|[\s(])(https?:\/\/[^\s<]+[^\s<.,;)])/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+    .replace(/(^|[\s(])(https?:\/\/[^\s<]+[^\s<.,;)])/g, (all, before, url) => said.includes(url) ? all : `${before}<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
   return netMono(h);
 }
 function tableHTML(head, rows) {
@@ -1276,7 +1277,7 @@ function unsecret(s) {
 }
 // the diagnostic stays in this tab only: it is large, and the browser's storage is small
 function save() {
-  const put = (n, drop) => localStorage.setItem("vint.convs", JSON.stringify(convs.slice(0, n), (k, v) => drop.includes(k) ? undefined : typeof v === "string" ? unsecret(v) : v));
+  const put = (n, drop) => localStorage.setItem("vint.convs", JSON.stringify(convs.filter(c => !c.temp || c.pinned || c.titleManual).slice(0, n), (k, v) => drop.includes(k) ? undefined : typeof v === "string" ? unsecret(v) : v));
   // pinned and recent first, so that a full storage drops the oldest ones
   convs.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updated - a.updated);
   for (const [n, drop] of [[200, ["diagnostic"]], [200, ["diagnostic", "versions"]], [60, ["diagnostic", "versions", "initial"]], [15, ["diagnostic", "versions", "initial"]]]) {
@@ -1309,7 +1310,7 @@ const scanCache = new Map();
 function scanOf(text) {
   if (!text || !SCAN_HINT.test(text)) return Promise.resolve(null);
   if (!scanCache.has(text)) {
-    scanCache.set(text, fetch("/api/scan", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text})})
+    scanCache.set(text, fetch("api/scan", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text})})
       .then(r => r.ok ? r.json() : null).then(d => d && d.entries && d.entries.length ? d : null).catch(() => null));
     if (scanCache.size > 60) scanCache.delete(scanCache.keys().next().value);
   }
@@ -1341,6 +1342,7 @@ function stripData(text) {  // the user's words, without pasted scan lines or co
 // "how does DHCP work?" is no diagnosis: a general question is its own title
 const GENERAL = /^(?:(?:bonjour|salut|hello|hi|hey)[\s,!.]+)?(?:c'est quoi|qu'est[- ]ce qu|a quoi (?:sert|ca sert)|(?:peux[- ]tu |tu peux )?m?'?expli(?:que|quer)|comment (?:fonctionne|marche)|pourquoi|quelles? (?:est la |sont les )?differences?|what(?:'s| is| are| does)|how do(?:es)? .{2,40} work|why|explain|(?:can|could) you explain)\b/;
 function autoTitle(words, scan) {
+  words = unsecret(words);  // masked before it is cut or capitalized: afterwards, a piece of a secret would not be recognized
   const input = fold(words);
   if (scan) {
     const p = scan.protos.length === 1 ? ` ${scan.protos[0].toUpperCase()}` : "";
@@ -1655,7 +1657,7 @@ function netOf(f) {
   const web = steps.filter(x => x.kind === "web" || x.kind === "page").length;
   return {used: !!f.online, official, web, lines: f.lookups || []};
 }
-const isLocalHost = ["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname);
+const isLocalHost = document.documentElement.dataset.vint === "browser" || ["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname);
 function metaHTML(m) {
   const f = m.fam;
   if (!f || !f.status) return "";
@@ -1844,6 +1846,11 @@ function face(m, live) {
   return VintCharacter.svg({state: live ? "thinking" : poseOf(m), full: false, still: true, title: !live && m.fam && m.fam.certainty ? m.fam.certainty.label : ""});
 }
 function assistantHTML(m, live, idx) {
+  const c = conv();
+  said = c ? esc(c.messages.slice(0, idx ?? c.messages.length).filter(x => x.role === "user").map(x => x.text).join("\n")) : "";
+  try { return assistantBody(m, live, idx); } finally { said = ""; }
+}
+function assistantBody(m, live, idx) {
   const segs = m.segs || [];
   const f = m.fam;
   let head = `<div class="a-head"><span class="who">${face(m, live)}Vint</span>${live ? "" : metaHTML(m)}${!live && f && f.status ? `<button type="button" class="a-toggle" data-details aria-expanded="false"><span class="lbl">${esc(T.details)}</span>${ic("chev")}</button>` : ""}</div>`;
@@ -2254,7 +2261,7 @@ function exportScan(kind, rows, cols, d) {
 let atlasJS = null;
 const loadAtlas = () => atlasJS = atlasJS || new Promise((ok, no) => {
   const s = document.createElement("script");
-  s.src = "/atlas.js"; s.onload = () => ok(window.VintAtlas); s.onerror = () => { atlasJS = null; no(); };
+  s.src = "atlas.js"; s.onload = () => ok(window.VintAtlas); s.onerror = () => { atlasJS = null; no(); };
   document.head.appendChild(s);
 });
 const mounted = new Set();
@@ -2277,7 +2284,7 @@ async function mountSlot(slot) {
   } catch (e) { slot.innerHTML = `<div class="err-box">${ic("alert")}<span>${esc(T.offline)}</span></div>`; }
 }
 async function diagram(m, name, c) {
-  const r = await (await fetch("/api/topology", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({example: name, lang: c.lang || (FR ? "fr" : "en")})})).json();
+  const r = await (await fetch("api/topology", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({example: name, lang: c.lang || (FR ? "fr" : "en")})})).json();
   if (!r.ok) throw new Error(r.error);
   m.segs.push({topology: r.topology, simulation: r.simulation, statements: r.statements, note: r.statements[0], example: name, born: Date.now()});
 }
@@ -2384,7 +2391,7 @@ $("main").addEventListener("drop", e => {
   addFiles([...e.dataTransfer.files]);
 });
 
-function submit() {
+function submit(temp) {  // temp: asked by a link (site/boot.js), not kept unless the conversation goes on
   const typed = input.value.trim();
   if ((!typed && !attachments.length) || busy) return;
   const files = attachments.map(f => ({name: f.name, size: f.size, lines: f.lines, text: f.text, scan: f.scan || null}));
@@ -2393,9 +2400,10 @@ function submit() {
   if (!c) {
     const scan = files.find(f => f.scan)?.scan || null;
     c = {id: uid(), title: autoTitle(stripData(typed) || typed, scan || (SCAN_HINT.test(text) ? {protos: []} : null)), created: Date.now(), updated: Date.now(), messages: [], lang: null};
+    if (temp === true) c.temp = true;
     convs.unshift(c);
     current = c.id;
-  }
+  } else delete c.temp;
   const m = {role: "user", text};
   if (files.length) { m.shown = typed; m.files = files; }
   c.messages.push(m);
@@ -2502,7 +2510,7 @@ vint.show();
 
 // ================================================================== talking to the model (same protocol as before)
 async function ask(question, c) {
-  const fam = model !== "classic";
+  const model = chosen(), fam = model !== "classic";
   const m = {role: "assistant", segs: [], effort};
   if (fam) m.fam = {t0: Date.now(), n: 0};
   else if (effort === "max") m.delib = {t0: Date.now(), n: 0, of: 9};
@@ -2514,7 +2522,7 @@ async function ask(question, c) {
   setSend(); renderList(); if (current === c.id) renderThread();
   let cur = null;
   try {
-    const res = await fetch("/api/chat", {
+    const res = await fetch("api/chat", {
       method: "POST", headers: {"Content-Type": "application/json"}, signal: ctl.signal,
       body: JSON.stringify(Object.assign({question, history: history(c).slice(0, -1), effort, lang: c.lang || (FR ? "fr" : "en"),
                                            use_memory: !!prefs.useMemory, memory_space: prefs.memorySpace || "", audience: prefs.audience || "technicien"},
@@ -2539,6 +2547,7 @@ async function ask(question, c) {
         } else if (ev.t === "close") cur = null;
         else if (ev.t === "result") { m.segs.push({result: ev.text}); cur = null; }
         else if (ev.t === "choice") {  // a second one: the question is handed over (vint/relay.py), its tries start again
+          m.fam = m.fam || {t0: Date.now(), n: 0};
           if (m.fam.title && m.fam.model !== ev.model) Object.assign(m.fam, {after: m.fam.title.replace(/^Vint /, ""), runs: [], n: 0, tries: 0, t0: Date.now()});
           Object.assign(m.fam, ev);
         }
@@ -2608,13 +2617,14 @@ setInterval(() => { if (busy) { const c = conv(); const m = c && c.messages[c.me
 
 // ================================================================== model and options menus (from the server's own profiles)
 const profiles = () => (info && info.models) || [];
+const chosen = () => model === "classic" && info && info.backend === "engines" ? "auto" : model;  // the classic mode is the model alone: without weights there is none
 const profile = id => profiles().find(p => p.id === id);
 function onlineAllowed() {
   if (model === "auto") return true;
   const p = profile(model);
   return !p || p.online;
 }
-function modelName() { return model === "auto" ? T.auto[0] : model === "classic" ? T.classic[0] : ((profile(model) || {}).title || model).replace(/^Vint /, ""); }
+function modelName() { return chosen() === "auto" ? T.auto[0] : model === "classic" ? T.classic[0] : ((profile(model) || {}).title || model).replace(/^Vint /, ""); }
 function renderModelInfo() {  // the neural model that the chosen profile really writes with
   if (!info) return;
   const p = profiles().find(x => x.id === model), e = p && p.engine && !p.engine.own ? p.engine : null;
@@ -2627,7 +2637,7 @@ function renderComposerBar() {
   $("modelBtn").innerHTML = `${MARK("mk")}<span>${esc(modelName())}</span>${ic("chev", "chev")}`;
   $("modelBtn").title = T.model;
   const chips = [];
-  const fam = model !== "classic";
+  const fam = chosen() !== "classic";
   if (fam && reasoning) chips.push([ "brain", (T.lv[reasoning] || [reasoning])[0]]);
   if (!fam && effort !== "medium") chips.push(["brain", T.effortLv[effort][0]]);
   if (fam && online && onlineAllowed()) chips.push(["globe", "Internet"]);
@@ -2643,7 +2653,7 @@ $("modelBtn").onclick = () => {
     {width: 430, cls: "profiles", onPick: k => { model = k; localStorage.setItem("vint.model", k); renderComposerBar(); input.focus(); }});
 };
 $("optsBtn").onclick = () => {
-  const fam = model !== "classic";
+  const fam = chosen() !== "classic";
   const html = () => {
     if (!fam) return `<div class="opt-block"><div class="lb">${esc(T.effort)}</div><div class="seg" role="group">${["low", "medium", "high", "max"].map(k => `<button type="button" data-k="e:${k}" aria-pressed="${effort === k}">${esc(T.effortLv[k][0])}</button>`).join("")}</div><div class="opt-desc">${esc(T.effortLv[effort][1])}</div></div>`;
     const levels = ["", "auto", "minimal", "low", "medium", "high", "ultra"];
@@ -2733,7 +2743,7 @@ async function renderAtlasView() {
   const count = s => { const t = s.topology || {}; return A.nodes((t.nodes || []).length, (t.links || []).length); };
   const card = (attrs, title, sub, tag) => `<button type="button" class="gcard" ${attrs}><span class="top">${ic("network")}<span>${esc(tag)}</span></span><b>${esc(title)}</b><span>${esc(sub)}</span></button>`;
   if (!atlasExamples) {
-    try { atlasExamples = (await (await fetch("/api/atlas/examples")).json()).examples; } catch (e) { atlasExamples = []; }
+    try { atlasExamples = (await (await fetch("api/atlas/examples")).json()).examples; } catch (e) { atlasExamples = []; }
   }
   const order = Object.keys(A.names);
   const examples = [...(atlasExamples || [])].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
@@ -2749,7 +2759,7 @@ async function renderAtlasView() {
   box.querySelectorAll("[data-ex]").forEach(b => b.onclick = async () => {
     b.disabled = true;
     try {
-      const r = await (await fetch("/api/topology", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({example: b.dataset.ex, lang: FR ? "fr" : "en"})})).json();
+      const r = await (await fetch("api/topology", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({example: b.dataset.ex, lang: FR ? "fr" : "en"})})).json();
       if (!r.ok) throw new Error(r.error);
       const doc = {id: uid(), title: A.names[b.dataset.ex] || b.dataset.ex, created: Date.now(), updated: Date.now(),
                    seg: {topology: r.topology, simulation: r.simulation, statements: r.statements, note: r.statements[0], example: b.dataset.ex, born: Date.now()}};
@@ -2792,12 +2802,12 @@ const MEM = FR ? {
 };
 let memory = {enabled: true, items: [], path: ""};
 async function loadMemory() {
-  try { const r = await fetch("/api/memory"); if (r.ok) memory = await r.json(); } catch (e) { /* the server is not up yet */ }
+  try { const r = await fetch("api/memory"); if (r.ok) memory = await r.json(); } catch (e) { /* the server is not up yet */ }
   $("memoryCount").textContent = memory.items.length ? num(memory.items.length) : "";
   if (view === "memory") renderMemory(true);
 }
 async function memoryOp(body) {
-  const r = await fetch("/api/memory", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({lang: FR ? "fr" : "en"}, body))});
+  const r = await fetch("api/memory", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({lang: FR ? "fr" : "en"}, body))});
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { toast(j.error || T.offline, "alert"); return; }
   memory.items = j.items || [];
@@ -2985,7 +2995,7 @@ document.addEventListener("keydown", e => {
 });
 
 // ================================================================== start
-fetch("/api/info").then(r => r.json()).then(i => {
+fetch("api/info").then(r => r.json()).then(i => {
   info = i;
   renderComposerBar();
 }).catch(() => { $("modelInfo").textContent = T.offline; });

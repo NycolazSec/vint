@@ -38,7 +38,7 @@
   const LIGHTS = {light: "", dark: "night-"};  // without `theme`, both are there and the page's own theme shows one
   const lit = theme => Object.entries(LIGHTS).filter(([t]) => !theme || t === theme);
   const part = (name, cls, theme) => `<g class="${cls}">${lit(theme).map(([t, x]) => `<use class="v-on-${t}" href="#cat-${x}${name}"/>`).join("")}</g>`;
-  const sprite = (base = "/", theme = "") => `<svg xmlns="http://www.w3.org/2000/svg" id="vint-parts" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${lit(theme).map(([, l]) =>
+  const sprite = (base = "", theme = "") => `<svg xmlns="http://www.w3.org/2000/svg" id="vint-parts" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${lit(theme).map(([, l]) =>
     Object.entries(ART).map(([name, [x, y, w, h]]) => `<image id="cat-${l}${name}" href="${base}cat-${l}${name}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`).join("")).join("")}`
     + `<radialGradient id="cat-shade"><stop offset="0" stop-color="#050914" stop-opacity=".62"/><stop offset=".55" stop-color="#050914" stop-opacity=".22"/><stop offset="1" stop-color="#050914" stop-opacity="0"/></radialGradient><clipPath id="cat-edge"><rect x="-80" y="-160" width="240" height="246.4"/></clipPath></defs></svg>`;
 

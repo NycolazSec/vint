@@ -18,9 +18,6 @@ import sys
 import time
 from collections import Counter
 
-import numpy as np
-from tokenizers import Tokenizer
-
 from vint import NAME, __version__, paste, term
 from vint.chat_format import EFFORTS, detect_lang, render, system_for
 from vint.config import Config
@@ -28,6 +25,13 @@ from vint.weights import resolve, weights_file
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 GREY, CYAN, DIM, BOLD, RESET = ("\033[90m", "\033[36m", "\033[2m", "\033[1m", "\033[0m") if sys.stdout.isatty() and not os.environ.get("NO_COLOR") else ("",) * 5
+
+
+def libraries():
+    """NumPy and the tokenizer, loaded with the model: the exact engines start without them."""
+    global np, Tokenizer
+    import numpy as np
+    from tokenizers import Tokenizer
 
 
 def mlx_available():
@@ -44,6 +48,7 @@ class Engine:
     """The model behind one interface: MLX on Apple Silicon, NumPy elsewhere."""
 
     def __init__(self, directory, backend="auto"):
+        libraries()
         self.c = Config.load(os.path.join(directory, "config.json"))
         path = weights_file(directory)
         self.backend = "mlx" if backend == "mlx" or (backend == "auto" and mlx_available()) else "numpy"
@@ -70,6 +75,7 @@ class Engine:
 
 class Brain:
     def __init__(self, directory, temp=0.5, top_p=0.9, rep=1.1, backend="auto", tokenizer=None, no_repeat=8):
+        libraries()
         self.tok = Tokenizer.from_file(tokenizer or os.path.join(DATA, "tokenizer.json"))
         self.engine = Engine(directory, backend)
         self.c = self.engine.c
@@ -626,7 +632,7 @@ def main():
         seed = os.environ.get("VINT_SEED")  # benchmarks: one fixed draw per question, whatever the order
         for q in questions:
             if q:
-                if seed:
+                if seed and weights:  # without the model, nothing is drawn at random
                     import zlib
                     brain.rng = np.random.default_rng([int(seed), zlib.crc32(q.encode())])
                 print(json.dumps(answer_json(brain, tools, q, effort, a.mode), ensure_ascii=False), flush=True)
