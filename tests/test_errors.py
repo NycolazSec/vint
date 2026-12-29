@@ -19,15 +19,29 @@ def test_a_card_is_whole(path):
     with open(path, encoding="utf-8") as f:
         c = json.load(f)
     assert set(c) == {"id", "says", "name", "means", "rules_out", "check", "source"}
-    assert c["id"] == os.path.basename(path)[:-5] and re.fullmatch(r"[a-z0-9-]+", c["id"])
-    assert c["says"] and all(s == fold(s) and len(s) >= 8 for s in c["says"]), "the words of the message: small letters, no accent, 8 characters at least"
-    langs = set(c["name"])
-    assert "EN" in langs <= {"EN", "FR"}  # French may come later
+
+    def blank(v):
+        return not isinstance(v, str) or not v.strip()
+
+    assert not blank(c["id"]), "id: blank"
+    assert not blank(c["source"]), "source: blank"
+    for i, s in enumerate(c["says"] or []):
+        assert not blank(s), f"says[{i}]: blank"
+    assert c["id"] == os.path.basename(path)[:-5] and re.fullmatch(r"[a-z0-9-]+", c["id"]), "id: the name of the file, in small letters"
+    assert c["says"] and all(s == fold(s) and len(s) >= 8 for s in c["says"]), "says: the words of the message: small letters, no accent, 8 characters at least"
+    langs = set(c["name"]) if isinstance(c["name"], dict) else set()
+    assert "EN" in langs <= {"EN", "FR"}, "name: EN is needed"  # French may come later
     for k in ("means", "rules_out", "check"):
-        assert set(c[k]) == langs, f"{k}: the same languages as the name"
-    assert all(1 <= len(c["check"][k]) <= 5 for k in langs) and len({len(c["check"][k]) for k in langs}) == 1
-    assert all(c["means"][k].endswith(".") and len(c["means"][k]) <= 400 for k in langs)
-    assert c["source"].startswith("https://")
+        assert isinstance(c[k], dict) and set(c[k]) == langs, f"{k}: the same languages as the name"
+    for k in ("name", "means", "rules_out"):
+        for lang in sorted(langs):
+            assert not blank(c[k][lang]), f"{k}[{lang}]: blank"
+    for lang in sorted(langs):
+        for i, line in enumerate(c["check"][lang] if isinstance(c["check"][lang], list) else [c["check"][lang]]):
+            assert not blank(line), f"check[{lang}][{i}]: blank"
+    assert all(1 <= len(c["check"][k]) <= 5 for k in langs) and len({len(c["check"][k]) for k in langs}) == 1, "check: one to five lines, the same number in every language"
+    assert all(c["means"][k].endswith(".") and len(c["means"][k]) <= 400 for k in langs), "means: ends with a full stop, 400 characters at most"
+    assert c["source"].startswith("https://"), "source: the official page, https://"
     for k in langs:  # nothing real in an example
         assert not re.search(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", " ".join(c["check"][k]).replace("127.0.0.1", "").replace("0.0.0.0", "")), "SERVER, PORT, USER stand for the reader's own"
 
