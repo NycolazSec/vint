@@ -54,7 +54,8 @@ BOILER = re.compile(r"(?i)cookie|skip to (?:main )?content|sign in|log in|subscr
                     r"privacy policy|terms of use|javascript is disabled|accept all|se connecter|mentions légales")
 MAX_PAGE = 2 * 2 ** 20
 TITLE, BLOCK, STEP, READING, SORTING = 2000, 20000, 2**14, 2.0, 0.5  # characters of a title and of a block, characters read at a time, seconds in all, of which to sort
-TAG = 2**16  # no tag of a real page is this long, but for an image written inside it
+TAG = 2**16  # no tag of a real page is this long, once the images written inside it are taken out
+INLINE = re.compile(r"data:[^\s\"'<>]{1000,}")
 LONG_TAG = re.compile(r"<[^<>]{%d,}(?:>|\Z)" % 2**15)
 
 
@@ -136,7 +137,7 @@ def extract(html, url="", until=None):
     p, now = _Text(), time.time()
     end = min(until or float("inf"), now + READING)
     enough = end - min(SORTING, max(0, end - now) / 4)
-    html = LONG_TAG.sub(" ", html)
+    html = LONG_TAG.sub(" ", INLINE.sub("data:", html))
     try:
         for i in range(0, len(html), STEP):
             if time.time() > enough or len(p.rawdata) > TAG and not p.cdata_elem:  # a script waits for its end, and is only searched

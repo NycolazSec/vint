@@ -287,7 +287,7 @@ def osv(fetch, cve):
     body, fetched, how = fetch.get(f"https://api.osv.dev/v1/vulns/{quote(cve)}", "advisory")
     data = _json(body)
     others = (data or {}).get("aliases")
-    if not data or cve != data.get("id") and (str(data.get("id")).startswith("CVE-") or not (isinstance(others, list) and cve in others)):
+    if not data or cve != data.get("id") and (str(data.get("id")).upper().startswith("CVE-") or not (isinstance(others, list) and cve in others)):
         return None  # an entry of its own number may name this flaw among its other names; the entry of another CVE may not
     src = Source("OSV.dev", f"https://osv.dev/vulnerability/{cve}", fetched, how)
     fixed = []

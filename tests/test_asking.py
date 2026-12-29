@@ -472,6 +472,7 @@ def test_the_names_of_a_description(text, names):
     ("Cette faille touche nginx.", True),
     ("CVE-2024-6387 est une faille du noyau Linux.", True),
     ("CVE-2024-6387 is a Linux kernel vulnerability.", True),
+    ("CVE-2024-6387 is a Linux kernel vulnerability, not a browser bug.", True),
 ])
 def test_an_answer_about_another_flaw_is_held_against_it(said, wrong):
     from vint.online import Research, misread, sources
@@ -530,6 +531,7 @@ def test_a_doubt_when_the_software_is_not_named():
     r.sources.append(sources.nvd_cve(Fixed(REGRESSHION), "CVE-2024-6387"))
     for said in ("C'est une faille sérieuse, publiée en juillet 2024, qui permet à un attaquant d'exécuter du code à distance.",
                  "CVE-2024-6387 is not a Linux kernel vulnerability, whatever you may have read about it on the web this week.",
+                 "CVE-2024-6387 affects the servers that accept remote logins, not the Linux kernel, and a new version was published.",
                  "CVE-2024-6387 affects user space, outside of the Linux kernel, and a new version was published the same day.",
                  "Cette faille touche surtout les serveurs Linux, et il faut installer la mise à jour de ta distribution dès aujourd'hui."):
         another, unnamed = misread(said, r, FR)
@@ -544,6 +546,7 @@ def test_a_doubt_when_the_software_is_not_named():
     ("osv", {"id": "CVE-2024-1086", "affected": []}),
     ("osv", {"id": "GHSA-x", "aliases": {"CVE-2024-6387": 1}, "affected": []}),
     ("osv", {"id": "CVE-2024-1086", "aliases": ["CVE-2024-6387"], "affected": []}),
+    ("osv", {"id": "cve-2024-1086", "aliases": ["CVE-2024-6387"], "affected": []}),
     ("epss", {"data": [{"cve": None, "epss": "0.5", "percentile": "0.9"}]}),
     ("ghsa", [{"cve_id": None, "identifiers": [{"type": "CVE", "value": "CVE-2024-1086"}], "severity": "critical"}]),
     ("ghsa", [{"cve_id": None, "severity": "critical"}]),
@@ -614,7 +617,7 @@ def test_a_page_made_to_be_slow_is_left(page):
 def test_a_long_image_or_script_in_a_page_hides_nothing():
     from vint.online import pages
     said = "<p>The service is corrected in the latest version of the package and nothing else has to be done.</p>"
-    for between in ('<img src="data:image/png;base64,' + "iVBORw0KGgo" * 50000 + '">', "<script>" + "var a = 1 < 2;" * 50000 + "</script>"):
+    for between in ('<img src="data:image/png;base64,' + "iVBORw0KGgo" * 50000 + '">', '<img alt="Throughput > 1 Gbps" src="data:image/png;base64,' + "iVBORw0KGgo" * 50000 + '">', "<script>" + "var a = 1 < 2;" * 50000 + "</script>"):
         assert len(pages.extract(said + between + said.replace("service", "server"))[1][0][1].split()) == 36
 
 

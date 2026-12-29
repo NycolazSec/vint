@@ -284,6 +284,7 @@ OF_A_FLAW = re.compile(r"cve-\d|\b(?:failles?|vulnerabilites?|vulnerability|vuln
 IS_IN = (r"(?:\b(?:affects?|affecting|impacts?|hits?|targets?|touche|touchant|affecte|affectant|concerne|vise|in|of|dans|du|de)\b|\bd')\s*"
          r"(?:(?:the|le|la|les|l'|un|une|an?|serveurs?|servers?|services?|logiciels?|software|versions?|composants?|component)\s*){0,3}")
 IS_NOT = re.compile(r"\b(?:not|never|no|nor|neither|unlike|cannot|pas|aucun\w*|jamais|ni|non|contrairement|ne|instead|rather|plutot|lieu|outside|except|excluding|dehors|hors|sauf)\b|\bn'|n't\b")
+BUT_NOT = re.compile(r",\s*(?:(?:and|et|but|mais) )?(?:not|pas|non)\b.*$")  # "a kernel flaw, not a browser bug": the first half stands
 A_FLAW_OF_IT = r"(?![a-z])\s+(?:[a-z]+\s+){0,2}(?:vulnerabilit(?:y|ies)|flaws?|bugs?)\b"  # "is a Linux kernel vulnerability"
 
 
@@ -303,7 +304,7 @@ def misread(text, research, tools=None):
         told = [s for s in re.split(r"(?<=[.!?:])\s+|\n", said) if OF_A_FLAW.search(s.replace("cve ", "cve-"))]
         products = {plain(p) for e in tools.dict for p in e["Products"] or []} if tools is not None else set()
         others = {p for p in products if len(p) > 3 and not set(p.split()) <= public_words()["plain"]} | {"linux kernel", "kernel", "noyau"}
-        wrong = any(re.search(rf"{IS_IN}{re.escape(n)}(?![a-z])|(?<![a-z]){re.escape(n)}{A_FLAW_OF_IT}", s) and n not in plain(f["text"]) for s in told if not IS_NOT.search(s) for n in others)
+        wrong = any(re.search(rf"{IS_IN}{re.escape(n)}(?![a-z])|(?<![a-z]){re.escape(n)}{A_FLAW_OF_IT}", s) and n not in plain(f["text"]) for s in (BUT_NOT.sub("", x) for x in told) if not IS_NOT.search(s) for n in others)
         item = ("cve_other", f"{f['cve']} (NVD : « {f['text'][:170]} »)")
         if wrong:
             another.append(item)
