@@ -617,7 +617,8 @@ def test_a_page_made_to_be_slow_is_left(page):
 def test_a_long_image_or_script_in_a_page_hides_nothing():
     from vint.online import pages
     said = "<p>The service is corrected in the latest version of the package and nothing else has to be done.</p>"
-    for between in ('<img src="data:image/png;base64,' + "iVBORw0KGgo" * 50000 + '">', '<img alt="Throughput > 1 Gbps" src="data:image/png;base64,' + "iVBORw0KGgo" * 50000 + '">', "<script>" + "var a = 1 < 2;" * 50000 + "</script>"):
+    assert pages.without_scripts("a<script>b</script >c<STYLE x>d</style>e<!--f-->g<!-- <script> -->h<script>i") == "a c e g h"
+    for between in ("<!-- a <b> -->" * 20000, '<img src="data:image/png;base64,' + "iVBORw0KGgo" * 50000 + '">', '<img alt="Throughput > 1 Gbps" src="data:image/png;base64,' + "iVBORw0KGgo" * 50000 + '">', "<script>" + "var a = 1 < 2;" * 50000 + "</script>"):
         assert len(pages.extract(said + between + said.replace("service", "server"))[1][0][1].split()) == 36
 
 

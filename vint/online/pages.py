@@ -55,6 +55,8 @@ BOILER = re.compile(r"(?i)cookie|skip to (?:main )?content|sign in|log in|subscr
 MAX_PAGE = 2 * 2 ** 20
 TITLE, BLOCK, STEP, READING, SORTING = 2000, 20000, 2**14, 2.0, 0.5  # characters of a title and of a block, characters read at a time, seconds in all, of which to sort
 TAG = 2**16  # no tag of a real page is this long, once the images written inside it are taken out
+ASIDE = re.compile(r"<(?:(script|style)\b|!--)", re.I)
+ENDS = {"script": re.compile(r"</script", re.I), "style": re.compile(r"</style", re.I), "": re.compile(r"--!?>")}
 INLINE = re.compile(r"data:[^\s\"'<>]{1000,}")
 LONG_TAG = re.compile(r"<[^<>]{%d,}(?:>|\Z)" % 2**15)
 
@@ -130,6 +132,20 @@ class Page:
     dropped: int = 0  # blocks dropped as boilerplate or instructions
 
 
+def without_scripts(html):
+    """A page without its scripts, its styles and its comments, read once from start to end. What is not closed hides the
+    rest, as in a browser. Python's own parser reads a long script differently from one version to the next."""
+    out, at = [], 0
+    while m := ASIDE.search(html, at):
+        out.append(html[at:m.start()])
+        kind = (m.group(1) or "").lower()
+        end = ENDS[kind].search(html, m.end())
+        at = end.end() if end and not kind else html.find(">", end.end()) + 1 if end else 0
+        if not at:
+            return " ".join(out)
+    return " ".join([*out, html[at:]])
+
+
 def extract(html, url="", until=None):
     """(title, [(heading, text)], dropped): the readable blocks of a page, cut into passages. `until`: when to stop
     reading (time.time()); what was read before is kept. A page made to be slow to read costs two seconds, sorting
@@ -137,13 +153,13 @@ def extract(html, url="", until=None):
     p, now = _Text(), time.time()
     end = min(until or float("inf"), now + READING)
     enough = end - min(SORTING, max(0, end - now) / 4)
-    html = LONG_TAG.sub(" ", INLINE.sub("data:", html))
+    html = LONG_TAG.sub(" ", INLINE.sub("data:", without_scripts(html)))
     try:
         for i in range(0, len(html), STEP):
-            if time.time() > enough or len(p.rawdata) > TAG and not p.cdata_elem:  # a script waits for its end, and is only searched
+            if time.time() > enough or len(p.rawdata) > TAG:
                 break
             p.feed(html[i:i + STEP])
-        if len(p.rawdata) < STEP:  # a tag that never ends is not read again from each of its characters
+        if len(p.rawdata) + getattr(p, "_pending_len", 0) < STEP:  # a tag that never ends is not read again from each of its characters
             p.close()
         p._flush()
     except Exception:
