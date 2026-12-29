@@ -14,7 +14,7 @@ LEGACY_STATUS = {"calculated": "ok", "verified": "ok", "ok": "ok", "unconfirmed"
                  "judged": "ok", "guided": "ok", "unseen": "unknown", "chat": "ok"}
 
 
-def research_for(question, analysis, choice, network, tools=None, mode=None, on_step=None):
+def research_for(question, analysis, choice, network, tools=None, mode=None, on_step=None, private=None, until=None, ask=None):
     """Online sources for this question, when the profile and level allow any
     (with --online; else only what the local cache already holds)."""
     prof, level = choice.profile, choice.level
@@ -31,7 +31,26 @@ def research_for(question, analysis, choice, network, tools=None, mode=None, on_
     web = max(1, prof.online.get("web_queries", 0) if level in ("high", "ultra") else 1)  # local SearXNG, unverified
     pages = {"nova": 1, "astral": 2, "zenith": 3}.get(prof.id, 0) if level in ("medium", "high", "ultra") else 0
     return research(question, analysis, tools, max_sources=n, contradictions=bool(prof.online.get("contradictions")),
-                    network=network, mode=mode, web_queries=web, on_step=on_step, open_pages=pages)
+                    network=network, mode=mode, web_queries=web, on_step=on_step, open_pages=pages, private=private, until=until, ask=ask)
+
+
+def web_for(question, history, tools, choice, online, on_step=None, memory=None, research=None, until=None, ask=None):
+    """The web for a profile that writes with an open model, when Internet access is on (vint/online/browse.py)."""
+    if not online or not choice.profile.online.get("allowed") or not choice.profile.online.get("web_calls"):
+        return None
+    from vint.online.browse import Web
+    from vint.online.fetch import Fetcher
+    from vint.provenance import language
+    # what the user said counts whole, even what the model no longer has under its eyes
+    lang = language(question, history, tools.lang)
+    return Web(question, history, tools, Fetcher(network=True), lang, max_calls=choice.profile.online["web_calls"], on_step=on_step,
+               but=[*getattr(tools, "forgotten", ()), *(memory or ())], shown=research.from_the_web() if research else "", used=len(research.digest(lang, snippets=True)) if research else 0, until=until, ask=ask)
+
+
+def private_of(question, history, tools, memory=None):
+    """What this conversation holds that no search may carry, the turns no longer read included."""
+    from vint.online import outgoing
+    return outgoing.of(question, history, tools, but=[*getattr(tools, "forgotten", ()), *(memory or ())])
 
 
 def described(brain, choice, q, tools, problem=None, printer=None, until=None, spent=None):
@@ -60,14 +79,15 @@ def described(brain, choice, q, tools, problem=None, printer=None, until=None, s
 
 
 def answer_question(brain, tools, history, q, model="auto", level=None, online=False, max_time=None, mode=None,
-                    per_try=None, memory=None, on_step=None, on_choice=None, audience=None, shorten=None, **events):
+                    per_try=None, memory=None, on_step=None, on_choice=None, audience=None, shorten=None, ask_first=None, **events):
     """One question, handed over to the open model when "auto" chose Vint's own and nothing it wrote is proven
     (vint/relay.py). Returns (choice, analysis, Result); a Result handed over says from what (`relayed`)."""
-    t0, before = time.perf_counter(), len(history)
-    ask = dict(online=online, mode=mode, per_try=per_try, on_step=on_step, on_choice=on_choice, audience=audience, shorten=shorten, **events)
+    t0, before, began = time.perf_counter(), len(history), ask_first.waited if ask_first else 0.0
+    ask = dict(online=online, mode=mode, per_try=per_try, on_step=on_step, on_choice=on_choice, audience=audience, shorten=shorten, ask_first=ask_first, **events)
     choice, analysis, res = answer_once(brain, tools, history, q, model, level, max_time=max_time, memory=memory, **ask)
     lang = res.lang or getattr(tools, "lang", "en") or "en"
-    left = None if max_time is None else max_time - (time.perf_counter() - t0)
+    took = lambda: time.perf_counter() - t0 - (ask_first.waited - began if ask_first else 0.0)  # noqa: E731 - without the user's own time
+    left = None if max_time is None else max_time - took()
     also = relay.who_else(q, lang) if model in (None, "auto") and res.problem is None else None
     if also and res.status == "chat" and not relay.due(res, left, q):
         res.segs.append({"text": also})
@@ -90,19 +110,23 @@ def answer_question(brain, tools, history, q, model="auto", level=None, online=F
     if also:
         kept.segs.append({"text": also})
     kept.relayed = {"from": choice.profile.id, "to": then.id, "kept": (choice if kept is res else choice2).profile.id, "status": res.status, "then": res2.status, "why": reason}
-    kept.seconds = time.perf_counter() - t0
+    kept.seconds = took()
     return (choice, analysis, res) if kept is res else (choice2, analysis2, res2)
 
 
 def answer_once(brain, tools, history, q, model="auto", level=None, online=False, max_time=None, mode=None,
-                per_try=None, memory=None, on_step=None, on_choice=None, audience=None, shorten=None, **events):
+                per_try=None, memory=None, on_step=None, on_choice=None, audience=None, shorten=None, ask_first=None, **events):
     """One question, the same way for the terminal, the JSON output, the web page and the benches:
     an exercise is computed first (vint/solve); only what asks for knowledge goes to the model, the
     documents and the online sources, never the exercise's own values. `memory`: the whole
     conversation when `history` was shortened for the model. `shorten(history)`: what Vint's own model can hold of
-    it; an open model gets the conversation whole. Returns (choice, analysis, Result)."""
+    it; an open model gets the conversation whole. `ask_first`: with `online`, the user's word on what leaves
+    (vint/online/asking.py); a front end always gives one, a bench has it already. Returns (choice, analysis, Result)."""
     t0 = time.perf_counter()
-    limited, over = max_time, lambda: max(0.1, limited - (time.perf_counter() - t0))  # one limit for the whole answer
+    waited = lambda: ask_first.waited if ask_first else 0.0  # noqa: E731 - the user's own time does not count
+    already = waited()
+    spent_s = lambda: time.perf_counter() - t0 - (waited() - already)  # noqa: E731
+    limited, over = max_time, lambda: max(0.1, limited - spent_s())  # one limit for the whole answer
     model = getattr(model, "id", model)
     watch.tell("calculating")
     problem = reasoning.exercise(q, history if memory is None else memory, tools, mode)
@@ -137,12 +161,19 @@ def answer_once(brain, tools, history, q, model="auto", level=None, online=False
         choice.why.append("exercise: computed, not written by the model" + (", except the explanation asked for" if about else ""))
     if on_choice and not told:
         on_choice(choice)
-    research = research_for(about, analysis, choice, online, tools, mode, on_step=on_step) if about else None
-    res = reasoning.respond(brain, tools, history, q, choice.profile, choice.level, max_time=over() if max_time else max_time,
-                            hard_deadline=bool(max_time), mode=mode, research=research, problem=problem, **events)
+    seconds = max_time or choice.profile.max_time
+    until = time.time() + seconds - (time.perf_counter() - t0) if seconds else None  # one end for all that goes online
+    private = private_of(q, history, tools, memory) if online and about and mode is None else None
+    research = research_for(about, analysis, choice, online, tools, mode, on_step=on_step, private=private, until=until, ask=ask_first) if about else None
+    until = until and until + waited() - already
+    web = None if engine.own or not about or mode is not None or ask_first and ask_first.refused else web_for(q, history, tools, choice, online, on_step, memory, research, until=until, ask=ask_first)
+    res = reasoning.respond(brain, tools, history, q, choice.profile, choice.level, max_time=over() if max_time else max(0.1, seconds - spent_s()) if seconds and online and about else max_time,
+                            hard_deadline=bool(max_time), mode=mode, research=research, problem=problem, web=web, **events)
+    if web is not None and research is not None:
+        research.events += web.fetcher.events
     res.engine, res.read, res.reading = engine, spent, reading
     if problem is not None:
-        res.seconds = time.perf_counter() - t0  # reading the question counts: it is most of the work
+        res.seconds = spent_s()  # reading the question counts: it is most of the work
     if audience and res.status == "calculated":
         from vint import audience as levels
         res.segs = levels.adapt(res.segs, audience, getattr(tools, "lang", "fr") or "fr", getattr(problem, "reader", "") or "", q)
@@ -232,10 +263,14 @@ def main(a, allow):
     def one(q, history):
         steps = []
         with Live(detect_lang(q, tools.lang)).shown() as live:
+            word = None
+            if a.online and not a.send_searches:  # shown first; with nobody in front of the terminal, nothing is sent
+                from vint.online.asking import Ask, in_terminal
+                word = (None if a.json else in_terminal(detect_lang(q, tools.lang), live.held)) or Ask(lambda items: print("vint: nothing was sent over the Internet (--send-searches allows it without asking): " + "; ".join(x["what"] for x in items), file=sys.stderr))
             events = {"printer_for": lambda: PhasePrinter(brain, live.follow)} if live.on and not a.json else {}
             choice, analysis, res = answer_question(brain, tools, history, q, state["model"], state["level"], a.online,
                                                     a.max_time, a.mode, resources.seconds_per_try(plan.backend),
-                                                    on_step=steps.append, audience=getattr(a, "level_of_explanation", None), **events)
+                                                    on_step=steps.append, audience=getattr(a, "level_of_explanation", None), ask_first=word, **events)
         trace.save(res, q, "cli", analysis=analysis, why=choice.why, steps=steps)
         return choice, analysis, res
 
@@ -301,6 +336,7 @@ def main(a, allow):
             continue
         if q == "/reset":
             history.clear()
+            tools.forgotten = []
             continue
         if q.startswith(("/model", "/reasoning")):
             key, _, val = q.partition(" ")
@@ -316,4 +352,5 @@ def main(a, allow):
         show([s for s in res.segs if not (a.hide_think and "think" in s)])
         footer(res)
         while sum(len(brain.tok.encode(str(t)).ids) for t in history) > brain.c.context * 0.6 and len(history) > 2:
+            tools.forgotten = [*getattr(tools, "forgotten", ()), *history[:2]]  # the model no longer reads it; a web search must still not say it
             history[:2] = []

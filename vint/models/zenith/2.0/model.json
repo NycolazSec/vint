@@ -18,7 +18,8 @@
     "allowed": true,
     "max_sources": 5,
     "contradictions": true,
-    "web_queries": 2
+    "web_queries": 2,
+    "web_calls": 6
   },
   "max_time": 300,
   "rank": 5,

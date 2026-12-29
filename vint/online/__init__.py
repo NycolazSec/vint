@@ -1,6 +1,6 @@
 """Optional online lookups for Vint (vint --online), official sources first.
 
-The model does not read web pages: this code looks things up, compares
+This code looks things up, compares
 them and writes a short sheet of verified facts with their sources, shown
 after Vint's answer and used to check it (vint/verify.py). Off by default;
 without --online, only what the local cache already holds is used, with its
@@ -11,18 +11,20 @@ Astral (one search) and Zenith (two) may also search the web through the
 local SearXNG (bin/vint-searxng), after the official sources. Those results
 are listed apart as unverified: they never count as evidence for an answer;
 Zenith reports a web result whose CVSS score disagrees with the NVD, and the
-official source prevails.
+official source prevails. The open model of these two profiles also searches
+and reads pages by itself while it writes: vint/online/browse.py.
 
 What goes out, and what never does: vint/online/privacy.py.
 """
 import functools
+import json
 import math
 import re
 import time
 from dataclasses import dataclass, field
 
 from vint.online import sources as S
-from vint.online.fetch import Fetcher
+from vint.online.fetch import TIMEOUT, Fetcher
 from vint.online.privacy import outgoing_terms
 
 # a question about security: only then are a named product's recent vulnerabilities looked up
@@ -62,6 +64,8 @@ def render(f, lang):
     if k == "cvss":
         return (f"CVSS {num(f['version'], 'fr')} : {num(f['score'], 'fr')} (gravité {_sev(f['severity'], 'fr')})" if fr
                 else f"CVSS {f['version']}: {f['score']} ({_sev(f['severity'], 'en')})")
+    if k == "description":
+        return f"ce que dit la NVD de la faille : « {f['text']} »" if fr else f"what the NVD says of it: \"{f['text']}\""
     if k == "published":
         return f"publiée le {f['date']}" if fr else f"published {f['date']}"
     if k == "affected":
@@ -137,6 +141,7 @@ WEB_ENGINES = ("Recherche web sans résultat : les moteurs de recherche ont refu
                "automatiques ; réessayer plus tard.",
                "Web search without results: the search engines refused or rate-limited automated queries; "
                "try again later.")
+WEB_NOT_SENT = ("Rien n'a été envoyé sur Internet : la recherche n'a pas été acceptée.", "Nothing was sent over the Internet: the search was not accepted.")
 WEB_REFUSED = ("Recherche web refusée : SearXNG doit tourner sur ce Mac (127.0.0.1).",
                "Web search refused: SearXNG must run on this Mac (127.0.0.1).")
 
@@ -163,6 +168,10 @@ class Research:
     @property
     def network_used(self):
         return any(e["from"] == "network" for e in self.events)
+
+    def from_the_web(self):
+        """The text of the web results and of the pages opened: what the model may have under its eyes."""
+        return "\n".join([f"{r.get('title') or ''} {r.get('content') or ''}" for s in self.web for f in s.facts for r in f.get("results") or []] + [str(p) for p in self.pages])
 
     def passages(self):
         """(address, what it says, one fact a line) of each source: two sources never prove a sentence together."""
@@ -264,11 +273,44 @@ class Research:
             where = {}
         out += [f"  {where.get(e['from'], e['from'])} : {e['url']}" + (f" ({e['note']})" if e.get("note") else "")
                 for e in self.events]
-        down = sorted({x for s in self.web for x in s.facts[0].get("engines_down", [])})
+        down = sorted({str(x) for s in self.web for x in s.facts[0].get("engines_down") or []})
         if down:
             out.append(("  moteurs qui n'ont pas répondu à SearXNG : " if lang == "fr" else
                         "  search engines that did not answer SearXNG: ") + ", ".join(down))
         return out
+
+
+OF_A_FLAW = re.compile(r"cve-\d|\b(?:failles?|vulnerabilites?|vulnerability|vulnerabilities|flaws?|bugs?)\b")
+IS_IN = (r"(?:\b(?:affects?|affecting|impacts?|hits?|targets?|touche|touchant|affecte|affectant|concerne|vise|in|of|dans|du|de)\b|\bd')\s*"
+         r"(?:(?:the|le|la|les|l'|un|une|an?|serveurs?|servers?|services?|logiciels?|software|versions?|composants?|component)\s*){0,3}")
+IS_NOT = re.compile(r"\b(?:not|never|no|nor|neither|unlike|cannot|pas|aucun\w*|jamais|ni|non|contrairement|ne|instead|rather|plutot|lieu|outside|except|excluding|dehors|hors|sauf)\b|\bn'|n't\b")
+BUT_NOT = re.compile(r",\s*(?:(?:and|et|but|mais) )?(?:not|pas|non)\b.*$")  # "a kernel flaw, not a browser bug": the first half stands
+A_FLAW_OF_IT = r"(?![a-z])\s+(?:[a-z]+\s+){0,2}(?:vulnerabilit(?:y|ies)|flaws?|bugs?)\b"  # "is a Linux kernel vulnerability"
+
+
+def misread(text, research, tools=None):
+    """(it tells of another flaw, it does not name the software): what an answer says of a flaw against the names of its
+    official description. What an open model remembers of a flaw is often another one. The first is sure: a sentence puts
+    the flaw in a product the description does not name, and denies nothing. The second is a doubt."""
+    from vint.family import fold
+    from vint.online.outgoing import public_words
+    plain = lambda t: re.sub(r"[-_]", " ", fold(t))  # noqa: E731
+    said, another, unnamed = plain(text), [], []
+    for f in research.facts if research is not None else []:
+        names = f.get("names") or [] if f.get("kind") == "description" else []
+        stems = {re.sub(r"(?<=[a-z]{3})[\d.]+$", "", plain(n)) for n in names}
+        if not stems or any(re.search(rf"(?<![a-z]){re.escape(s)}", said) for s in stems):
+            continue
+        told = [s for s in re.split(r"(?<=[.!?:])\s+|\n", said) if OF_A_FLAW.search(s.replace("cve ", "cve-"))]
+        products = {plain(p) for e in tools.dict for p in e["Products"] or []} if tools is not None else set()
+        others = {p for p in products if len(p) > 3 and not set(p.split()) <= public_words()["plain"]} | {"linux kernel", "kernel", "noyau"}
+        wrong = any(re.search(rf"{IS_IN}{re.escape(n)}(?![a-z])|(?<![a-z]){re.escape(n)}{A_FLAW_OF_IT}", s) and n not in plain(f["text"]) for s in (BUT_NOT.sub("", x) for x in told) if not IS_NOT.search(s) for n in others)
+        item = ("cve_other", f"{f['cve']} (NVD : « {f['text'][:170]} »)")
+        if wrong:
+            another.append(item)
+        elif len(text) > 80:
+            unnamed.append(item)
+    return another, unnamed
 
 
 CVSS_IN_TEXT = re.compile(r"\bcvss(?:\s*v?(?:2\.0|3\.0|3\.1|4\.0)\b)?[^\d]{0,25}?(\d{1,2}\.\d)\b(?!/)"
@@ -334,9 +376,10 @@ def _what(step):
     return ""
 
 
-def _subject_query(terms, software, tools):
+def _subject_query(terms, software, tools, left_out=False):
     """One web search made of the question's public words (and the product it names):
-    only when they say something, a lone common word ("répond") is not worth a search."""
+    only when they say something: a lone common word ("répond") does not, nor do common words ("passer sites") once the
+    name they were about is kept here (`left_out`)."""
     words = list(terms.get("terms") or [])
     if software and software.lower() not in [w.lower() for w in words]:
         words.insert(0, software)
@@ -346,7 +389,7 @@ def _subject_query(terms, software, tools):
     from vint.verify import service_names
     names = {n for n, _ in service_names(tools)} if tools is not None else set()
     strong = [w for w in words if re.search(r"[A-Z]", w) or fold(w) in names or not w.isalpha()]
-    return " ".join(words) if (strong or len(words) >= 2) else ""
+    return " ".join(words) if strong or len(words) >= 2 and not left_out else ""
 
 
 def _technical_query(terms):
@@ -355,16 +398,72 @@ def _technical_query(terms):
     return " ".join(tech) if len(tech) >= 1 else ""
 
 
+ASKING = re.compile(r"\w+-(?:t-)?(?:je|tu|il|elle|on|nous|vous|ils|elles|ce|moi)", re.I)  # "Peux-tu", "Est-ce", "Explique-moi": no name
+
+
+def _left_out(question, terms, private=None):
+    """A name of the question that no search may carry: what is left without it is about something else. A capital says it
+    inside a sentence; the first word has one anyway, so it counts when no public list knows it (`private`)."""
+    kept = {w.lower() for k in ("terms", "software", "cve") for x in terms.get(k) or [] for w in str(x).split()}
+    text = re.sub(r"[ \t]+", " ", re.sub(r"[«»\"“”„`*()\[\]]", " ", question))
+    return any(w.lower() not in kept and not w.startswith(("CVE", "RFC")) and not ASKING.fullmatch(w)
+               and (re.search(r"[\w,;'’] $", text[:m.start()]) is not None or private is not None and not private.ordinary(w))
+               for m in re.finditer(r"(?<!\w)[A-Z][\w.+-]*\w", text) for w in [m.group()])
+
+
+def _queries(terms, software, tools, about_security, private, question=""):
+    """The web searches a question calls for, the most precise first, each one read against the conversation."""
+    queries = list(terms["cve"][:2])
+    subject = "" if queries else _subject_query(terms, software, tools, _left_out(question, terms, private))  # the number of a flaw says it better than any word
+    if subject:  # the question's public words, as typed ("protocole Multihoming All-Active")
+        queries.append(subject)
+    tech = _technical_query(terms)
+    if tech and tech != subject and not (terms["cve"] or subject and " " not in tech):  # and its technical terms alone, which English pages use too; one alone ("SSH") is no search
+        queries.append(tech)
+    queries += [f"RFC {n}" for n in terms["rfc"][:2]]
+    if not terms["cve"] and software and about_security:
+        queries.append(f"{software} security advisory")
+    from vint.online.asking import as_shown
+    return [q for q in dict.fromkeys(map(as_shown, queries)) if q and (private is None or not private.refuses(q))]
+
+
+def _usable(src, web=False):
+    """Whether a source can be shown, cited and saved: a service may answer anything at all in any field. Read here
+    once, in every way it will be read later, so that it is left out instead of breaking the answer."""
+    one = Research(terms={}, network=False)
+    (one.web if web else one.sources).append(src)
+    try:
+        said = [one.digest(lang, snippets=True) for lang in ("fr", "en")] + [one.evidence(), one.from_the_web(), json.dumps(one.as_list())] + one.log_lines("fr")
+    except Exception:
+        return False
+    return web or max(map(len, said)) < 6000
+
+
 def research(question, analysis, tools=None, max_sources=1, contradictions=False, network=False, mode=None,
-             fetcher=None, web_queries=0, on_step=None, open_pages=0):
+             fetcher=None, web_queries=0, on_step=None, open_pages=0, private=None, until=None, ask=None):
     """Look up what the question names (CVEs, RFCs, products), at most max_sources
     official sources, then up to web_queries searches on the local SearXNG.
     on_step(event) follows each lookup: {"state": "start" | "done", "kind",
-    "what" (the identifier sent), "found", "how" (network, cache...)}."""
+    "what" (the identifier sent), "found", "how" (network, cache...)}.
+    `private`: what the conversation holds (vint/online/outgoing.py), else what the question holds: every web search is
+    read against it. `until`: when the answer has to be there (time.time()): nothing starts after. `ask`: the user's word
+    (vint/online/asking.py), asked once for everything this function would send; None: the caller already has it."""
     step_event = on_step or (lambda ev: None)
     terms = outgoing_terms(analysis, question, tools, mode)
     f = fetcher or Fetcher(network=network)
+    if private is None and tools is not None:
+        from vint.online import outgoing
+        private = outgoing.of(question, (), tools)
+    if private is not None:  # a password may be the name of a product
+        terms = {**terms, "software": [x for x in terms["software"] if not private.refuses(x)], "cve": [x for x in terms["cve"] if not private.refuses(x)], "rfc": [n for n in terms["rfc"] if not private.refuses(f"RFC {n}")]}
+
     software = terms["software"][0] if terms["software"] else None
+
+    def in_time():
+        left = 99 if until is None else until - time.time()
+        f.timeout = max(1, min(TIMEOUT, left))
+        return left >= 1
+    f.until = until  # a source that asks twice (CERT-FR) is read against it at each request
     from vint.family import fold
     about_security = bool(SECURITY_Q.search(fold(question))) or analysis.intent in ("judge", "secure", "close")
     version = analysis.versions[0] if (analysis.versions and software and mode not in ("report", "analysis")) else None
@@ -378,7 +477,25 @@ def research(question, analysis, tools=None, max_sources=1, contradictions=False
     if not terms["cve"] and software and about_security:
         plan += [functools.partial(S.certfr, f, software=software), functools.partial(S.nvd_recent, f, software),
                  functools.partial(S.kev, f, software=software)]
+    queries = _queries(terms, software, tools, about_security, private, question)[:max(0, web_queries)]
+    refused = False
+    if ask is not None and network:
+        from vint.online.asking import ENGINES, OFFICIAL
+        lang = "fr" if getattr(tools, "lang", "en") == "fr" else "en"
+        said = {}
+        for step in plan:
+            if step.func.__name__ in OFFICIAL:
+                said.setdefault(str(_what(step)), []).append(OFFICIAL[step.func.__name__])
+        items = [{"what": w, "to": ", ".join(dict.fromkeys(to))} for w, to in said.items()] + [{"what": q, "to": ENGINES[lang], "key": "web"} for q in queries]
+        before = ask.waited
+        refused = bool(items) and not ask(items)
+        f.until = until = until and until + ask.waited - before
+        if refused:
+            network = f.network = False
+            queries = []
     res = Research(terms=terms, network=network)
+    if refused:
+        res.web_note = WEB_NOT_SENT
 
     def how(src):  # "none" without the network: it was not looked for outside, and the page says so
         if not network and (src is None or src.how in ("none", "error") and not src.facts):
@@ -386,7 +503,7 @@ def research(question, analysis, tools=None, max_sources=1, contradictions=False
         return "error" if src is None else src.how
 
     for step in plan:
-        if len(res.sources) >= max_sources:
+        if len(res.sources) >= max_sources or not in_time():
             break
         ev = {"kind": step.func.__name__, "what": _what(step)}
         step_event({**ev, "state": "start"})
@@ -394,24 +511,19 @@ def research(question, analysis, tools=None, max_sources=1, contradictions=False
             src = step()
         except Exception:  # a source that answers something unexpected is skipped, never trusted
             src = None
+        if src and src.facts and not _usable(src):
+            src = None
         if src and src.facts:
             res.sources.append(src)
         step_event({**ev, "state": "done", "found": bool(src and src.facts), "how": how(src)})
-    if web_queries > 0:
-        queries = list(terms["cve"][:2])
-        subject = _subject_query(terms, software, tools)
-        if subject:  # the question's public words, as typed ("protocole Multihoming All-Active")
-            queries.append(subject)
-        tech = _technical_query(terms)
-        if tech and tech != subject:  # and its technical terms alone, which English pages use too
-            queries.append(tech)
-        queries += [f"RFC {n}" for n in terms["rfc"][:2]]
-        if not terms["cve"] and software and about_security:
-            queries.append(f"{software} security advisory")
-        for q in queries[:web_queries]:
+    if queries:
+        for q in queries:
+            if not in_time():
+                break
             step_event({"kind": "web", "what": q, "state": "start"})
             try:
                 src = S.web(f, q)
+                src = src if not src or not src.facts or _usable(src, web=True) else None
             except Exception:  # an answer that is not what SearXNG sends: skipped
                 src = None
             step_event({"kind": "web", "what": q, "state": "done", "how": how(src),
@@ -427,16 +539,19 @@ def research(question, analysis, tools=None, max_sources=1, contradictions=False
                 res.web_note = WEB_ENGINES
             elif src.how == "error" or (src.how == "none" and network):
                 res.web_note = WEB_DOWN
-    if open_pages > 0 and network and res.web:
+    if open_pages > 0 and network and res.web and in_time():
         from vint.online.pages import open_pages as _open
         results = [r for src in res.web for r in src.facts[0]["results"]]
         results.sort(key=lambda r: not r.get("official"))  # official sites first
         try:
-            res.pages = _open(f, results, limit=open_pages, on_step=step_event)
+            res.pages = _open(f, results, limit=open_pages, on_step=step_event, in_time=in_time)
         except Exception:  # a page that cannot be read is skipped, never trusted
             res.pages = []
     res.events = list(f.events)
     if contradictions:
-        _compare(res)
-        _compare_web(res)
+        for compare in (_compare, _compare_web):
+            try:
+                compare(res)
+            except Exception:  # an odd field in what a source says: the facts stay, without this comparison
+                pass
     return res

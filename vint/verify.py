@@ -50,7 +50,7 @@ GENERIC = {"web", "http", "https", "mail", "proxy", "api", "ssl", "tls", "tcp", 
 
 
 LABEL = {  # (kind) -> how a finding reads, by language
-    "fr": {"link": "lien {v}", "cve": "{v}", "port": "port {v}", "version": "version {v}", "service": "service {v}",
+    "fr": {"link": "lien {v}", "number": "nombre {v}", "cve_other": "la réponse ne nomme pas le logiciel touché par {v}", "cve": "{v}", "port": "port {v}", "version": "version {v}", "service": "service {v}",
            "service_unknown": "service {v} (aucun service connu sur ce port)",
            "iana": "nom « {v} » (ce n'est pas celui que l'IANA attribue à ce port)",
            "assigned": "port {v} dit sans service (il en a un)",
@@ -62,7 +62,7 @@ LABEL = {  # (kind) -> how a finding reads, by language
            "unsourced": "{v} : la réponse n'utilise aucun fait des sources officielles",
            "cve_as_service": "{v} traitée comme un service ou une machine (c'est une faille)",
            "constraint": "contrainte non respectée : {v}"},
-    "en": {"link": "link {v}", "cve": "{v}", "port": "port {v}", "version": "version {v}", "service": "service {v}",
+    "en": {"link": "link {v}", "number": "number {v}", "cve_other": "the answer does not name the software affected by {v}", "cve": "{v}", "port": "port {v}", "version": "version {v}", "service": "service {v}",
            "service_unknown": "service {v} (no known service on this port)",
            "iana": "name \"{v}\" (not the one IANA gives this port)",
            "assigned": "port {v} said to have no service (it has one)",
@@ -89,6 +89,7 @@ class Report:
     hard: list = field(default_factory=list)
     grounded: bool = False
     constraints: list = field(default_factory=list)  # [(kind, message)] broken (vint/constraints.py)
+    web: list = field(default_factory=list)  # what only a web page says: not made up by the model, and proven by nothing
 
     @property
     def score(self):
@@ -99,7 +100,7 @@ class Report:
 
     def as_dict(self, lang="en"):
         return {"verified": self.labels("verified", lang), "unconfirmed": self.labels("soft", lang),
-                "contradictions": self.labels("hard", lang), "grounded": self.grounded,
+                "contradictions": self.labels("hard", lang), "only_on_the_web": self.labels("web", lang), "grounded": self.grounded,
                 "score": round(self.score, 2)}
 
 
@@ -153,7 +154,7 @@ def _card_backs(tools, n, folded_text):
     """Whether tcpcat's dictionary, or else the IANA port registry, says what the
     answer says about port n: the service it gives for the port is the one the
     answer names ("BGP ... port 179"). Both are verified data, like a tool result."""
-    if tools is None or not str(n).isdigit() or not 0 < int(n) <= 65535:
+    if tools is None or not str(n).isdecimal() or not 0 < int(n) <= 65535:
         return False
     card = tools.port(int(n))
     iana = re.match(r"^(?:registre IANA|IANA registry)[^:]*:\s*([\w.+-]+)", card)  # the official port registry
@@ -259,30 +260,71 @@ def rfc_fits(n, text, rfcs=None):
     return False
 
 
-def check(question, segs, tools, sources_text="", strict_versions=False, extra_text=None):
-    """The Report of one answer (its segments, as vint.cli.answer returns them)."""
+UNKNOWN_NAME = re.compile(r"is not in tcpcat's dictionary|n'est pas dans le dictionnaire de tcpcat")
+
+
+RANGE = re.compile(r"(?<!\d)\d{1,5}\s?[-–]\s?\d{1,5}(?!\d)")
+
+
+def own_results(segs, given="", shown=""):
+    """What Vint's own tools say, without the web pages, in one text."""
+    return " ".join(own_cards(segs, given, shown))
+
+
+def own_cards(segs, given="", shown=""):
+    """What each of Vint's own tools says, without the web pages. A tool asked about a value a page supplied repeats it in its
+    answer ("no known service on 61234/tcp"): that is no proof of it, and it is taken out. `given`: what the user wrote and
+    the sources hold: a value found there is not the page's. `shown`: the pages read before the answer."""
+    out, call = [], ""
+    for s in segs:
+        call = str(s["call"]) if "call" in s else call  # a call and its result: two segments, or one
+        if "result" in s and s.get("web"):
+            shown += " " + s["result"]
+        elif "result" in s:
+            text, asked = s["result"], call.partition("(")[2] if shown else ""
+            for n in set(re.findall(r"\d+", asked)):  # however the page writes it: "Port No.61234"
+                if n in re.findall(r"\d+", shown) and n not in re.findall(r"\d+", RANGE.sub(" ", f"{given} {' '.join(out)}")):
+                    text = re.sub(rf"(?<!\d){n}(?!\d)", " ", text)
+            if asked:
+                text = "\n".join(x for x in text.split("\n") if not UNKNOWN_NAME.search(x))
+            if shown and any(x in fold(text) for x in NO_SERVICE) and not set(re.findall(r"\d+", asked)) & set(re.findall(r"\d+", given)):
+                text = "\n".join(x for x in text.split("\n") if not any(y in fold(x) for y in NO_SERVICE))  # it knows nothing of a port the page named
+            out.append(text)
+    return out
+
+
+def check(question, segs, tools, sources_text="", strict_versions=False, extra_text=None, web_text=""):
+    """The Report of one answer (its segments, as vint.cli.answer returns them). `web_text`: the pages given to the model
+    with the question; those it read itself are in the segments."""
     text = extra_text if extra_text is not None else answer_text(segs)
-    results = " ".join(s["result"] for s in segs if "result" in s)
+    results = own_results(segs, f"{question} {sources_text or ''}", web_text)
     evidence = " ".join((question, results, sources_text or ""))
-    fe, ft = fold(evidence), fold(text)
+    shown = " ".join([web_text] * bool(web_text) + [s["result"] for s in segs if "result" in s and s.get("web")])  # the web pages read
+    fe, ft, fs = fold(evidence), fold(text), fold(shown)
     r = Report(grounded=bool(results.strip()))
 
     for url in URL_RE.findall(text):
         url = url.rstrip(".,;")
         if OWN_PAGE.match(url):
             continue  # "open http://localhost:3000": the user's own machine, no source to look for
-        (r.verified if url in evidence else r.hard).append(("link", url))
+        (r.verified if url in evidence else r.web if url in shown else r.hard).append(("link", url))
     for cve in sorted({c.upper() for c in CVE_RE.findall(text)}):
-        (r.verified if cve in evidence.upper() else r.hard).append(("cve", cve))
+        (r.verified if cve in evidence.upper() else r.web if cve in shown.upper() else r.hard).append(("cve", cve))
     for m in PORT_IN_TEXT.finditer(re.sub(r"`[^`]*`", " ", text)):
         n = m.group(1) or m.group(2)
         item = ("port", n)
-        if item in r.verified or item in r.hard:
+        if item in r.verified or item in r.hard or item in r.web:
             continue
         if int(n) <= 64 and switch_port(question) and "/" not in m.group():
             continue  # a socket of the switch
         backed = re.search(rf"(?<!\d){n}(?!\d)", evidence) or _card_backs(tools, n, ft)
-        (r.verified if backed else r.hard).append(item)
+        if backed and shown and re.search(rf"(?<!\d){n}(?!\d)", shown) and not re.search(rf"(?<!\d){n}(?!\d)", RANGE.sub(" ", evidence)) and not _card_backs(tools, n, ft):
+            backed = None  # only the end of a range ("dynamic, 49152-65535"): the web says it of this service, the tool does not
+        (r.verified if backed else r.web if re.search(rf"(?<!\d){n}(?!\d)", shown) else r.hard).append(item)
+    if shown:  # whatever it is the number of ("TCP 61234", "Port no. 61234"): only a page gives it
+        known = set(re.findall(r"\d+", RANGE.sub(" ", evidence))) | {n for x in (r.verified, r.hard, r.web) for _, n in x}
+        ends = set(re.findall(r"\d+", " ".join(RANGE.findall(text))))
+        r.web += [("number", n) for n in dict.fromkeys(re.findall(r"\d{2,}", re.sub(r"\[\d+(?:\s*,\s*\d+)*\]|" + URL_RE.pattern, " ", text))) if n not in known and n not in ends and re.search(rf"(?<!\d){n}(?!\d)", shown)]
     if tools is not None:
         r.hard += registry_errors(text, tools) + wrong_pairs(text, tools)
     # what the answer states, recomputed: port numbers and ranges, addresses, prefixes, host counts, masks, MSS,
@@ -295,7 +337,7 @@ def check(question, segs, tools, sources_text="", strict_versions=False, extra_t
     for v in sorted(set(VERSION_IN_TEXT.findall(plain))):
         if IPLIKE.match(v) or re.search(rf"(?<![\d.]){re.escape(v)}(?![\d])", evidence):
             continue
-        (r.hard if strict_versions else r.soft).append(("version", v))
+        (r.web if re.search(rf"(?<![\d.]){re.escape(v)}(?![\d])", shown) else r.hard if strict_versions else r.soft).append(("version", v))
 
     unknown_port = any(x in fe for x in NO_SERVICE) and not re.search(r"\[[\w.-]+\]", results)
     named = set()
@@ -306,6 +348,8 @@ def check(question, segs, tools, sources_text="", strict_versions=False, extra_t
         named.add(sid)
         if re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", fe) or f"[{sid}]" in results:
             r.verified.append(("service", name))
+        elif re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", fs):
+            r.web.append(("service", name))
         elif unknown_port:
             r.hard.append(("service_unknown", name))
         else:
@@ -328,7 +372,7 @@ def check(question, segs, tools, sources_text="", strict_versions=False, extra_t
         for m in TEXT_RISK.findall(ft):
             word = next(g for g in m if g)
             if not any(re.search(rf"\b{w}\b", fe) for w, n in LEVEL.items() if n == LEVEL[word]):
-                r.hard.append(("risk_unbacked", word))
+                (r.web if any(re.search(rf"\b{w}\b", fs) for w, n in LEVEL.items() if n == LEVEL[word]) else r.hard).append(("risk_unbacked", word))
                 break
     expo = [fold(x) for x in CARD_EXPO.findall(fold(results))]
     if expo:
@@ -342,6 +386,8 @@ def check(question, segs, tools, sources_text="", strict_versions=False, extra_t
     for n in sorted(set(RFC_IN_TEXT.findall(text)), key=int):
         if re.search(rf"\brfc\s*0*{n}\b", fold(evidence)):
             r.verified.append(("rfc", n))
+        elif re.search(rf"\brfc\s*0*{n}\b", fs) and not rfc_titled(n, text):
+            r.web.append(("rfc", n))
         elif rfc_titled(n, text):
             r.verified.append(("rfc", n))
         elif rfc_fits(n, text, getattr(tools, "rfcs", None)) is False:

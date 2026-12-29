@@ -125,9 +125,24 @@ In `auto`, Vint's own model answers first. When nothing proves its answer and
 the open model is installed, that one takes the question over, and the answer
 says so.
 
-Online lookups send public identifiers only, such as a CVE or RFC number:
-never an address, a host name, a banner, a version or the question itself
-([vint/online/privacy.py](vint/online/privacy.py)).
+Nothing leaves without your word. With Internet access on, Vint shows the exact
+words it wants to send and where they would go, and waits for a yes; a no, or no
+answer, and it does without ([vint/online/asking.py](vint/online/asking.py)).
+What it asks for is a public identifier, such as a CVE or RFC number, the name of
+a product, or a search of a few words, never the question itself.
+
+With `--online`, or Internet access switched on in the page, Astral and Zenith
+also search the web themselves: they write a query, read the pages that look
+right and cite them. A search in which Vint recognises an address, a machine's
+name, a person's, a domain or a secret is refused before you even see it
+([vint/online/outgoing.py](vint/online/outgoing.py)). That filter reads
+sentences and can miss some, a password that is an ordinary word for instance:
+read a search before you accept it. A link that leads to a
+private network is never opened, and what a page says is shown as unverified
+([vint/online/browse.py](vint/online/browse.py)). Searches
+go through a [SearXNG](https://github.com/searxng/searxng) on
+`http://127.0.0.1:8888` when one runs there (`VINT_SEARXNG_URL` names another
+port), else to Wikipedia and Stack Exchange.
 
 ## Measured
 
@@ -208,7 +223,8 @@ answers too, it needs a model: an open one, installed next to it
 |---|---|
 | `--model spark\|pulse\|nova\|astral\|zenith\|auto` | the profile (`auto`: chosen from the question) |
 | `--reasoning minimal\|low\|medium\|high\|ultra\|auto` | the reasoning level, capped by the profile |
-| `--online` | allow online lookups, for the profiles that use them |
+| `--online` | allow online lookups, for the profiles that use them; each one is shown first |
+| `--send-searches` | with `--online`: send without asking, for scripts |
 | `--allow HOSTS` | the machines Vint may scan with tcpcat: your own only (default: none) |
 | `--json` | one JSON answer per question, for other programs such as `tcpcat --ai` |
 | `--hide-think` | do not show the reasoning |

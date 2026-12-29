@@ -29,8 +29,18 @@ class Worker(web.Worker):
                      "models": [{"id": p.id, "title": p.title, "default": p.default_level, "max": p.max_level, "tools": 1, "online": False, "sources": 0, "web": 0,
                                  "contradictions": False, "time": p.max_time} for p in family.profiles().values()], "levels": family.LEVEL_ORDER}
         self.ready.set()
+        self.searched = 0
         while True:
             self.answer(*self.jobs.get())
+
+
+    def answer_one(self, req, events, emit):
+        """A question that starts with "search:" only asks for the user's word on two searches, and tells what it got."""
+        q = str(req["question"])
+        if not q.startswith("search:"):
+            return super().answer_one(req, events, emit)
+        yes = self.ask_first(emit)([{"what": q[7:].strip(), "to": "Wikipedia"}, {"what": "CVE-2024-6387", "to": "NVD, FIRST"}])
+        events.put({"t": "done", "segs": [{"text": "It was sent." if yes else "It was not sent."}], "lang": "fr"})
 
 
 if __name__ == "__main__":

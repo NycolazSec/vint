@@ -31,7 +31,7 @@ const menus = async (where, sizes) => {
   for (const [width, height] of sizes) {
     await p.send("Emulation.setDeviceMetricsOverride", {width, height, deviceScaleFactor: 1, mobile: false}); await sleep(150);
     for (const id of ["modelBtn", "optsBtn"]) {
-      await p.run(id => $(id).click(), id); await sleep(260);
+      await p.run(id => $(id).click(), id); await p.until(() => !!document.querySelector(".pop.show"), 5000); await sleep(260);
       out.push(await p.run((id, where) => { const el = document.querySelector(".pop.show"), r = el.getBoundingClientRect(), on = el.querySelector('.mi[aria-checked="true"]'), c = on && on.getBoundingClientRect(), all = el.scrollHeight <= el.clientHeight + 1;
         el.scrollTop = el.scrollHeight; const last = [...el.children].at(-1).getBoundingClientRect();
         return {where, id, size: innerWidth + "x" + innerHeight, inside: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, chosen: !c || c.top >= r.top - 1 && c.bottom <= r.bottom + 1, reach: last.bottom <= r.bottom + 1, all}; }, id, where));

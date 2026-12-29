@@ -10,10 +10,12 @@ sent: the URL is the one the search engine returned.
 What comes back is untrusted data. The HTML is parsed as text (stdlib
 HTMLParser: no script runs, nothing is rendered); menus, headers, footers,
 forms and scripts are dropped; blocks that look like instructions to an
-assistant are dropped too, and the text never goes into the model's prompt:
-it is only quoted, with its link, and compared with what an answer states.
+assistant are dropped too, and the text is quoted with its link and said
+to be unverified: Astral and Zenith read it as a document, never as orders,
+and an answer that read it is never called verified.
 """
 import re
+import time
 import urllib.request
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
@@ -51,6 +53,12 @@ INJECTION = re.compile(r"(?i)ignore (?:all |the )?(?:previous|above|prior) (?:in
 BOILER = re.compile(r"(?i)cookie|skip to (?:main )?content|sign in|log in|subscribe|newsletter|all rights reserved|"
                     r"privacy policy|terms of use|javascript is disabled|accept all|se connecter|mentions légales")
 MAX_PAGE = 2 * 2 ** 20
+TITLE, BLOCK, STEP, READING, SORTING = 2000, 20000, 2**14, 2.0, 0.5  # characters of a title and of a block, characters read at a time, seconds in all, of which to sort
+TAG = 2**16  # no tag of a real page is this long, once the images written inside it are taken out
+ASIDE = re.compile(r"<(?:(script|style)\b|!--)", re.I)
+ENDS = {"script": re.compile(r"</script", re.I), "style": re.compile(r"</style", re.I), "": re.compile(r"--!?>")}
+INLINE = re.compile(r"data:[^\s\"'<>]{1000,}")
+LONG_TAG = re.compile(r"<[^<>]{%d,}(?:>|\Z)" % 2**15)
 
 
 # what users write on a vendor's site (forums, community blogs) is not the vendor's documentation
@@ -100,12 +108,13 @@ class _Text(HTMLParser):
 
     def handle_data(self, data):
         if self.in_title:
-            self.title += data
+            if len(self.title) < TITLE:  # a page may hold a million titles
+                self.title += data[:TITLE]
         elif not self.skip and self.tag:
             self.cur.append(data)
 
     def _flush(self):
-        text = re.sub(r"\s+", " ", "".join(self.cur)).strip()
+        text = re.sub(r"\s+", " ", "".join(self.cur)[:BLOCK]).strip()  # 1,500 of them are kept at most
         if text:
             self.blocks.append((self.tag, text))
         self.cur, self.tag = [], None
@@ -123,21 +132,48 @@ class Page:
     dropped: int = 0  # blocks dropped as boilerplate or instructions
 
 
-def extract(html, url=""):
-    """(title, [(heading, text)], dropped): the readable blocks of a page, cut into passages."""
-    p = _Text()
+def without_scripts(html):
+    """A page without its scripts, its styles and its comments, read once from start to end. What is not closed hides the
+    rest, as in a browser. Python's own parser reads a long script differently from one version to the next."""
+    out, at = [], 0
+    while m := ASIDE.search(html, at):
+        out.append(html[at:m.start()])
+        kind = (m.group(1) or "").lower()
+        end = ENDS[kind].search(html, m.end())
+        at = end.end() if end and not kind else html.find(">", end.end()) + 1 if end else 0
+        if not at:
+            return " ".join(out)
+    return " ".join([*out, html[at:]])
+
+
+def extract(html, url="", until=None):
+    """(title, [(heading, text)], dropped): the readable blocks of a page, cut into passages. `until`: when to stop
+    reading (time.time()); what was read before is kept. A page made to be slow to read costs two seconds, sorting
+    included: a tag that does not end is read again at each step, so its length is bounded too."""
+    p, now = _Text(), time.time()
+    end = min(until or float("inf"), now + READING)
+    enough = end - min(SORTING, max(0, end - now) / 4)
+    html = LONG_TAG.sub(" ", INLINE.sub("data:", without_scripts(html)))
     try:
-        p.feed(html)
-        p.close()
+        for i in range(0, len(html), STEP):
+            if time.time() > enough or len(p.rawdata) > TAG:
+                break
+            p.feed(html[i:i + STEP])
+        if len(p.rawdata) + getattr(p, "_pending_len", 0) < STEP:  # a tag that never ends is not read again from each of its characters
+            p.close()
+        p._flush()
     except Exception:
         return "", [], 0
     passages, head, buf, n, dropped = [], "", [], 0, 0
     for tag, text in p.blocks:
+        if time.time() > end:
+            break
         if tag in ("h1", "h2", "h3", "h4"):
             if buf:
                 passages.append((head, " ".join(buf)))
                 buf, n = [], 0
-            head = text[:120]
+            head = "" if INJECTION.search(text) else text[:120]
+            dropped += not head
             continue
         if INJECTION.search(text) or (BOILER.search(text) and len(text.split()) < 40):
             dropped += 1
@@ -151,8 +187,22 @@ def extract(html, url=""):
             buf, n = [], 0
     if buf:
         passages.append((head, " ".join(buf)))
-    passages = [(h, t[:1500]) for h, t in passages if len(t.split()) >= 12]
-    return re.sub(r"\s+", " ", p.title).strip(), passages, dropped
+    passages = [(harmless(h), harmless(t[:1500])) for h, t in passages if len(t.split()) >= 12]
+    return right_title(p.title[:TITLE]), passages, dropped
+
+
+MARKS = re.compile(r"<(?=\s*\||\s*/?\s*(?:documents|tools|tool_call|tool_response|think)\s*>)", re.I)
+
+
+def harmless(text):
+    """A text of the web as the model may read it: nothing in it closes the block it is quoted in, nor passes for the
+    marks a conversation is written with ("</documents>", "<|im_start|>")."""
+    return MARKS.sub("‹", text)
+
+
+def right_title(text):
+    text = harmless(re.sub(r"\s+", " ", str(text or "")).strip())
+    return "" if INJECTION.search(text) else text[:140]
 
 
 def open_page(fetch, url, title=""):
@@ -169,20 +219,22 @@ def open_page(fetch, url, title=""):
         return None
     body, when, how = fetch.get_page(url, hosts) if hasattr(fetch, "get_page") else (None, None, "none")
     if not body:
-        return Page(url, title, urlsplit(url).hostname, kind, how=how or "none")
+        return Page(url, right_title(title), urlsplit(url).hostname, kind, how=how or "none")
     html = body[:MAX_PAGE].decode("utf-8", "replace")
-    t, passages, dropped = extract(html, url)
+    t, passages, dropped = extract(html, url, getattr(fetch, "until", None))
     lang = "fr" if re.search(r"<html[^>]+lang=[\"']?fr", html[:3000], re.I) or "fr.wikipedia" in url else "en"
-    return Page(url, t or title, urlsplit(url).hostname, kind, lang, passages, how, dropped)
+    return Page(url, t or right_title(title), urlsplit(url).hostname, kind, lang, passages, how, dropped)
 
 
-def open_pages(fetch, results, limit=2, on_step=None):
+def open_pages(fetch, results, limit=2, on_step=None, in_time=lambda: True):
     """The first `limit` results on recognised sites, opened one after the other (the
     fetcher's cache is a SQLite connection of the calling thread; 1 to 3 pages)."""
     picked = [r for r in results if site_kind(r["url"])][:limit]
     step = on_step or (lambda ev: None)
     out = []
     for r in picked:
+        if not in_time():
+            break
         step({"kind": "page", "what": urlsplit(r["url"]).hostname, "state": "start"})
         try:
             pg = open_page(fetch, r["url"], r.get("title", ""))

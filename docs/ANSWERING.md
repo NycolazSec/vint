@@ -93,7 +93,25 @@ RFCs, Wikipedia (fr/en, technical articles) and the domain documentation
   the top results on recognised sites (standards, registries, vendors, software
   docs, Wikipedia) are opened (1, 2 or 3 pages). Page text is extracted
   without scripts, navigation and lines that look like instructions to an
-  assistant; it is evidence for checks and extracts, never fed to the model.
+  assistant; it is quoted as unverified, and proves nothing.
+- Astral and Zenith also search and read by themselves while they write, up to
+  4 and 6 times in all, rewriting included (`vint/online/browse.py`).
+- Nothing of the conversation leaves before the user saw it as it would leave, and
+  where it would go, and said yes (`vint/online/asking.py`): once for the searches
+  Vint makes on its own, once for each the model writes. After a no, the answer has
+  no Internet. The time the user takes does not count in the answer's. The filter
+  below comes first and is a second barrier, not the guarantee: on pairs written
+  against it, about 3 private searches in 10 still passed.
+- What that filter keeps here: a word of
+  the conversation leaves only when a public list knows it or when the user asked
+  for that very word (`vint/online/outgoing.py`); once the web showed something, a
+  query may only add public words and words the web showed. An ordinary word may
+  leave even when it is also someone's name: say "named" or "called" and it stays. Only pages a search
+  returned can be opened, over HTTPS, at an address of the public Internet. What they read goes to the model as a
+  tool's result. An answer that read the web is never called "verified", at best nothing
+  contradicts it: a page can say anything, and the checks do not see every false sentence.
+  During such an answer, only a machine the user names in the question itself can be
+  scanned. A request that holds a search follows no redirect.
 
 Measured on `eval/retrieval_concepts.jsonl` (60 subjects; also used while
 tuning, so optimistic): the document-level method finds a defining RFC first

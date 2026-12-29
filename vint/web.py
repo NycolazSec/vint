@@ -19,6 +19,9 @@ With a model profile (Spark ... Zenith, or auto), the request carries
 
     {"t": "choice", "model": "zenith", "title": ..., "level": "ultra", "tries": 9, "why": [...]}
     {"t": "lookup", "state": "start" | "done", "kind": "nvd_cve", "what": "CVE-...", "found": true}
+    {"t": "ask", "id": "...", "items": [{"what": "...", "to": "..."}], "seconds": 120}   what would leave: nothing does
+                                          before the page answers, POST /api/ask {"id": ..., "yes": true}
+    {"t": "asked", "id": "...", "yes": false}   the answer it got, or that nobody answered in time
     {"t": "try_start", "n": 3, "of": 9}   (the tries are not streamed: the answer comes once, in done)
     {"t": "phase", "kind": "think" | "text" | "call" | "result", "call": "port 9200"}   what the try is doing
     {"t": "draft", "text": "..."}         what an open model is writing, not checked yet; the next try starts it again
@@ -27,7 +30,7 @@ With a model profile (Spark ... Zenith, or auto), the request carries
     {"t": "done", "segs": [...], "family": {status, tries, agree, seconds, verification, lookups...}}
 
 and the online lookups follow vint/online (official sources, the local
-SearXNG for Astral and Zenith, nothing private ever sent). While a training
+SearXNG for Astral and Zenith; nothing is sent before the user said yes to it). While a training
 runs, the model answers on the CPU at background priority, like the terminal.
 
 One worker thread owns the model (MLX wants its arrays used on the thread
@@ -39,9 +42,11 @@ import json
 import os
 import queue
 import re
+import secrets
 import select
 import socket
 import threading
+import time
 import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -154,6 +159,7 @@ class Worker(threading.Thread):
         super().__init__(daemon=True)
         self.args = (weights, backend, temp, allow)
         self.jobs = queue.Queue()
+        self.asking = {}  # what waits for the user's word: id -> (an event, the answers, when it is too late)
         self.ready = threading.Event()
         self.info = {}
 
@@ -195,6 +201,25 @@ class Worker(threading.Thread):
                                        for t in history) > self.brain.c.context * 0.6:
             history[:2] = []
         return history
+
+    def ask_first(self, emit):
+        """The user's word on what an answer would send: shown on the page, waited for here."""
+        from vint.online.asking import PATIENCE, Ask
+
+        def show(items):
+            until = time.monotonic() + PATIENCE
+            key, box = secrets.token_urlsafe(16), (threading.Event(), [], until)
+            self.asking[key] = box
+            try:
+                emit({"t": "ask", "id": key, "items": items, "seconds": PATIENCE})
+                while not box[0].wait(0.3) and time.monotonic() < until:
+                    emit(None)  # stopped, or the page is gone
+                yes = box[1] == [True]
+            finally:
+                self.asking.pop(key, None)
+            emit({"t": "asked", "id": key, "yes": yes})
+            return yes
+        return Ask(show)
 
     def answer(self, req, events, cancelled):
         def emit(ev):
@@ -272,6 +297,7 @@ class Worker(threading.Thread):
         choice, analysis, res = answer_question(
                                 self.brain, self.tools, history, q, model, level, online, max_time,
                                 per_try=resources.seconds_per_try(self.plan.backend), memory=memory, on_step=step, shorten=self.shorten,
+                                ask_first=self.ask_first(emit) if online else None,
                                 audience=req.get("audience") if req.get("audience") in ("debutant", "technicien", "administrateur", "expert") else None,
                                 on_choice=lambda c: emit({"t": "choice", "model": c.profile.id, "title": c.profile.title, "level": c.level,
                                                           "tries": len(family.spec(c.profile, c.level)["tries"]), "why": c.why}),
@@ -451,6 +477,22 @@ def make_handler(worker, served="127.0.0.1"):
                 return self._send(400, json.dumps({"error": str(e)}).encode(), "application/json")
             self._send(200, json.dumps({"items": kept.items(), "masked": found}, ensure_ascii=False).encode(), "application/json; charset=utf-8")
 
+        def said(self):
+            """The user's word on a search that waits: a yes is worth for the one shown under this number, once."""
+            n = int(self.headers.get("Content-Length") or 0)
+            if not 0 < n <= 1024:
+                return self._send(413, b"too big", "text/plain")
+            try:
+                req = json.loads(self.rfile.read(n))
+                box = worker.asking.pop(str(req["id"]), None)
+            except (ValueError, KeyError, TypeError, RecursionError):
+                return self._send(400, b"bad request", "text/plain")
+            if box is None or time.monotonic() > box[2]:  # too late is a no
+                return self._send(404, b"nothing waits for this", "text/plain")
+            box[1].append(req.get("yes") is True)
+            box[0].set()
+            self._send(200, b"{}", "application/json")
+
         def do_POST(self):
             if self.refused():
                 return None
@@ -460,6 +502,8 @@ def make_handler(worker, served="127.0.0.1"):
                 return self.topology()
             if self.path == "/api/scan":
                 return self.scan()
+            if self.path == "/api/ask":
+                return self.said()
             if self.path != "/api/chat":
                 return self._send(404, b"not found", "text/plain")
             try:

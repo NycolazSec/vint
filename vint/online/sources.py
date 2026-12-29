@@ -24,6 +24,7 @@ from email.utils import parsedate_to_datetime
 from urllib.parse import quote, unquote, urlsplit
 
 from vint.family import fold
+from vint.online.pages import INJECTION
 
 
 @dataclass
@@ -35,10 +36,19 @@ class Source:
     facts: list = field(default_factory=list)
 
 
+def whole(x):
+    """What a service answered, without the halves of characters JSON lets through ("\\ud800"): nothing can write them."""
+    if isinstance(x, str):
+        return x.encode("utf-8", "ignore").decode()
+    if isinstance(x, dict):
+        return {whole(k): whole(v) for k, v in x.items()}
+    return [whole(y) for y in x] if isinstance(x, list) else x
+
+
 def _json(body):
     try:
-        return json.loads(body or b"null")
-    except ValueError:
+        return whole(json.loads(body or b"null"))
+    except (ValueError, RecursionError):
         return None
 
 
@@ -48,8 +58,17 @@ def _clean(text, n=140):
     return text[:n].rstrip() + ("…" if len(text) > n else "")
 
 
+CVE_ID = re.compile(r"CVE-\d{4}-\d{4,7}")
+
+
 def _date(s):
-    return (s or "")[:10]
+    """The day a source gives, or nothing when it is no date."""
+    s = str(s or "")[:10]
+    try:
+        time.strptime(s, "%Y-%m-%d")
+        return s
+    except ValueError:
+        return ""
 
 
 def version_key(v):
@@ -79,6 +98,40 @@ def _range_text(m):
 
 # ------------------------------------------------------------------ NVD
 
+# capitals that name no product: a flaw is told with them whatever it is in
+PLAIN = set("""http https tcp udp ip ipv4 ipv6 icmp arp dns dhcp tls ssl dtls ssh ftp smb rpc rdp ldap snmp sql xss csrf ssrf rce dos ddos url uri api xml html json
+    css php-fpm jndi cve cvss cwe id os cpu gpu ram rom usb pdf jpeg png gif utf uaf toctou poc eop acl vpn lan wan wifi bluetooth internet web server client user admin
+    january february march april may june july august september october november december medium high low critical note vendor
+    remote code execution elevation privilege vulnerability vulnerabilities service services security software protocol update updates release this that how when allowing causing bug ids feature gold
+    extension proxy technical notifications urls""".split())
+
+
+def _products(c):
+    """The products NVD ties to a flaw, as its list writes them ("log4j", "http server")."""
+    out = set()
+    for conf in c.get("configurations") or []:
+        for node in conf.get("nodes") or []:
+            for m in node.get("cpeMatch") or []:
+                parts = str(m.get("criteria", "")).split(":")
+                if len(parts) > 5 and m.get("vulnerable"):
+                    out.add(fold(parts[4]).replace("_", " "))
+    return out
+
+
+def named_in(text, products=()):
+    """The proper names of an official description ("OpenSSH", "Log4j", "Linux"): what an answer about this flaw cannot
+    leave out. A word whose capital only comes from its place in the sentence is not one, unless it is a listed product."""
+    names = [x for x in products if len(x) > 1 and re.search(rf"(?<![\w-]){re.escape(x)}(?![\w-])", fold(text))]
+    text = CVE_ID.sub(" ", text)
+    for m in re.finditer(r"[A-Za-z][\w+#-]*[A-Za-z0-9+#]", text):
+        w = m.group()
+        inner, begins = re.search(r"[A-Z]", w[1:]), re.search(r"(?:^|[.!?:;(]\s*)$", text[:m.start()])
+        if fold(w) not in PLAIN and len(w) > 2 and (inner or w[0].isupper() and not begins):
+            names.append(w)
+    names += [x for x in re.findall(r"\(([a-z][\w-]{2,20})\)", text) if x not in PLAIN]  # its other name: "OpenSSH's server (sshd)"
+    return list(dict.fromkeys(fold(x) for x in names))[:12]
+
+
 def nvd_cve(fetch, cve, software=None, version=None):
     api = f"https://services.nvd.nist.gov/rest/json/cves/2.0?cveId={quote(cve)}"
     body, fetched, how = fetch.get(api, "cve")
@@ -87,7 +140,12 @@ def nvd_cve(fetch, cve, software=None, version=None):
     if not vulns:
         return None
     c = vulns[0]["cve"]
+    if c.get("id") != cve:
+        return None  # what it says is about another flaw
     src = Source("NVD (NIST)", f"https://nvd.nist.gov/vuln/detail/{cve}", fetched, how)
+    said = next((x["value"] for x in c.get("descriptions") or [] if x.get("lang") == "en" and isinstance(x.get("value"), str)), "")[:2000]
+    if said and not INJECTION.search(said):  # without it, a model only has a number and a score, and guesses the rest
+        src.facts.append({"kind": "description", "cve": cve, "text": _clean(said, 420), "names": named_in(said, _products(c))})
     metrics = c.get("metrics") or {}
     for key, ver in (("cvssMetricV31", "3.1"), ("cvssMetricV40", "4.0"), ("cvssMetricV30", "3.0"), ("cvssMetricV2", "2.0")):
         ms = metrics.get(key) or []
@@ -139,6 +197,8 @@ def nvd_recent(fetch, software, days=120):
     items = []
     for v in (data.get("vulnerabilities") or []):
         c = v["cve"]
+        if not CVE_ID.fullmatch(str(c.get("id"))):
+            continue
         score = sev = None
         for key in ("cvssMetricV31", "cvssMetricV40", "cvssMetricV30"):
             ms = (c.get("metrics") or {}).get(key) or []
@@ -171,7 +231,7 @@ def kev(fetch, cve=None, software=None):
                           "catalog": _date(data.get("dateReleased")),
                           "ransomware": (hit or {}).get("knownRansomwareCampaignUse")})
     elif software:
-        hits = [v for v in vulns if fold(software) in fold(v.get("product", "") + " " + v.get("vendorProject", ""))]
+        hits = [v for v in vulns if CVE_ID.fullmatch(str(v.get("cveID"))) and fold(software) in fold(v.get("product", "") + " " + v.get("vendorProject", ""))]
         hits.sort(key=lambda v: v.get("dateAdded", ""), reverse=True)
         src.facts.append({"kind": "kev_product", "software": software, "count": len(hits),
                           "latest": [{"id": v["cveID"], "date": _date(v.get("dateAdded"))} for v in hits[:3]],
@@ -185,10 +245,18 @@ def epss(fetch, cve):
     rows = (data or {}).get("data") or []
     if not rows:
         return None
-    r = rows[0]
+    r = rows[0] if isinstance(rows, list) and isinstance(rows[0], dict) else {}
+    if r.get("cve") != cve:
+        return None
+    try:
+        score, percentile = float(r["epss"]), float(r.get("percentile") or 0)
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not (0 <= score <= 1 and 0 <= percentile <= 1):  # "NaN" is no probability
+        return None
     src = Source("FIRST EPSS", f"https://www.first.org/epss/", fetched, how)
-    src.facts.append({"kind": "epss", "cve": cve, "score": float(r.get("epss", 0)),
-                      "percentile": float(r.get("percentile", 0)), "date": r.get("date", "")})
+    src.facts.append({"kind": "epss", "cve": cve, "score": score,
+                      "percentile": percentile, "date": _date(r.get("date"))})
     return src
 
 
@@ -200,6 +268,9 @@ def ghsa(fetch, cve):
     if not isinstance(data, list) or not data:
         return None
     a = data[0]
+    named = {a.get("cve_id"), *(x.get("value") for x in a.get("identifiers") or [] if x.get("type") == "CVE")} - {None}
+    if named != {cve}:
+        return None
     score = (a.get("cvss") or {}).get("score")
     if score is None:
         sev = a.get("cvss_severities") or {}
@@ -215,8 +286,9 @@ def ghsa(fetch, cve):
 def osv(fetch, cve):
     body, fetched, how = fetch.get(f"https://api.osv.dev/v1/vulns/{quote(cve)}", "advisory")
     data = _json(body)
-    if not data or "id" not in data:
-        return None
+    others = (data or {}).get("aliases")
+    if not data or cve != data.get("id") and (str(data.get("id")).upper().startswith("CVE-") or not (isinstance(others, list) and cve in others)):
+        return None  # an entry of its own number may name this flaw among its other names; the entry of another CVE may not
     src = Source("OSV.dev", f"https://osv.dev/vulnerability/{cve}", fetched, how)
     fixed = []
     for aff in data.get("affected") or []:
@@ -284,7 +356,7 @@ def rfc(fetch, n):
     norm = lambda xs: [re.sub(r"\s+", "", str(x)).upper() for x in (xs or [])]  # noqa: E731
     src.facts.append({"kind": "rfc", "rfc": int(n), "title": _clean(data.get("title"), 100),
                       "status": _clean(data.get("status"), 40), "date": _clean(data.get("pub_date"), 30),
-                      "obsoleted_by": norm(data.get("obsoleted_by")), "updated_by": norm(data.get("updated_by"))[:5]})
+                      "obsoleted_by": norm(data.get("obsoleted_by"))[:5], "updated_by": norm(data.get("updated_by"))[:5]})
     return src
 
 
@@ -315,21 +387,24 @@ def official_site(url):
     return host.endswith(OFFICIAL_SUFFIXES) or any(host == d or host.endswith("." + d) for d in OFFICIAL_SITES)
 
 
-def web(fetch, query, limit=5):
+def web(fetch, query, limit=5, cleared=False):
     """One search on the local SearXNG. The query is a public identifier
-    (privacy.outgoing_terms); results are titles and links, nothing is opened."""
+    (privacy.outgoing_terms), or was checked word by word (`cleared`, vint/online/outgoing.py);
+    results are titles and links, nothing is opened."""
     url = f"{fetch.searxng}/search?q={quote(query)}&format=json&categories=general&language=all&safesearch=0"
-    body, when, how = fetch.get(url, "web")
+    body, when, how = fetch.get(url, "web", **({"cleared": query} if cleared else {}))
     d = _json(body)
     src = Source("Recherche web (SearXNG local)", f"{fetch.searxng}/search?q={quote(query)}", when or 0, how)
     if not isinstance(d, dict):
         return src
     seen, results, dropped, other = set(), [], 0, 0
     asked = query.upper() if re.fullmatch(r"CVE-\d{4}-\d{4,7}", query, re.I) else None
-    for r in d.get("results") or []:
+    for r in d["results"] if isinstance(d.get("results"), list) else []:
+        if not isinstance(r, dict):
+            continue
         link = str(r.get("url") or "")
         parts = urlsplit(link)
-        if parts.scheme not in ("http", "https") or not parts.hostname:
+        if parts.scheme not in ("http", "https") or not parts.hostname or len(link) > 600 or not link.isprintable():
             continue
         key = (parts.hostname.lower().removeprefix("www."), unquote(parts.path).rstrip("/>").lower(),
                unquote(parts.query).rstrip(">").lower())
@@ -348,9 +423,10 @@ def web(fetch, query, limit=5):
             other += 1
             continue
         results.append({"title": title, "url": link, "domain": key[0], "official": official_site(link),
-                        "date": _date(r.get("publishedDate")), "engines": list(r.get("engines") or [])[:4],
+                        "date": _date(r.get("publishedDate")), "engines": [x[:40] for x in r["engines"] if isinstance(x, str)][:4] if isinstance(r.get("engines"), list) else [],
                         "content": _clean(r.get("content"), 300)})
-    down = [e[0] for e in d.get("unresponsive_engines") or [] if e]
+    down = d.get("unresponsive_engines")
+    down = [e[0][:40] for e in down if isinstance(e, (list, tuple)) and e and isinstance(e[0], str)] if isinstance(down, list) else []
     if not d.get("results") and down and how == "network":
         fetch.forget(url)  # the engines refused (rate limits, CAPTCHA): try again next time, do not keep it
     results.sort(key=lambda x: not x["official"])  # official sites first, the engines' order otherwise

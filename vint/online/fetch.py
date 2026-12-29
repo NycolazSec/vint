@@ -18,8 +18,11 @@ VINT_ONLINE_REPLAY=dir answers from recorded files (tests, no network);
 VINT_ONLINE_RECORD=dir records what the network returns there.
 """
 import hashlib
+import http.client
+import ipaddress
 import json
 import os
+import socket
 import sqlite3
 import time
 import urllib.error
@@ -43,10 +46,75 @@ def base_dir():
     return os.path.join(base, "vint")
 
 
+NAT64, NAT64_LOCAL, SITE_LOCAL = ipaddress.ip_network("64:ff9b::/96"), ipaddress.ip_network("64:ff9b:1::/48"), ipaddress.ip_network("fec0::/10")
+
+
+def public(address):
+    """Whether an address is one machine of the public Internet: never the user's network, this machine, a group of
+    machines, nor an IPv6 address that only wraps a private IPv4 one."""
+    ip = ipaddress.ip_address(str(address).split("%")[0])
+    if ip.version == 6:
+        inside = ip.ipv4_mapped or ip.sixtofour or (ip.teredo[1] if ip.teredo else None) or (ipaddress.ip_address(int(ip) & 0xFFFFFFFF) if ip in NAT64 else None)
+        if inside is not None:
+            return public(inside)
+        if ip in NAT64_LOCAL or ip in SITE_LOCAL:
+            return False
+    return ip.is_global and not (ip.is_multicast or ip.is_reserved or ip.is_unspecified or ip.is_loopback or ip.is_link_local or ip.is_private)
+
+
+class PublicHTTPS(http.client.HTTPSConnection):
+    """HTTPS to a machine of the public Internet: the address is checked, and it is the one connected to. `go()`: whether
+    the answer still wants it, asked again once the name is known and the machine reached, which can take long."""
+
+    def __init__(self, *args, go=None, **more):
+        super().__init__(*args, **more)
+        self.go = go
+
+    def connect(self):
+        self._connect()
+        self._wanted()
+
+    def _wanted(self):
+        if self.go is not None and not self.go():
+            self.close()
+            raise PrivacyError("this answer no longer uses the web")
+
+    def _connect(self):
+        if self._tunnel_host:  # the proxy of a company, set by the system: it resolves the name itself; only for ALLOWED
+            return super().connect()
+        last = None
+        for *_, addr in socket.getaddrinfo(self.host, self.port, type=socket.SOCK_STREAM):
+            if not public(addr[0]):
+                raise PrivacyError("address of a private network")
+            self._wanted()
+            try:
+                sock = socket.create_connection(addr[:2], self.timeout)
+            except OSError as e:
+                last = e
+                continue
+            self.sock = sock
+            self._wanted()  # reaching the machine can take as long: nothing is said to it after a no
+            self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
+            return
+        raise last or OSError("no address")
+
+
+class PublicOnly(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(PublicHTTPS, req, go=getattr(req, "vint_go", None))
+
+
 class _Redirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if fp is not None:
+            fp.close()  # its body is of no use, and nothing bounds it
         # the hosts allowed for this request (a page: its own site too); a page may move to
         # another recognised site (juniper.net -> networkingdocs.hpe.com), never elsewhere
+        until = getattr(req, "vint_until", None)
+        if until is not None and until - time.time() < 1:
+            raise TimeoutError("too late")
+        if getattr(req, "vint_carries", False):
+            raise PrivacyError("redirected: a search goes where the user was told, and as it was shown")
         allowed = set(getattr(req, "vint_allowed", ALLOWED))
         if getattr(req, "vint_page", False):
             from vint.online.pages import allowed_hosts_for
@@ -54,8 +122,28 @@ class _Redirects(urllib.request.HTTPRedirectHandler):
         assert_clean(newurl, allowed)
         new = super().redirect_request(req, fp, code, msg, headers, newurl)
         if new is not None:
-            new.vint_allowed, new.vint_page = allowed, getattr(req, "vint_page", False)
+            new.vint_allowed, new.vint_page, new.vint_until = allowed, getattr(req, "vint_page", False), until
         return new
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """The local SearXNG answers itself, or not at all."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise PrivacyError("the local search service redirected")
+
+
+def read_all(r, most, until=None):
+    """The body of an answer, at most `most` bytes, given up when the time is over, however slowly it comes."""
+    body, piece = b"", getattr(r, "read1", None) or r.read
+    while len(body) < most:
+        some = piece(min(65536, most - len(body)))
+        if until is not None and time.time() > until:
+            raise TimeoutError("too slow")
+        if not some:
+            break
+        body += some
+    return body
 
 
 class Fetcher:
@@ -69,7 +157,10 @@ class Fetcher:
         self.db.execute("CREATE TABLE IF NOT EXISTS pages (url TEXT PRIMARY KEY, fetched REAL, body BLOB)")
         self.log_path = log_path or os.environ.get("VINT_ONLINE_LOG") or os.path.join(d, "online-log.jsonl")
         self.events = []
-        self.opener = urllib.request.build_opener(_Redirects)
+        self.opener = urllib.request.build_opener(_Redirects, PublicOnly)  # the official hosts of ALLOWED, by the system's proxy if there is one
+        self.direct = urllib.request.build_opener(urllib.request.ProxyHandler({}), _Redirects, PublicOnly)  # any other page: a proxy would hide where it leads
+        self.at_home = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)  # the local SearXNG
+        self.timeout, self.until = TIMEOUT, None  # `until`: when the answer has to be there (time.time()): no request starts after
         self.searxng = (os.environ.get("VINT_SEARXNG_URL") or SEARXNG).rstrip("/")
         host = urlsplit(self.searxng).hostname
         self.local = {host} if host in LOOPBACK else set()
@@ -99,11 +190,12 @@ class Fetcher:
         request only (redirects included), HTML is accepted."""
         return self.get(url, "page", hosts=hosts, accept="text/html, application/xhtml+xml")
 
-    def get(self, url, kind, hosts=(), accept=None):
-        """(body bytes or None, fetched timestamp or None, how: cache|network|replay|stale|none|refused)."""
+    def get(self, url, kind, hosts=(), accept=None, cleared=""):
+        """(body bytes or None, fetched timestamp or None, how: cache|network|replay|stale|none|refused).
+        `cleared`: a text of this URL already checked word by word (vint/online/outgoing.py)."""
         allowed = set(ALLOWED) | set(hosts)
         try:
-            assert_clean(url, allowed, self.local)
+            assert_clean(url, allowed, self.local, cleared)
         except PrivacyError as e:
             self._log(url.split("?")[0], "refused", str(e))
             return None, None, "refused"
@@ -124,11 +216,17 @@ class Fetcher:
                 self._log(url, "stale")
                 return row[1], row[0], "stale"
             return None, None, "none"
+        if self.until is not None and self.until - time.time() < 1:
+            self._log(url, "none", "too late")
+            return (row[1], row[0], "stale") if row else (None, None, "none")
         req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept or "application/json, application/xml"})
-        req.vint_allowed, req.vint_page = allowed, kind == "page"
+        req.vint_allowed, req.vint_page, req.vint_until = allowed, kind == "page", self.until
+        req.vint_carries = kind not in ("page", "feed", "kev")  # its address holds what is looked for
         try:
-            with self.opener.open(req, timeout=TIMEOUT) as r:
-                body = r.read(MAX_BYTES + 1)
+            opener = self.at_home if urlsplit(url).hostname in self.local else self.direct if kind == "page" else self.opener
+            left = self.timeout if self.until is None else max(1, min(self.timeout, self.until - time.time()))
+            with opener.open(req, timeout=left) as r:
+                body = read_all(r, MAX_BYTES + 1, min(x for x in (self.until, time.time() + 3 * self.timeout) if x))
         except urllib.error.HTTPError as e:
             self._log(url, "network", f"HTTP {e.code}")
             if e.code == 404:
