@@ -7,7 +7,11 @@ Only public identifiers ever go out, never the question itself:
     tcpcat's dictionary (OpenSSH, Redis...), as the person typed it;
   - in a conversation, the words of the question found in the public
     references shipped with Vint (RFC titles, tcpcat's dictionary), and
-    words the person put in quotes (public_terms).
+    a name the person asked to look up (public_terms). Quotes alone ask
+    for nothing: people quote the names of their machines too.
+
+Every web search, those Vint makes on its own included, is read once more
+against the whole conversation (vint/online/outgoing.py).
 
 Never: addresses (IPv4, IPv6, MAC), host or domain names, e-mail
 addresses, paths, banners, versions, anything from a scan. Versions stay
@@ -29,7 +33,7 @@ from vint import redact
 from vint.family import CVE_RE, RFC_RE, fold
 
 BLOCKED = [
-    ("IPv4 address", re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])")),
+    ("IPv4 address", re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)")),
     ("IPv6 address", re.compile(r"(?<![\w])[0-9a-f]{0,4}:[0-9a-f]{0,4}:[0-9a-f:]{0,30}", re.I)),
     ("MAC address", re.compile(r"\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b", re.I)),
     ("e-mail address", re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")),
@@ -150,6 +154,9 @@ CLITICS = {"ce", "il", "ils", "elle", "elles", "on", "t", "je", "tu", "nous", "v
 # what comes right before a quoted word and makes it the user's own: a password, an account, the name of a machine
 NAMES_IT = re.compile(r"(?:[=:]|\b(?:password|passwd|passphrase|mots? de passe|mdp|secret|token|jeton|cle|key|login|username|user|utilisateur|identifiants?|compte|account|ssid|hostname|"
                       r"nomm\w+|named|appel\w+|called|s'appelle)(?: (?:est|is|etait|was))?)\s*$")
+# whose name a quoted word is ("my company "Quillstone""): it stays here too, unless the references know the word
+OWNER = re.compile(r"\b(?:noms?|names?|prenom|surname|m|mr|mme|mlle|mrs|ms|monsieur|madame|clients?|clientes?|customers?|colleagues?|collegues?|patrons?|boss|chefs?|voisin\w*|neighbou?rs?|societes?|"
+                   r"entreprises?|company|companies|firme?s?|chez|je suis|i am|i'm)\.?(?: (?:est|is|etait|was|s'appelle|named|called))?\s*$")
 
 
 # a machine named in quotes ("why is host "Bluejay" unreachable?"): its name stays here, unless the references know the word
@@ -157,13 +164,19 @@ MACHINE = re.compile(r"\b(?:hosts?|hotes?|serveurs?|servers?|machines?|nas|pcs?|
 
 
 def public_terms(question, tools, k=6):
-    """The words of a question that may be searched on the Internet, in its order:
-    those of the public vocabulary shipped with Vint (Multihoming, All-Active, VXLAN,
-    chiffrement, serveur...), and words the person put in quotes (« Proxmox »): that is
-    asking for them to be searched. Never a word the references do not know (an internal
+    """The words of a question that may be searched on the Internet, in its order: what it names (named_terms), less
+    every word that vint/online/outgoing.py keeps here. Each URL is checked again in assert_clean before it leaves."""
+    from vint.online import outgoing
+    private = outgoing.of(question, (), tools)
+    return [t for t in named_terms(question, tools) if not private.refuses(t)][:k]
+
+
+def named_terms(question, tools):
+    """What a question names, in its order: the words of the public vocabulary shipped
+    with Vint (Multihoming, All-Active, VXLAN, chiffrement, serveur...), and words in
+    quotes (« Proxmox »). Never another word the references do not know (an internal
     name, SRV-PROD01, a person), a number, an address, a host name, a path, a version,
-    a CVE or RFC number (those have their own lookups). Each URL is checked again in
-    assert_clean before it leaves."""
+    a CVE or RFC number (those have their own lookups)."""
     from vint.cli import STOP
     vocab = _vocabulary(tools)
     out, seen = [], set()
@@ -174,7 +187,7 @@ def public_terms(question, tools, k=6):
     left = []
     for m in QUOTED_TERM.finditer(question):
         t = (m.group(1) or m.group(2)).strip()
-        private = any(rx.search(" " + t) for _, rx in BLOCKED) or DOMAIN.search(t) or redact.has_secret(t) or NAMES_IT.search(fold(question[:m.start()])) or fold(t) not in vocab and MACHINE.search(fold(question[:m.start()]))
+        private = any(rx.search(" " + t) for _, rx in BLOCKED) or DOMAIN.search(t) or redact.has_secret(t) or NAMES_IT.search(fold(question[:m.start()])) or fold(t) not in vocab and any(rx.search(fold(question[:m.start()])) for rx in (MACHINE, OWNER))
         if re.fullmatch(r"[\w+./ -]{2,40}", t) and fold(t) not in seen and not private and public(t):
             out.append(t)
             seen.add(fold(t))
@@ -197,7 +210,7 @@ def public_terms(question, tools, k=6):
         if f in vocab or (len(parts) > 1 and all(x in vocab or x.isdigit() for x in parts)):
             out.append(t)
             seen.add(f)
-    return out[:k]
+    return out
 
 
 def distinctive(question, tools):
@@ -207,7 +220,7 @@ def distinctive(question, tools):
     first = re.match(r"\W*([\w'-]+)", question)
     first = first.group(1) if first else ""
     quoted = {fold(m.group(1) or m.group(2)).strip() for m in QUOTED_TERM.finditer(question)}
-    return [t for t in public_terms(question, tools)
+    return [t for t in named_terms(question, tools)[:6]
             if fold(t) in quoted or (re.search(r"[A-Z]", t)
                                      and not (t == first and re.fullmatch(r"[A-ZÀ-Ý][a-zà-ÿ]+", t)))]
 
@@ -217,9 +230,11 @@ def scan_like(analysis, question):
     return bool(REAL_BANNER.search(question)) or len(analysis.ports) > 2 or question.count("\n") > 3
 
 
-def assert_clean(url, allowed_hosts, local_hosts=()):
+def assert_clean(url, allowed_hosts, local_hosts=(), cleared=""):
     """Refuse a URL that goes elsewhere than the allowed hosts (HTTPS) or this
-    Mac's own SearXNG (local_hosts, loopback only), or carries anything blocked."""
+    Mac's own SearXNG (local_hosts, loopback only), or carries anything blocked.
+    `cleared`: a search already checked word by word, against the conversation
+    (vint/online/outgoing.py): "HTTP/2", "Node.js" and "password reset" are no secret."""
     parts = urlsplit(url)
     local = parts.hostname in local_hosts and parts.hostname in LOOPBACK and parts.scheme in ("http", "https")
     if not local and (parts.scheme != "https" or parts.hostname not in allowed_hosts):
@@ -227,6 +242,8 @@ def assert_clean(url, allowed_hosts, local_hosts=()):
     # Vint's own date bounds (2026-08-25T00:00:00.000) are not addresses
     stamp = r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?"
     query = re.sub(stamp, " ", unquote(parts.query))
+    if cleared:
+        query = query.replace(cleared, " ", 1)
     carried = unquote(parts.path) + "?" + query
     for what, rx in BLOCKED:
         if rx.search(query if what == "path" else carried):

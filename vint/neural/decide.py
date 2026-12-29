@@ -66,8 +66,16 @@ def enough(t, against, failed, lang):
     return "rien dans les outils ni les documents ne contredit cette réponse" if lang == "fr" else "nothing in the tools or the documents contradicts this answer"
 
 
-def verified(t, evidence):
-    """Claims backed by passages or cards about the subject, none contradicted, and what was asked is dealt with."""
+def read_the_web(t, documents=()):
+    """Whether web pages were in front of the model, searched by it or for it."""
+    return any(s.get("web") for s in t.segs) or any(str(d.kind).startswith("web") for _, d, _ in documents)
+
+
+def verified(t, evidence, documents=()):
+    """Claims backed by passages or cards about the subject, none contradicted, and what was asked is dealt with. Never
+    for an answer that read the web: a page can say anything, and the checks do not see every false sentence."""
+    if read_the_web(t, documents):
+        return False
     c = t.check
     if t.report.hard or t.report.soft or c is None:
         return False
@@ -82,7 +90,8 @@ MARKS = re.compile(r"(```.*?(?:```|\Z)|`[^`\n]*`)|([ \t]+|(?<![\w\]]))(\[\d{1,2}
 
 def cited(segs, documents, lang, listed=""):
     """The [n] of an answer, each leading to a source written under it: numbered in the order they come, after the ones
-    of `listed` (the sheet of the official sources, shown on its own). A number no document has is taken out."""
+    of `listed` (the sheet of the official sources, shown on its own). A number no document has is taken out. An answer
+    that read pages and cites none of them says which ones it read."""
     docs, used, first = {n: d for n, d, _ in documents}, [], len(re.findall(r"(?m)^\[\d+\]", listed))
 
     def number(n):
@@ -104,6 +113,9 @@ def cited(segs, documents, lang, listed=""):
     if used:
         lines = [f"[{first + i + 1}] {d.label}{', ' + d.section if d.section and d.section not in d.label else ''}{' — ' + d.url if d.url else ''}" for i, d in enumerate(used)]
         out.append({"text": ("Sources :" if lang == "fr" else "Sources:") + "\n" + "\n".join(lines)})
+    read = [d for _, d, _ in documents if d.kind == "web:read"]
+    if read and not any(d.kind.startswith("web") for d in used):
+        out.append({"text": ("Pages lues, que la réponse ne cite pas :" if lang == "fr" else "Pages read, which the answer does not cite:") + "\n" + "\n".join(f"- {d.label} — {d.url}" for d in read)})
     return out
 
 
@@ -131,7 +143,7 @@ def decide(tries, history, question, profile, level, lang, spec, seconds, resear
             segs.append({"text": NOTE_CONTRADICTED[lang].format(items="; ".join(left[:3]))})
     elif GIVES_UP.search(re.sub(r"['’]", " ", fold(words(best)))):
         status = "cannot_confirm"  # it declines, in its own words
-    elif verified(best, evidence):
+    elif verified(best, evidence, documents):
         status, c = "verified", best.check
         by = ([f"affirmations appuyées par un passage ou une fiche : {round(c.support * 100)} %, aucune contredite",
                "nombres, ports, adresses et égalités de la réponse recalculés : aucune contrainte violée"] if lang == "fr" else

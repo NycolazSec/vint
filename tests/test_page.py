@@ -61,3 +61,16 @@ def test_the_privacy_page_names_whose_models_write():
             engine = registry.of(profile)
             assert profile.title.replace("Vint ", "") in text, name
             assert engine.own or third in text and re.match(r"[A-Za-z]+", engine.title).group() in text, name
+
+
+@pytest.mark.skipif(not (shutil.which("node") and os.path.exists(CHROME)), reason="needs node and Chrome")
+def test_a_search_is_shown_and_accepted_in_a_browser():
+    """What would leave is written on the page, and only a click lets it go (tests/ask_page.mjs)."""
+    server = subprocess.Popen([sys.executable, os.path.join(HERE, "page_server.py")], stdout=subprocess.PIPE, text=True)
+    try:
+        url = server.stdout.readline().strip()
+        r = subprocess.run(["node", os.path.join(HERE, "ask_page.mjs"), url], capture_output=True, text=True, timeout=180)
+        assert r.returncode == 0, r.stdout + r.stderr
+    finally:
+        server.terminate()
+        server.wait()

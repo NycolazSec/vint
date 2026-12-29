@@ -502,6 +502,17 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 28px; 
 .composer textarea { display: block; width: 100%; border: 0; outline: 0; resize: none; background: transparent; color: var(--text); font-size: var(--fs-md); line-height: 1.55; padding: 14px 16px 6px; max-height: 40vh; min-height: 52px; }
 .composer textarea::placeholder { color: var(--text-3); }
 @media (max-width: 767px) { #homeSlot .composer textarea { min-height: 76px; } }  /* the welcome prompt and the card hints take two lines on a phone */
+.ask { width: 100%; margin: 0 0 var(--s2); padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-md, 0 6px 24px rgba(0,0,0,.12)); font-size: var(--fs-sm); }
+.ask[hidden] { display: none; }
+.ask .ah { display: flex; align-items: center; gap: 8px; }
+.ask .ah svg { width: 16px; height: 16px; color: var(--primary-text); }
+.ask .ah .muted { margin-left: auto; font-variant-numeric: tabular-nums; }
+.ask ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; max-height: 30vh; overflow: auto; }
+.ask li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.ask li code { white-space: pre-wrap; unicode-bidi: isolate; direction: ltr; font: var(--fs-sm)/1.5 var(--font-mono); background: var(--surface-2); padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+.ask li span { color: var(--text-2); font-size: var(--fs-xs); }
+.ask .af { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ask .af .muted { flex: 1 1 220px; font-size: var(--fs-xs); }
 .detect { display: flex; align-items: center; gap: 8px; margin: 0 12px 2px; padding: 6px 10px; border-radius: var(--r-md); background: var(--primary-soft); color: var(--primary-text); font-size: var(--fs-xs); }
 .detect[hidden] { display: none; }
 .detect svg { width: 14px; height: 14px; }
@@ -770,6 +781,7 @@ select.input { appearance: none; -webkit-appearance: none; padding-right: 28px; 
     <div class="composer-wrap" id="dockSlot"><div class="inner" id="composerBox">
       <button class="to-bottom" id="toBottom" data-i="down" data-tip="bottom"></button>
       <div class="seat" id="seat"><button type="button" class="vint" id="vint"></button><span class="says" id="says" role="status"></span></div>
+      <div class="ask" id="askBox" role="alertdialog" aria-labelledby="askTitle" hidden></div>
       <form class="composer" id="composer" autocomplete="off">
         <div class="attachments" id="attachments"></div>
         <label class="sr" for="input" data-t="placeholder"></label>
@@ -819,7 +831,8 @@ const T = FR ? {
        medium: ["Medium", "3 essais, le mieux vérifié est gardé."], high: ["High", "5 essais, objectif et contrôle écrits."],
        ultra: ["Ultra", "9 essais, abstention si rien n'est vérifié."], auto: ["Auto", "Choisi selon la question."]},
   effort: "Effort", effortLv: {low: ["Bas", "Répond tout de suite."], medium: ["Moyen", "Réfléchit brièvement, vérifie avec ses outils."], high: ["Élevé", "Planifie puis vérifie sa réponse."], max: ["Maximal", "Répond 9 fois et garde la réponse la plus sûre."]},
-  online: "Accès Internet", onlineDesc: "Sources officielles (NVD, CISA, CERT-FR…) ; seuls des identifiants publics sortent.", onlineNo: p => `${p} reste toujours hors ligne.`,
+  online: "Accès Internet", ask: {title: "Vint veut envoyer ceci sur Internet", yes: "Envoyer", no: "Ne pas envoyer", note: "Rien ne part sans ton accord. Vérifie qu'il n'y a ni nom, ni mot de passe.", left: s => `${s} s`},
+  onlineDesc: "Sources officielles, et recherche sur le Web avec Astral et Zenith. Chaque recherche t'est montrée avant de partir.", onlineNo: p => `${p} reste toujours hors ligne.`,
   time: "Temps de traitement maximal", timeFree: "Libre", timeDesc: {"": "Pas de limite : le profil s'arrête quand il a fini.", "10": "Réponse rapide, moins d'essais.", "20": "Compromis.", "40": "Comme tcpcat --ai-deep.", "60": "Recherches plus longues.", "120": "Le plus approfondi."},
   prof: p => [engineName(p.engine), p.online ? "Internet possible" : "Toujours hors ligne", p.contradictions ? "compare les sources" : "", `${p.time} s max`].filter(Boolean).join(" · "),
   copy: "Copier", copied: "Copié", retry: "Régénérer", exportMd: "Exporter en Markdown", del: "Supprimer", rename: "Renommer", pin: "Épingler", unpin: "Désépingler",
@@ -839,7 +852,7 @@ const T = FR ? {
   live: {draft: "Brouillon, pas encore vérifié", after: x => `reprend après ${x}`, wait: "Lecture de la question…", net: "Recherche sur Internet…", tryN: (n, of) => `Essai ${Math.min(n + 1, of)} sur ${of}`, kept: "réponse retenue", differs: "dit autre chose", think: "réfléchit…", text: "rédige…", delib: (n, of) => `Réflexion… essai ${Math.min(n + 1, of)} sur ${of}`},
   thinking: "Réflexion", thoughtFor: t => `Réfléchi pendant ${t}`, tool: "Outil",
   sources: n => `Sources et vérifications (${n})`, verified: "Vérifiées", diagram: "Générer un synoptique", drawing: "Dessin…",
-  src: {nvd_cve: "NVD (NIST)", nvd_recent: "NVD (NIST), CVE récentes", kev: "CISA KEV", certfr: "CERT-FR (ANSSI)", epss: "FIRST EPSS", ghsa: "GitHub Advisory Database", osv: "OSV", rfc: "RFC Editor", web: "Recherche web (SearXNG)", page: "Lecture de la page"},
+  src: {nvd_cve: "NVD (NIST)", nvd_recent: "NVD (NIST), CVE récentes", kev: "CISA KEV", certfr: "CERT-FR (ANSSI)", epss: "FIRST EPSS", ghsa: "GitHub Advisory Database", osv: "OSV", rfc: "RFC Editor", web: "Recherche sur le Web", page: "Lecture de la page"},
   how: {cache: "depuis le cache", stale: "cache ancien", offline: "hors ligne, rien envoyé", none: "rien trouvé", refused: "refusé", error: "injoignable"}, sentNote: "Seul l'identifiant indiqué part sur Internet.",
   calc: {title: "Diagnostic du calcul", kind: "Exercice reconnu", method: "Méthode", checked: "Contrôle", ignored: "Nombres laissés de côté", from: "Origine de chaque affirmation",
          o: {USER_INPUT: "donnée de la question", CALCULATED: "calculé", INFERRED: "déduit", ASSUMPTION: "hypothèse", RETRIEVED_FACT: "documentation", UNKNOWN: "manquant"}},
@@ -893,12 +906,12 @@ const T = FR ? {
         motion: ["Animations", "« Système » suit l'option « Réduire les animations » de macOS."], full: "Activées", reduce: "Réduites",
         defModel: ["Profil par défaut", "Utilisé pour les nouvelles conversations ; modifiable dans la barre de saisie."], defReason: ["Niveau de réflexion par défaut", ""], defOnline: ["Accès Internet par défaut", "Désactivé par défaut. Spark et Pulse restent toujours hors ligne."], defTime: ["Temps de traitement maximal", ""],
         privLead: "Vint fonctionne sur cette machine. Rien n'est envoyé ailleurs sans ton accord.",
-        priv: [["Modèles locaux", "Les modèles tournent sur le serveur local, sans API externe. Spark, Pulse et Nova utilisent le modèle de Vint. Astral et Zenith utilisent un modèle libre d'un tiers, Qwen, s'il est installé ; le choix automatique peut passer la main à Astral."], ["Conversations", "Enregistrées uniquement dans ce navigateur (stockage local). Le serveur ne garde aucun historique."], ["Internet", "Désactivé par défaut. Activé, seuls des identifiants publics (CVE, nom de logiciel) sont envoyés aux sources officielles : jamais tes scans ni tes adresses."], ["Mesure d'audience", "Aucune. Pas de cookie, pas de télémétrie."]],
+        priv: [["Modèles locaux", "Les modèles tournent sur le serveur local, sans API externe. Spark, Pulse et Nova utilisent le modèle de Vint. Astral et Zenith utilisent un modèle libre d'un tiers, Qwen, s'il est installé ; le choix automatique peut passer la main à Astral."], ["Conversations", "Enregistrées uniquement dans ce navigateur (stockage local). Le serveur ne garde aucun historique."], ["Internet", "Désactivé par défaut. Activé, Vint te montre les mots exacts qu'il veut envoyer et où ils iraient, et attend ton accord : des identifiants publics (CVE, nom de logiciel) aux sources officielles, et les recherches qu'Astral et Zenith écrivent eux-mêmes. Une recherche où il reconnaît une adresse, un nom de machine, un domaine ou un secret est refusée d'office, mais ce filtre peut se tromper : lis avant d'accepter. Tout ce qui sort est noté dans ~/.cache/vint/online-log.jsonl."], ["Mesure d'audience", "Aucune. Pas de cookie, pas de télémétrie."]],
         storage: ["Espace utilisé", ""], exportAll: ["Exporter toutes les conversations", "Un fichier JSON réimportable."], importAll: ["Importer des conversations", "Depuis un export JSON de Vint ; rien n'est remplacé."], clearAll: ["Tout supprimer", "Efface toutes les conversations de ce navigateur."],
         clearAsk: "Supprimer toutes les conversations ?", clearSub: n => `${n} conversation${n > 1 ? "s" : ""} seront supprimées de ce navigateur. Exporte-les d'abord si tu veux les garder.`, imported: n => `${n} conversation${n > 1 ? "s" : ""} importée${n > 1 ? "s" : ""}.`, badImport: "Ce fichier n'est pas un export de Vint.",
         aboutRows: ["Version", "Paramètres", "Poids", "Calcul", "Contexte", "Profils"], aboutLead: "Un assistant réseau qui vérifie avant de répondre, et qui dit quand il ne sait pas.", shortcuts: "Raccourcis clavier",
         keys: [["⌘ K", "Rechercher"], ["⇧ ⌘ O", "Nouvelle conversation"], ["⌘ B", "Réduire ou ouvrir le panneau"], ["⌘ ,", "Paramètres"], ["Échap", "Fermer, ou arrêter la génération"]]},
-  vint: {name: "Vint", reading: "Je lis ta question.", calculating: "Je calcule.", searching: "Je cherche dans mes documents.", net: "Je demande aux sources officielles.", waking: "Je réveille le grand modèle.", thinking: "Je réfléchis.", writing: "J'écris.",
+  vint: {name: "Vint", reading: "Je lis ta question.", calculating: "Je calcule.", searching: "Je cherche dans mes documents.", net: "Je demande aux sources officielles.", may: "Je peux envoyer ça ?", waking: "Je réveille le grand modèle.", thinking: "Je réfléchis.", writing: "J'écris.",
          checking: "Je compare avec mes sources.", scanning: "tcpcat regarde les ports.", remembering: "C'est retenu.", stopped: "D'accord, j'arrête.", purr: "Rrrr…", error: "Quelque chose a cassé de mon côté.",
          sure: "Calculé, puis recalculé autrement.", good: "Très probable.", partly: "Probable. Regarde ce que je n'ai pas pu prouver.", barely: "Possible, sans plus : je n'ai pas tout pu vérifier.", unknown: "Je préfère dire que je ne sais pas.", ask: "Il me manque une information.", warn: "Attention, lis le début avant de continuer.",
          unseen: "Ça, je ne peux pas le voir d'ici.", judged: "Verdict tiré de la fiche du service, pas inventé.", guided: "Lis avant de lancer : je n'ai rien exécuté.", chat: "",
@@ -926,7 +939,8 @@ const T = FR ? {
   reason: "Reasoning", reasonDefault: ["Default", "The profile's usual level."],
   lv: {minimal: ["Minimal", "1 try, never retried."], low: ["Low", "1 try, retried on a contradiction."], medium: ["Medium", "3 tries, the best checked one kept."], high: ["High", "5 tries, goal and check written."], ultra: ["Ultra", "9 tries, abstains when nothing is verified."], auto: ["Auto", "Picked from the question."]},
   effort: "Effort", effortLv: {low: ["Low", "Answers at once."], medium: ["Medium", "Thinks briefly, checks with its tools."], high: ["High", "Plans, then checks its answer."], max: ["Max", "Answers 9 times and keeps the surest answer."]},
-  online: "Internet access", onlineDesc: "Official sources (NVD, CISA, CERT-FR…); only public identifiers go out.", onlineNo: p => `${p} always stays offline.`,
+  online: "Internet access", ask: {title: "Vint wants to send this over the Internet", yes: "Send", no: "Do not send", note: "Nothing leaves without your word. Check that there is no name and no password in it.", left: s => `${s} s`},
+  onlineDesc: "Official sources, and web searches with Astral and Zenith. Every search is shown to you before it leaves.", onlineNo: p => `${p} always stays offline.`,
   time: "Longest processing time", timeFree: "Free", timeDesc: {"": "No limit: the profile stops when it is done.", "10": "Quick answer, fewer tries.", "20": "A middle ground.", "40": "Like tcpcat --ai-deep.", "60": "Longer searches.", "120": "The most thorough."},
   prof: p => [engineName(p.engine), p.online ? "Internet possible" : "Always offline", p.contradictions ? "compares the sources" : "", `${p.time} s max`].filter(Boolean).join(" · "),
   copy: "Copy", copied: "Copied", retry: "Regenerate", exportMd: "Export as Markdown", del: "Delete", rename: "Rename", pin: "Pin", unpin: "Unpin",
@@ -946,7 +960,7 @@ const T = FR ? {
   live: {draft: "Draft, not checked yet", after: x => `takes over from ${x}`, wait: "Reading the question…", net: "Searching the Internet…", tryN: (n, of) => `Try ${Math.min(n + 1, of)} of ${of}`, kept: "answer kept", differs: "says something else", think: "thinking…", text: "writing…", delib: (n, of) => `Thinking… try ${Math.min(n + 1, of)} of ${of}`},
   thinking: "Thought process", thoughtFor: t => `Thought for ${t}`, tool: "Tool",
   sources: n => `Sources and checks (${n})`, verified: "Verified", diagram: "Generate a diagram", drawing: "Drawing…",
-  src: {nvd_cve: "NVD (NIST)", nvd_recent: "NVD (NIST), recent CVEs", kev: "CISA KEV", certfr: "CERT-FR (ANSSI)", epss: "FIRST EPSS", ghsa: "GitHub Advisory Database", osv: "OSV", rfc: "RFC Editor", web: "Web search (SearXNG)", page: "Reading the page"},
+  src: {nvd_cve: "NVD (NIST)", nvd_recent: "NVD (NIST), recent CVEs", kev: "CISA KEV", certfr: "CERT-FR (ANSSI)", epss: "FIRST EPSS", ghsa: "GitHub Advisory Database", osv: "OSV", rfc: "RFC Editor", web: "Web search", page: "Reading the page"},
   how: {cache: "from the cache", stale: "old cache", offline: "offline, nothing sent", none: "nothing found", refused: "refused", error: "unreachable"}, sentNote: "Only the identifier shown goes out.",
   calc: {title: "Calculation diagnostic", kind: "Exercise read", method: "Method", checked: "Check", ignored: "Numbers left aside", from: "Where each statement comes from",
          o: {USER_INPUT: "given in the question", CALCULATED: "computed", INFERRED: "deduced", ASSUMPTION: "assumption", RETRIEVED_FACT: "documentation", UNKNOWN: "missing"}},
@@ -1000,12 +1014,12 @@ const T = FR ? {
         motion: ["Animations", "System follows macOS \"Reduce motion\"."], full: "On", reduce: "Reduced",
         defModel: ["Default profile", "Used for new conversations; can be changed in the input bar."], defReason: ["Default reasoning level", ""], defOnline: ["Internet access by default", "Off by default. Spark and Pulse always stay offline."], defTime: ["Longest processing time", ""],
         privLead: "Vint runs on this machine. Nothing is sent elsewhere without your consent.",
-        priv: [["Local models", "The models run on the local server, with no external API. Spark, Pulse and Nova use Vint's own model. Astral and Zenith use a third-party open model, Qwen, if it is installed; the automatic choice can hand over to Astral."], ["Conversations", "Stored only in this browser (local storage). The server keeps no history."], ["Internet", "Off by default. When on, only public identifiers (CVE, software name) go to official sources: never your scans or addresses."], ["Analytics", "None. No cookie, no telemetry."]],
+        priv: [["Local models", "The models run on the local server, with no external API. Spark, Pulse and Nova use Vint's own model. Astral and Zenith use a third-party open model, Qwen, if it is installed; the automatic choice can hand over to Astral."], ["Conversations", "Stored only in this browser (local storage). The server keeps no history."], ["Internet", "Off by default. When on, Vint shows you the exact words it wants to send and where they would go, and waits for your word: public identifiers (CVE, software name) to official sources, and the searches Astral and Zenith write themselves. A search in which it recognises an address, a machine's name, a domain or a secret is refused outright, but this filter can miss some: read before you accept. Everything that goes out is written in ~/.cache/vint/online-log.jsonl."], ["Analytics", "None. No cookie, no telemetry."]],
         storage: ["Storage used", ""], exportAll: ["Export all conversations", "A JSON file you can import again."], importAll: ["Import conversations", "From a Vint JSON export; nothing is replaced."], clearAll: ["Delete everything", "Removes every conversation from this browser."],
         clearAsk: "Delete all conversations?", clearSub: n => `${n} conversation${n > 1 ? "s" : ""} will be removed from this browser. Export them first to keep them.`, imported: n => `${n} conversation${n > 1 ? "s" : ""} imported.`, badImport: "This file is not a Vint export.",
         aboutRows: ["Version", "Parameters", "Weights", "Compute", "Context", "Profiles"], aboutLead: "A network assistant that checks before it answers, and says when it does not know.", shortcuts: "Keyboard shortcuts",
         keys: [["⌘ K", "Search"], ["⇧ ⌘ O", "New chat"], ["⌘ B", "Collapse or open the sidebar"], ["⌘ ,", "Settings"], ["Esc", "Close, or stop generating"]]},
-  vint: {name: "Vint", reading: "Reading your question.", calculating: "Working it out.", searching: "Looking through my documents.", net: "Asking the official sources.", waking: "Waking the bigger model.", thinking: "Thinking.", writing: "Writing.",
+  vint: {name: "Vint", reading: "Reading your question.", calculating: "Working it out.", searching: "Looking through my documents.", net: "Asking the official sources.", may: "May I send this?", waking: "Waking the bigger model.", thinking: "Thinking.", writing: "Writing.",
          checking: "Comparing with my sources.", scanning: "tcpcat is looking at the ports.", remembering: "Noted.", stopped: "All right, stopping.", purr: "Purr…", error: "Something broke on my side.",
          sure: "Computed, then computed again another way.", good: "Very likely.", partly: "Likely. See what I could not prove.", barely: "Possible, no more: I could not check it all.", unknown: "I would rather say I do not know.", ask: "I am missing something.", warn: "Careful: read the start before going on.",
          unseen: "That, I cannot see from here.", judged: "A verdict from the service's card, not made up.", guided: "Read before you run it: I ran nothing.", chat: "",
@@ -2487,6 +2501,7 @@ const vint = (() => {
     asked() { c.rest(); work("reading", W.reading); },
     follow(ev) {
       if (ev.t === "state") work(ev.kind, W[ev.kind]);
+      else if (ev.t === "ask") work("ask", W.may);
       else if (ev.t === "lookup" && ev.state === "start") work("searching", W.net);
       else if (ev.t === "try_start") work("thinking", W.thinking);
       else if (ev.t === "phase" || ev.t === "delta") {
@@ -2508,6 +2523,29 @@ const vint = (() => {
   };
 })();
 vint.show();
+
+// ================================================================== what would leave: nothing does before a click here (vint/online/asking.py)
+const leave = {
+  id: null, timer: 0,
+  show(ev) {
+    this.hide();
+    this.id = ev.id;
+    const end = Date.now() + ev.seconds * 1000, box = $("askBox");
+    box.innerHTML = `<div class="ah">${ic("globe")}<b id="askTitle">${esc(T.ask.title)}</b><span class="muted"></span></div>`
+      + `<ul>${ev.items.map(x => `<li><code>${esc(x.what)}</code><span>→ ${esc(x.to)}</span></li>`).join("")}</ul>`
+      + `<div class="af"><span class="muted">${esc(T.ask.note)}</span><button type="button" class="btn" data-yes="0">${esc(T.ask.no)}</button><button type="button" class="btn primary" data-yes="1">${esc(T.ask.yes)}</button></div>`;
+    const left = box.querySelector(".ah .muted"), tick = () => { left.textContent = T.ask.left(Math.max(0, Math.round((end - Date.now()) / 1000))); };
+    tick(); this.timer = setInterval(tick, 1000);
+    box.hidden = false;
+  },
+  hide() { clearInterval(this.timer); this.id = null; $("askBox").hidden = true; },
+  say(yes) {
+    const id = this.id;
+    this.hide();
+    if (id) fetch("api/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({id, yes})}).catch(() => {});  // no word is a no
+  },
+};
+$("askBox").addEventListener("click", e => { const b = e.target.closest("[data-yes]"); if (b) leave.say(b.dataset.yes === "1"); });
 
 // ================================================================== talking to the model (same protocol as before)
 async function ask(question, c) {
@@ -2553,6 +2591,8 @@ async function ask(question, c) {
           Object.assign(m.fam, ev);
         }
         else if (ev.t === "memory") m.memoryUsed = ev.items;
+        else if (ev.t === "ask") leave.show(ev);
+        else if (ev.t === "asked") leave.hide();
         else if (ev.t === "lookup") {
           const f = m.fam, steps = f.steps = f.steps || [];
           if (!f.webT0) f.webT0 = Date.now();
@@ -2597,6 +2637,7 @@ async function ask(question, c) {
     else m.error = e.message === T.offline ? T.offline : `${T.offline} (${e.message})`;
   }
   delete m.draft;
+  leave.hide();
   if (m.fam && !m.fam.status) m.fam = null;  // stopped or failed before the end
   busy = null;
   vint.answered(m);

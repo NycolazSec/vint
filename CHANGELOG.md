@@ -4,6 +4,23 @@ Vint's language model is not released: these are the states of the code.
 
 ## Unreleased
 
+- With Internet access on, Astral and Zenith search the web themselves, read the pages
+  they choose and cite them. An answer that read pages without citing any lists them.
+- Nothing leaves without your word: with Internet access on, Vint shows the exact words it
+  wants to send and where they would go, and waits for a yes. A no, or two minutes without
+  an answer, and the answer is written without the Internet. In a terminal it asks too;
+  for scripts, `--send-searches` sends without asking, and without it nothing is sent.
+- A filter still refuses, before you even see it, a search in which it recognises an
+  address, a machine's name, a person's, a path, a code or a password. It reads sentences
+  and can miss some: read a search before you accept it.
+- Online lookups: quotes around a name no longer count as a request to search it, and a
+  machine's name such as `SRV-294` no longer leaves with the public words next to it. Every
+  search, those Vint makes on its own included, is read against the whole conversation
+  first. If you used Internet access with such names in your questions, the local log
+  (`~/.cache/vint/online-log.jsonl`) shows what was sent.
+- Online lookups: a page is opened only at an address of the public Internet, never through
+  a proxy, and an answer that read the web is never called verified: at best, nothing
+  contradicts it.
 - The privacy page of the local chat said that no third-party model was used. Astral and
   Zenith write with an open model, Qwen, on your machine: the page now says so.
 

@@ -46,6 +46,7 @@ answer: Vint shows extracts of the documents, cited (status "sourced"), or
 abstains. A tool that ran is not a verification: "verified" needs claims
 backed by passages about the subject.
 """
+import ipaddress
 import re
 import time
 from collections import Counter
@@ -204,7 +205,7 @@ def _of_the_network(problem):
 
 def respond(brain, tools, history, question, profile, level, max_time=None, hard_deadline=False, mode=None,
             research=None, on_try=None, on_start=None, printer_for=None, on_result=None, on_prefill=None,
-            problem=UNREAD, leads=None):
+            problem=UNREAD, leads=None, web=None):
     """Answer one turn; appends it to history. An exercise (`problem`, read here when the caller did
     not) is computed, exactly, without the model: nine tries at "1 + 1" are nine chances to be wrong.
     When it also asks for an explanation ("explain IS-IS, then..."), only that part goes to the tries
@@ -223,7 +224,7 @@ def respond(brain, tools, history, question, profile, level, max_time=None, hard
     if problem is None:
         return _respond(brain, tools, history, question, profile, level, max_time, hard_deadline, mode, research,
                         on_try, on_start, printer_for, on_result, on_prefill,
-                        computed="\n".join(x for x in (route.facts(leads), route.drawn(question, history, tools.lang)) if x))
+                        computed="\n".join(x for x in (route.facts(leads), route.drawn(question, history, tools.lang)) if x), web=web)
     from vint.cli import segments
     if getattr(problem, "analysis", None) is not None:
         # scan results to interpret: the data computed, the dictionary's cards, the model's explanations, checked
@@ -239,7 +240,7 @@ def respond(brain, tools, history, question, profile, level, max_time=None, hard
         ask = f"{problem.knowledge} {problem.context}".strip() if getattr(problem, "context", "") else problem.knowledge
         res = _respond(brain, tools, list(history), ask, profile, level, max_time, hard_deadline, mode,
                        research, on_try, on_start, printer_for, on_result, on_prefill,
-                       **({"computed": "\n".join(x for x in (route.facts(problem), route.drawn_of(problem.topology, tools.lang) if problem.reader == "network" else "") if x)} if not own else {}),
+                       web=web, **({"computed": "\n".join(x for x in (route.facts(problem), route.drawn_of(problem.topology, tools.lang) if problem.reader == "network" else "") if x)} if not own else {}),
                        **({"listed": problem.context} if bare and getattr(problem, "context", "") else {}))
         res.knowledge = res.status
         lost = getattr(problem, "unanswered", None)
@@ -280,7 +281,7 @@ def respond(brain, tools, history, question, profile, level, max_time=None, hard
 
 
 def _respond(brain, tools, history, question, profile, level, max_time=None, hard_deadline=False, mode=None,
-             research=None, on_try=None, on_start=None, printer_for=None, on_result=None, on_prefill=None, prefill=None, computed="", listed=""):
+             research=None, on_try=None, on_start=None, printer_for=None, on_result=None, on_prefill=None, prefill=None, computed="", listed="", web=None):
     """Answer one turn; appends it to history like vint.cli.answer. Returns a Result.
     on_start(n, total) before each try; printer_for() gives the token printer of
     a try and on_result(call, result) its tool results (the web chat streams
@@ -298,7 +299,8 @@ def _respond(brain, tools, history, question, profile, level, max_time=None, har
     tools.lang = lang
     budget = min(x for x in (profile.max_time, max_time) if x) if (profile.max_time or max_time) else None
     t0 = time.time()
-    deadline = t0 + budget if budget else None
+    deadline, waited = t0 + budget if budget else None, web.waited if web is not None else 0.0
+    end = lambda: deadline and deadline + (web.waited - waited if web is not None else 0.0)  # noqa: E731 - the time the user takes to accept a search is not the answer's
     max_tools = min(profile.tools["max_calls"], spec["max_tools"])
     sources_text = research.evidence() if research else ""
     strict_versions = bool(research and research.facts)
@@ -341,32 +343,36 @@ def _respond(brain, tools, history, question, profile, level, max_time=None, har
     # the documents. rfc_cards() is kept for a model that learns to use cards given in advance.
     prefill = list(prefill or [])  # given by the caller: a card the answer starts from (vint/scan_explain.py)
     retry = [("open", x) if other else tuple(x) for x in spec.get("retry", [])]
-    documents = ()
+    documents, web_text = (), ""
     if other:
         from vint.neural.writer import lookups, passages
-        documents = passages(ev, research, lang, computed)
+        documents = passages(ev, research, lang, computed, question=question, **({"web_room": max(0, web.room)} if web is not None else {}))
+        web_text = "\n".join(t for _, d, t in documents if d.kind.startswith("web"))
+        if web is not None:
+            web.room -= sum(len(d.label) + len(d.url or "") + len(t) for _, d, t in documents if d.kind.startswith("web"))
+            web.first = len(documents) + 1
         if not prefill and mode is None:
             prefill = lookups(question, tools, history)
     from vint import cli
     from vint.neural import conditions, decide as opened
-    tries, temp, skipped, early, review = [], brain.temp, 0, "", None
+    tries, temp, skipped, early, review, read = [], brain.temp, 0, "", None, []
     saved = dict(cli.BUDGET)
     allow = tools.allow
-    if research is not None and (research.facts or research.web):
-        tools.allow = []  # web content in play: nothing that acts on the network (scan) during this answer
+    if web is not None or research is not None and (research.facts or research.web):
+        tools.allow = named_targets(question, tools)  # web content in play: no scan but of a machine the user names in this very question
     try:
         i = 0
         while i < len(schedule):
             prompt_level, t = schedule[i]
             per_try = (sum(x.seconds for x in tries) / len(tries)) if tries else resources.seconds_per_try(backend)
-            if tries and deadline and time.time() + per_try > deadline:
+            if tries and deadline and time.time() + per_try > end():
                 skipped = len(schedule) - i
                 break
-            brain.deadline = deadline if deadline and (hard_deadline or other) else None  # an open model writes for minutes: its limit always holds
+            brain.deadline = end() if deadline and (hard_deadline or other) else None  # an open model writes for minutes: its limit always holds
             if not other:
                 brain.temp = t
                 cli.BUDGET[prompt_level] = min(saved[prompt_level], spec.get("budget", saved[prompt_level]))
-            start = time.time()
+            start, held = time.time(), web.waited if web is not None else 0.0
             if on_start:
                 on_start(len(tries) + 1, len(schedule))
             for s in prefill:
@@ -376,7 +382,7 @@ def _respond(brain, tools, history, question, profile, level, max_time=None, har
                 try:
                     segs = brain.answer(tools, list(history), question, think=t, max_tools=max_tools,
                                         printer=printer_for() if printer_for else None, on_result=on_result,
-                                        documents=documents, prefill=prefill, review=review,
+                                        documents=documents, prefill=prefill + (read if review else []), review=review, web=web,
                                         seed=None if brain.seed is None else brain.seed + 101 * len(tries))
                 except EngineError as e:
                     if tries:  # an answer is there already: the checks decide on it
@@ -390,10 +396,15 @@ def _respond(brain, tools, history, question, profile, level, max_time=None, har
                               mode=mode, printer=printer_for() if printer_for else (lambda out: None),
                               on_result=on_result or (lambda call, result: None), prefill=prefill)
             cli.BUDGET.update(saved)
-            took = time.time() - start
+            took = time.time() - start - (web.waited - held if web is not None else 0.0)
             resources.record_try(backend, took)
             failed = answer_failed(segs, NO_ANSWER)
-            rep = verify.check(question, segs, tools, sources_text, strict_versions)
+            rep = verify.check(question, segs, tools, sources_text, strict_versions, web_text=web_text)
+            if research is not None and not failed:
+                from vint.online import misread
+                another, unnamed = misread(verify.answer_text(segs), research, tools)
+                rep.hard += another
+                rep.soft += unnamed
             sure = sum(brain.logps) / max(1, len(brain.logps)) - (100 if failed else 0)
             tr = Try(segs, conclusion(segs), sure, relevance(question, segs), rep, took,
                      len(brain.logps), prompt_level, t, agree.summary(segs, question, tools),
@@ -403,6 +414,7 @@ def _respond(brain, tools, history, question, profile, level, max_time=None, har
             if on_try:
                 on_try(len(tries), len(schedule))
             if other:
+                read = [s for a, b in zip(tr.segs, tr.segs[1:]) if "call" in a and b.get("web") for s in (a, b)]  # written again with the pages at hand
                 tr.broken = conditions.broken(question, history, opened.words(tr), lang)
                 against = opened.issues(tr, lang) + opened.doubts(tr, lang)
                 if retry and (against or failed):  # told what is wrong, it writes again
@@ -425,8 +437,8 @@ def _respond(brain, tools, history, question, profile, level, max_time=None, har
         cli.BUDGET.update(saved)
         tools.allow = allow
     t = time.time()
-    res = (opened.decide if other else _decide)(tries, history, question, profile, level, lang, spec, time.time() - t0, research, skipped,
-                                                understanding=u, evidence=ev, **({"documents": documents} if other else {}))
+    res = (opened.decide if other else _decide)(tries, history, question, profile, level, lang, spec, time.time() - t0 - (web.waited - waited if web is not None else 0.0), research, skipped,
+                                                understanding=u, evidence=ev, **({"documents": [*documents, *(web.documents() if web is not None else [])]} if other else {}))
     timings["decide"] = time.time() - t
     timings["tries"] = sum(x.seconds for x in tries)
     res.early_stop = early
@@ -500,14 +512,25 @@ def gather_evidence(u, tools, research, lang, mode=None):
         return None
 
 
-def _try_passages(tr, ev, research):
+def named_targets(question, tools):
+    """The machines written in the question that the user allowed: what a page says can add none."""
+    known = {a.lower().rstrip(".") for a in tools.allow}
+
+    def address(t):
+        try:
+            return bool(ipaddress.ip_address(t))
+        except ValueError:
+            return False
+    words = [y for x in re.findall(r"[\w.:-]+", question.lower()) for y in (x, x.rstrip("."), x.rstrip(".:"))]  # "::1.", "192.0.2.9:"
+    return [t for t in dict.fromkeys(words) if t in known or address(t) and tools.allowed(t)]
+
+
+def _try_passages(tr, ev, research, given=""):
     out = list(ev.passages()) if ev else []
     if research is not None and getattr(research, "facts", None):
         out += [("official sources", url, said) for url, said in research.passages()]
-    for s in tr.segs:  # the try's own tool cards
-        if "result" in s and s["result"].strip():
-            out.append(("tool card", "", s["result"]))
-    return out
+    from vint.verify import own_cards
+    return out + [("tool card", "", x) for x in own_cards(tr.segs, given) if x.strip()]  # a web page proves nothing, nor a tool that repeats it
 
 
 def check_try(tr, u, ev, tools, question, research=None, premises=None):
@@ -518,7 +541,7 @@ def check_try(tr, u, ev, tools, question, research=None, premises=None):
     watch.tell("checking")
     text = " ".join(x["text"] for x in tr.segs if "text" in x)
     known, _ = known_terms(tools)
-    return claims.check_answer(text, u, _try_passages(tr, ev, research), getattr(tools, "rfcs", None),
+    return claims.check_answer(text, u, _try_passages(tr, ev, research, question), getattr(tools, "rfcs", None),
                                set(known), question, premises)
 
 
@@ -538,7 +561,7 @@ def usable(x, u, ev):
     was measured on the 300 questions and gives fewer right answers (149 against 157)."""
     if x.check is None or x.report.hard or not x.check.passed(u.detail == "deep"):
         return False
-    return ev is None or not ev.found or tool_backed(x) or not any(k == "off_topic" for k, _ in x.report.soft)
+    return ev is None or not ev.readable or tool_backed(x) or not any(k == "off_topic" for k, _ in x.report.soft)
 
 
 def stop_early(tries, u, ev, left):
@@ -550,7 +573,7 @@ def stop_early(tries, u, ev, left):
     good = [x for x in checked if usable(x, u, ev)]
     if len(good) >= 2 and not agree.conflict(good[0].content or {}, good[1].content or {}):
         return "two tries pass the checks and agree"
-    if len(tries) >= 3 and not good and ev is not None and ev.found:
+    if len(tries) >= 3 and not good and ev is not None and ev.readable:
         return "three tries fail the checks; the documents answer instead"
     return ""
 

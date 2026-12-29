@@ -65,7 +65,7 @@ class Live:
     def __init__(self, lang="en", stream=None):
         self.stream, self.lang = stream or sys.stderr, lang
         self.on = self.stream.isatty() and os.environ.get("TERM") != "dumb"
-        self.kind, self.since, self.end, self.thread = "reading", time.time(), threading.Event(), None
+        self.kind, self.since, self.end, self.thread, self.quiet = "reading", time.time(), threading.Event(), None, False
 
     def follow(self, ev):
         """An event of the web chat's protocol (vint/web.py), or None: still going."""
@@ -83,9 +83,23 @@ class Live:
     def _run(self):
         step = 0
         while not self.end.wait(0.18):
+            if self.quiet:
+                continue
             self.stream.write(f"\r\033[2K{self.line(step)}")
             self.stream.flush()
             step += 1
+
+    @contextlib.contextmanager
+    def held(self):
+        """No drawing meanwhile: a question is asked on the same terminal."""
+        self.quiet = True
+        time.sleep(0.2 if self.thread else 0)
+        if self.on:
+            self.stream.write("\r\033[2K")
+        try:
+            yield
+        finally:
+            self.quiet = False
 
     @contextlib.contextmanager
     def shown(self):

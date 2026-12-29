@@ -112,12 +112,18 @@ class Evidence:
         return out
 
     def passages(self):
-        """(label, title, text) for vint.claims."""
-        return [(d.label, d.title, d.text) for d in self.docs()]
+        """(label, title, text) for vint.claims. A web page is shown and quoted, it proves nothing."""
+        return [(d.label, d.title, d.text) for d in self.docs() if d.source != "web"]
+
+    @property
+    def readable(self):
+        """Whether there is anything on the subject to quote, web pages included."""
+        return any(d.names_subject for d in self.docs())
 
     @property
     def found(self):
-        return any(d.names_subject for d in self.docs())
+        """Whether a document of Vint's own backs the subject."""
+        return any(d.names_subject for d in self.docs() if d.source != "web")
 
     def as_dict(self):
         u = self.understanding
@@ -425,7 +431,7 @@ def compose(ev, lang="fr"):
     """An answer made of extracts, one block per sub-question (see the module doc)."""
     u = ev.understanding
     T = TEXTS["fr" if lang == "fr" else "en"]
-    if not u or not u.subquestions or not ev.found:
+    if not u or not u.subquestions or not ev.readable:
         return None
     used_docs, used_sents, blocks, covered, missing = [], set(), [], [], []
 
