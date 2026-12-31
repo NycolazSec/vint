@@ -1,0 +1,35 @@
+{
+  "id": "stars-in-a-traceroute",
+  "asks": [
+    "traceroute*|tracert|mtr|trace",
+    "asterisk*|star|stars|etoile*|shows|show|affiche|montre|print*|display*|no response|no answer|timeout*|time out|times out|silence|nothing|reach* the end|atteint la fin",
+    "hop*|saut*|router*|routeur*|gateway*|passerelle*"
+  ],
+  "unless": "command not found|not installed|install*|permission denied|no such file",
+  "examples": {
+    "EN": [
+      "traceroute shows * * * at two hops and then reaches the end, are those routers dropping my packets?",
+      "why are there stars in traceroute before the last hop?",
+      "are routers dropping my packets if traceroute prints asterisks midway?"
+    ],
+    "FR": [
+      "traceroute affiche * * * à deux sauts puis atteint la fin, ces routeurs jettent-ils mes paquets ?",
+      "pourquoi traceroute affiche des étoiles avant le dernier saut ?"
+    ]
+  },
+  "answer": {
+    "EN": [
+      "**No: when the end answers, your packets do pass through the hops that show `* * *`.**",
+      "`traceroute` sends probes whose TTL grows by one at each hop, and expects an ICMP \"time exceeded\" from every router on the way; the manual says that when no response arrives within the timeout, it prints `*` for that probe. Many routers do not answer these probes, or rate-limit their ICMP replies, so a line of stars means \"no reply to this probe\", not \"packet dropped\": the next hop answers because the probe went through. The default UDP probes to unlikely ports are also often filtered where ICMP or TCP probes (`-I`, `-T`) pass.",
+      "When only some hops in the middle show stars and the destination answers, there is nothing to fix. It matters when every line is stars from one hop to the end: probes are then not getting through, or their replies are filtered, and a firewall at the destination or on the way may be the cause. Slow down or reduce the probes (`traceroute -N 1 -z 0.5 192.0.2.10`), try another probe (`traceroute -T -p 443 192.0.2.10`), and check the service itself with `curl -I https://192.0.2.10` or `nc -vz 192.0.2.10 443`; if the service answers while the trace stays dark, only the probes are filtered."
+    ],
+    "FR": [
+      "**Non : quand la fin répond, tes paquets traversent bien les sauts qui affichent `* * *`.**",
+      "`traceroute` envoie des sondes dont le TTL augmente d'un à chaque saut, et attend un ICMP « time exceeded » de chaque routeur du chemin ; le manuel indique que sans réponse avant le délai, il affiche `*` pour cette sonde. Beaucoup de routeurs ne répondent pas à ces sondes, ou limitent leurs réponses ICMP : une ligne d'étoiles dit « pas de réponse à cette sonde », pas « paquet jeté » — le saut suivant répond parce que la sonde est passée. Les sondes UDP par défaut vers des ports improbables sont aussi souvent filtrées là où ICMP ou TCP (`-I`, `-T`) passent.",
+      "Quand seuls quelques sauts au milieu montrent des étoiles et que la destination répond, il n'y a rien à corriger. Cela compte quand toutes les lignes sont des étoiles d'un saut jusqu'à la fin : les sondes ne passent plus, ou leurs réponses sont filtrées, et un pare-feu à la destination ou sur le chemin peut en être la cause. Ralentis ou réduis les sondes (`traceroute -N 1 -z 0.5 192.0.2.10`), essaie une autre sonde (`traceroute -T -p 443 192.0.2.10`), et teste le service lui-même avec `curl -I https://192.0.2.10` ou `nc -vz 192.0.2.10 443` ; si le service répond pendant que la trace reste noire, seules les sondes sont filtrées."
+    ]
+  },
+  "source": [
+    "https://man7.org/linux/man-pages/man8/traceroute.8.html"
+  ]
+}
