@@ -1,0 +1,27 @@
+{
+  "id": "dns-record",
+  "says": [
+    "dns record",
+    "dns records",
+    "a record",
+    "a records",
+    "aaaa record",
+    "aaaa records",
+    "cname",
+    "cname record",
+    "cname records"
+  ],
+  "name": {
+    "EN": "DNS record (Domain Name System)"
+  },
+  "what": {
+    "EN": "A DNS record stores information about a domain name. An A record gives its IPv4 address and an AAAA (quad A) record its IPv6 address. A CNAME (canonical name) record gives another name instead, as an alias, and a name with a CNAME can hold no other record."
+  },
+  "example": {
+    "EN": "`example.org` has an A record for `192.0.2.10` and an AAAA record for `2001:db8::10`; `www.example.org` is a CNAME for `example.org`."
+  },
+  "confused": {
+    "EN": "A web redirect. A CNAME only points one name to another in DNS; a redirect is a web server telling the browser to go to a different address."
+  },
+  "source": "https://www.rfc-editor.org/rfc/rfc1034#section-3.6.2"
+}
